@@ -71,27 +71,29 @@ then apply **Product Constraints** and **Task Authorization**.
 
 Before choosing a design, and before the first edit on a path that takes no plan, apply
 `code-simplify`'s **Before Choosing A Design** check to everything the change will add, split or
-rename, and write its receipt line in the task record, the `plan` entry `session-ledger` keeps or,
-with none, a message before the edit, even for a small follow-up, a bug fix or a worker's task
-with no plan of its own; only an edit that adds, splits and renames nothing skips it.
+rename, and write its receipt line in the session ledger before the first edit, in the `plan` entry
+or, with none, an entry of its own, creating the task's ledger as `session-ledger`'s **Storage**
+says when none exists yet; a search held only in reasoning, or a receipt written after the edit,
+is no receipt. This holds even for a small follow-up, a bug fix or a worker's task with no plan of
+its own; only an edit that adds, splits and renames nothing skips it.
 
 ### When A Plan Is Needed
 
 - **Every source or product change gets a plan shown to the user before its first edit, except a
   trivial change or a small, clearly specified follow-up to active work.** A trivial change has no
   design choice in it: a typo, a one-line fix, a symbol rename the user named; a file rename still
-runs the design check above first. A small follow-up directly
-  extends the active task using an established behavior or component, with the user naming the
-  desired outcome and no unresolved material product, scope, security or disclosure choice. Both
-  go straight to **Execution**: the request authorizes their ordinary implementation and
-  verification, even when more than one file or an internal dependency must change. Record the
-  added work and state the next action; do not turn its implementation outline into another
-  approval question. Ask only about a concrete unresolved choice and continue independent work.
-  Completing that choice takes no separate plan. Canonical guidance changes under `.agents` do not
-  wait for a plan or an output-format approval: their request or an encountered guidance gap
-  starts the guidance-correction workflow, and the gate set `edit-skill`'s **Guidance Delivery**
-  selects verifies it, on the timing `edit-skill`'s **Recording During A Task** sets for an active task,
-  whether the user asked for the correction directly or the run noticed it.
+  runs the design check above first. A small follow-up directly extends the active task using an
+  established behavior or component, with the user naming the desired outcome and no unresolved
+  material product, scope, security or disclosure choice. Both go straight to **Execution**: the
+  request authorizes their ordinary implementation and verification, even when more than one file or
+  an internal dependency must change. Record the added work and state the next action; do not turn
+  its implementation outline into another approval question. Ask only about a concrete unresolved
+  choice and continue independent work. Completing that choice takes no separate plan. Canonical
+  guidance changes under `.agents` do not wait for a plan or an output-format approval: their
+  request or an encountered guidance gap starts the guidance-correction workflow, and the gate set
+  `edit-skill`'s **Guidance Delivery** selects verifies it, on the timing `edit-skill`'s **Recording
+  During A Task** sets for an active task, whether the user asked for the correction directly or the
+  run noticed it.
 - **A guidance change whose flow is affected is shown as a proposed flow.** Whenever a change's
   statement of scope records `flow affected`, as `edit-skill`'s **Scope Statement** defines it,
   whatever kind of guidance change it is, build `guidance-flow`'s proposed-flow comparison of its

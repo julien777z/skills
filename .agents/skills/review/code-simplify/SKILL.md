@@ -27,12 +27,14 @@ creates, splits or renames. This holds on every path — a planned design, a sma
 fix, a delegated worker's task — and only an edit that adds, splits and renames nothing, such as a
 typo fix, skips it.
 
-Make the search and write its receipt in the task record before the edit, as the rubric's
-[Reuse and removal](references/rubric.md#reuse-and-removal) says. A file is placed by what its code
-does, never by who calls it, so a test or module named for its caller is never the answer; a file
-past a length limit is refactored shorter, then has one responsibility moved to an existing owner,
-and becomes a folder only as a last resort. A rename runs the search again, the one the user names
-included, and its receipt names the owners the search found and the report says what it found.
+Make the search and write its receipt in the task record before the edit, one line per addition, as
+the rubric's [Reuse and removal](references/rubric.md#reuse-and-removal) says:
+`<what it does> · searched: <terms> · found: <owner and path, or none> · <reuse | extend | new: why>`.
+A file is placed by what its code does, never by who calls it, so a test or module named for its
+caller is never the answer; a file past a length limit is refactored shorter, then has one
+responsibility moved to an existing owner, and becomes a folder only as a last resort. A rename runs
+the search again, the one the user names included, and its receipt names the owners the search
+found. The report says what that search found and what was done.
 
 In planning, read and report evidence only. Apply the check again when a follow-up changes the
 proposed mechanism.
