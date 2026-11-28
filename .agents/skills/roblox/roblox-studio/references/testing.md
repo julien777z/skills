@@ -155,9 +155,13 @@ without one builds it there, as [the game's test helpers](#keep-the-games-test-h
   `screencapture -v -x -D 1` inside the VM, with the held editor's window in front and sized to the
   screen and the pointer moved off the game view; in a session with several clients, the window in
   front is the client the check judges. The recording films whatever is in front, so it runs under
-  the VM's focus lock for the whole session, as [direct VM control](#direct-vm-control) says. Once
-  the Play client answers, hide the game's own pointer on every frame, since a game may show it
-  again, such as when a window opens. On the Linux runner, record the Xvfb display.
+  the VM's focus lock for the whole session, as [direct VM control](#direct-vm-control) says. Hide
+  the game's pointer for the session, so the frames show the game rather than where the check's
+  own input points: once, as the Play client answers and before any scene is judged, install a
+  per-frame hide, since a game may show the pointer again, such as when a window opens. That
+  install and the edge marks below are the only `Client` scripts the recording runs, both before
+  a game-owned camera frames anything, as [qualify input and capture](#qualify-input-and-capture)
+  requires. On the Linux runner, record the Xvfb display.
 - **One recorded session at a time on a Tart VM.** While one slot records, the other slots of the
   pool do only work that needs neither the focus lock nor a window grab, such as Edit-mode work,
   source syncs and engine suites, and their recorded sessions and editor launches wait for the lock.
@@ -171,14 +175,16 @@ without one builds it there, as [the game's test helpers](#keep-the-games-test-h
 - **Crop each stretch to the view it showed.** Studio draws the Play view in another place than the
   Edit viewport, so one crop for the whole video cuts one of them or keeps editor chrome. Find each
   view from marks the capture helper draws at its edges for a moment, as a temporary overlay it
-  injects and removes, the Edit viewport's before Play starts and again once the client has gone,
+  injects and removes when each view first appears, the Edit viewport's before Play starts and again once the client has gone,
   the Play view's between, never from a fixed offset.
 - **Cut it into frames** with `ffmpeg`: one frame a second, a frame at each scene change, and one
   contact sheet.
 - **Read the frames one at a time**, region by region as `share-media` reads any capture: every
   face, who is present and whether they belong at that point in the story, what each subject
-  touches, and every prop and structure. A defect found is fixed and the session recorded again,
-  and the frames that show it go to the user as `share-media` sends captures.
+  touches, and every prop and structure. A defect found is fixed and the session recorded again.
+- **What reaches the user:** the contact sheet, and the frames that show a defect beside the
+  frames of its fix, sent as `share-media` sends captures. Every other frame stays with the
+  recording once read.
 - **A place change ends the recording.** Studio stops Play when the game teleports to another
   place, so the arrival is recorded in its own session in the destination place.
 
