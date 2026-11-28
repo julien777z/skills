@@ -121,7 +121,7 @@ def render_section(skills: list[tuple[Path, dict[str, str]]]) -> str:
             "",
             "### User-Invoked",
             "",
-            "These run only when you ask for them, by name such as `/code-slop-doctor` or in your own words.",
+            "These run only when you ask for them, by name, such as `/code-slop-doctor`, or in your own words.",
             "",
             render_links(user_invoked),
             "",
@@ -170,6 +170,7 @@ def main() -> None:
     """Render the README's skill listing, or report that it is stale."""
 
     parser = argparse.ArgumentParser(description="Render the README's skill listing.")
+
     parser.add_argument(
         "--check",
         action="store_true",

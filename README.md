@@ -93,13 +93,14 @@ values they replaced.
 ## Skills
 
 The two groups differ in who starts a skill: a user-invoked one ends its description with "Run only
-when the user asks for it." and runs only once you ask for it. Generated from each skill's front matter — edit the skill, not the table.
+when the user asks for it.", and every other one an agent starts on its own. Generated from each
+skill's front matter — edit the skill, not the listing.
 
 <!-- skills:start -->
 
 ### User-Invoked
 
-These run only when you ask for them, by name such as `/code-slop-doctor` or in your own words.
+These run only when you ask for them, by name, such as `/code-slop-doctor`, or in your own words.
 
 - [`code-slop-doctor`](.agents/skills/doctors/code-slop-doctor/SKILL.md) — Remove unneeded layers, wrappers, abstractions, duplicates, legacy paths, dead and suppressed code, hand-written styling, code that reads as slop, and stale configuration, workflows and dependencies.
 - [`continue-handoff`](.agents/skills/workspace/continue-handoff/SKILL.md) — Pick up work another session handed off.
