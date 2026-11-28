@@ -50,9 +50,9 @@ user as speech.
     folder. The worker appends one line per kept capture, `<absolute path><tab><caption>`, the
     moment it has read it, and only appends, since a rewritten file replays every line to the
     watch; a capture worker, whose captions the delegating agent writes, puts what the capture
-    shows in the caption field. The delegating agent watches the file as an event source, such as a host monitor
-    tailing it, re-armed when it expires, and keeps one watch on it at a time, since a second
-    delivers every line twice.
+    shows in the caption field. The delegating agent watches the file as an event source, such
+    as a host monitor tailing it, re-armed when it expires, and keeps one watch on it at a time,
+    since a second delivers every line twice.
   - A periodic look at the worker's output finds what the route missed and never replaces it: a
     capture that turns up there unsent shows the route failed, and the route is repaired.
 - **A capture sits directly under the text it belongs to.** A message holding several findings or

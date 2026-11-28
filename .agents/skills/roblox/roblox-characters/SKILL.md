@@ -20,7 +20,7 @@ Apply this skill to every character a player sees: NPCs, enemies and other creat
 
 - **Hair:** hair, or headwear that leaves no bare scalp in view. Hair or a beard under a hat is shaped to sit inside it, never passing through its crown or brim.
 - **Face:** a face suited to the character; a face the game chooses for a humanoid it authors is one per head, in the classic Roblox style by default: solid dark eyes, a simple mouth, brows only where the character needs them, and no shine highlights, blush, or oversized or anime-style eyes, centered and sized on the head as the classic face sits. A game whose art direction sets another face style follows it, and a player in an outfit the game gives keeps their own face, as the rigs reference's **Avatar overrides** says. Judge the face from the texture loaded on the head in Play, as the rigs reference says of face assets.
-- **Skin:** a skin tone chosen for each character, never the default left in place.
+- **Skin:** a skin tone chosen for each character the game authors, never the default left in place; a player in an outfit the game gives keeps their own skin tone, as the rigs reference's **Avatar overrides** says.
 - **Colors and clothing:** clothing colors chosen for the character, and no character in one flat placeholder tone. A clothed humanoid wears clothing for its role in layers of contrasting tones, such as a coat against its trim, sleeves or cuffs, and headwear in a shade of its own, with the item its role carries held as **Placement and idle** says.
 - **Cast:** characters a player meets together have silhouettes distinct enough to tell apart at a glance.
 
