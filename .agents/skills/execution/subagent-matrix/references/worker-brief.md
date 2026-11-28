@@ -15,6 +15,7 @@ Reuse: <one receipt per addition the plan names: what it does · searched · fou
 Push checks: <each fast check command with its scope; never a test suite>
 Suites: <each test suite command with its scope, run once at the end | none: a later assignment ends the task>
 Result: <abs path the complete report is written to>
+Captures: <the route share-media gives a worker's captures: the mid-run channel, or the abs path of the capture list file to append `<abs path><tab><caption>` lines to | none: no captures asked for>
 Findings (fix only): <each finding verbatim with its id, severity and the reviewer's remedy · remedies
 already tried and why each failed · round <n> of 3>
 

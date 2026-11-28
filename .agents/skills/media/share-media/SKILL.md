@@ -39,10 +39,21 @@ user as speech.
   it arrives in a pile the user can no longer follow. A capture nobody asked for that shows no
   change — taken while navigating, diagnosing, or recording a baseline before anything changed —
   stays where it was saved and is not shown, except as the before half of a pair once its after
-  exists; a capture the user or the running skill asked for is shown as it is made, change or not. A
-  subagent, whose reply the user does not see, hands each capture up to the agent that delegated to
-  it, as its brief describes, and that agent reads and forwards each one on arrival. A brief that
-  asks a worker for captures asks for them this way.
+  exists; a capture the user or the running skill asked for is shown as it is made, change or not.
+- **A worker's captures reach the user as they are made, too.** A subagent, whose reply the user
+  does not see, hands each capture it keeps up to the agent that delegated to it as soon as it has
+  read it, and that agent reads it whole on arrival, shows it to the user, and sends any defect it
+  shows back to the worker. A brief that asks a worker for captures names the route:
+  - **A channel the host gives a worker to its delegator mid-run**, such as a message it can send,
+    carries them where one exists.
+  - **Otherwise a capture list file** the brief names, in the delegating agent's working-files
+    folder. The worker appends one line per kept capture, `<absolute path><tab><caption>`, the
+    moment it has read it, and only appends, since a rewritten file replays every line to the
+    watch. The delegating agent watches the file as an event source, such as a host monitor
+    tailing it, re-armed when it expires, and keeps one watch on it at a time, since a second
+    delivers every line twice.
+  - A periodic look at the worker's output finds what the route missed and never replaces it: a
+    capture that turns up there unsent shows the route failed, and the route is repaired.
 - **A capture sits directly under the text it belongs to.** A message holding several findings or
   changes that each have their own captures goes out as text and captures in turn: one item's text,
   then its captures right after it, then the next item's text and its captures, with a short

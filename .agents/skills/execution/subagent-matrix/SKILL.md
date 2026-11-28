@@ -146,11 +146,11 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   original and checks its target and coverage before counting completion; a rewritten summary
   never replaces missing evidence. Recover an original from host output when possible; otherwise
   repeat only the unproven step.
-- **A worker hands each capture the user should see up as it is made**, through any mid-run channel
-  the host gives it, with the file path and the caption `share-media` requires; a capture worker
-  sends what each capture shows and leaves the caption to the delegating agent. Work that makes
-  such captures goes to a worker the delegating agent can resume or hear from mid-run; where the
-  host offers neither, split the work so each delegation ends at one capture.
+- **A worker hands each capture the user should see up as it is made**, by the route `share-media`
+  gives a worker's captures, with the file path and the caption `share-media` requires; a capture
+  worker sends what each capture shows and leaves the caption to the delegating agent. Where the
+  host offers no mid-run channel and the worker cannot write a file the delegating agent reads,
+  split the work so each delegation ends at one capture.
 - **At most five execution workers run at once in a session**: subagents that implement,
   investigate or test a scope. A reviewer, gate, validator or reader a step requires is not one and
   starts when its step reaches it. Count the running workers before launching one; a host or
