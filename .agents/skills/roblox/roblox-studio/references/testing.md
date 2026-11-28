@@ -6,11 +6,12 @@ Contents: **Coverage and verification**, **Choose coverage for the change**, **E
 sequential delivery gates**, **Studio test orchestration**, **Keep the game's test helpers in its
 repository**, **Input coordinates: the phone notch matters**, **Coverage and visual inspection**,
 **Playtest recordings**, **Placement and before-and-after verification**, **Report honestly**,
-**Persistence fixtures and place arrival**, **Choose and qualify a runner**, **Tart VM capabilities**, **Direct VM control**,
-**Authentication and user handoff**, **Keep the game's editors warm**, **Leave the shared runner as
-you found it**, **End of session for a retained VM**, **Studio MCP connection and input**, **Connect
-to the intended editor**, **Qualify input and capture**, **Pending and partial test startup**,
-**Engine test suites through an existing editor**, **Optional VM desktop viewer**.
+**Persistence fixtures and place arrival**, **Choose and qualify a runner**, **Tart VM capabilities**,
+**Direct VM control**, **Authentication and user handoff**, **Keep the game's editors warm**,
+**Leave the shared runner as you found it**, **End of session for a retained VM**, **Studio MCP
+connection and input**, **Connect to the intended editor**, **Qualify input and capture**,
+**Pending and partial test startup**, **Engine test suites through an existing editor**,
+**Optional VM desktop viewer**.
 
 ## Coverage and verification
 
@@ -164,8 +165,9 @@ without one builds it there, as [the game's test helpers](#keep-the-games-test-h
   every few seconds, start the next segment once one has ended, and join the segments in order. A
   check that times out on a starved guest is retried, never read as the recording's end.
 - **Take stills another way meanwhile.** On the Tart runner a window grab cannot be taken while the
-  display records, so a check's stills during a recorded session come through Studio MCP's viewport capture, which
-  leaves world-space text out; that text is judged in the recording's frames, which draw it.
+  display records, so a check's stills during a recorded session come through Studio MCP's
+  viewport capture, which leaves world-space text out; that text is judged in the recording's
+  frames, which draw it.
 - **Crop each stretch to the view it showed.** Studio draws the Play view in another place than the
   Edit viewport, so one crop for the whole video cuts one of them or keeps editor chrome. Find each
   view from marks the capture helper draws at its edges for a moment, as a temporary overlay it
@@ -276,7 +278,7 @@ This example applies only when the host configures the shared values in `~/.conf
 | --- | --- |
 | `<vm>/editor-<n>`, one per slot | One check in that slot: its Play sessions, its captures, its VM folder and its code sync. A check takes whichever slot comes free first with `acquire_editor_lock` |
 | `<vm>` | Work on the whole VM: starting, stopping, restarting or resizing it, updating Studio, signing in, renaming. `acquire_runner_lock` takes it and then every editor's key, so the work starts once no check holds an editor; the key alone holds off no check and launches no editor |
-| `<vm>/focus` | A step that reaches only the VM's frontmost window, held through `focused_input` for that step alone: an editor launch until the editor registers, a click or capture another editor's window would take, and a playtest's recording for its whole session, as [playtest recordings](#playtest-recordings) says; a published-player session, which holds no editor or VM lease, takes it through `agent-lock` for each burst instead, as [playing a published experience](#play-a-published-experience) describes |
+| `<vm>/focus` | A step that reaches only the VM's frontmost window, held through `focused_input` for each such step: an editor launch until the editor registers, a click or capture another editor's window would take, and a playtest's recording, whose step is its whole session, as [playtest recordings](#playtest-recordings) says; a published-player session, which holds no editor or VM lease, takes it through `agent-lock` for each burst instead, as [playing a published experience](#play-a-published-experience) describes |
 
 A rename holds the locks on both the old and the new name, in the order `agent-lock` sets for several keys, through `tart rename`, the settings-file update and moving the host-key pin to the new name, confirmed by a `runner_ssh.sh hostname` that answers; never rename another session's VM while it is in use.
 
