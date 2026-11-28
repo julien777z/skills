@@ -41,6 +41,7 @@ def parse_front_matter(path: Path) -> dict[str, str]:
         if line[:1].isspace():
             if current_key == "description":
                 front_matter[current_key] += f" {line.strip()}"
+
             continue
 
         match = FRONT_MATTER_KEY_PATTERN.match(line)
@@ -174,6 +175,7 @@ def main() -> None:
         action="store_true",
         help="Exit non-zero when the README does not already match the skills.",
     )
+
     parser.add_argument(
         "--commit-to",
         metavar="BRANCH",
