@@ -159,8 +159,8 @@ without one builds it there, as [the game's test helpers](#keep-the-games-test-h
   the game's pointer for the session, so the frames show the game rather than where the check's
   own input points: once, as the Play client answers and before any scene is judged, install a
   per-frame hide, since a game may show the pointer again, such as when a window opens. That
-  install and the edge marks below are the only `Client` scripts the recording runs, both before
-  a game-owned camera frames anything, as [qualify input and capture](#qualify-input-and-capture)
+  install and the Play view's edge marks below are the only `Client` scripts the recording runs,
+  both before a game-owned camera frames anything, as [qualify input and capture](#qualify-input-and-capture)
   requires. On the Linux runner, record the Xvfb display.
 - **One recorded session at a time on a Tart VM.** While one slot records, the other slots of the
   pool do only work that needs neither the focus lock nor a window grab, such as Edit-mode work,
@@ -175,8 +175,8 @@ without one builds it there, as [the game's test helpers](#keep-the-games-test-h
 - **Crop each stretch to the view it showed.** Studio draws the Play view in another place than the
   Edit viewport, so one crop for the whole video cuts one of them or keeps editor chrome. Find each
   view from marks the capture helper draws at its edges for a moment, as a temporary overlay it
-  injects and removes when each view first appears, the Edit viewport's before Play starts and again once the client has gone,
-  the Play view's between, never from a fixed offset.
+  injects and removes when each view first appears, the Edit viewport's before Play starts and
+  again once the client has gone, the Play view's between, never from a fixed offset.
 - **Cut it into frames** with `ffmpeg`: one frame a second, a frame at each scene change, and one
   contact sheet.
 - **Read the frames one at a time**, region by region as `share-media` reads any capture: every
