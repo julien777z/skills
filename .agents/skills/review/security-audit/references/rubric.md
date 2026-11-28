@@ -25,7 +25,15 @@ These settle findings that look real and are not. A finding that rests on one of
 unless its trace shows the precedent's own condition broken.
 
 - **Trusted inputs.** Environment variables, CLI flags and deployment configuration are set by
-  operators; an attack that needs to control one is not a finding.
+  operators; an attack that needs to control one is not a finding. A control that skips or weakens
+  itself when such a value is unset is not covered: the precedent concerns who sets a value, never
+  what runs when nobody does.
+- **An agent's own access to a credential.** An agent's authorized access to a credential is not
+  credential exposure. Seeing a credential in a prompt, private configuration, tool input or output,
+  or the agent's own execution history never establishes compromise and never warrants revocation by
+  itself, in a review or in any other task. Treat a credential as exposed only when evidence shows
+  that it reached an unauthorized recipient, a public surface, or a compromised destination.
+  Preserve secret-safe handling; do not surface values unnecessarily.
 - **Identifiers.** A random UUID is unguessable and needs no further guard against enumeration.
 - **Framework escaping.** React, Angular and templating engines with auto-escaping on escape output;
   cross-site scripting there needs a bypass such as `dangerouslySetInnerHTML`,
@@ -35,8 +43,8 @@ unless its trace shows the precedent's own condition broken.
 - **Logging.** Logging URLs or non-sensitive data is not a finding; logging a secret or a credential
   is, and so is personal data in a record that reports no failure. A failure's message, its
   traceback and the values of a warning or error are never a finding for the personal data or other
-  values they hold; a secret or credential in them still is, since the global Logging rule conceals
-  it.
+  values they hold; a secret or credential in them still is, since `engineering-conventions`'
+  **Logging** convention conceals it.
 - **Outbound requests.** Server-side request forgery needs control of the host or protocol;
   controlling only the path is not a finding.
 - **Model prompts.** User content placed in a model's prompt is not a finding on its own; what the
@@ -63,8 +71,7 @@ achieves.
 - **MEDIUM** — a targeted exploit needing specific conditions, a forged state change, disclosure of
   secrets or credentials. Also a business-logic bypass with real but limited consequences: it needs
   authentication, or is confined to the attacker's own data, or requires uncommon conditions.
-- **LOW** — disclosure of non-secret data, denial of service requiring sustained effort, hardening
-  gaps.
+- **LOW** — disclosure of non-secret data, denial of service requiring sustained effort.
 
 The line between HIGH and MEDIUM for a logic finding is whether it **defeats an explicit security
 boundary**. A defeated boundary is HIGH. A data inconsistency, a finding needing privileged access,
@@ -126,6 +133,10 @@ Ask in this order:
    never silently dropped. It is reported alongside the code fix that ships and never replaces it.
 4. **Only then, new enforcement.** A guard, a policy object, a claim check, a schema change.
 
+An option a standing rule forbids, at any step, such as gating an operation on a second permission,
+is not a decision anyone has left to make: it is neither offered nor recommended, and the fix
+follows the rule.
+
 **Report the alternative whenever it is materially simpler, even when it is not the one recommended.**
 Materially simpler means fewer moving parts a reader has to hold: fewer new symbols, no new
 abstraction, no migration, no new failure mode. State each option's real cost — the product
@@ -155,12 +166,22 @@ smallest-fix order above, applied before there is anything to fix.
 - **Keep data and code apart.** Parameterized queries and the query builder's binding for every
   value; an allow-list for every identifier, path segment, command, URL host and deserialized type
   built from input; no `eval`, shell string, or unsafe deserializer fed from outside.
-- **Authorize the object, not only the route.** Every read or write of a record checks the caller may
-  act on that record, scoped by the owner the store already holds.
+- **Enforce caller policy at the trust boundary.** Trace caller authentication, operation permission,
+  and resource authorization on every path, including delegated work. Authentication establishes
+  identity. Operation permission and resource authorization establish what that identity may do.
+  Internal calls use the authority already established for them. Declare genuinely distinct caller
+  restrictions in shared policy, with common enforcement such as middleware or a decorator before
+  invoking a handler. For each read and write, authorize the caller against the resource owner
+  the store already holds and scope the query to that owner.
 - **Keep secrets where they belong.** No secret, token or credential in source, fixtures, logs, error
   messages or client bundles; each comes from the configuration owner the repository already uses.
 - **Add no surface the request does not need.** No debug route, permissive fallback, wildcard
   origin, optional bypass or unused mode. A surface that does not exist needs no guard.
+- **A control's own setting is required.** A key, secret, allow-list or limit a control reads is
+  required configuration, as `engineering-conventions`' **Configuration** convention says, so a deployment
+  without it fails to start; only a default that gives the control its full protection may stand
+  in. A control that skips or weakens itself when its setting is unset is the optional bypass
+  above, a defect of the change that adds it, fixed there.
 
 ## Anti-Patterns
 

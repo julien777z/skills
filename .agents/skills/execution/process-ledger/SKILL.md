@@ -1,20 +1,23 @@
 ---
 name: process-ledger
-description: Process a task's private ledger at task completion or when a user asks to process it. Reconcile verified records, route admitted guidance corrections, direct guidance requests included, into permanent guidance, and retain only entries with a concrete unresolved next action.
+description: Process a task's private ledger at each milestone of the work while guidance corrections are pending, at task completion, or when a user asks to process it. Reconcile verified records, route admitted guidance corrections, direct guidance requests included, into permanent guidance, and retain only entries with a concrete unresolved next action.
 short_description: 'Process verified private-ledger records into durable outcomes.'
 ---
 
 # Process Ledger
 
-Process the active task's private ledger as one completion workflow. Read and update the ledger only
+Process the active task's private ledger as one workflow: at completion for every entry, and at each
+milestone for the pending guidance batch alone, under **Batches**. Read and update the ledger only
 through `session-ledger`; it stays private task state, while permanent guidance and artifacts remain
 at their owners.
 
 ## Dependencies
+- `self-improvement-protocol`
 - `acceptance-gate`
 - `session-ledger`
 - `edit-skill`
 - `test-skill`
+- `merge-gate`
 
 ## Batches
 
@@ -27,15 +30,8 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
   **Recording During A Task** admits and that either carries no batch id or is held by a hold that
   has since resolved, which resumes at its recorded stage. That set is the batch. Record the run
   delivering it as its owner through `session-ledger`.
-- **While a batch is in flight and its pull request has not merged**, an entry admitted then, the
-  user asking to change a file the batch is changing included, takes the batch's id and its edit is
-  pushed to the batch's pull request. The batch reruns only the checks that edit invalidates and
-  keeps every verdict on what it left unchanged: the source check runs on the new head, the review
-  and acceptance gate judge the new increment alone, and the skill-test round covers the new entry's
-  scenario and any entry whose wording the edit changed. A completed stage is not repeated for the
-  entries it already covers.
-- **Once the batch's pull request has merged**, an entry admitted then starts the next batch, frozen
-  when this one is done and delivered with its normal checks; the merged batch is never reopened.
+- **Once the batch is frozen**, an entry admitted then waits and starts the next batch, as **Guidance
+  Batches** says, frozen when this one is done and delivered with its normal checks; the batch in flight is never reopened.
 - A repair the batch's own review, gate or skill-test round requires is the batch's work under
   `acceptance-gate`'s **Bounds** and `test-skill`, never a new entry.
 - **A run that finds a batch in flight** freezes nothing. It leaves the batch to its owner while the
@@ -46,28 +42,36 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
 
 ## Workflow
 
-1. Resolve and read the active task's ledger through `session-ledger`. Honor active recovery priority before permanent guidance delivery; retain its saved next action. Before freezing or prioritizing a batch, reconcile every recorded hold
+1. At completion, first look the task's run over once, as `self-improvement-protocol`'s **End Of
+   Task** says: its process and anything it delivered for the user to read. Each guidance fix it
+   finds goes on the session's held self-improvement pull request, never into this batch.
+2. Resolve and read the active task's ledger through `session-ledger`. Honor active recovery priority before permanent guidance delivery; retain its saved next action. Before freezing or prioritizing a batch, reconcile every recorded hold
    with its current owner and authoritative dependency evidence. Discharge a completed dependency,
-   retain a genuine authorization or dependency hold with its saved next action, and resume any
+   and a hold waiting to verify work already merged, which the merge discharged, as `merge-gate`'s
+   **No Verification Or Deploy Work** says; a correction so held is
+   written from the merged work. Retain a genuine authorization or dependency hold with its saved
+   next action, and resume any
    nonterminal delivery stage without repeating a verified receipt. Verify each entry's evidence
    before acting; a missing, invalid, or incomplete ledger is a recovery condition, not an empty
    result.
-2. Classify each entry by `kind`, then follow its owning workflow.
+3. Classify each entry by `kind`, then follow its owning workflow.
    - `guidance_correction`: process it only when it belongs to the batch this run delivers under
-     **Batches**. Send it to `edit-skill`'s **Guidance Delivery** route so canonical guidance
+     **Batches**; a self-improvement fix is no batch entry. Send it to `edit-skill`'s **Guidance Delivery** route so canonical guidance
      completes its delivery gates.
    - `artifact`, `plan`, `question`, and `decision`: reconcile the state with the artifact owner,
-     the plan's recorded steps, or user answer. They never create guidance merely because they were
-     processed. A complete `plan` stays while its task is active; remove it once the task's outcome
+     the plan's recorded steps, or user answer. A decision or answered question whose work is open
+     is complete only once that work is verified where it lives, never by matching the user's answer
+     alone. They never create guidance merely because they were processed. A complete `plan` stays while its task is active; remove it once the task's outcome
      is verified complete.
    - `review`: a pull request's reviewed head. Keep it while that pull request is open; remove it
      once the pull request is merged or closed.
    - An unrecognized kind: preserve it only when evidence identifies a concrete owning workflow or
      next action; otherwise remove it as invalid.
-3. A failed, blocked, unavailable, or unverified requested action — which a direct guidance request
-   never is, since its delivery is its action — is not a `guidance_correction` to process. Keep its evidence in the task's verification record, continue recovery or escalate
-   the live task as needed, and do not create, amend, or deliver permanent guidance from it.
-4. Judge terminality against each record's complete owning outcome, including its required delivery
+4. A process that failed, was blocked or was never verified on the work is not a
+   `guidance_correction` to process: keep its evidence in the task's verification record, continue
+   recovery or escalate the live task as needed, and encode nothing from it. A correction that
+   encodes no process is processed whatever happened to the current work's repair.
+5. Judge terminality against each record's complete owning outcome, including its required delivery
    and verification. Remove it only when that outcome is verified complete or evidence proves the
    record invalid. Current-work success alone does not complete a pending guidance delivery; retain
    that entry with its concrete hold and next action until the required delivery is verified

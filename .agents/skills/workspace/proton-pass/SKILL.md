@@ -1,13 +1,13 @@
 ---
 name: proton-pass
-description: Retrieve credentials from Proton Pass with pass-cli. Use every time a task needs to log in to an account, website, service, or tool, or needs a password, API key, token, SSH key, or other secret that neither the session environment nor the repository supplies, before asking the user for it. Vault availability is never a prerequisite for using an authenticated target service or completing its normal browser sign-in.
+description: Retrieve credentials from Proton Pass with pass-cli and apply lifetime preferences when issuing provider credentials or changing their expiration. Use every time a task needs to log in to an account, website, service, or tool, or needs a password, API key, token, SSH key, or other secret that neither the session environment nor the repository supplies, before asking the user for it. Vault availability is never a prerequisite for using an authenticated target service or completing its normal browser sign-in.
 short_description: 'Retrieve credentials from Proton Pass with pass-cli.'
 ---
 
 # Proton Pass
 
 A credential the session environment already holds, or one the repository supplies, is used from
-there: an injected token, a password file project guidance names, or a helper the repository's
+there: an injected token, a password file the repository's configuration or README names, or a helper the repository's
 tooling uses to set or generate a local or development test identity's password. The password of a
 test identity a local stack or dev container creates never comes from Proton Pass.
 
@@ -22,6 +22,12 @@ for the same role and required access, update its consumers, and verify the inte
 retiring a superseded credential. A provider’s authentication challenge or required human action
 gets an exact request to the user; it never becomes a request to configure an unrelated tool.
 Never ask the user to paste a secret into chat.
+
+When issuing a credential or changing its expiration, use the requested lifetime when available.
+For a duration preference, use the closest supported finite lifetime, or the provider's default
+when no finite option exists. Honor explicit limits and exact requirements. When the user asks for
+the longest lifetime, use the provider's longest option, including validity until revoked when
+available. Report the resulting lifetime.
 
 ## Access
 
@@ -58,7 +64,8 @@ report a missing or inaccessible integration precisely.
    a new name per shell starts an empty session and forces a fresh login each time:
 
    ```sh
-   export PROTON_PASS_SESSION_DIR="/tmp/pass-agent-<task-name>"
+   export PROTON_PASS_SESSION_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/pass-agent/<task-name>"
+   mkdir -p -m 700 "$PROTON_PASS_SESSION_DIR"
    export PROTON_PASS_KEY_PROVIDER=fs  # only where no system keyring is available
    ```
 

@@ -1,6 +1,6 @@
 ---
 name: council
-description: Put a question, a review or a disputed finding to three strong models, from more than one provider, and return what each thinks; or review work with them in rounds, fixing what they find, until they agree. Use when the user says "council" or "use council", asks what several models think of something, or as a step that needs several models' independent read.
+description: Put a question, a review or a disputed finding to three independent reviewers and return what each thinks; or review work with them in rounds, fixing what they find, until they agree. Use when the user says "council" or "use council", asks what several models think of something, or as a step that needs several models' independent read.
 short_description: 'Ask three strong models what they think, or review with them in rounds until they agree.'
 ---
 
@@ -8,7 +8,7 @@ short_description: 'Ask three strong models what they think, or review with them
 
 ## Dependencies
 - `subagent-matrix`
-- `pre-production`
+- `scope-of-change`
 
 ## Modes
 
@@ -16,22 +16,29 @@ short_description: 'Ask three strong models what they think, or review with them
   view, such as "what do you think of this approach? use council", and when an invocation hands
   the council a brief to answer: a review of a change, or a ruling on one disputed finding.
   Return each member's answer under **Output**; the asker decides what to do with it. A ruling is
-  the majority of the three unless the asker sets another threshold, and a question that is a product, scope, security, disclosure or authorization choice
+  the majority of the members, normally three, unless the asker sets another threshold, and a question that is a product, scope, security, disclosure or authorization choice
   is the user's: the council's answers go to them as advice. A ruling between more than two
   options, such as simplify, revert or accept, takes the option most members pick first; a
-  three-way split takes the option the asker lists first.
+  three-way split takes the option the asker lists first. A ruling never accepts a confirmed
+  defect, an exploitable vulnerability or a failing required check.
 - **Loop:** the user asks the council to review or give feedback on work, such as "council this
   pull request". Run **Rounds**, fixing between them.
 
 ## Members
 
-Use the members the user's instructions name. Otherwise take the three seats the `subagent-matrix`
-skill's model capabilities reference lists under **Review panel**, each at its latest version on
-the host and at high effort, and resolve each launch through that skill. Start the three in
-parallel, read-only, each starting no subagents of its own.
+Use the members the user names. For an unnamed panel on a provider required by the calling
+skill, dispatch three independent reviewers at the advanced tier on that provider. When
+neither the user nor the calling skill sets the selection, use the default seats: Sol, Opus
+and Fable, each at its latest host version. A seat is a model family, not a provider, so two seats
+may share one. Resolve each launch through `subagent-matrix` at high effort. Start the three in parallel, read-only, with no subagents
+of their own.
 
-- When a listed family is unavailable as `subagent-matrix` establishes it, fill its seat through that
-  skill's fallback order, with no lower limit, and say so in the result. A named member who is unavailable is reported, never replaced silently.
+- **Missing members.** Resolve an unavailable default seat through `subagent-matrix` down to
+  the `standard` tier. Report a missing named or caller-constrained member and use only launches
+  that meet the original requirement. With two members available, name the empty seat and report
+  that the ruling came from two members. Two who agree decide. On a split, use the option the
+  asker lists first, as for a three-way split. With fewer than two available, report the panel as
+  incomplete and return no ruling. Distinguish members by seat when model names repeat.
 - **Brief:** a brief the invocation supplies is sent as it stands to every member. Otherwise give
   each the question or request, the intent, the material (a diff, files, a plan), and any check
   results. A review asks for findings, each with a file and line, rated `blocker` (the intended case
@@ -51,12 +58,13 @@ explore new ideas, skip fixes to code that is being replaced.
 1. Send each member the brief and collect the replies. Summarize the useful findings, where members
    disagree, and the next steps.
 2. Make the changes you agree with, and answer each finding: fixed, or declined with evidence. A
-   defect outside the request is always fixed; cleanup outside it is fixed when it fits
-   `pre-production`'s size budget, and the rest is listed in the result as left for recording.
+   defect outside the request is fixed where `scope-of-change` places it. Apply that skill's size
+   budget to cleanup and list for recording only what that budget reserves a record for.
 3. Send the next round to the same members, with those answers and the diff since the last round.
    Each full review pass is one round.
 4. Stop when every member is satisfied, or after three rounds. An open disagreement then is settled
-   by the members' majority and listed with its ruling; one that is a product, scope, security, disclosure or authorization choice goes
+   by the members' majority, within the limit **Ask** sets on what a ruling accepts, and listed
+   with its ruling; one that is a product, scope, security, disclosure or authorization choice goes
    to the user.
 
 ## Harness Compatibility

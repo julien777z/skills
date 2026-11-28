@@ -23,6 +23,7 @@ Task: `<task token>`
 - **Failure class:** <the class of miss, stated generically>
 - **Invariant:** <what must hold>
 - **Intended behavior:** <what the guidance now says>
+- **Scope:** <what changes from now on and in the same class, the nearest case that stays as it is, what inherits the change, whether a flow is affected, and what waits for the user, each stated generically>
 - **Canonical files:** <files>
 - **Commits:** <short SHAs>
 - **Delivery:** <status> — <current stage and next action>
@@ -46,3 +47,6 @@ Task: `<task token>`
   governs.
 - A question's section holds **Question:** the choice that was open, **Answer:** the option chosen,
   paraphrased, and **Applies to:** the work it unblocked.
+- A decision or question whose entry records work adds **Work:** `open` with its next action, or
+  `done` with the evidence that verified it, and a rebuilt entry restores that `work` and its next
+  action from it.

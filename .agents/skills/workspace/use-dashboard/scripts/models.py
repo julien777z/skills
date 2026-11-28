@@ -10,11 +10,11 @@ class Tone(StrEnum):
     WARNING = "warning"
     CRITICAL = "critical"
     ACCENT = "accent"
-    DONE = "done"
+    NEXT = "next"
 
 
 class PullRequestState(StrEnum):
-    """States of the pull request a `links` item stands for."""
+    """States of the pull request a `links` item or a pull-request source link stands for."""
 
     OPEN = "open"
     DRAFT = "draft"
@@ -43,6 +43,15 @@ class SectionType(StrEnum):
     TREE = "tree"
     TABS = "tabs"
     FIGURES = "figures"
+    TIMELINE = "timeline"
+    CHART = "chart"
+
+
+class ChartKind(StrEnum):
+    """Ways a `chart` section draws its values."""
+
+    PIE = "pie"
+    BAR = "bar"
 
 
 class PageLayout(StrEnum):
@@ -56,6 +65,7 @@ class IconName(StrEnum):
     """Icons the navbar shows for a dashboard and for each of its pages."""
 
     OVERVIEW = "overview"
+    PROPOSALS = "proposals"
     PROGRESS = "progress"
     BOARD = "board"
     CHECKLIST = "checklist"

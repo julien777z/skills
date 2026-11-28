@@ -1,17 +1,19 @@
 ---
 name: run-site
-description: Bring an application stack up and repair startup blockers. Guidance-required browser walkthroughs apply only in cloud execution environments; explicit user requests for browser work apply in either environment. Use before planning, recommending, delegating or performing browser walkthroughs or rendered UI inspections, when a page is behind sign-in, when services are not running, when a bootstrap or environment problem blocks local work, or when asked to show that the app works.
+description: Bring an application stack up and repair startup blockers. A change a reader sees rendered is inspected rendered before it is reported, in every execution environment, using the browser selected by use-browser; the full recorded walkthrough applies in cloud execution environments and whenever the user asks for browser work. Use before planning, recommending, delegating or performing browser walkthroughs or rendered UI inspections, when a page is behind sign-in, when services are not running, when a bootstrap or environment problem blocks local work, or when asked to show that the app works. Use before starting container-backed work, to select the local container runtime, and before repairing, resetting or reseeding a local stack, its records or the development data of a disposable non-production deployment.
 short_description: 'Start an application stack and perform browser verification where applicable.'
 ---
 
 # Run Site
 
-Start and verify the stack within the requested scope. When browser verification applies under
-**Principles**, its deliverable includes screenshots and a recording showing signed-in functionality.
+Start and verify the stack within the requested scope. Wherever the change is visible on a page,
+the cloud walkthrough under **Principles** delivers screenshots and a recording showing signed-in
+functionality, and a local inspection delivers its captures; a change no page shows is verified by
+request checks, with no capture.
 
 ## Dependencies
-- `pre-production`
-- `share-captures`
+- `scope-of-change`
+- `share-media`
 - `use-browser`
 - `proton-pass`
 - `test-fixture`
@@ -21,16 +23,27 @@ Start and verify the stack within the requested scope. When browser verification
 
 Use `use-browser` for browser control through its supported route. Apply `test-fixture` to any tests the scenario adds or updates.
 
-- Select browser verification applicability before starting its stack, browser or sign-in
-  prerequisites. Guidance-required walkthroughs and rendered UI inspections apply only when the
-  agent executes in a cloud environment. Classify the agent's execution environment, not the
-  application's address: a cloud agent checking a service on localhost still follows the cloud
-  requirement. In a local execution environment, mark this verification not applicable; do not
-  recreate it under another validation label or hold completion for its prerequisites. Browser
-  work the user explicitly requests, including debugging or verification, applies in either
-  environment. Reference material, ordinary implementation or plan approval, and delegated
-  reviewer requests do not supply that direct user request. Stack startup and non-browser
-  validation required by the task still apply.
+- Select browser verification before starting its stack, browser or sign-in prerequisites.
+  **A change whose effect a reader sees rendered — a page, a panel, a layout, its copy or its
+  states — is looked at rendered before it is reported done or ready for review, in every
+  execution environment.**
+- Use the browser and tab selected by `use-browser`. A local walkthrough skips the recording
+  unless the user asks for one.
+- **The inspection covers what the change can affect, and its route follows from that.** A change
+  confined to a component's own presentation or interaction — its markup, styles, input handling —
+  whose behavior does not depend on the page's data, sign-in, routing or server is inspected by
+  rendering the shipped component, from the real package with its real styles, on a page the agent
+  builds, when the startup command has run, its repairable blockers are fixed, and the stack still
+  cannot start or sign in only for credentials or services the session lacks. That page is the
+  inspection, not a workaround: report it as checked, and ask the user for no credential or service
+  it would not use. A change that reaches the page's data, sign-in, routing, server or its layout
+  around the component needs the real screen.
+- The full walkthrough below, with its recording, applies when the agent executes in a cloud
+  environment. Classify the agent's execution environment, not the application's address: a cloud
+  agent checking a service on localhost still follows the cloud requirement. Browser work the user
+  explicitly requests, including debugging or verification, applies in either environment;
+  reference material, ordinary implementation or plan approval, and delegated reviewer requests do
+  not supply that direct user request.
 - Setup is agent-agnostic. Any agent must be able to run it, so never hard-code an absolute path,
   a home directory, a machine-specific port, or an assumption about which agent is running.
   Resolve the repository root from the script's own location and read every other path from there.
@@ -50,17 +63,49 @@ Use `use-browser` for browser control through its supported route. Apply `test-f
   first" is the defect, not the workaround. A setup step with a documented precondition is a setup
   step that will fail for whoever does not read the document.
 
+## Local Stacks And Development Data
+
+- **Local stack resources are disposable, and repairing them is part of the work, never a question
+  for the user.** Local databases and their migration state, Redis, Docker containers, volumes,
+  networks, images and the daemon itself can be repaired, reset, dropped or recreated whenever the
+  task needs them working. A database stuck on a revision a branch has since regenerated, a stale
+  cache, a wedged container: fix it and carry on. The same holds for each of these:
+  - **The records a local stack holds:** create, edit, reset, reopen or convert them whenever the
+    work needs them in a given state — a test account to sign in with, a submission held in review
+    to show a banner, a record a new rule no longer accepts — as the repository's data policy says,
+    report what was done, and never put the choice to the user.
+  - **The tooling that brings a local stack to a state:** a scenario command, the test accounts and
+    records it creates, and what each scenario seeds are added, changed or redesigned as the work
+    needs, never put to the user in a plan, a question or a gate's remedy, and never a product
+    choice, since no user of the product meets them.
+  - **What the session's own work leaves behind when disk, memory or a port runs short:** build
+    caches and the leases and snapshots holding them, stopped containers, orphaned processes and
+    build output.
+  - **Development data in a non-production deployment**, when the project's guidance or its release
+    stage marks it disposable: an unreleased product's staging saves, its test profiles and
+    accounts, and the records a staging environment holds for its testers are reset, converted or
+    recreated whenever the work needs them, such as a test save that no longer loads after an
+    item's ID changed, then reported, never put to the user.
+- **The limits on that rule:**
+  - **A resource another run is actively using is never stopped**, such as a test runner holding
+    the stack's lock. Wait for it or use a separate resource. A route that limit rules out, such as
+    restarting a daemon a running test still uses, leaves narrower ones, such as removing only the
+    leases, records or processes the session's own work created; recovery is exhausted, and
+    reported as a gate, only once no route remains.
+  - **Production data, and records real users or other people own, stay with the user.**
+  - **Deployed and shared remote environments are otherwise not local**; `test-fixture`'s **Running
+    Tests Safely** governs a verification or test write sent to one.
+
 ## Work out which repositories are present
 
-The stack spans a backend and a frontend that live in separate repositories, and either may be
-absent. Detect what is checked out — from this repository's root and its sibling directories —
+A stack can span repositories, such as a backend and a frontend, and any may be absent. Detect what is checked out — from this repository's root and its sibling directories —
 and scale the work to match:
 
 | Present | What to do |
 |---|---|
-| Backend only | Start the services, verify the health endpoints and `/docs`, exercise the API directly |
-| Frontend only | Serve the site; when browser verification applies, drive the UI as far as it goes without a live API |
-| Both | Start and verify both; when browser verification applies, perform the full walkthrough below |
+| Backend only | Start the services, verify the health and API documentation endpoints its tooling names, exercise the API directly |
+| Frontend only | Serve the site and drive the UI as far as it goes without a live API, through the inspection **Principles** selects |
+| Both | Start and verify both, then perform the walkthrough or local inspection **Principles** selects |
 
 Never assume the other repository exists, and never fail because it does not. Name whatever did not
 run, and why, beside the result.
@@ -68,9 +113,8 @@ run, and why, beside the result.
 ## Start and verify the stack
 
 Read each present repository's startup and schema-provisioning commands, services, ports, health
-probes, log locations, and recovery facts from its project guidance, opening every
-`.agents/references/` file its `project.md` points to: such facts usually live there rather than in
-`project.md` itself.
+probes, log locations, and recovery facts from its startup tooling — the command, its help output
+and the README — and the rules its project guidance sets.
 Start the backend first when both are present. Run the owning startup command with the authorized
 environment and inspect actual readiness. Reuse healthy dependencies; repair the startup owner rather
 than relying on an unrecorded workaround. Never conclude the stack is out of reach by reasoning about
@@ -80,6 +124,14 @@ If Docker is required, inspect its current state and use the host's supported st
 restored snapshot restores files, not a running daemon. Check ownership before touching existing
 services; a running container does not prove another test is active. Keep secrets out of logs and
 preserve configured ports.
+
+- **Use OrbStack for local containers when it is installed.** Before starting container-backed
+  work for any application on macOS, check whether OrbStack is installed even if the current Docker
+  context points elsewhere. Start OrbStack if it is stopped, then verify that Docker can reach its
+  engine. Use the OrbStack context for Docker and Compose. Pass it through `DOCKER_CONTEXT` when an
+  application launcher invokes those commands, then verify the containers are running in OrbStack.
+  If its engine is unavailable, diagnose startup and context selection without falling back to
+  Docker Desktop. When OrbStack is absent, follow the host's configured container runtime.
 
 | Symptom | Likely cause | Fix at the owner |
 |---|---|---|
@@ -98,12 +150,17 @@ preserve configured ports.
 
 ### When a walkthrough is owed
 
-After selecting browser verification applicability under **Principles**, perform the following
-walkthrough only when it applies. Passing tests, type checks, and a clean build do not replace an
-applicable walkthrough. A change that can alter what the app does — new or reordered UI, layout or
-spacing, a component's props or state, a hook, a route, a redirect, middleware, an auth round trip, or the shape
-of a request — is walked end to end before it is reported done, however few lines it took; the
-walkthrough follows the push rather than holding it, as the GitHub rule’s **Pre-Push Gate** says. An
+After selecting browser verification under **Principles**, perform the following walkthrough
+where it applies. Passing tests, type checks, and a clean build show the code runs, never what the
+reader meets, and do not replace it. A change that can alter what a page shows — new or reordered
+UI, layout or spacing, a component's props or state, a hook, a redirect or an auth round trip the
+reader sees — is walked end to end before it is reported done, however few lines it took, apart
+from a change confined to a component's own behavior that **Principles** lets the agent check on a
+page it builds; the walkthrough follows the push rather than holding it. **A change no page shows
+is verified by request checks, with no capture or recording**: for a route, middleware or the shape
+of a request, make the requests the change affects against the running stack, allowed and refused
+cases alike, and read each status, header, redirect target and body against the intended behavior;
+the report states those requests and results in words. It is captured only when the user asks. An
 edit that provably cannot reach behavior — rewording text already rendered in its existing slot, a
 comment, prose in Markdown — is verified by reading it and by finding the new text in the build
 output and the old text nowhere in the tree. Judge by what the edit touches, not how small it looks:
@@ -114,7 +171,7 @@ say so and name what only a harness rendered.
 
 Where the repository provides commands to start an isolated stack instance, bring it to a named
 state (a scenario) and capture pages, the walkthrough reaches its state with the scenario command
-and captures with the capture command, as project guidance names them, never by seeding records by
+and captures with the capture command, as its tooling and README name them, never by seeding records by
 hand; the control the change touches is still operated as **Drive the change** says. A list of
 pages the capture command reads holds only the pages the change reaches. A long capture list can
 go to a capture worker at the capability `subagent-matrix` names for one, and every image it
@@ -123,64 +180,47 @@ returns is read whole before it is used.
 **The scenario command grows with the product.** A change that adds a state a person would want to
 test — a new status, a flow step, a kind of record a page shows — adds its scenario, with its tests,
 in the same change, and a change that alters a state updates its scenario. A walkthrough that needs
-a state no scenario reaches adds that scenario rather than seeding it by hand. The agent designs
+a state no scenario reaches adds that scenario rather than seeding it by hand. A state that rests
+on a third-party provider's answer, such as a model's verdict, is reached through the repository's
+provider modes or by the scenario recording it through the operations the product uses, never by a
+live call with real credentials. The agent designs
 each scenario and the test accounts and records it needs, and never puts that design to the user.
 
 ### Sign in
 
 Use the repository's normal sign-in flow and the test identity, tenant, fixtures, provider modes,
-and persistence checks its project guidance names. **Walk the change as each kind of user whose
-pages it reaches**, signing in with the identity project guidance names for each role: one role's
+and persistence checks its tooling, seed configuration and README name. **Walk the change as each kind of user whose
+pages it reaches**, signing in with the identity its seed configuration or README names for each role: one role's
 walkthrough says nothing about what another sees. Where the repository provides a one-time sign-in
 link or token, sign in with it and leave the identity's password alone. Use those facts exactly and
 reuse what exists: never invent a test identity or turn a provider fixture into a generic workflow.
-**Never work around the sign-in wall**: a preview route, a stubbed page, a component mounted where
-it does not ship, or a widened public-route matcher proves the component renders and nothing about
-the screen a user reaches. If sign-in genuinely cannot complete, report the walkthrough as not done.
-Drive browser automation through the tab selected under the global browser procedure; never read the
-user's saved passwords, cookies, local storage, or session files.
-
-Keep a password or one-time sign-in token out of argv and the transcript: put it in an environment
-variable for the one command that fills the field or opens the link, build that script, and pipe it
-to the browser command through stdin. The password comes from what the repository provides — the
-file project guidance names, or the helper its tooling uses to set or generate a test identity's
-password, run first when the identity has none yet — and through `proton-pass` only for an account
-the repository provides no source for, such as a deployed or third-party one. Set the value through
-the native setter and dispatch a bubbling `input` event so a framework-controlled input registers
-it:
-
-```bash
-# Account with no repository source: SIGN_IN_PASSWORD="$(PROTON_PASS_AGENT_REASON="<why>" pass-cli item view \
-#   --vault-name "<vault>" --item-title "<title>" --field password)"
-SIGN_IN_PASSWORD="$(cat <password-file>)" python3 - <<'EOF' | agent-browser --session <name> eval --stdin
-import json, os
-secret = os.environ["SIGN_IN_PASSWORD"]
-js = ("const el=document.querySelector('input[type=\"password\"]');"
-      "Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,%s);"
-      "el.dispatchEvent(new Event('input',{bubbles:true}));'ok'") % json.dumps(secret)
-print(js)
-EOF
-```
+**Never work around the sign-in wall for a change that reaches the screen behind it**: a preview
+route, a stubbed page, a component mounted where it does not ship, or a widened public-route matcher
+proves the component renders and nothing about the screen a user reaches. A change confined to a
+component's own behavior is the exception **Principles** names: its rendered page is the check. If
+sign-in genuinely cannot complete for a change that needs the real screen, report the walkthrough as
+not done.
+Sign in in the browser `use-browser` selected, keeping passwords and one-time tokens out of
+command arguments and transcripts. In the agent's headless browser, send each step that carries a
+secret as `use-browser` says, the test identity's password taken from the source `proton-pass`
+names for it. A signed-in session to reuse is the task's own headless session. In the user's
+browser, use the harness's credential entry or handoff route, and reuse an available signed-in
+session of the required identity. Never read saved passwords, cookies, local storage or session
+files.
 
 ### Drive the change
 
 - The final walkthrough drives the **local** production build the startup command serves, never a
   dev server and never the deployed domain: prefetching, caching, and middleware behave differently
-  under a dev server, and a deployed site proves nothing about this checkout. Interim captures while
-  the work is in flight may come from dev servers. Snapshot after every navigation; refs do not
-  survive it.
+  under a dev server, and a deployed site proves nothing about this checkout. The component page
+  **Principles** allows renders the shipped package's build output, served however that page needs.
+  Interim captures while the work is in flight may come from dev servers. Snapshot after every
+  navigation; refs do not survive it.
 - **Operate the control the change touched, not the page that holds it**, with real input events on
-  every screen that mounts it, then read the state it was meant to leave — where the element landed,
+  every screen that mounts it, or on the page the agent builds for a change **Principles** confines
+  to a component, then read the state it was meant to leave — where the element landed,
   what the field holds, whether the list closed up — and reload where it persists something. A drag
-  is several moves, not one jump:
-
-  ```bash
-  agent-browser --session <name> mouse move <x> <y>
-  agent-browser --session <name> mouse down
-  agent-browser --session <name> mouse move <x2> <y2>
-  agent-browser --session <name> mouse up
-  ```
-
+  is several moves, not one jump: press, move through the points between, release.
 - A library doing the work is a reason to exercise it, never an exemption: the arguments handed to it
   and the state handed back belong to the change.
 - Distinguish tool success from application success: confirm the intended request happened, then read
@@ -196,10 +236,10 @@ EOF
   permits it. Where a departure would serve the reader better, recommend it, name the rule, and
   propose its change; keep the departure pending until the user agrees, as the global rules'
   standing-guidance bullet says of design rules.
-- A daemon restart can change which browser context a tool controls. Refresh inventory and rebind
-  the selected tab after reconnecting. Preserve task-owned context only through the
-  browser's native route when the flow requires it; never export user cookies, local storage, or
-  session files.
+- A daemon restart can change which browser context a tool controls. Rebind to the task's
+  selected browser session or tab through `use-browser` after reconnecting. Preserve task-owned
+  context only through the browser's native route when the flow requires it; never export user
+  cookies, local storage, or session files.
 
 ### Widths and full-page captures
 
@@ -217,17 +257,8 @@ height before each capture — the larger of the document's and its scrolling co
 height — and restore it before interacting again. The loop runs over the widths walked for that
 state: 1280 alone when its layout did not change.
 
-```bash
-for width in <widths walked>; do
-  agent-browser --session <name> set viewport "$width" 900
-  agent-browser --session <name> eval "document.documentElement.scrollWidth <= innerWidth"
-  height=$(agent-browser --session <name> eval \
-    "Math.max(document.documentElement.scrollHeight, document.querySelector('<scroll-container>')?.scrollHeight ?? 0)")
-  agent-browser --session <name> set viewport "$width" "$height"
-  agent-browser --session <name> screenshot --full <path>-"$width".png
-  agent-browser --session <name> set viewport "$width" 900
-done
-```
+Use the selected browser tool's viewport and screenshot controls. Restore any temporary viewport
+setting when the check ends.
 
 ### Without the API changes it relies on
 
@@ -245,27 +276,26 @@ is a defect in the change.
 Anything the run shows that the product should not do — an error the run did not ask for (a
 failed request, an empty section, an error boundary, an unwritten redirect, a console error) or
 wrong behavior on screen (a value shown altered or lost, data in the wrong place, a broken
-layout) — is a defect the walkthrough found, and `pre-production`'s **Encountered Issues** decides
+layout) — is a defect the walkthrough found, and `scope-of-change`'s **Encountered Issues** decides
 what happens to it. Diagnose it to its cause through the service log, the network response, and the
 rendering code, fix it, and re-run the step. The one exception is the failure you induced on the
 run above; say which kind each capture shows, since the two look identical.
 
 ### Evidence
 
-Record the flow until the feature is exercised to its end — the form submitted and its result read
-back, the item seen in its list, the setting confirmed after a reload. Record through the selected
-tab's existing browser context, preserving its authenticated state; start before sign-in only when
-sign-in is part of the flow being exercised.
-The recorder writes WebM, which some viewers cannot play; send the MP4:
+Record and capture only a change that is visible on a page; a change verified by request checks, as
+**When a walkthrough is owed** says, sends none. A local inspection sends its stills as the last
+paragraph below says and skips the recording; the cloud walkthrough and one the user asks for
+record as follows. Record the flow until the feature is exercised to its end — the form submitted
+and its result read back, the item seen in its list, the setting confirmed after a reload. Record
+in the selected browser's existing session or tab, preserving its authenticated state, through
+that browser's own recording: in the headless browser, the recording its CLI guide from
+`use-browser` gives, and the harness's recording only when the walkthrough runs in the user's
+browser. Deliver it with `share-media`. If recording is unavailable, capture stills and report the
+recording gap.
 
-```bash
-agent-browser --session <name> record start <path>.webm
-agent-browser --session <name> record stop
-ffmpeg -y -i <path>.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart -an <path>.mp4
-```
-
-Send the recording and a still of the view the change touched, unasked, plus a still per width
-walked, the page with its requests failing, and each defect with the fix that resolved it — as the
-run produces them, as the User-Facing Output rule requires, through `share-captures`. Captures left
-on disk are a walkthrough the reader never saw. The report names the widths checked, whether the run without the API changes was done,
-and what the screens were read against.
+Send the recording, where one is owed, and a still of the view the change touched, unasked, plus a
+still per width walked, the page with its requests failing, and each defect with the fix that
+resolved it — as the run produces them, as `share-media` requires and through it. Captures left on
+disk are a walkthrough the reader never saw. The report names the widths checked, whether the run
+without the API changes was done, and what the screens were read against.

@@ -1,5 +1,5 @@
 ---
-description: Use APIRouter-based route organization, validate in models, and keep response handling consistent.
+description: Apply when changing Python routes, dependencies, request handling, or responses.
 alwaysApply: false
 paths:
 - '**/*.py'
@@ -20,11 +20,11 @@ paths:
 - **No data access or response shaping in handlers**: a handler must not query or persist data directly, nor assemble response models from raw rows or records inline; extract a service function that returns the response model and keep the handler to wrap-and-return.
 - **An `Annotated` dependency alias belongs in the app's dependency module, never in a route file.** The alias names a guard rather than a route, so the next surface needing that guard either imports it or writes its own copy — and a route file is where nobody looks first, so it writes its own. Two files then spell the same protection two ways, and nothing makes them disagree loudly.
 - Keep the whole set in **one module**, so the guards an app offers can be read in one place and a new route picks one instead of inventing it. Routes import each alias by name; the policy body it invokes still lives in `services/` or `lib/`.
-- **A parameterized guard factory is one dependency, not a family of route aliases.** Define the factory in the app's dependency module and let a route compose its visible policy with `Depends(factory(...))`. The argument states the operation's policy at the call site; wrapping every argument in a named alias would recreate the duplicate guards this rule prevents.
+- **A parameterized guard factory is one dependency, not a family of route aliases.** Define the factory in the app's dependency module and let a route state its policy with `Depends(factory(...))`. The argument states the operation's policy at the call site; wrapping every argument in a named alias would recreate the duplicate guards this rule prevents.
 
 ```python
 # Bad: the route file declares the guard it happens to need
-RequireReportAccess = Annotated[None, Depends(require_permissions(Permission.VIEW_REPORTS))]
+RequireReportAccess = Annotated[None, Depends(require_permission(Permission.VIEW_REPORTS))]
 
 
 @reports_router.get("/summary")
@@ -43,14 +43,14 @@ async def get_report_summary(_: RequireReportAccess) -> ApiEnvelope[ReportSummar
 
 ```python
 # Good: the dependency module owns one reusable parameterized guard
-def require_permissions(*permissions: Permission) -> Callable[..., None]:
+def require_permission(permission: Permission) -> Callable[..., None]:
     ...
 
 
 # Good: the route states its operation-specific policy without defining an alias
 @reports_router.get("/summary")
 async def get_report_summary(
-    _: Annotated[None, Depends(require_permissions(Permission.VIEW_REPORTS))],
+    _: Annotated[None, Depends(require_permission(Permission.VIEW_REPORTS))],
 ) -> ApiEnvelope[ReportSummary]:
     ...
 ```
@@ -65,7 +65,7 @@ async def get_report_summary(
 - **One router per file.** A module declaring two or more `APIRouter(...)` objects is two or more surfaces sharing a namespace, and its handlers no longer read in one sequence — every reader has to track which router each decorator names. Give the surface a package instead, with one module per router named for that router's topic, and let the package `__init__.py` import each router by name and declare them in `__all__`.
 - **One handler does not earn a router, and a router does not earn a module for one handler.** The
   rule above caps a module at one surface; it never promises that every handler is a surface. A
-  router declared to carry a single operation is the module-per-function shape the Python rules ban,
+  router declared to carry a single operation is the module-per-function shape the general Python rule bans,
   wearing a decorator: the reader looking for that operation searches the resource it acts on, and
   finds a file named after the operation instead.
 - Put the handler on the router that already owns its resource, and give it a path **under** that
@@ -152,7 +152,7 @@ class InvitePayload(BaseModel):
 - Do not pass `name`, `summary`, or `description` to route decorators; FastAPI uses the handler docstring.
 
 ```python
-@router.post("/verify")
+@resources_router.post("/verify")
 async def verify_resource(payload: VerifyPayload) -> ApiEnvelope[VerifyResponse]:
     """Verify a resource and return status."""
 ```
@@ -266,7 +266,7 @@ raise bad_request("Invalid payload")
 try:
     response = await client.get_resource(...)
 except third_party_client.ApiException as exc:
-    logger.error("Resource fetch failed: %s", exc)
+    logger.exception("Resource fetch failed")
 
     raise ApiError(
         status_code=HTTPStatus.INTERNAL_SERVER_ERROR,
