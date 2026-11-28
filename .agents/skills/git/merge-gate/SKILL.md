@@ -272,8 +272,11 @@ evidenced, incorporate it through `merge-conflict`, run the caller's rule, and r
 squash-merge
 with the accepted head SHA in the request —
 `PUT /repos/{owner}/{repo}/pulls/{number}/merge` with `merge_method=squash` and `sha` — so GitHub
-refuses a concurrent head change. After the merge, re-read the pull request and require it to report
-merged.
+refuses a concurrent head change. The request also carries `commit_title` and `commit_message`
+written for the change as the pull request's title and description state it: GitHub's default
+squash body joins the branch's commit messages, trailers such as `Co-Authored-By` included, and
+those land on the default branch. After the merge, re-read the pull request and require it to report
+merged, then read the merge commit's message back and require it to match the text sent.
 
 **A merge moves its consumers off the merged branch in the same run.** Every open pull request,
 in any repository, that pins the merged branch or a revision on it — a private checkout, a manifest
