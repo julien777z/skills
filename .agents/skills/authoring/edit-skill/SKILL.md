@@ -168,7 +168,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
   shows the original text failing. No `review-pass` runs. It starts the gate and the skill test's
   writer, grader and one reader per scenario: four agents for one correction. The pull request
   then merges as **Check the diff file list against the default branch, then merge** says. A
-  repair goes back to a fresh gate over its delta and reruns its scenario. A batch that stops
+  repair goes back to a fresh gate over its delta and reruns its scenario, within the limits and
+  repair bounds **Test the batch first** sets. A batch that stops
   qualifying, when a repair grows it, moves to the full route and keeps
   every verdict on what did not change.
 - **Full route.** Every other batch, through **Check the sources** to **Review the tested
@@ -187,11 +188,24 @@ small it looks.** Each route below is the gate set its batch passes on the head 
 3. **Test the batch first.** Run **Run one `test-skill` round** on the pushed head before any
    review: it takes every entry's reproduction scenario as an input, entries that share a failure
    class grouped into one scenario, and its scenario writing, environment and readers need the
-   failure class and the diff, never a reviewed head. A guidance repair the round makes, here or on
-   a source pull request under **Resume the batch**, is pushed once the **Pre-Push Gate** passes
-   and the scenarios `test-skill` does not carry forward rerun on that head at once; no repair
-   waits for a review or a gate before its rerun, since every repair of the round is reviewed
-   together in the next step.
+   failure class and the diff, never a reviewed head. The round, its one repair, its one rerun and
+   its one final council are bounded as `test-skill`'s **Repair once, rerun once, then one final
+   council** says. A guidance repair the round makes, here or on a source pull request under
+   **Resume the batch**, is pushed once the **Pre-Push Gate** passes and the scenarios `test-skill`
+   does not carry forward rerun on that head at once; no repair waits for a review or a gate before
+   its rerun, since every repair of the round is reviewed together in the next step.
+   - **A repair during testing fixes only the correction under test**: it rewords, moves or narrows
+     the instructions that correction's entry changes, in the files its Scope Statement lists.
+     Anything else the round shows is wrong, such as a skill a reader failed to load or a rule
+     outside the correction that let the miss through, is recorded with `session-ledger` as a
+     `guidance_correction` and goes to the next batch.
+   - **A repair that would add a new rule goes to the next batch**: a requirement no entry's Scope
+     Statement states, however the miss seems to call for it, is recorded the same way, never
+     written into the batch under test.
+   - **A correction the council moves to the next batch** leaves this one: its commits are reverted
+     on the batch's pull request, its edit is kept on a branch its entry names, and the entry stays
+     `pending`, starting the next batch as `session-ledger`'s **Guidance Batches** says for an
+     entry recorded after the freeze.
 4. **Review the tested batch once.** Once the skill test passes, run `review-pass` once over the
    batch at that head, naming every head it carries and the round's repairs among them. Give it
    each entry's Scope Statement, with the user's words and evidence, as the intent statement, the
@@ -213,8 +227,9 @@ small it looks.** Each route below is the gate set its batch passes on the head 
   delivered, or hold the source pull request for it beyond the checks its ridden edits need and the
   delivery of the batch carrying them.
 - **Delivery is the agent's own work, never the user's errand.** It starts at its own trigger
-  without the user asking, and its operational choices — another round, dropping one, accepting a residual miss — are the agent's, a contested one
-  going to `council` in **Ask** mode. No question, report, pending-decision list or note puts such a
+  without the user asking, and its operational choices — the round's one repair, accepting a
+  residual miss, moving a correction to the next batch — are the agent's, the last two going to the
+  one final `council` **Test the batch first** bounds. No question, report, pending-decision list or note puts such a
   choice to the user or describes a pending batch as waiting on them; one that does is corrected,
   never carried forward. A policy change **Identify the failure class** sends to the user, dropping it
   included, and a user-review hold stay theirs, the policy change asked through the question tool.
@@ -413,7 +428,9 @@ small it looks.** Each route below is the gate set its batch passes on the head 
       change; acceptance, or that recorded round-limit decision, must cover the final wording before delivery.
    5. **Run one `test-skill` round** over the batch, started and concluded as **Guidance Delivery**
       says for its route. Give it every entry's reproduction scenario, observed miss, and
-      Scope Statement's Stays as it is case, grouping entries that share a failure class.
+      Scope Statement, whose Stays as it is case is the nearest case and whose lines are the
+      change's scope its writer checks criteria against, grouping entries that share a failure
+      class.
       A correction for a class of recurring failures also exercises a different task that
       reaches the same decision, as the [edit criteria](references/edit-criteria.md)'s
       **Scope Statement** describes. `test-skill` owns scenario writing, coverage, packaging,
