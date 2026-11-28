@@ -149,8 +149,8 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
 - **A worker hands each capture the user should see up as it is made**, by the route `share-media`
   gives a worker's captures, with the file path and the caption `share-media` requires; a capture
   worker sends what each capture shows and leaves the caption to the delegating agent. Where the
-  host offers no mid-run channel and the worker cannot write a file the delegating agent reads,
-  split the work so each delegation ends at one capture.
+  host offers no mid-run channel and no capture list file the delegating agent can watch while the
+  worker runs, split the work so each delegation ends at one capture.
 - **At most five execution workers run at once in a session**: subagents that implement,
   investigate or test a scope. A reviewer, gate, validator or reader a step requires is not one and
   starts when its step reaches it. Count the running workers before launching one; a host or

@@ -5,8 +5,8 @@ Choose coverage for the affected behavior, qualify the available runner, then ve
 Contents: **Coverage and verification**, **Choose coverage for the change**, **Evidence types, not
 sequential delivery gates**, **Studio test orchestration**, **Keep the game's test helpers in its
 repository**, **Input coordinates: the phone notch matters**, **Coverage and visual inspection**,
-**Playtest recordings**, **Placement and before-and-after verification**, **Report honestly**, **Persistence fixtures and
-place arrival**, **Choose and qualify a runner**, **Tart VM capabilities**, **Direct VM control**,
+**Playtest recordings**, **Placement and before-and-after verification**, **Report honestly**,
+**Persistence fixtures and place arrival**, **Choose and qualify a runner**, **Tart VM capabilities**, **Direct VM control**,
 **Authentication and user handoff**, **Keep the game's editors warm**, **Leave the shared runner as
 you found it**, **End of session for a retained VM**, **Studio MCP connection and input**, **Connect
 to the intended editor**, **Qualify input and capture**, **Pending and partial test startup**,
@@ -152,21 +152,25 @@ without one builds it there, as [the game's test helpers](#keep-the-games-test-h
 
 - **Record the display the editor draws on.** On the Tart runner, record the VM's main display with
   `screencapture -v -x -D 1` inside the VM, with the held editor's window in front and sized to the
-  screen and the pointer moved off the game view. The recording films whatever is in front, so it
-  runs under the VM's focus lock for the whole session, as [direct VM control](#direct-vm-control)
-  says, and other editors' input steps wait for it. Once the Play client answers, hide the game's
-  own pointer on every frame, since the game shows it again as its windows open. On the Linux
-  runner, record the Xvfb display.
+  screen and the pointer moved off the game view; in a session with several clients, the window in
+  front is the client the check judges. The recording films whatever is in front, so it runs under
+  the VM's focus lock for the whole session, as [direct VM control](#direct-vm-control) says. Once
+  the Play client answers, hide the game's own pointer on every frame, since a game may show it
+  again, such as when a window opens. On the Linux runner, record the Xvfb display.
+- **One recorded session at a time on a Tart VM.** While one slot records, the other slots of the
+  pool do only work that needs neither the focus lock nor a window grab, such as Edit-mode work,
+  source syncs and engine suites, and their recorded sessions and editor launches wait for the lock.
 - **Keep it going to the end.** A recording can end partway through a session under load: check it
   every few seconds, start the next segment once one has ended, and join the segments in order. A
   check that times out on a starved guest is retried, never read as the recording's end.
-- **Take stills another way meanwhile.** A window grab cannot be taken while the display records,
-  so a check's stills during a recorded session come through Studio MCP's viewport capture, which
+- **Take stills another way meanwhile.** On the Tart runner a window grab cannot be taken while the
+  display records, so a check's stills during a recorded session come through Studio MCP's viewport capture, which
   leaves world-space text out; that text is judged in the recording's frames, which draw it.
 - **Crop each stretch to the view it showed.** Studio draws the Play view in another place than the
   Edit viewport, so one crop for the whole video cuts one of them or keeps editor chrome. Find each
-  view from marks the game draws at its edges for a moment, the Edit viewport's before Play starts
-  and again once the client has gone, the Play view's between, never from a fixed offset.
+  view from marks the capture helper draws at its edges for a moment, as a temporary overlay it
+  injects and removes, the Edit viewport's before Play starts and again once the client has gone,
+  the Play view's between, never from a fixed offset.
 - **Cut it into frames** with `ffmpeg`: one frame a second, a frame at each scene change, and one
   contact sheet.
 - **Read the frames one at a time**, region by region as `share-media` reads any capture: every
@@ -272,7 +276,7 @@ This example applies only when the host configures the shared values in `~/.conf
 | --- | --- |
 | `<vm>/editor-<n>`, one per slot | One check in that slot: its Play sessions, its captures, its VM folder and its code sync. A check takes whichever slot comes free first with `acquire_editor_lock` |
 | `<vm>` | Work on the whole VM: starting, stopping, restarting or resizing it, updating Studio, signing in, renaming. `acquire_runner_lock` takes it and then every editor's key, so the work starts once no check holds an editor; the key alone holds off no check and launches no editor |
-| `<vm>/focus` | A step that reaches only the VM's frontmost window, held through `focused_input` for that step alone: an editor launch until the editor registers, and a click or capture another editor's window would take; a published-player session, which holds no editor or VM lease, takes it through `agent-lock` for each burst instead, as [playing a published experience](#play-a-published-experience) describes |
+| `<vm>/focus` | A step that reaches only the VM's frontmost window, held through `focused_input` for that step alone: an editor launch until the editor registers, a click or capture another editor's window would take, and a playtest's recording for its whole session, as [playtest recordings](#playtest-recordings) says; a published-player session, which holds no editor or VM lease, takes it through `agent-lock` for each burst instead, as [playing a published experience](#play-a-published-experience) describes |
 
 A rename holds the locks on both the old and the new name, in the order `agent-lock` sets for several keys, through `tart rename`, the settings-file update and moving the host-key pin to the new name, confirmed by a `runner_ssh.sh hostname` that answers; never rename another session's VM while it is in use.
 
@@ -687,7 +691,7 @@ whichever window is in front, and `screencapture -o -l <window-id>` grabs an edi
 it, drawn as it is now, and a covered editor keeps running and drawing. So a check sends input through its editor's
 own MCP connection and captures its own editor's window by ID. Input posted through CoreGraphics or System Events, a
 whole-screen capture or recording, and an editor launch reach or take the front window, so each runs under the VM's
-focus lock (`studio_mcp.focused_input`) while the other editors' checks go on: a short step for input, a still or a
+focus lock (`studio_mcp.focused_input`) while the other editors' checks go on as far as that lock allows: a short step for input, a still or a
 launch, and the whole session for a playtest's recording. A whole-screen still serves runner diagnostics, never a
 check's evidence; a playtest's recording, cropped to the views it showed, is evidence, as
 [playtest recordings](#playtest-recordings) says.
@@ -807,7 +811,8 @@ session cookies. Continue independent work while the question waits.
 The default check loop reuses the editors kept open in the game's VM on the game's built place, one
 per slot of its pool, each with source synced into it over its own Studio MCP connection, so a
 check costs a sync and a Play session rather than a build, a copy and an editor launch, and as many
-checks run at once as the pool has slots.
+checks run at once as the pool has slots, their recorded Play sessions taking turns as
+[playtest recordings](#playtest-recordings) says.
 
 - **Each slot of the pool has its own of everything a check touches.** Its lock key, its VM
   folder `studio-places/editor-<n>/` holding its place copy, its place file named for the slot, so

@@ -48,6 +48,7 @@ user as speech.
     carries them where one exists.
   - **Otherwise a capture list file** the brief names, in the delegating agent's working-files
     folder. The worker appends one line per kept capture, `<absolute path><tab><caption>`, the
+    caption being what the capture shows where the delegating agent writes the caption, the
     moment it has read it, and only appends, since a rewritten file replays every line to the
     watch. The delegating agent watches the file as an event source, such as a host monitor
     tailing it, re-armed when it expires, and keeps one watch on it at a time, since a second
