@@ -456,9 +456,8 @@ Review** once each has its accepted head.
   delivered in the next batch once the batch in flight merges or leaves flight on a recorded hold,
   as **Guidance Batches** says, so the source stream then waits for that delivery too, and for
   nothing else before **Review the pull request**. Each such entry's skill-test round runs on the
-  pushed head before **Review the pull request**, as **Guidance Delivery**'s **Test the batch
-  first** says, and the round's repairs, each rerun at once, return to review together once it
-  passes. Even a task with no guidance batch runs `process-ledger` at completion.
+  head that review accepts, as **Guidance Delivery**'s **Test the reviewed batch last** says, and
+  the round's repairs, each rerun at once, go together to one fresh gate. Even a task with no guidance batch runs `process-ledger` at completion.
 - **Source stream**, in this order for each source pull request; an agent-configuration pull
   request belongs to the guidance stream, and a side pull request carrying both kinds to this one:
 
