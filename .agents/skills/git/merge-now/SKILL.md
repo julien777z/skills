@@ -49,15 +49,17 @@ timing** defines holds more than one of the task's open pull requests, an agent-
 that set that **Targets** leaves out included, the combined read runs before any of them merges,
 over the heads this run can supply in place of the individual reviews that timing waits for: each
 target's head **Acceptance** accepted, and an agent-configuration member's head its own delivery
-accepted. Invoke `review-pass` in its **Combined** mode with those heads and intent statements; no
-target in the set reaches **Check gate** until that round has accepted its head.
+accepted. Invoke `review-pass` in its **Combined** mode with those heads, intent statements and
+recorded governing requirements. A target in the set reaches **Check gate** once that round has
+accepted it under the current requirements.
 
-1. **Acceptance.** Reuse `acceptance-gate`'s final-acceptance verdict when the head it accepted is
-   the current head, or a rewrite whose tree is identical to it. Otherwise put the head to the
-   final-acceptance question. A flag is fixed and gated under that skill's **Bounds**; the
-   target waits, still draft, while one stands.
+1. **Acceptance.** Reuse `acceptance-gate`'s final-acceptance verdict when the accepted head or
+   its identical rewrite and recorded governing requirements match the current inputs. When the
+   earlier inputs are missing or differ, put the current head to the final-acceptance question.
+   A flag is fixed and gated under that skill's **Bounds**. The target waits in draft while a flag
+   stands.
 2. **Check gate.** Invoke `merge-gate`, which marks the target ready as the last step before the
-   merge, with the accepted head, validation receipts, established
+   merge, with the accepted head, recorded governing requirements, validation receipts, established
    exclusions and the fix rule for every fix it makes — a check fix, a conflict resolution, a commit
    someone else pushed: `review-pass` runs again over that fix's delta, and the fix is pushed through
    the GitHub rule's **Pre-Push Gate**, whose verdict is its gate. A fix counts only once both have
@@ -87,7 +89,7 @@ or says nothing is needed.
 
 | PR | Acceptance | Check gate | Merged at |
 | --- | --- | --- | --- |
-| [<owner>/<repo>#<number>](<url>) | <reused (head unchanged) | accepted on `<sha>`> | <passed | passed; verified exclusion: `<check>` — <gate evidence>> | `<sha>` |
+| [<owner>/<repo>#<number>](<url>) | <reused (head and inputs matched) | accepted on `<sha>`> | <passed | passed; verified exclusion: `<check>` — <gate evidence>> | `<sha>` |
 
 **Review of what merged**
 - <repo>: <nothing unreviewed | clean, no fix PR | <n> confirmed finding(s), <one-line summary>. Fixed in [<repo>#<number>](<url>), accepted, check gate passed, merged at `<sha>`.>
