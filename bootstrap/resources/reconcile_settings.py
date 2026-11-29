@@ -16,6 +16,7 @@ SOURCE_COMMAND_PATTERN: Final[re.Pattern[str]] = re.compile(
 
 HOOK_NAME_PATTERN: Final[re.Pattern[str]] = re.compile(r"[\w-]+")
 HOOK_ENTRY_POINT: Final[str] = "main.py"
+STARTUP_REFRESH_HOOK: Final[str] = "skills-refresh"
 CONFLICT_EXIT: Final[int] = 1
 # Agent Sync's own notes and the hooks, which are reconciled separately, are never merged as settings.
 UNMERGED_KEYS: Final[frozenset[str]] = frozenset({"$comment", "hooks"})
@@ -86,7 +87,9 @@ def installer_command(hooks_dir: Path, name: str, arguments: list[str]) -> str:
     return shlex.join(["python3", str(hooks_dir / name / HOOK_ENTRY_POINT), *arguments])
 
 
-def relocated_handler(handler: dict[str, object], hooks_dir: Path, path: Path) -> dict[str, object]:
+def relocated_handler(
+    handler: dict[str, object], hooks_dir: Path, path: Path, startup_installer: Path
+) -> dict[str, object]:
     """Point a source handler's command at the hooks linked into the user-level root."""
 
     command = handler.get("command")
@@ -95,23 +98,50 @@ def relocated_handler(handler: dict[str, object], hooks_dir: Path, path: Path) -
     if match is None:
         raise SettingsConflict(f"{path} has a hook command that is not a generated hook command")
 
+    name = match.group(1)
     arguments = match.group(2).split()
 
-    return {**handler, "command": installer_command(hooks_dir, match.group(1), arguments)}
+    if name == STARTUP_REFRESH_HOOK:
+        arguments.extend(("--installer", str(startup_installer)))
+
+    return {**handler, "command": installer_command(hooks_dir, name, arguments)}
 
 
-def relocated_entry(entry: dict[str, object], hooks_dir: Path, path: Path) -> dict[str, object]:
+def relocated_entry(
+    entry: dict[str, object], hooks_dir: Path, path: Path, startup_installer: Path
+) -> dict[str, object]:
     """Point every handler of a source entry at the linked hooks."""
 
     handlers = entry_handlers(entry)
 
     if handlers is None:
-        return relocated_handler(entry, hooks_dir, path)
+        return relocated_handler(entry, hooks_dir, path, startup_installer)
 
-    return {**entry, "hooks": [relocated_handler(handler, hooks_dir, path) for handler in handlers]}
+    return {
+        **entry,
+        "hooks": [
+            relocated_handler(handler, hooks_dir, path, startup_installer) for handler in handlers
+        ],
+    }
 
 
-def is_installer_handler(handler: dict[str, object], hooks_dir: Path) -> bool:
+def is_retired_refresh(words: list[str], hooks_dir: Path) -> bool:
+    """Recognize exactly the refresh registration written by the earlier installer."""
+
+    if words[:1] == ["env"] and len(words) >= 2 and words[1].startswith("SKILLS_CLOUD_HOME=/"):
+        words = words[2:]
+
+    if words[-1:] == ["--fetch"]:
+        words = words[:-1]
+
+    return (
+        len(words) == 3
+        and words[:2] == ["python3", str(hooks_dir / STARTUP_REFRESH_HOOK / "session_start.py")]
+        and words[2] in ("claude", "codex")
+    )
+
+
+def is_installer_handler(handler: dict[str, object], hooks_dir: Path, event: str) -> bool:
     """Tell whether a handler's command is one the installer writes for this hooks folder."""
 
     command = handler.get("command")
@@ -124,6 +154,9 @@ def is_installer_handler(handler: dict[str, object], hooks_dir: Path) -> bool:
     except ValueError:
         return False
 
+    if event == "SessionStart" and is_retired_refresh(words, hooks_dir):
+        return True
+
     if len(words) < 2:
         return False
 
@@ -131,16 +164,23 @@ def is_installer_handler(handler: dict[str, object], hooks_dir: Path) -> bool:
     name = hook.parent.name
     arguments = words[2:]
 
+    valid_arguments = all(HOOK_NAME_PATTERN.fullmatch(word) is not None for word in arguments)
+
+    if name == STARTUP_REFRESH_HOOK and len(arguments) == 2 and arguments[0] == "--installer":
+        installer = Path(arguments[1])
+        valid_arguments = installer.is_absolute() and installer.parts[-2:] == ("bootstrap", "install.sh")
+
     return (
         hook.name == HOOK_ENTRY_POINT
         and hook.parent.parent == hooks_dir
-        and all(HOOK_NAME_PATTERN.fullmatch(word) is not None for word in (name, *arguments))
+        and HOOK_NAME_PATTERN.fullmatch(name) is not None
+        and valid_arguments
         and command == installer_command(hooks_dir, name, arguments)
     )
 
 
 def without_installer_handlers(
-    entries: list[dict[str, object]], hooks_dir: Path
+    entries: list[dict[str, object]], hooks_dir: Path, event: str
 ) -> list[dict[str, object]]:
     """Drop the installer's handlers from one event's entries, keeping the user's."""
 
@@ -150,12 +190,12 @@ def without_installer_handlers(
         handlers = entry_handlers(entry)
 
         if handlers is None:
-            if not is_installer_handler(entry, hooks_dir):
+            if not is_installer_handler(entry, hooks_dir, event):
                 kept_entries.append(entry)
 
             continue
 
-        kept = [handler for handler in handlers if not is_installer_handler(handler, hooks_dir)]
+        kept = [handler for handler in handlers if not is_installer_handler(handler, hooks_dir, event)]
 
         if kept:
             kept_entries.append({**entry, "hooks": kept})
@@ -169,6 +209,7 @@ def reconciled(
     source: dict[str, object],
     source_path: Path,
     hooks_dir: Path,
+    startup_installer: Path,
 ) -> dict[str, object]:
     """Return the target settings with exactly the source's hooks registered for the installer."""
 
@@ -177,14 +218,14 @@ def reconciled(
     hooks: dict[str, list[dict[str, object]]] = {}
 
     for event, entries in target_hooks.items():
-        kept = without_installer_handlers(entries, hooks_dir)
+        kept = without_installer_handlers(entries, hooks_dir, event)
 
         if kept or not entries:
             hooks[event] = kept
 
     for event, entries in source_hooks.items():
         hooks.setdefault(event, []).extend(
-            relocated_entry(entry, hooks_dir, source_path) for entry in entries
+            relocated_entry(entry, hooks_dir, source_path, startup_installer) for entry in entries
         )
 
     result = dict(target)
@@ -296,6 +337,7 @@ def parse_arguments() -> argparse.Namespace:
     files.add_argument("--target", type=Path, required=True, help="User-level settings file.")
     files.add_argument("--source", type=Path, required=True, help="Generated settings file.")
     files.add_argument("--hooks-dir", type=Path, required=True, help="User-level hooks directory.")
+    files.add_argument("--startup-installer", type=Path, required=True, help="Installer used for startup repairs.")
     files.add_argument(
         "--settings-record",
         type=Path,
@@ -350,6 +392,7 @@ def main() -> int:
             source,
             source_path,
             Path(os.path.abspath(arguments.hooks_dir)),
+            arguments.startup_installer,
         )
 
         if record_path is not None:

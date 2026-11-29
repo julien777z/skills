@@ -54,6 +54,9 @@ def main() -> int:
         script = Path(__file__).resolve()
         agents = next(parent for parent in script.parents if parent.name == ".agents")
         installer = agents.parent / "bootstrap/install.sh"
+
+        if len(argv) == 3 and argv[1] == "--installer":
+            installer = Path(argv[2])
         lock = agents / "skills/workspace/agent-lock/resources/main.py"
 
         with TemporaryDirectory(prefix="skills-refresh-") as temporary:

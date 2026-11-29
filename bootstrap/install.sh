@@ -12,6 +12,7 @@ reexecuted=0
 CHECK_ONLY=0
 LOCAL_ONLY=0
 INSTALL_DRIFT=0
+PROFILES_ONLY=0
 original_arguments=("$@")
 REGISTER_PROFILES=()
 
@@ -19,6 +20,7 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     --check) CHECK_ONLY=1; LOCAL_ONLY=1 ;;
     --local-only) LOCAL_ONLY=1 ;;
+    --profiles-only) PROFILES_ONLY=1; LOCAL_ONLY=1 ;;
     --register-profile)
       shift
       [ "$#" -gt 0 ] || { echo "--register-profile requires provider=/absolute/path" >&2; exit 1; }
@@ -235,11 +237,27 @@ if [ -n "$overlay_root" ]; then
   echo "Using the refresh overlay $overlay_root; update-skills rebuilds it from the latest default branch."
   REPO_ROOT="$overlay_root"
 
-  [ "$CHECK_ONLY" -eq 1 ] || python3 -B "$REPO_ROOT/.agents/skills/authoring/skill-pass/scripts/validate_sources.py" mirror \
-    --root "$REPO_ROOT" --output-dir "$GENERATED_DIRNAME" || {
+  if [ "$LOCAL_ONLY" -eq 0 ] && ! python3 -B "$REPO_ROOT/.agents/skills/authoring/skill-pass/scripts/validate_sources.py" mirror \
+    --root "$REPO_ROOT" --output-dir "$GENERATED_DIRNAME"; then
     echo "Could not regenerate the provider mirrors in $REPO_ROOT; no links were changed." >&2
     exit 1
-  }
+  fi
+fi
+
+profile_delegate=0
+if [ -n "${CLOUD_HOME:-}" ] && [ "$(id -u)" -eq 0 ] && [ "$(stat -c %u "$CLOUD_HOME")" -ne 0 ]; then
+  profile_delegate=1
+fi
+
+if [ "$CHECK_ONLY" -eq 0 ] && [ "$profile_delegate" -eq 0 ] && [ -z "${AGENT_LOCK_RECEIPT:-}" ] &&
+   { [ "$PROFILES_ONLY" -eq 1 ] || [ -n "${REGISTER_PROFILES[0]:-}" ]; }; then
+  lock_directory="$(mktemp -d)"
+  trap 'rm -f "$lock_directory/receipt.json"; rmdir "$lock_directory"' EXIT
+  python3 -B "$REPO_ROOT/.agents/skills/workspace/agent-lock/resources/main.py" consume skills-install \
+    --owner "installer-$$" --activity 'Reconcile shared skills profiles' \
+    --receipt "$lock_directory/receipt.json" -- \
+    bash "$INSTALLER_CHECKOUT/bootstrap/install.sh" --local-only ${original_arguments[@]+"${original_arguments[@]}"}
+  exit
 fi
 
 CANONICAL_SKILLS="$REPO_ROOT/.agents/skills"
@@ -383,7 +401,8 @@ reconcile_settings() {
   fi
 
   python3 -B "$SETTINGS_RECONCILER" "$action" --target "$root/$settings" \
-    --source "$GENERATED_ROOT/.$provider/$settings" --hooks-dir "$root/hooks" ${record[@]+"${record[@]}"}
+    --source "$GENERATED_ROOT/.$provider/$settings" --hooks-dir "$root/hooks" \
+    --startup-installer "$INSTALLER_CHECKOUT/bootstrap/install.sh" ${record[@]+"${record[@]}"}
 }
 
 preflight_provider() {
@@ -681,31 +700,33 @@ add_install_root() {
   INSTALL_ROOTS+=("$root")
 }
 
-for target_home in "${TARGET_HOMES[@]}"; do
-  for provider in "${PROVIDERS[@]}"; do
-    root="$target_home/.$provider"
+if [ "$PROFILES_ONLY" -eq 0 ]; then
+  for target_home in "${TARGET_HOMES[@]}"; do
+    for provider in "${PROVIDERS[@]}"; do
+      root="$target_home/.$provider"
 
-    [ -d "$root" ] || continue
+      [ -d "$root" ] || continue
 
-    add_install_root "$provider" "$root"
+      add_install_root "$provider" "$root"
+    done
+
+    if [ -n "${CLOUD_CLAUDE_HOME:-}" ] && { [ "$target_home" = "$CLOUD_CLAUDE_HOME" ] || [ "$target_home" = "$HOME" ]; }; then
+      add_install_root claude "$target_home/.claude"
+    fi
+
+    # Codex discovers user skills here even when its runtime home is ephemeral.
+    if [ -d "$target_home/.agents" ] || [ -d "$target_home/.codex" ] || { [ -n "${CODEX_HOME:-}" ] && { [ "$target_home" = "$HOME" ] || [ "$target_home" = "${CLOUD_HOME:-}" ]; }; }; then
+      add_install_root agents "$target_home/.agents"
+    fi
   done
 
-  if [ -n "${CLOUD_CLAUDE_HOME:-}" ] && { [ "$target_home" = "$CLOUD_CLAUDE_HOME" ] || [ "$target_home" = "$HOME" ]; }; then
-    add_install_root claude "$target_home/.claude"
+  if [ -n "${CODEX_HOME:-}" ]; then
+    add_install_root codex "$CODEX_HOME"
   fi
 
-  # Codex discovers user skills here even when its runtime home is ephemeral.
-  if [ -d "$target_home/.agents" ] || [ -d "$target_home/.codex" ] || { [ -n "${CODEX_HOME:-}" ] && { [ "$target_home" = "$HOME" ] || [ "$target_home" = "${CLOUD_HOME:-}" ]; }; }; then
-    add_install_root agents "$target_home/.agents"
+  if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
+    add_install_root claude "$CLAUDE_CONFIG_DIR"
   fi
-done
-
-if [ -n "${CODEX_HOME:-}" ]; then
-  add_install_root codex "$CODEX_HOME"
-fi
-
-if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
-  add_install_root claude "$CLAUDE_CONFIG_DIR"
 fi
 
 run_profiles() {
@@ -716,12 +737,32 @@ run_profiles() {
   fi
 }
 
-profile_list="$(run_profiles list ${REGISTER_PROFILES[@]+"${REGISTER_PROFILES[@]}"})"
+run_delegated_profiles() {
+  local profile arguments=()
 
-while IFS=$'\t' read -r profile_provider profile_root; do
-  [ -n "$profile_provider" ] || continue
-  add_install_root "$profile_provider" "$profile_root"
-done <<< "$profile_list"
+  for profile in ${REGISTER_PROFILES[@]+"${REGISTER_PROFILES[@]}"}; do
+    arguments+=(--register-profile "$profile")
+  done
+
+  run_as_cloud_user env -u AGENT_LOCK_RECEIPT bash "$INSTALLER_CHECKOUT/bootstrap/install.sh" \
+    --profiles-only "$@" ${arguments[@]+"${arguments[@]}"}
+}
+
+if [ "$profile_delegate" -eq 1 ]; then
+  profile_status=0
+  run_delegated_profiles --check || profile_status=$?
+  case "$profile_status" in
+    0) ;;
+    3) INSTALL_DRIFT=1 ;;
+    *) exit "$profile_status" ;;
+  esac
+else
+  profile_list="$(run_profiles list ${REGISTER_PROFILES[@]+"${REGISTER_PROFILES[@]}"})"
+  while IFS=$'\t' read -r profile_provider profile_root; do
+    [ -n "$profile_provider" ] || continue
+    add_install_root "$profile_provider" "$profile_root"
+  done <<< "$profile_list"
+fi
 
 # Freeze and validate every skills root before writing target skills or configuration.
 command -v python3 >/dev/null 2>&1 || { echo "python3 is required to validate installation roots." >&2; exit 1; }
@@ -853,7 +894,9 @@ if [ "$CHECK_ONLY" -eq 1 ]; then
   exit 3
 fi
 
-if [ -n "${REGISTER_PROFILES[0]:-}" ]; then
+if [ "$profile_delegate" -eq 1 ]; then
+  run_delegated_profiles
+elif [ -n "${REGISTER_PROFILES[0]:-}" ]; then
   run_profiles register "${REGISTER_PROFILES[@]}"
 fi
 

@@ -1,17 +1,9 @@
-from enum import StrEnum
 from fcntl import LOCK_EX, flock
 from json import dump, loads
 from os import chmod, replace
 from pathlib import Path
 from sys import argv, stderr
 from tempfile import NamedTemporaryFile
-
-
-class ProfileOperation(StrEnum):
-    """An operation on the installation profile registry."""
-
-    LIST = "list"
-    REGISTER = "register"
 
 
 def profile(value: str) -> tuple[str, Path]:
@@ -54,12 +46,14 @@ def register(path: Path, additions: list[tuple[str, Path]]) -> None:
         flock(lock, LOCK_EX)
         profiles = list(dict.fromkeys([*read_profiles(path), *additions]))
 
-        with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as file:
-            temporary = Path(file.name)
-            dump([f"{provider}={root}" for provider, root in profiles], file, indent=2)
-            file.write("\n")
+        file = NamedTemporaryFile(mode="w", dir=path.parent, delete=False)
+        temporary = Path(file.name)
 
         try:
+            with file:
+                dump([f"{provider}={root}" for provider, root in profiles], file, indent=2)
+                file.write("\n")
+
             chmod(temporary, 0o600)
             replace(temporary, path)
         finally:
@@ -74,12 +68,16 @@ def main() -> int:
         path = Path(home) / ".config/agent-skills/profiles.json"
         additions = [profile(value) for value in values]
 
-        match ProfileOperation(operation):
-            case ProfileOperation.REGISTER:
-                register(path, additions)
-            case ProfileOperation.LIST:
-                for provider, root in dict.fromkeys([*read_profiles(path), *additions]):
-                    print(f"{provider}\t{root}")
+        if operation not in {"list", "register"}:
+            raise ValueError("Unknown installation profile operation")
+
+        if operation == "register":
+            register(path, additions)
+
+            return 0
+
+        for provider, root in dict.fromkeys([*read_profiles(path), *additions]):
+            print(f"{provider}\t{root}")
     except (OSError, ValueError, RuntimeError) as error:
         stderr.write(f"Could not read or register installation profiles: {error}\n")
 
