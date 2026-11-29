@@ -65,7 +65,9 @@ confuse those conclusions.
     the guidance it loads; the tools and fixture interface the scenario uses.
 
   Any difference reruns that scenario, never a judgment that the change does not touch what it
-  tests, and the evidence names the differing pair as the reason.
+  tests, and the evidence names the differing pair as the reason. The one exception is a final
+  council's revert, after which results stand on the head they were graded on, as step 7 says, and
+  the Output names that head.
 - A new skill has no original to run against. Its control runs carry no skill text at all, which
   shows what the skill adds over the model alone.
 
@@ -192,7 +194,7 @@ Run where the caller's delivery route places the round.
      graded like the first round. It follows the recorded repair of its cause, never an unchanged
      scenario rerun for a better result.
    - **Whatever still misses goes to one `council` in Ask mode**, briefed with every remaining miss,
-     its diagnosis, the repair and both rounds' grades, whose ruling is final. For each correction
+     its diagnosis, any repair and the grades of each round run, whose ruling is final. For each correction
      it either accepts the result, with the residual miss recorded in **Output**'s Diagnoses, or
      moves that correction to the next batch, which the caller's delivery route carries out; a
      residual miss is not a failing required check under `council`'s **Ask**, and a defect the
@@ -200,8 +202,8 @@ Run where the caller's delivery route places the round.
      rewrite or council follows that ruling, for that correction or any other in the round: a
      revert the ruling makes reruns nothing, and the batch's review and final gate judge the
      resulting head.
-   - **A rerun after the test's end** is only the carry-forward check of a fix that review or its
-     gate made: a miss there goes to the one council when none has run, and otherwise is reported
+   - **A rerun after the test's end** is only the carry-forward check of a fix that review, its
+     gate or the caller's output-example check made: a miss there goes to the one council when none has run, and otherwise is reported
      with the review's own findings, never a new skill-test repair or round.
    - **A run that returned no report is not a round.** A worker that ended without a complete
      result, one killed or stopped by its runner, or one whose setup failed before the task began

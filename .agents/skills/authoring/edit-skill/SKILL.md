@@ -446,7 +446,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    6. **Hold each changed output to its concrete example.** For every skill whose output changed,
       compare one run of your own on the branch in flight and every required skill-test run against that
       example: headings, columns, order, file shape. A divergence is the skill's wording, fixed and
-      rerun; review and the acceptance gate validate the replacement shape before merge.
+      rerun as `test-skill`'s **A rerun after the test's end** says; review and the acceptance gate
+      validate the replacement shape before merge.
    7. **Check the diff file list against the default branch, then merge.** The authorization covers
       a pull request carrying only `.agents` files, and the file outside them that slips in is never
       announced. Read the changed paths, never your memory of what you edited. On a pull request
