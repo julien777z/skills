@@ -3,21 +3,8 @@ import json
 import os
 from asyncio.subprocess import PIPE
 from pathlib import Path
-from typing import TypedDict
 
-
-class ListedHookApproval(TypedDict):
-    """The approval fields for a selected native hook."""
-
-    key: str
-    currentHash: str
-    trustStatus: str
-
-
-class HookTrust(TypedDict):
-    """Approval of a native registration hash."""
-
-    trusted_hash: str
+from codex_hook_models import HookTrust, ListedHookApproval
 
 
 async def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]]) -> None:
