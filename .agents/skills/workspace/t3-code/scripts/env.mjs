@@ -309,13 +309,21 @@ function mergeInstance(instance, incoming, options) {
     return { ...instance, environment: current.filter(({ name }) => !removed.has(name)) };
   }
 
-  const existingNames = new Set(current.map(({ name }) => name));
+  const sensitivity = new Map();
+  for (const { name, sensitive } of current) {
+    const isSensitive = sensitive === true;
+    if (incoming.has(name) && sensitivity.has(name) && sensitivity.get(name) !== isSensitive) {
+      throw new Error(`Cannot update ${name}: existing entries have different sensitivity.`);
+    }
+    sensitivity.set(name, isSensitive);
+  }
+
   const environment = current.map((variable) => incoming.has(variable.name)
     ? { name: variable.name, value: incoming.get(variable.name), sensitive: variable.sensitive === true }
     : variable);
 
   for (const [name, value] of incoming) {
-    if (!existingNames.has(name)) environment.push({ name, value, sensitive: false });
+    if (!sensitivity.has(name)) environment.push({ name, value, sensitive: false });
   }
 
   return { ...instance, environment };
