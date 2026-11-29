@@ -1,6 +1,6 @@
 from argparse import ArgumentParser
 from hashlib import sha256
-from json import JSONDecodeError, dumps, load, loads
+from json import dumps, load, loads
 from pathlib import Path
 from sys import exit, stderr, stdin, stdout
 
@@ -120,11 +120,13 @@ def check_completion(
         for target in requirements["source_pull_requests"]
         for step in ("review", "history")
     )
+
     required.update(
         f"{step}/{target}"
         for target in requirements["agent_change_targets"]
         for step in ("skill-pass", "guidance-delivery")
     )
+
     additional_steps = requirements["additional_steps"]
 
     if required.intersection(additional_steps):
@@ -156,10 +158,11 @@ def main() -> ExitStatus:
 
     try:
         requirements = read_requirements(arguments.requirements, arguments.requirements_sha256)
+
         receipt = check_completion(
             load(stdin), requirements, arguments.revision, arguments.requirements_sha256
         )
-    except (OSError, JSONDecodeError, ValueError) as error:
+    except (OSError, ValueError) as error:
         stderr.write(f"Invalid completion input: {error}\n")
 
         return ExitStatus.INVALID_INPUT
