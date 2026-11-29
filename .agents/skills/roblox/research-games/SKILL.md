@@ -1,6 +1,6 @@
 ---
 name: research-games
-description: Research Roblox charts for the requested audience and region. Study 25 games by default, in passive mode (pages and popular gameplay videos) or play mode (also a short real session for games whose onboarding no video shows), asking which when the request names neither; or propose three ranked original game ideas from the latest study, shown as a dashboard and, once one is approved, written as a game brief file for building it. Reuse recent records of games studied before, delegate two games per researcher, collect YAML notes on gameplay, UI and onboarding, and wait for all researchers before keeping the records and routing supported themes into the Roblox skills that own them. Run only when the user asks for it.
+description: Research Roblox charts for the requested audience and region. Study 25 games by default, in passive mode (pages and popular gameplay videos) or play mode (also a short real session for games whose onboarding no video shows), asking which when the request names neither; or, for a game idea, reuse or run a study and hand it to `storytelling`, which proposes the ideas. Reuse recent records of games studied before, delegate two games per researcher, collect YAML notes on gameplay, UI and onboarding, and wait for all researchers before keeping the records and routing supported themes into the Roblox skills that own them. Run only when the user asks for it.
 short_description: 'Research Roblox charts for the requested audience and region.'
 ---
 
@@ -20,8 +20,6 @@ short_description: 'Research Roblox charts for the requested audience and region
 - `roblox-characters`
 - `storytelling`
 - `interactive-skill`
-- `review-proposal`
-- `use-dashboard`
 - `share-media`
 
 ## Mode
@@ -44,7 +42,7 @@ choices:
     when: the request asks for the games to be played or playtested
   - id: idea
     label: Game idea
-    detail: propose three ranked original games from the latest study's findings
+    detail: hand the latest study to `storytelling` for three ranked original game ideas
     aliases: [ideate, brainstorm, pitch]
     when: the request asks for a game idea, a pitch or a brainstorm of what might work
 ```
@@ -104,15 +102,11 @@ Report the sample, mode, reused games, findings, material evidence limits, the p
 
 ## Idea mode
 
-Use this mode when the request asks for a game idea. It works from the latest study file's synthesis and its game records rather than studying again; when no study is recent enough for **Reuse**, run a passive study first and use its synthesis. A genre, audience or theme the user names is fixed; every other product choice, such as the audience, tone, scope and first release, is decided here and stated, never put to the user as a question.
-
-1. **Draft three distinct, original ideas**, **list each one's competing games** and **rank them**, as the [idea mode reference](references/idea-mode.md) says.
-2. **Run `review-proposal`** on the ranked set, with the user's request as its intent and the study file as its evidence, and carry its repairs into the drafts.
-3. **Show the set with `use-dashboard`**, laid out as the reference's **Dashboard** says.
-
-The run ends once the dashboard is delivered: it asks no approval question and writes no brief.
-
-**When the user approves an idea**, in their own words in a later message, write its game brief: one JSON file following `roblox-studio`'s game brief reference, holding that idea's facts and its competing games. Check that it parses and holds every required field, and send it to the user as a file. A request for changes revises the set and returns to step 2 for what it changed. Building the game is separate work the user starts with that file.
+Use this mode when the request asks for a game idea. This skill supplies the study and
+`storytelling` proposes the ideas. Reuse the latest study file and its game records when one is
+recent enough for **Reuse**; otherwise run a passive study first. Then hand that study file to
+`storytelling`'s **Game ideas**, with the user's request and any genre, audience or theme they
+named. Drafting, review, the dashboard and the game brief are that skill's.
 
 ## Output: structured YAML notes
 

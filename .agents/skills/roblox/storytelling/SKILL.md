@@ -1,6 +1,6 @@
 ---
 name: storytelling
-description: Create, audit, or extend the story of any game, quest-based or not, with short direction pitches the user approves before any full development. Covers the premise, a concrete core the player can name and act on (plain stakes, an escalating goal, the next conflict arising), motivated characters, the world, and the story told through the game's mechanics, environment, progression, events and moments as well as quests, with playable story moments, a connected story web, and arcs that each resolve inside a frame that keeps the story open to continue, so the game can grow. Apply when asked to develop or improve a game's story, premise, characters or lore in any genre; support world and map expansion when the narrative needs it.
+description: Create, audit, or extend the story of any game, quest-based or not, with short direction pitches the user approves before any full development. Covers the premise, a concrete core the player can name and act on (plain stakes, an escalating goal, the next conflict arising), motivated characters, the world, and the story told through the game's mechanics, environment, progression, events and moments as well as quests, with playable story moments, a connected story web, and arcs that each resolve inside a frame that keeps the story open to continue, so the game can grow. Also propose three ranked, rich and original new-game ideas grounded in the latest Roblox chart study's trends, what players love and its gaps, shown as a dashboard and, once one is approved, written as a game brief file for building it. Apply when asked to develop or improve a game's story, premise, characters or lore in any genre, or for a new game idea, pitch or brainstorm; support world and map expansion when the narrative needs it.
 short_description: 'Create or improve the story of any game, told through its play, with resolved arcs and room to continue.'
 ---
 
@@ -17,6 +17,9 @@ current project. Distinguish proposed canon from implemented and playtested cont
 - `council`
 - `roblox-gameplay`
 - `share-media`
+- `review-proposal`
+- `use-dashboard`
+- `roblox-studio`
 
 ## Where the story lives
 
@@ -35,6 +38,33 @@ system to carry its story.
 5. **Develop the approved direction, then attack it before polishing.** One worker develops the pitch into the structured proposal below, with its frame and next two arcs, the story channels each beat uses, and the measurable budgets from the [story criteria](references/story-criteria.md): beat count, total player-facing words, per-line and per-conversation limits, the progression range and unlock cadence, and, where the story has an antagonist, its on-screen lines. Then invoke `subagent-matrix` at its standard capability level for one fresh critic subagent, recording its `subagent-matrix` **Output** dispatch line with its findings and applying the launch fallback when it cannot launch. Give it only the developed story, the story criteria, the quest reference when the game has quests, and what the game sells, the systems it already has, which actions players repeat freely and how long a world takes from step 1, never the pitches or the selection rationale. It plays the story twice — as the audience's youngest player who reads only each conversation's first line, and as a player who reads everything — and runs the criteria's **Critique checks** and **Proposal evaluation**. It returns every failing beat and line with a concrete rewrite. Apply each confirmed finding to the story; a finding you would reject goes to `council` in **Ask** mode and its ruling is followed; a finding that changes a premise or the climax gets one further critic round on the revised story. Record findings and their dispositions with the selection.
 6. Polish a complete story web and implementation map. Expand regions, routes, worlds, or maps when they give the story distinct playable beats. Propose major characters’ appearance and motion and compare the cast together: identify how each is recognizable without a nameplate, including non-color cues, and specify variants where shared base assets make different characters look alike. Existing rigs are a baseline to evaluate, not an appearance proposal. Then identify required environment, art, systems, dialogue, and progression changes, separate essential scope from optional scope, and preserve explicit user limits. A scope proposal is not proof that a map exists. Separate major worlds into the project's established place/level boundaries.
 7. In create/audit/extend design-only requests, return the proposed canon and implementation plan. When implementation is authorized, apply the selected improvements through the game's existing content owners and applicable implementation skills. Keep rewards, gates, UI instructions, destinations, environmental states, event schedules, and recap text consistent. Verify the actual first launch, onboarding, playable sequence, ending, and revisits, including character arrivals, activities, interactions, and departures from the player's normal approach. Record proposed, implemented, and playtested status per beat or feature with evidence; prose and generated art do not prove playable implementation. Update durable canon with appearances, staging, relationships, learned concepts, setups/payoffs, and preserved victories so future audits can read the full story.
+
+## Game ideas
+
+Use this when the request asks for a new game idea, a pitch for a game or a brainstorm of what
+might work. Story pitches for an existing game use **Workflow** instead.
+
+Work from the latest Roblox chart study: its study file's synthesis and the game records it lists.
+An invocation that supplies a study file uses it. With none supplied, ask the user through the
+question tool to run `/research-games idea`, which reuses a study from the last 30 days or runs a
+passive one first and then brings it here, since that research runs only when the user asks for
+it. A genre, audience or theme the user names is fixed; every other product choice, such as the
+audience, tone, scope and first release, is decided here and stated, never put to the user as a
+question.
+
+1. **Read the study, draft three distinct, original ideas**, **list each one's competing games**
+   and **rank them**, as the [game ideas reference](references/game-ideas.md) says.
+2. **Run `review-proposal`** on the ranked set, with the user's request as its intent and the study
+   file as its evidence, and carry its repairs into the drafts.
+3. **Show the set with `use-dashboard`**, laid out as the reference's **Dashboard** says.
+
+The run ends once the dashboard is delivered: it asks no approval question and writes no brief.
+
+**When the user approves an idea**, in their own words in a later message, write its game brief:
+one JSON file following `roblox-studio`'s game brief reference, holding that idea's facts and its
+competing games. Check that it parses and holds every required field, and send it to the user as
+a file. A request for changes revises the set and returns to step 2 for what it changed. Building
+the game is separate work the user starts with that file.
 
 ## Output
 
