@@ -1,3 +1,4 @@
+from argparse import ArgumentParser
 from json import JSONDecodeError, dumps, load
 from sys import exit, stderr, stdin, stdout
 
@@ -51,7 +52,7 @@ def parse_outcomes(values: list[object]) -> dict[str, Outcome]:
     return outcomes
 
 
-def check_completion(value: object) -> CompletionReceipt:
+def check_completion(value: object, current_revision: str) -> CompletionReceipt:
     """Require current evidence for every applicable completion step."""
 
     match value:
@@ -67,6 +68,9 @@ def check_completion(value: object) -> CompletionReceipt:
                 raise ValueError("Additional completion steps must have nonblank IDs")
         case _:
             raise ValueError("Expected a task, revision, scope flags, additional steps and outcomes")
+
+    if revision != current_revision:
+        raise RuntimeError("The completion record does not match the current work revision")
 
     required = {"verification", "result", "delivery", "ledger", "self-improvement"}
 
@@ -95,8 +99,12 @@ def check_completion(value: object) -> CompletionReceipt:
 def main() -> ExitStatus:
     """Validate the ledger's completion input read from standard input."""
 
+    parser = ArgumentParser(description="Check the task's required completion outcomes.")
+    parser.add_argument("--revision", required=True, help="Current work revision.")
+    arguments = parser.parse_args()
+
     try:
-        receipt = check_completion(load(stdin))
+        receipt = check_completion(load(stdin), arguments.revision)
     except (JSONDecodeError, ValueError) as error:
         stderr.write(f"Invalid completion input: {error}\n")
 

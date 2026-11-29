@@ -50,8 +50,9 @@ action outside the task's scope is not an obligation of the current task.
 
 ## Check and Record Completion
 
-Run `python3 <execute-task skill directory>/scripts/check_completion.py` and pass the completion
-record as JSON on standard input. Use Python 3.11 or newer. The input has:
+Run `python3 <execute-task skill directory>/scripts/check_completion.py --revision <current revision>`
+and pass the completion record as JSON on standard input. Re-read the owning targets to confirm the
+current revision before passing it to the command. Use Python 3.11 or newer. The input has:
 
 - `task` and `revision`, the stable task ID and current work revision from the ledger.
 - `has_source_pull_requests` and `has_agent_changes`, explicit booleans for the final scope.
@@ -62,7 +63,7 @@ record as JSON on standard input. Use Python 3.11 or newer. The input has:
   actual result or the source of that waiver. Use one record per step.
 
 The check derives the built-in requirements from scope and checks the additional steps from the ledger.
-A missing, skipped, stale, failed, or unsupported outcome blocks completion. Exit 0 returns a JSON
+A stale record or a missing, skipped, stale, failed, or unsupported outcome blocks completion. Exit 0 returns a JSON
 receipt naming the task, revision, and satisfied steps. Record that receipt in the task ledger
 before marking the run complete or sending its final handoff. Exit 1 lists the unsatisfied steps.
 Resolve them and rerun the check. Exit 2 means the input is invalid and needs repair. A check that
