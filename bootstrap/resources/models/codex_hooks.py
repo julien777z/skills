@@ -48,3 +48,12 @@ class EditConfiguration(TypedDict):
 
     edits: list[ConfigurationEdit]
     reloadUserConfig: bool
+
+
+
+class AppServerRequest(TypedDict):
+    """A JSON-lines request sent to the app server."""
+
+    id: int
+    method: str
+    params: Initialize | ListHooks | EditConfiguration

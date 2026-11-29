@@ -4,6 +4,7 @@ from pathlib import Path
 from subprocess import PIPE, Popen
 
 from models.codex_hooks import (
+    AppServerRequest,
     ClientInfo,
     ConfigurationEdit,
     EditConfiguration,
@@ -37,7 +38,7 @@ def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]]) -> No
         ) -> object:
             """Send one JSON-lines request and read its response."""
 
-            message = {"id": request_id, "method": method, "params": params}
+            message = AppServerRequest(id=request_id, method=method, params=params)
 
             process.stdin.write(dumps(message).encode() + b"\n")
             process.stdin.flush()

@@ -145,6 +145,33 @@ def is_installer_handler(handler: dict[str, object], hooks_dir: Path) -> bool:
     )
 
 
+def take_group_handlers(
+    remaining: list[dict[str, object]], entry: dict[str, object], count: int
+) -> list[dict[str, object]]:
+    """Consume consecutive generated handlers with the same group settings."""
+
+    settings = {key: value for key, value in entry.items() if key != "hooks"}
+    selected: list[dict[str, object]] = []
+
+    for index, candidate in enumerate(remaining):
+        handlers = entry_handlers(candidate)
+        candidate_settings = {key: value for key, value in candidate.items() if key != "hooks"}
+
+        if handlers is None or candidate_settings != settings:
+            break
+
+        needed = count - len(selected)
+        selected.extend(handlers[:needed])
+
+        if len(selected) == count:
+            leftover = handlers[needed:]
+            remaining[: index + 1] = [{**candidate, "hooks": leftover}] if leftover else []
+
+            return selected
+
+    return []
+
+
 def reconcile_hook_entries(
     entries: list[dict[str, object]], generated: list[dict[str, object]], hooks_dir: Path
 ) -> list[dict[str, object]]:
@@ -163,24 +190,15 @@ def reconcile_hook_entries(
 
             continue
 
-        replacement = remaining[0] if remaining else None
-        replacement_handlers = entry_handlers(replacement) if replacement is not None else None
-        can_update_group = (
-            replacement is not None
-            and replacement_handlers is not None
-            and replacement.get("matcher") == entry.get("matcher")
-            and len(replacement_handlers) == sum(managed)
-        )
+        if all(managed) and remaining:
+            result.append(remaining.pop(0))
 
-        if replacement is not None and (all(managed) or can_update_group):
-            remaining.pop(0)
+            continue
 
-            if all(managed):
-                result.append(replacement)
+        replacements = take_group_handlers(remaining, entry, sum(managed))
 
-                continue
-
-            updates = iter(replacement_handlers or [])
+        if replacements:
+            updates = iter(replacements)
             result.append({
                 **entry,
                 "hooks": [next(updates) if owned else handler for handler, owned in zip(actual, managed)],
