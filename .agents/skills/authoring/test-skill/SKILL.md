@@ -205,20 +205,20 @@ Run where the caller's delivery route places the round.
      rewrite or council follows that ruling, for that correction or any other in the round: a
      revert the ruling makes reruns nothing, and the batch's review and final gate judge the
      resulting head.
-   - **A rerun after the test's end** is only the carry-forward check of a fix that review, its
-     gate or the caller's output-example check made, or of a base incorporation: a miss there, or a
+   - **A rerun after the test's end** is only the carry-forward check of a fix that review, its gate
+     or the caller's output-example check made, or of a base incorporation: a miss there, or a
      criterion its grade calls ambiguous or leaves without a verdict, goes to the one council when
-     none has run, and otherwise is reported with the review's own findings, never a new skill-test repair or round. A base incorporated before the one rerun
-     joins the rerun's head.
+     none has run, and otherwise is reported with the review's own findings, never a new skill-test
+     repair or round. A base incorporated before the one rerun joins the rerun's head.
    - **A run that returned no report is not a round.** A worker that ended without a complete
-     result, one killed or stopped by its runner, or one whose setup failed before the task began
-     is replaced on the same assignment once its runner cause is repaired. Recover missing evidence
+     result, one killed or stopped by its runner, or one whose setup failed before the task began is
+     replaced on the same assignment once its runner cause is repaired. Recover missing evidence
      from the actual run or rerun the affected task; never reconstruct a result from a summary.
      Every completed run is graded and kept. A run that returned no report and a missing-evidence
-     state are work to repair, never final skill-test verdicts or reasons to abandon an authorized change; a reported
-     run that is still invalid after the rerun goes to the one council with the rest. Genuine
-     external authorization or host boundaries follow the global rules and **Reviewer selection**,
-     holding only the dependent action while repair or resolution remains active.
+     state are work to repair, never final skill-test verdicts or reasons to abandon an authorized
+     change; a reported run that is still invalid after the rerun goes to the one council with the
+     rest. Genuine external authorization or host boundaries follow the global rules and **Reviewer
+     selection**, holding only the dependent action while repair or resolution remains active.
 8. **Report the verified result.** Send the tables and one evidence file in the **Output** shape.
    Describe the behavior verified in the pull request; claim improved behavior only where the
    comparison demonstrates it. Scenario packages and raw evidence remain private, never committed.
