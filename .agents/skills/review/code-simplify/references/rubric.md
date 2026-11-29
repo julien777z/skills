@@ -65,7 +65,7 @@ Every addition gets one receipt line, written in the task record before the edit
 review against an independent search:
 
 ```text
-<what it does> · searched: <terms, by effect and key operation> · found: <owner and path, or none> · <reuse | extend: <the parameter or condition added> | new: <why no owner fits>>
+<what it does> · searched: <terms, by effect and key operation, and the libraries checked> · found: <owner and path, or none> · <reuse | extend: <the parameter or condition added> | new: <why no owner fits>>
 ```
 
 - **Search** the repository and its shared packages by what the addition does and by its key
@@ -75,9 +75,10 @@ review against an independent search:
   parsing, formatting, casing, validation, or a table of known words or codes — search the
   project's existing dependencies and the established maintained libraries for that domain, and
   build on one that fits: parsing dates against a hand-written table of month names, while the
-  project already depends on a date library that parses them, is the miss. Only what no fitting library covers is hand-written, and its receipt names the libraries
-  checked. Trivial logic no domain library owns stays hand-written, and a dependency the project
-  lacks is added only as the existing dependency guidance admits one.
+  project already depends on a date library that parses them, is the miss. Only what no fitting
+  library covers is hand-written. Trivial logic no domain library owns stays hand-written, and a
+  library the project lacks is added under the project's own dependency rules, its release chosen
+  as `engineering-conventions`' versions reference says.
 - **Reuse** calls the owner as it stands.
 - **Extend** adds the one parameter, condition or case an owner lacks to do the job; a second
   helper beside that owner is standard 4's finding.
