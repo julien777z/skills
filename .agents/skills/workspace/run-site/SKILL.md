@@ -201,9 +201,9 @@ component's own behavior is the exception **Principles** names: its rendered pag
 sign-in genuinely cannot complete for a change that needs the real screen, report the walkthrough as
 not done.
 Sign in in the browser `use-browser` selected, keeping passwords and one-time tokens out of
-command arguments and transcripts. In the agent's headless browser, send each step that carries a
-secret as `use-browser` says, the test identity's password taken from the source `proton-pass`
-names for it. A signed-in session to reuse is the task's own headless session. In the user's
+command arguments and transcripts. In the agent's browser, send each step that carries a secret
+as `use-browser` says, the test identity's password taken from the source `proton-pass` names for
+it. Reuse a sign-in only when it is the required identity. In the user's
 browser, use the harness's credential entry or handoff route, and reuse an available signed-in
 session of the required identity. Never read saved passwords, cookies, local storage or session
 files.
@@ -289,7 +289,7 @@ paragraph below says and skips the recording; the cloud walkthrough and one the 
 record as follows. Record the flow until the feature is exercised to its end — the form submitted
 and its result read back, the item seen in its list, the setting confirmed after a reload. Record
 in the selected browser's existing session or tab, preserving its authenticated state, through
-that browser's own recording: in the headless browser, the recording its CLI guide from
+that browser's own recording: in the agent's browser, the recording its CLI guide from
 `use-browser` gives, and the harness's recording only when the walkthrough runs in the user's
 browser. Deliver it with `share-media`. If recording is unavailable, capture stills and report the
 recording gap.
