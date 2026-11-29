@@ -17,8 +17,8 @@ and `captures/`; a worker reads its brief there by its absolute path.
   worktree's own Git state, as its commits are.
 - What must outlive the worktree, such as the task's ledger or a lasting dashboard, stays in the
   user's state directory.
-- A file written to a temporary copy and then swapped into place, such as the ledger, a dashboard's
-  data or retained evidence, keeps its previous valid version when the write fails or is
+- A file written to a temporary copy and then swapped into place, such as a dashboard's data or
+  retained evidence, keeps its previous valid version when the write fails or is
   interrupted, and the run deletes the temporary copy that write left, so no stray copy stays
   beside the file.
 - Credentials, sign-in sessions and other secret material never go in a worktree.
