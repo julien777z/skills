@@ -174,11 +174,17 @@ def reconcile_codex_hook_state(
             after = installed_hooks(4)
             owned = select_owned(after)
             updated_state = moved_hook_state(state, before, after, moves)
-            approvals = {
-                hook["key"]: HookTrust(trusted_hash=hook["currentHash"])
-                for hook in owned
-                if hook["trustStatus"] != "trusted" or moves
-            }
+            approvals: dict[str, object] = {}
+
+            for hook in owned:
+                key = hook["key"]
+
+                if hook["trustStatus"] == "trusted" and updated_state.get(key) == state.get(key):
+                    continue
+
+                existing = updated_state.get(key)
+                approval = HookTrust(trusted_hash=hook["currentHash"])
+                approvals[key] = {**existing, **approval} if isinstance(existing, dict) else approval
 
             if moves:
                 updated_state.update(approvals)
