@@ -12,7 +12,7 @@ Whole: <each skill or rule the diff touches, with the skill-pass skill and its a
 Guidance intent: <base guidance, user's explicit requirements and corrections in their words, the editor's statement of scope, and acceptance-gate rubric's Guidance Intent section, or none>
 Reuse receipts: <the author's receipt line per addition, and for a shared design its Source, Smallest change and Proof fields with the sources they cite, or none written>
 Review: <the unreviewed delta: git range-diff <base>..<reviewed head> <base>..HEAD, or git diff <base> [-- <paths>] when the delta is the complete merge-base diff>
-Context: git diff <base> [-- <paths>]; git status --short (read untracked files). Judge the delta; read the rest only to understand it.
+Context: git diff <base> [-- <paths>]; git status --short (read untracked files). Judge the supplied review range, including work affected by changed governing requirements.
 Read surrounding code. Find bugs, broken callers, mismatch with intent, and unsafe
 handling of user input (paths, patterns, queries, markup). Apply the global rule “Apply governing
 requirements before delegation and approval” and flag each concrete violation as a blocker. Cite
@@ -47,7 +47,7 @@ assigns another reader to that reader.
 Apply Guidance Intent to the resulting package and to every suggested remedy. An explicit
 requirement contradicted on any path is a blocker. Missing evidence holds approval.
 blocker = intended case wrong. should = a real bug callers will hit, an unsafe input,
-an optional setting above, a workaround, a reuse finding (a), (b) or (c), or a break of a listed rule. nit = the rest.
+an optional setting above, a workaround, or a reuse finding (a), (b) or (c). nit = the rest.
 The change is the pull request's whole diff against its merge base, whatever this round checks; code it wrote, moved or
 recreated is inside it. List problems you see outside it separately, with the files a fix would touch.
 Reply:
@@ -70,8 +70,9 @@ change since the last round. A `Whole:` skill or rule is read in full at the new
 ```text
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
 Set: for each pull request: <repo abs path> Base: <sha> Head: <accepted sha> Intent: <intent>
+Governing requirements: <for each head, the current user, project and scoped rule sources that govern the combination>
 Description: <title and body> See: git diff <base>...<head>
-Changed since the last combined round: <per head, git diff <read head>..<head>, or first round>
+Changed since the last combined round: <per head, diff and changed governing requirements, or first round>
 Each pull request passed its own review. Read every diff together and report only flaws of the
 combination, each naming the pull requests it needs:
 - an interface, contract, schema, configuration name or generated type one provides and another

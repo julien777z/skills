@@ -260,7 +260,7 @@ that answer real findings, and push back on the rest.
   and is too large for one careful read: up to five reviewers, one per area group, each briefed with
   its group's paths and the whole diff as context, so a finding that crosses groups is still seen.
   Merge their findings into one ledger before answering. Later rounds go back to one reviewer over
-  the changed code and the open findings.
+  the following round's scope.
 - **Panel round 1 for risky deltas:** when the delta touches security, permissions, auth, data loss
   or concurrency, round 1 goes to `council` in **Ask** mode with the round's brief, in place of the
   single reviewer, and its findings become the ledger. When round 1 is also split, the risky area
@@ -322,9 +322,9 @@ review.
 - **Reviewer:** one per round, however many pull requests the set holds, resolved and launched as
   **Review Loop**'s **Reviewer** bullet says, read-only and starting no subagents. Send the
   **Combined review** form of [the reviewer brief](references/reviewer-brief.md) with each pull
-  request's checkout, base, accepted head, intent statement and description. The reviewer reads
-  every complete merge-base diff together; a stacked pull request's diff is its own patch against
-  the branch it builds on.
+  request's checkout, base, accepted head, intent statement, governing requirements and description.
+  The reviewer reads every complete merge-base diff together. A stacked pull request's diff is its
+  own patch against the branch it builds on.
 - **What it looks for:** the flaws of the combination the **Combined review** form of the
   reviewer brief lists.
 - **Findings:** check each against the code as **Answer each finding** says. A confirmed finding
@@ -333,12 +333,13 @@ review.
   change's limit of 3 review rounds, as `acceptance-gate`'s **Bounds** counts them. A finding that
   spans repositories is reported in user chat; each fix's commits, description and threads speak
   only of their own repository, under the GitHub rule's independent publishing context.
-- **A later round** runs only when a later change moves a head the round read: the reviewer reads
-  what changed, with the other heads as context and a pull request merged since at its merged
-  commit. A rewrite whose tree is identical keeps the verdict.
-- **Verdict:** one per head. With `session-ledger`, add to each head's `review` entry the heads it
-  was read with and `accepted` or the findings still open. A head this round has not accepted is
-  returned as held and is not a head to merge.
+- **A later round** runs when a head or the governing requirements for the combination change.
+  The reviewer reads the changes and the affected scope, with the other heads as context and a
+  pull request merged since at its merged commit. A rewrite with the same tree and requirements
+  keeps the verdict.
+- **Verdict:** one per head. With `session-ledger`, add to each head's `review` entry the heads and
+  governing sources it was read with and `accepted` or the findings still open. A head this round
+  has not accepted is returned as held and is not a head to merge.
 
 ## Harness Compatibility
 
