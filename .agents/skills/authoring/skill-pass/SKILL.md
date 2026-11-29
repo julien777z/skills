@@ -28,7 +28,8 @@ step naming the section it reads, the
 [conflict criteria](references/conflicting-instructions.md) hold the **Conflicts** step's.
 
 1. **Source check.** Run it as **Source Check** says and fix or record every report before reading
-   further, so no read is spent on what a script finds.
+   further, so no read is spent on what a script finds. A clean source check is only this step's
+   result. Report it as such unless the rest of the pass ran.
 2. **Writing.** Hold each instruction and example to the authoring reference's **Writing**, and to
    each other section the file's kind and content fall under: **Rules** for a rule file;
    **Package And References**, **Decisions**, **Subagents**, **Output** and **Routers** for a skill;
@@ -40,7 +41,10 @@ step naming the section it reads, the
    the instance as one example, and apply the rewrite to every neighbor in the file that does the
    same work. The class stops where the reason stops; a neighboring subject is never swept in. A
    rule whose narrowness is the point stays as written: an exact contract or identity, a step that
-   must run exactly as stated, or a fact about one environment.
+   must run exactly as stated, or a fact about one environment. Before accepting a correction
+   for a recurring mistake, try a different case governed by the same reason. Change the kind of
+   work, not just the names. Record the action the revised text requires in that case. If the
+   instruction goes silent, rewrite it before passing the change.
 4. **Vendor rubric.** Read the vendor rubric when the pass covers a prohibition, a firm rule, an
    example, a description, or text about thinking, tools or subagents, which is nearly every pass.
    Judge each such passage as its **How A Passage Is Judged** says — keep, reword, merge or cut —
@@ -171,10 +175,9 @@ for these shapes:
 A reviewer or gate judging guidance is handed this skill and reads the authoring reference whole,
 since nothing loads it for a reader of `.agents` files. Its brief asks:
 
-- whether the guidance holds at the breadth the authoring reference's **Writing** asks for, no
-  narrower and no broader: a rule written for one symptom is a finding, and so is a requirement its
-  case never needed, a neighboring subject swept in, or an absolute applied past the cases its
-  reason covers;
+- whether the guidance passes **Breadth** and the authoring reference's **Writing**. Use the
+  reviewer's own different case before relying on the editor's examples; report wording that
+  only fixes the triggering symptom or reaches past the reason for the rule;
 - whether each prohibition, absolute and example it adds passes the vendor rubric, and whether a
   passage it cuts has the evidence that rubric's **Cutting A Passage** asks for;
 - whether every mechanism it adds earns its place;
