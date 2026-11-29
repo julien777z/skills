@@ -174,6 +174,9 @@ or fixes how agents run, is written, placed, served to harnesses and validated. 
   up, such as running a hook against each harness's payload. A harness left unserved is a defect,
   fixed now where `scope-of-change`'s **Scope Follows The Defect, Not The Request** places it,
   never as new behavior.
+- Keep shared behavior independent of harness identity. Translate differences in event names,
+  inputs and outputs at the protocol boundary. If a shared lifecycle cannot rely on an event or
+  output across all supported harnesses, find a common mechanism that meets the requirement.
 - Keep reusable skill names, instructions, scripts, and interfaces model-agnostic. Name a client or
   model only in a scoped compatibility section where its behavior genuinely differs. A skill states
   the facts an agent gathers about its own session — its transcript, its task list, its subagents

@@ -19,7 +19,9 @@ or the whole canonical tree — and the pass runs over that.
 
 ## The Pass
 
-Run the steps in order over what the invocation names. A proposed guidance remedy — a question,
+Run the applicable steps in order over everything the invocation names. When reviewing a change,
+cover every changed path under `.agents/`, including scripts, hooks, settings, reference files, and
+assets. A change on a mixed pull request takes the same pass as a change on its own. A proposed guidance remedy — a question,
 recommendation or plan put to the user — is held to the same steps before it is put, as text being
 written is, because a remedy the user approves is then written as proposed, its defects with it. The
 [authoring reference](references/authoring.md) holds the criteria steps 2 and 6 to 9 apply, each
@@ -28,7 +30,8 @@ step naming the section it reads, the
 [conflict criteria](references/conflicting-instructions.md) hold the **Conflicts** step's.
 
 1. **Source check.** Run it as **Source Check** says and fix or record every report before reading
-   further, so no read is spent on what a script finds.
+   further, so no read is spent on what a script finds. A clean source check is only this step's
+   result. Report it as such unless the rest of the pass ran.
 2. **Writing.** Hold each instruction and example to the authoring reference's **Writing**, and to
    each other section the file's kind and content fall under: **Rules** for a rule file;
    **Package And References**, **Decisions**, **Subagents**, **Output** and **Routers** for a skill;
@@ -40,14 +43,17 @@ step naming the section it reads, the
    the instance as one example, and apply the rewrite to every neighbor in the file that does the
    same work. The class stops where the reason stops; a neighboring subject is never swept in. A
    rule whose narrowness is the point stays as written: an exact contract or identity, a step that
-   must run exactly as stated, or a fact about one environment.
+   must run exactly as stated, or a fact about one environment. Before accepting a correction
+   for a recurring mistake, try a different case governed by the same reason. Change the kind of
+   work, not just the names. Record the action the revised text requires in that case. If the
+   instruction goes silent, rewrite it before passing the change.
 4. **Vendor rubric.** Read the vendor rubric when the pass covers a prohibition, a firm rule, an
    example, a description, or text about thinking, tools or subagents, which is nearly every pass.
    Judge each such passage as its **How A Passage Is Judged** says — keep, reword, merge or cut —
    whatever its subject, and hold a cut to its **Cutting A Passage**. For a set of files or the
    whole tree, run `wording` as **Source Check** says first and start with the files it ranks
    highest.
-5. **Conflicts.** Apply **Conflict Check**.
+5. **Conflicts and duplication.** Apply **Conflict Check** and **Prose Duplication**.
 6. **Placement.** Test each requirement against the authoring reference's **Where Guidance Lives**:
    name the skill that runs when the requirement applies before accepting it in a rule file or
    `.agents/global.md`, and confirm no rule file or `.agents/global.md` names an individual skill
@@ -150,8 +156,10 @@ matches name forms only, so a passing check never replaces this audit.
 
 ## Prose Duplication
 
-Prose duplicates as readily as code, and no mechanical check catches it. Read every file the pass covers whole, a one-line rule edit as much as a new skill,
-for these shapes:
+Use the readers and evidence found in **Conflict Check** to compare the action or decision each
+passage requires. Record the owning section and keep the requirement there. A caller or entry
+point links there and supplies the trigger or inputs it owns. Judge a working restatement at the
+point of use under the authoring reference's **Writing** criteria. Check for these shapes:
 
 - guidance duplicated between peer rules or skills, a caller and a skill it always invokes
   included, or between two files of one skill;
@@ -171,10 +179,9 @@ for these shapes:
 A reviewer or gate judging guidance is handed this skill and reads the authoring reference whole,
 since nothing loads it for a reader of `.agents` files. Its brief asks:
 
-- whether the guidance holds at the breadth the authoring reference's **Writing** asks for, no
-  narrower and no broader: a rule written for one symptom is a finding, and so is a requirement its
-  case never needed, a neighboring subject swept in, or an absolute applied past the cases its
-  reason covers;
+- whether the guidance passes **Breadth** and the authoring reference's **Writing**. Use the
+  reviewer's own different case before relying on the editor's examples; report wording that
+  only fixes the triggering symptom or reaches past the reason for the rule;
 - whether each prohibition, absolute and example it adds passes the vendor rubric, and whether a
   passage it cuts has the evidence that rubric's **Cutting A Passage** asks for;
 - whether every mechanism it adds earns its place;

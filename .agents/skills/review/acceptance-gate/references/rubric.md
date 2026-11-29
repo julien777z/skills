@@ -14,6 +14,14 @@ is still establishing, a deferral reads as prudent because nobody has yet asked 
 small, and a finding reads as urgent because nobody has asked whom it protects. Every question below
 is one the author would answer in its own favor, so a different subagent answers it.
 
+Review the complete resulting change against this rubric and its governing requirements. Apply
+the global rule **Apply governing requirements before delegation and approval** before a clean
+verdict. Cite the controlling requirement and decisive file or behavior when flagging a violation.
+The caller's brief supplies intent, evidence and questions. It cannot narrow a whole-change
+verdict to those questions or replace requirements the gate discovers in the owning guidance.
+If the assignment covers a repair only, say what was rechecked and carry forward the earlier
+complete verdict only for the parts it actually judged.
+
 ## What The Intent Statement Names
 
 Ground intent in the user's accepted requirements, the change's history, and the current diff.
@@ -141,6 +149,14 @@ A finding confirmed by a review that refutes everything it can is evidence that 
 the gate does not re-validate it.
 
 ## Independent Judgment
+
+Look for exceptions and surprising design choices across the whole change before answering the
+caller's questions. For each one-off branch, lookup or override in shared behavior, ask what
+contract makes this case genuinely different. Trace the same operation for the next ordinary
+case: would it use the same mechanism, or require adding another exception? Flag an exception
+when a common design satisfies the actual contracts, even if the current case works. If the
+difference is required, show the owning contract and keep the exception where that contract is
+translated.
 
 For each suspect shape, test removal rather than defending its contents. Move its required work
 into the existing owner, inline a redundant step, derive a copied value where it is read, or use

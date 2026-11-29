@@ -33,6 +33,15 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/hooks/skills-refresh/main.py\"",
+            "timeout": 170
+          }
+        ]
       }
     ],
     "Stop": [
