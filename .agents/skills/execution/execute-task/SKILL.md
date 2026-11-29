@@ -198,9 +198,10 @@ the ranking and pauses. **Task Authorization** governs merges and deployments.
 
 Reclassify the work a follow-up adds before editing, even when the original task already has a
 verification plan. For every path it changes under `.agents/`, start the applicable `edit-skill`
-route and run `skill-pass` over the changed artifact. This covers every kind of file and applies
-whether the change rides a source pull request or gets its own. Record the paths and the pass in
-the task's work record.
+route and run `skill-pass` over the changed artifact unless the GitHub rule's **Merge Authorization**
+holds the self-improvement pull request. This covers every kind of file and applies
+whether the change rides a source pull request or gets its own. Record the paths and the pass or
+hold in the task's work record.
 
 Record source or product follow-ups as plan steps when requested or decided. Start them that
 turn unless **Priority** holds them. Keep them on the task's pull request and apply **When A Plan

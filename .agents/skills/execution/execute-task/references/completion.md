@@ -19,9 +19,20 @@ operation, a read-only interruption, or the absence of a source diff or pull req
 pending guidance delivery terminal; a genuine authorization or dependency hold still holds only its
 dependent action.
 
+Before a final reply for work that changed repository files, read
+`git status --short --untracked-files=all` in each task checkout and compare its committed diff from
+the task's base with the requested changes. Account for every task-owned file, including new files.
+If task changes are still local, resume the commit, push, and pull-request steps before reporting
+completion. Before pinning the requirements, read each pull request from the host and record its
+URL and matching final commit on the open draft or the verified merge. Match every task-owned
+change to a verified PR diff, including separate workstreams in the same repository. Keep uncovered
+changes pending. A successful deployment or local check supplies
+verification evidence only. Leave unrelated local changes alone.
+
 Before selecting the completion streams, read the cumulative diff from the task's base, including
 follow-ups and review fixes. Match every changed path under `.agents/` to a completed
-`skill-pass` covering that change. Run the pass for any uncovered paths before reporting
+`skill-pass` covering that change, except on held self-improvement PRs under the GitHub rule's
+**Merge Authorization**. Run the pass for any other uncovered paths before reporting
 completion. Recheck the current head after later pushes, including review and merge-gate fixes,
 before accepting or reporting it. A source-check result or source-code review is insufficient
 evidence.
@@ -31,15 +42,27 @@ derive the required checks from the accepted scope, target inventory, and owning
 them as a private JSON evidence file and record its path and SHA-256 digest in that entry:
 
 - `task` is the stable task ID.
+- `changed_repositories` lists the canonical GitHub repository URLs for all repositories with
+  task-owned file changes. Derive it from the checkout and task scope independently of PR
+  discovery so a repository stays in the inventory even before its pull request exists.
+- `source_changed_repositories` lists the repositories whose task-owned changes require a source
+  PR. Derive it from the same inventory. A separate guidance PR in that repository does not
+  cover those source changes.
 - `source_pull_requests` lists the canonical URLs of all source pull requests.
 - `agent_change_targets` lists the stable target identifiers for all changes under `.agents/`.
   Use the pull request URL or the recorded artifact ID for guidance with no pull request.
+- `held_self_improvement_pull_requests` lists the verified held draft URLs in `agent_change_targets`.
+  Record them only as guidance targets for the task that opened them. A run finishing those PRs
+  uses the regular requirements for their reviewed heads.
 - `additional_steps` lists the stable IDs of any other required end-of-task steps.
 
-Include each list even when it is empty. Preserve that requirements file across retries and
-handoffs. Update it and record the reason when the accepted scope changes. A withdrawn obligation
-requires evidence of the user's instruction. Derive the list independently of the outcome records
-so an unperformed step stays required.
+Include each list even when it is empty. Preserve the requirements file across retries and
+handoffs. Before invoking the checker, reconcile it against the current task-owned changes and PR
+inventory, including work introduced by completion itself. Apply the owning workflow's delivery
+requirements to that work, including any hold. Record a new file and digest when the verified
+inventory or accepted scope changes. A withdrawn obligation requires evidence of the user's
+instruction. Derive the list independently of the outcome records so an unperformed step stays
+required.
 
 Use the current work revision from the ledger, covering the requested outcome and each final
 repository head or other verified artifact revision. When work changes, invalidate the affected
@@ -54,10 +77,12 @@ at their owners and cite those records in the completion input.
 | `verification` | Every task | The requested outcome was verified through the applicable route, with results for the current work. |
 | `result` | Every task | Reconciliation of requested outcomes, incidental fixes, and remaining work against the task record. |
 | `delivery` | Every task | The requested result is available at its owner. For a repository task this includes the current draft, or the verified merge when authorized and required. |
+| `delivery/<pull-request URL>` | Each pull request in the requirements | Read back the pull request on the host and record the final task commit and matching draft head or verified merge. |
 | `ledger` | Every task | The completion invocation of `process-ledger` reconciled the task's entries and their dispositions. A milestone run does not satisfy this step. |
 | `self-improvement` | Every task | The one-time end-of-task review in `process-ledger` ran and recorded its findings or recorded that it found none. |
 | `review/<target>`, `history/<target>` | Each source pull request | The review verdict and final commit evidence on that pull request. |
-| `skill-pass/<target>`, `guidance-delivery/<target>` | Each target with changes under `.agents/` | Coverage verified under [Ready to Check](#ready-to-check) and the guidance route's recorded checks and delivery disposition. |
+| `skill-pass/<target>` | Each guidance target outside the self-improvement hold | Coverage verified under [Ready to Check](#ready-to-check). |
+| `guidance-delivery/<target>` | Each guidance target | The guidance route's recorded delivery disposition. For a held self-improvement PR, record its verified draft and passing local checks. |
 
 Report a genuine blocker or a user-directed pause or handoff without marking the task complete.
 A pending required action remains open, even after reporting it. An authorization for a later
@@ -79,7 +104,9 @@ and `evidence`. Use `done` for a verified outcome. Use `waived` only when the us
 waived that step, with their exact words in `user_message`. Evidence identifies the verified result
 or the source of the waiver. Use one outcome per step.
 
-The checker derives mandatory steps and per-target obligations from the pinned requirements.
+The checker requires a pull request in `source_pull_requests` or `agent_change_targets` for every
+changed repository. It derives mandatory steps and per-target obligations from the pinned
+requirements.
 A missing, skipped, stale, failed, or unsupported outcome blocks completion. Exit 0 returns a
 JSON receipt with the task, revision, requirements digest, and satisfied steps. Record it in the
 ledger before marking the run complete or sending the final handoff. Exit 1 lists unsatisfied

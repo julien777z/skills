@@ -31,8 +31,11 @@ class CompletionRequirements(TypedDict):
     """The recorded checks required for a particular task."""
 
     task: str
+    changed_repositories: list[str]
+    source_changed_repositories: list[str]
     source_pull_requests: list[str]
     agent_change_targets: list[str]
+    held_self_improvement_pull_requests: list[str]
     additional_steps: list[str]
 
 
