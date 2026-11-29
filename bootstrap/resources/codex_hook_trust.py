@@ -52,8 +52,20 @@ async def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]])
                 process.stdin.write(json.dumps(message).encode() + b"\n")
                 await process.stdin.drain()
 
-                while line := await process.stdout.readline():
+                line = bytearray()
+
+                while True:
+                    try:
+                        line.extend(await process.stdout.readuntil())
+                    except asyncio.LimitOverrunError as error:
+                        line.extend(await process.stdout.readexactly(error.consumed))
+
+                        continue
+                    except asyncio.IncompleteReadError as error:
+                        raise RuntimeError(f"Codex closed its connection during {method}") from error
+
                     response = json.loads(line)
+                    line.clear()
 
                     if response.get("id") != request_id:
                         continue
@@ -62,8 +74,6 @@ async def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]])
                         raise RuntimeError(f"Codex {method} failed: {response['error']['message']}")
 
                     return response["result"]
-
-                raise RuntimeError(f"Codex closed its connection during {method}")
 
             async def installed_hooks(request_id: int) -> list[CodexHook]:
                 """Read the matching user-level registrations and check their identities."""
