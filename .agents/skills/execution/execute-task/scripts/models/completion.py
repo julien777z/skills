@@ -27,9 +27,19 @@ class Outcome(TypedDict):
     user_message: NotRequired[str]
 
 
+class CompletionRequirements(TypedDict):
+    """The recorded checks required for a particular task."""
+
+    task: str
+    source_pull_requests: list[str]
+    agent_change_targets: list[str]
+    additional_steps: list[str]
+
+
 class CompletionReceipt(TypedDict):
     """The completion decision to record in the task ledger."""
 
     task: str
     revision: str
     steps: list[str]
+    requirements_sha256: str

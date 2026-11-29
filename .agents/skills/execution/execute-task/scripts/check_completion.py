@@ -1,8 +1,16 @@
 from argparse import ArgumentParser
-from json import JSONDecodeError, dumps, load
+from hashlib import sha256
+from json import JSONDecodeError, dumps, load, loads
+from pathlib import Path
 from sys import exit, stderr, stdin, stdout
 
-from models.completion import CompletionReceipt, ExitStatus, Outcome, OutcomeState
+from models.completion import (
+    CompletionReceipt,
+    CompletionRequirements,
+    ExitStatus,
+    Outcome,
+    OutcomeState,
+)
 
 
 def text(value: object) -> bool:
@@ -52,36 +60,75 @@ def parse_outcomes(values: list[object]) -> dict[str, Outcome]:
     return outcomes
 
 
-def check_completion(value: object, current_revision: str) -> CompletionReceipt:
-    """Require current evidence for every applicable completion step."""
+def ids(values: list[object]) -> list[str]:
+    """Validate a list of distinct, nonblank identifiers."""
 
-    match value:
+    result = [value for value in values if isinstance(value, str) and value.strip()]
+
+    if len(result) != len(values) or len(set(result)) != len(result):
+        raise ValueError("Requirement IDs must be nonblank and unique")
+
+    return result
+
+
+def read_requirements(path: Path, expected_digest: str) -> CompletionRequirements:
+    """Read the task's pinned completion requirements."""
+
+    data = path.read_bytes()
+
+    if sha256(data).hexdigest() != expected_digest:
+        raise RuntimeError("Completion requirements do not match the task ledger")
+
+    match loads(data):
         case {
             "task": str(task),
-            "revision": str(revision),
-            "has_source_pull_requests": bool(has_source_pull_requests),
-            "has_agent_changes": bool(has_agent_changes),
+            "source_pull_requests": list(pull_requests),
+            "agent_change_targets": list(agent_targets),
             "additional_steps": list(additional_steps),
-            "outcomes": list(outcome_records),
-        } if text(task) and text(revision):
-            if not all(isinstance(step, str) and step.strip() for step in additional_steps):
-                raise ValueError("Additional completion steps must have nonblank IDs")
+        } if text(task):
+            return CompletionRequirements(
+                task=task,
+                source_pull_requests=ids(pull_requests),
+                agent_change_targets=ids(agent_targets),
+                additional_steps=ids(additional_steps),
+            )
         case _:
-            raise ValueError("Expected a task, revision, scope flags, additional steps and outcomes")
+            raise ValueError("Expected a task, target inventories and additional steps")
 
-    if revision != current_revision:
-        raise RuntimeError("The completion record does not match the current work revision")
+
+def check_completion(
+    value: object,
+    requirements: CompletionRequirements,
+    current_revision: str,
+    requirements_digest: str,
+) -> CompletionReceipt:
+    """Require current evidence for every recorded completion step."""
+
+    match value:
+        case {"task": str(task), "revision": str(revision), "outcomes": list(outcome_records)}:
+            if not text(task) or not text(revision):
+                raise ValueError("Task and revision cannot be blank")
+        case _:
+            raise ValueError("Expected a task, revision and outcomes")
+
+    if task != requirements["task"] or revision != current_revision:
+        raise RuntimeError("Completion outcomes do not match the current task and revision")
 
     required = {"verification", "result", "delivery", "ledger", "self-improvement"}
+    required.update(
+        f"{step}/{target}"
+        for target in requirements["source_pull_requests"]
+        for step in ("review", "history")
+    )
+    required.update(
+        f"{step}/{target}"
+        for target in requirements["agent_change_targets"]
+        for step in ("skill-pass", "guidance-delivery")
+    )
+    additional_steps = requirements["additional_steps"]
 
-    if has_source_pull_requests:
-        required.update(("review", "history"))
-
-    if has_agent_changes:
-        required.update(("skill-pass", "guidance-delivery"))
-
-    if required.intersection(additional_steps) or len(set(additional_steps)) != len(additional_steps):
-        raise ValueError("Additional completion step IDs must be unique and distinct from built-ins")
+    if required.intersection(additional_steps):
+        raise ValueError("Additional completion step IDs must be distinct from built-ins")
 
     required.update(additional_steps)
 
@@ -93,7 +140,9 @@ def check_completion(value: object, current_revision: str) -> CompletionReceipt:
     if missing:
         raise RuntimeError("Missing current completion outcomes: " + ", ".join(missing))
 
-    return CompletionReceipt(task=task, revision=revision, steps=sorted(required))
+    return CompletionReceipt(
+        task=task, revision=revision, steps=sorted(required), requirements_sha256=requirements_digest
+    )
 
 
 def main() -> ExitStatus:
@@ -101,11 +150,16 @@ def main() -> ExitStatus:
 
     parser = ArgumentParser(description="Check the task's required completion outcomes.")
     parser.add_argument("--revision", required=True, help="Current work revision.")
+    parser.add_argument("--requirements", required=True, type=Path, help="Recorded requirements file.")
+    parser.add_argument("--requirements-sha256", required=True, help="Requirements digest in the ledger.")
     arguments = parser.parse_args()
 
     try:
-        receipt = check_completion(load(stdin), arguments.revision)
-    except (JSONDecodeError, ValueError) as error:
+        requirements = read_requirements(arguments.requirements, arguments.requirements_sha256)
+        receipt = check_completion(
+            load(stdin), requirements, arguments.revision, arguments.requirements_sha256
+        )
+    except (OSError, JSONDecodeError, ValueError) as error:
         stderr.write(f"Invalid completion input: {error}\n")
 
         return ExitStatus.INVALID_INPUT

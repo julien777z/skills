@@ -19,12 +19,20 @@ operation, a read-only interruption, or the absence of a source diff or pull req
 pending guidance delivery terminal; a genuine authorization or dependency hold still holds only its
 dependent action.
 
-Keep one `completion` entry in the task's private ledger. From the accepted task scope and the
-owning workflows, record additional required end-of-task steps by stable ID before those steps
-start. Reconcile the list against the current task scope at completion so follow-ups and review
-fixes are included. Use an explicit user instruction as the evidence for removing a step the user
-withdrew. Derive the flags from the final target inventory and cumulative diff, not from which
-checks happened to run.
+Keep one `completion` entry in the private task ledger. Before running the completion steps,
+derive the required checks from the accepted scope, target inventory, and owning workflows. Save
+them as a private JSON evidence file and record its path and SHA-256 digest in that entry:
+
+- `task` is the stable task ID.
+- `source_pull_requests` lists the canonical URLs of all source pull requests.
+- `agent_change_targets` lists the stable target identifiers for all changes under `.agents/`.
+  Use the pull request URL or the recorded artifact ID for guidance with no pull request.
+- `additional_steps` lists the stable IDs of any other required end-of-task steps.
+
+Include each list even when it is empty. Preserve that requirements file across retries and
+handoffs. Update it and record the reason when the accepted scope changes. A withdrawn obligation
+requires evidence of the user's instruction. Derive the list independently of the outcome records
+so an unperformed step stays required.
 
 Use the current work revision from the ledger, covering the requested outcome and each final
 repository head or other verified artifact revision. When work changes, invalidate the affected
@@ -41,8 +49,8 @@ at their owners and cite those records in the completion input.
 | `delivery` | Every task | The requested result is available at its owner. For a repository task this includes the current draft, or the verified merge when authorized and required. |
 | `ledger` | Every task | The completion invocation of `process-ledger` reconciled the task's entries and their dispositions. A milestone run does not satisfy this step. |
 | `self-improvement` | Every task | The one-time end-of-task review in `process-ledger` ran and recorded its findings or recorded that it found none. |
-| `review`, `history` | Source pull requests | The review verdict and final commit evidence on the delivered work. |
-| `skill-pass`, `guidance-delivery` | Changes under `.agents/` | Skill Pass covers every changed path on the final head. The applicable guidance route records its checks and delivery disposition. |
+| `review/<target>`, `history/<target>` | Each source pull request | The review verdict and final commit evidence on that pull request. |
+| `skill-pass/<target>`, `guidance-delivery/<target>` | Each target with changes under `.agents/` | Skill Pass covers every changed path on that target's final head. The guidance route records its checks and delivery disposition. |
 
 Report a genuine blocker or a user-directed pause or handoff without marking the task complete.
 A pending required action remains open, even after reporting it. An authorization for a later
@@ -50,24 +58,26 @@ action outside the task's scope is not an obligation of the current task.
 
 ## Check and Record Completion
 
-Run `python3 <execute-task skill directory>/scripts/check_completion.py --revision <current revision>`
-and pass the completion record as JSON on standard input. Re-read the owning targets to confirm the
-current revision before passing it to the command. Use Python 3.11 or newer. The input has:
+Use Python 3.11 or newer. Resolve the script from the skill directory and re-read the work at
+its owners to confirm the current revision. Use the requirements file and digest recorded in the
+ledger. Pass the ledger's outcomes as JSON on standard input:
 
-- `task` and `revision`, the stable task ID and current work revision from the ledger.
-- `has_source_pull_requests` and `has_agent_changes`, explicit booleans for the final scope.
-- `additional_steps`, the list of required step IDs outside the table, even when it is empty.
-- `outcomes`, the step records. Each has `step`, `revision`, `state`, and `evidence`. Use
-  `done` for a verified outcome. Use `waived` only when the user explicitly waived that requirement.
-  Also record the user's exact words in `user_message` for a waiver. Evidence identifies the
-  actual result or the source of that waiver. Use one record per step.
+```sh
+python3 "$execute_task_dir/scripts/check_completion.py" --revision "$work_revision" \
+  --requirements "$requirements_file" --requirements-sha256 "$requirements_digest" < "$outcomes_json"
+```
 
-The check derives the built-in requirements from scope and checks the additional steps from the ledger.
-A stale record or a missing, skipped, stale, failed, or unsupported outcome blocks completion. Exit 0 returns a JSON
-receipt naming the task, revision, and satisfied steps. Record that receipt in the task ledger
-before marking the run complete or sending its final handoff. Exit 1 lists the unsatisfied steps.
-Resolve them and rerun the check. Exit 2 means the input is invalid and needs repair. A check that
-has not run, or whose receipt is for different work, leaves the task open.
+The JSON has `task`, `revision`, and `outcomes`. Each outcome has `step`, `revision`, `state`,
+and `evidence`. Use `done` for a verified outcome. Use `waived` only when the user explicitly
+waived that step, with their exact words in `user_message`. Evidence identifies the verified result
+or the source of the waiver. Use one outcome per step.
+
+The checker derives mandatory steps and per-target obligations from the pinned requirements.
+A missing, skipped, stale, failed, or unsupported outcome blocks completion. Exit 0 returns a
+JSON receipt with the task, revision, requirements digest, and satisfied steps. Record it in the
+ledger before marking the run complete or sending the final handoff. Exit 1 lists unsatisfied
+steps or a mismatch that blocks completion. Resolve it and rerun the check. Exit 2 means the input
+is invalid. A missing receipt or a receipt for different work or requirements leaves the task open.
 
 ## Reconcile The Result
 
@@ -91,8 +101,10 @@ it before making a completion claim.
 ## Handoff Format
 
 The ready-for-review message takes exactly this shape, one message per pull request, in every report
-that hands a pull request to the reader for review, a follow-up's included, after the completion check accepts the final handoff or while an
-authorized merge is in flight. Any review step that did not run is left out of **Review**. Its line
+that hands a pull request to the reader for review, including a follow-up. Use it as an in-progress
+report once that pull request's own checks have passed, even while other task work continues.
+The final task handoff still requires an accepted completion check. Leave out review steps that
+did not run. Its line
 labels are these and no others: each requested outcome, each new behavior worded as new and each
 defect the change needed go in **What landed**, and a fix the change did not need goes in **Side
 work** with the side pull request carrying it. It leaves out

@@ -64,8 +64,8 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
    - `artifact`, `plan`, `question`, and `decision`: reconcile the state with the artifact owner,
      the plan's recorded steps, or user answer. A decision or answered question whose work is open
      is complete only once that work is verified where it lives, never by matching the user's answer
-     alone. They never create guidance merely because they were processed. A complete `plan` stays while its task is active; remove it once the task's outcome
-     is verified complete.
+     alone. They never create guidance merely because they were processed. Keep a `plan` while any step remains open. During completion processing, retire it once its
+     required steps and task outcome are verified, without waiting for the completion receipt.
    - `review`: a pull request's reviewed head. Keep it while that pull request is open; remove it
      once the pull request is merged or closed.
    - `completion`: the task's completion scope, step outcomes, and validator receipt. Keep it
@@ -90,7 +90,7 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
 ## Output
 
 Return a compact list of removed entries with their verified dispositions, retained entries with
-their concrete hold and next action, and kept `review` records as kept. Do not include private
+their concrete hold and next action, and kept `review` and `completion` records as kept. Do not include private
 ledger contents in pull-request comments or other public output, other than the generic backup
 comments `session-ledger`'s **Backup** section keeps.
 
