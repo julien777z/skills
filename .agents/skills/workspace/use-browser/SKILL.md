@@ -1,20 +1,37 @@
 ---
 name: use-browser
-description: Show the user a page the agent made, such as a dashboard or report, in their browser, reloading its task tab; or operate a browser — by default a headless one the agent runs itself, and the harness's or an MCP browser only when the user asks for it or gives a specific URL to inspect or debug — to open websites, fill forms, click, take screenshots, extract data, test web apps, QA and bug hunts, sign in, or automate Electron apps and Slack. Use whenever a task opens, shows, reloads or controls a browser page, before selecting a browser or binding a task tab, and when a browser or app surface reports an inventory or availability error.
+description: Show the task's current browser page or open a new preview, or operate a browser — by default the agent's persistent browser, usually headless, and the harness's or an MCP browser only when the user asks for it or gives a specific URL to inspect or debug — to open websites, fill forms, click, take screenshots, extract data, test web apps, QA and bug hunts, sign in, or automate Electron apps and Slack. Use whenever a task opens, shows, reloads or controls a browser page, before selecting a browser or binding a task tab, and when a browser or app surface reports an inventory or availability error.
 short_description: 'Show a local page in the user''s browser, or operate a browser.'
 allowed-tools: Bash(agent-browser:*), Bash(npx agent-browser:*)
 ---
 
 # Use Browser
 
-Show a page in the user's browser, or operate a browser: by default a headless one the agent runs.
-Honor a browser the user explicitly names for an operation; if it lacks the required account
-session, use its supported sign-in route or report the step blocked. A browser named for an
-inspection does not carry over to a separate preview request.
+Honor a browser the user explicitly names for the current operation. A request to show an ongoing
+browser task inherits the browser already used for that task. A separate preview selects its own
+browser.
+
+## Dependencies
+
+- `agent-lock`
+
+## Showing A Page From The Agent's Browser
+
+When the user asks to open or show a page already being used in `agent-browser`, including to
+complete sign-in, inspect an error, or take over an interaction, show its task tab in the agent's
+own visible window. Resolve this continuation before selecting a browser for a new preview.
+If the browser is already visible, select the task tab and bring its window forward. If it is
+headless, retain the task tab's current URL, then relaunch it with `--headed` and the same `main`
+profile. Reopen the task page if the relaunch didn't restore it. Keep any sensitive URL out of
+the transcript using the secret handling below.
+
+Verify that the visible window has the task page and leave it open for the user. While the user has
+control, wait for their handback before interacting. A screenshot documents a page. Opening the URL
+in another profile starts a different account session.
 
 ## Showing A Local Page
 
-For a local page the user should look at, including a served page or an HTML file the agent wrote,
+For a new local preview, including a served page or an HTML file the agent wrote,
 such as a rendered dashboard. A `file://` preview needs the selected browser on the machine that holds
 the file; when it is not, such as a cloud session, serve the page to that browser instead.
 
@@ -25,17 +42,11 @@ a local URL served to it or report the preview blocker.
 
 ## Operating A Browser
 
-- **The agent's own headless browser is the default**, for public pages, local stacks, walkthroughs,
-  screenshots, recordings, QA, sign-in to a test account and every other browser step, by the agent
-  and by every worker, script or skill it runs. Drive it with the `agent-browser` CLI, which runs
-  Chrome or Chromium headless over the DevTools protocol; `snapshot` lists the page's accessibility
-  tree with references that later commands take as `@e1`, `@e2` and so on. Install it with
-  `npm i -g agent-browser && agent-browser install`, and before its first command load its guide
-  from the CLI, which matches the installed version: `agent-browser skills get core`, adding
-  `--full` for the command reference. The headless route takes nothing from the user's browser:
-  `--auto-connect`, `--profile` naming one of the user's browser profiles, and `connect` or `--cdp`
-  aimed at a browser the user runs are the user's-browser route below. A skill's script that
-  starts its own headless browser with a fresh profile is on this route.
+- **The agent's own browser is the default.** Use it for public pages, local stacks, walkthroughs,
+  screenshots, recordings, QA and test-account sign-in. Start it headless for agent-only work
+  when it is closed. Reuse its current visibility while it is running. Install it with
+  `npm i -g agent-browser && agent-browser install` and read `agent-browser skills get core`
+  before first use. The user's personal browser profile belongs to the user's browser route.
 - **Electron desktop apps and Slack**: the agent launches the app itself where it opens no window
   on the user's desktop, such as an isolated runner or a virtual display, with a DevTools port on
   127.0.0.1 (`--remote-debugging-port=<port>`) and a test profile and test data where the app takes
@@ -53,7 +64,7 @@ a local URL served to it or report the preview blocker.
   recovery, report the plugin blocker and continue independent work. On that backend, never enable
   or request Chrome remote debugging, attach a debugger or automation CLI to Chrome, launch a debug browser,
   or substitute another browser or backend for that operation.
-- If the headless browser cannot run, report the blocked browser step with its error and continue
+- If the selected agent browser cannot run, report the blocked step with its error and continue
   any work that can be verified independently. Never move to the user's browser or a harness
   preview, or ask the user to show or keep a window open, unless they asked for that route.
 
@@ -61,13 +72,21 @@ a local URL served to it or report the preview blocker.
 
 Bind the task's browser before reading, navigating or interacting.
 
-In the agent's headless browser:
+In the agent's browser:
 
-- Run one named session per task (`--session <name>`), record its name, and keep every action of
-  the task in it; a parallel worker takes its own session, named after the task's with a suffix
-  of its own. A restarted session keeps its name but loses its pages and sign-in, so after
-  reconnecting or restarting browser control, read `agent-browser --session <name> get url` and a
-  `snapshot` before the next action, then sign in again and return to the page when they were lost.
+- Every agent-owned Chrome or Chromium operation in `agent-browser` uses the session and
+  persistent profile named `main`. Use the absolute profile directory
+  `$HOME/.agent-browser/profiles/main`. Pass both selectors on every command, directly or through
+  `AGENT_BROWSER_SESSION` and `AGENT_BROWSER_PROFILE`. For a visible window, also pass `--headed`
+  on every command or set `AGENT_BROWSER_HEADED=1`. Keep the same launch settings in follow-up
+  commands so they reuse the running browser. The profile directory retains extensions and site
+  data across launches. Task names belong on tabs. If the persistent profile cannot be used,
+  report the blocker.
+- Use `agent-lock` with key `agent-browser/main` on the browser host when work can overlap. One
+  controller holds the shared browser at a time, including across a user handoff. A new task opens
+  its own tab and records its stable target ID from `tab list --json`. Select and verify that
+  target before acting, including after reconnecting. If the browser restarted and lost the tab,
+  reopen the task page in `main` and record its new target ID. Leave other tasks' tabs alone.
 - Send each step that carries a secret, such as the `open` of a one-time sign-in link or the
   `fill` of a one-time token or a password, to `agent-browser batch` as JSON on standard input and
   discard its standard output, which echoes an opened URL, so no secret reaches a command's
