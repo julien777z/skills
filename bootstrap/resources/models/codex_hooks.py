@@ -13,3 +13,38 @@ class HookTrust(TypedDict):
     """Approval of a native registration hash."""
 
     trusted_hash: str
+
+
+
+class ClientInfo(TypedDict):
+    """The app-server client's identity."""
+
+    name: str
+    version: str
+
+
+class Initialize(TypedDict):
+    """App-server initialization parameters."""
+
+    clientInfo: ClientInfo
+
+
+class ListHooks(TypedDict):
+    """Workspaces whose active hooks the app server lists."""
+
+    cwds: list[str]
+
+
+class ConfigurationEdit(TypedDict):
+    """An update to the native hook trust store."""
+
+    keyPath: str
+    value: dict[str, HookTrust]
+    mergeStrategy: str
+
+
+class EditConfiguration(TypedDict):
+    """Parameters for an app-server configuration write."""
+
+    edits: list[ConfigurationEdit]
+    reloadUserConfig: bool

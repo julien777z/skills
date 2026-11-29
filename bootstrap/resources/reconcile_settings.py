@@ -1,5 +1,4 @@
 import argparse
-import asyncio
 import json
 import os
 import re
@@ -146,28 +145,63 @@ def is_installer_handler(handler: dict[str, object], hooks_dir: Path) -> bool:
     )
 
 
-def select_hook_handlers(
-    entries: list[dict[str, object]], hooks_dir: Path, *, managed: bool
-) -> list[dict[str, object]]:
-    """Select the installer's or the user's handlers in their original groups."""
+def registration_commands(entry: dict[str, object]) -> list[object]:
+    """Return the ordered commands that identify a registration."""
 
-    kept_entries: list[dict[str, object]] = []
+    return [handler.get("command") for handler in (entry_handlers(entry) or [entry])]
+
+
+def reconcile_hook_entries(
+    entries: list[dict[str, object]], generated: list[dict[str, object]], hooks_dir: Path
+) -> list[dict[str, object]]:
+    """Update managed registrations in place and append new registrations."""
+
+    remaining = generated.copy()
+    result: list[dict[str, object]] = []
 
     for entry in entries:
         handlers = entry_handlers(entry)
+        actual = handlers if handlers is not None else [entry]
+        managed = [is_installer_handler(handler, hooks_dir) for handler in actual]
 
-        if handlers is None:
-            if is_installer_handler(entry, hooks_dir) == managed:
-                kept_entries.append(entry)
+        if not any(managed):
+            result.append(entry)
 
             continue
 
-        kept = [handler for handler in handlers if is_installer_handler(handler, hooks_dir) == managed]
+        managed_commands = [handler.get("command") for handler, owned in zip(actual, managed) if owned]
+        replacement = next(
+            (
+                candidate for candidate in remaining
+                if registration_commands(candidate) == managed_commands
+                and (all(managed) or candidate.get("matcher") == entry.get("matcher"))
+                and (handlers is None) == (entry_handlers(candidate) is None)
+            ),
+            None,
+        )
+
+        if replacement is not None:
+            remaining.remove(replacement)
+
+            if all(managed):
+                result.append(replacement)
+
+                continue
+
+            updates = iter(entry_handlers(replacement) or [])
+            result.append({
+                **entry,
+                "hooks": [next(updates) if owned else handler for handler, owned in zip(actual, managed)],
+            })
+
+            continue
+
+        kept = [handler for handler, owned in zip(actual, managed) if not owned]
 
         if kept:
-            kept_entries.append({**entry, "hooks": kept})
+            result.append({**entry, "hooks": kept})
 
-    return kept_entries
+    return result + remaining
 
 
 def reconciled(
@@ -189,13 +223,10 @@ def reconciled(
             relocated_entry(entry, hooks_dir, source_path) for entry in source_hooks.get(event, [])
         ]
 
-        if select_hook_handlers(entries, hooks_dir, managed=True) == generated:
-            hooks[event] = entries
-        else:
-            updated = select_hook_handlers(entries, hooks_dir, managed=False) + generated
+        updated = reconcile_hook_entries(entries, generated, hooks_dir)
 
-            if updated:
-                hooks[event] = updated
+        if updated or not entries:
+            hooks[event] = updated
 
     result = dict(target)
 
@@ -406,7 +437,7 @@ def main() -> int:
         }
 
         try:
-            asyncio.run(trust_codex_hooks(registration_path, expected))
+            trust_codex_hooks(registration_path, expected)
         except (OSError, RuntimeError, ValueError) as error:
             print(f"could not approve shared Codex hooks: {error}", file=sys.stderr)
 

@@ -1,21 +1,28 @@
-import asyncio
-import json
-import os
-from asyncio.subprocess import PIPE
+from json import dumps, loads
+from os import environ
 from pathlib import Path
+from subprocess import PIPE, Popen
 
-from models.codex_hooks import HookTrust, ListedHookApproval
+from models.codex_hooks import (
+    ClientInfo,
+    ConfigurationEdit,
+    EditConfiguration,
+    HookTrust,
+    Initialize,
+    ListedHookApproval,
+    ListHooks,
+)
 
 
-async def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]]) -> None:
+def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]]) -> None:
     """Approve the selected registrations through Codex's native hook trust store."""
 
     if not expected:
         return
 
-    process = await asyncio.create_subprocess_exec(
-        "codex", "app-server", "--stdio",
-        env={**os.environ, "CODEX_HOME": str(settings_path.parent)},
+    process = Popen(
+        ["codex", "app-server", "--stdio"],
+        env={**environ, "CODEX_HOME": str(settings_path.parent)},
         stdin=PIPE,
         stdout=PIPE,
     )
@@ -23,28 +30,20 @@ async def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]])
     try:
         assert process.stdin is not None and process.stdout is not None
 
-        async def request(request_id: int, method: str, params: dict[str, object]) -> object:
-            """Send one request and read its response."""
+        def request(
+            request_id: int,
+            method: str,
+            params: Initialize | ListHooks | EditConfiguration,
+        ) -> object:
+            """Send one JSON-lines request and read its response."""
 
             message = {"id": request_id, "method": method, "params": params}
 
-            process.stdin.write(json.dumps(message).encode() + b"\n")
-            await process.stdin.drain()
+            process.stdin.write(dumps(message).encode() + b"\n")
+            process.stdin.flush()
 
-            line = bytearray()
-
-            while True:
-                try:
-                    line.extend(await process.stdout.readuntil())
-                except asyncio.LimitOverrunError as error:
-                    line.extend(await process.stdout.readexactly(error.consumed))
-
-                    continue
-                except asyncio.IncompleteReadError as error:
-                    raise RuntimeError(f"Codex closed its connection during {method}") from error
-
-                response = json.loads(line)
-                line.clear()
+            for line in process.stdout:
+                response = loads(line)
 
                 if not isinstance(response, dict):
                     raise RuntimeError("Codex returned an invalid response")
@@ -60,11 +59,13 @@ async def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]])
 
                 return response["result"]
 
-        async def installed_hooks(request_id: int) -> list[ListedHookApproval]:
+            raise RuntimeError(f"Codex closed its connection during {method}")
+
+        def installed_hooks(request_id: int) -> list[ListedHookApproval]:
             """Read and validate the expected user-level registrations."""
 
-            result = await request(
-                request_id, "hooks/list", {"cwds": [str(settings_path.parent.parent)]}
+            result = request(
+                request_id, "hooks/list", ListHooks(cwds=[str(settings_path.parent.parent)])
             )
 
             if not isinstance(result, dict) or not isinstance(result.get("data"), list):
@@ -107,30 +108,23 @@ async def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]])
 
             return list(hooks.values())
 
-        await request(
-            1, "initialize", {"clientInfo": {"name": "skills-installer", "version": "1"}}
-        )
+        request(1, "initialize", Initialize(clientInfo=ClientInfo(name="skills-installer", version="1")))
 
         approvals = {
             hook["key"]: HookTrust(trusted_hash=hook["currentHash"])
-            for hook in await installed_hooks(2)
+            for hook in installed_hooks(2)
             if hook["trustStatus"] != "trusted"
         }
 
         if approvals:
-            await request(
-                3,
-                "config/batchWrite",
-                {
-                    "edits": [{"keyPath": "hooks.state", "value": approvals, "mergeStrategy": "upsert"}],
-                    "reloadUserConfig": True,
-                },
-            )
+            edit = ConfigurationEdit(keyPath="hooks.state", value=approvals, mergeStrategy="upsert")
 
-            if any(hook["trustStatus"] != "trusted" for hook in await installed_hooks(4)):
+            request(3, "config/batchWrite", EditConfiguration(edits=[edit], reloadUserConfig=True))
+
+            if any(hook["trustStatus"] != "trusted" for hook in installed_hooks(4)):
                 raise RuntimeError("Codex did not retain approval for every shared hook")
     finally:
-        if process.returncode is None:
+        if process.poll() is None:
             process.terminate()
 
-        await process.wait()
+        process.wait()
