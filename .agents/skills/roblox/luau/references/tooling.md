@@ -26,7 +26,7 @@ Write specs as `.spec.luau` files with explicit `JestGlobals` imports, asserting
 
 A Lute test loader resolves string-path requires from the test Rojo tree, gives each spec a fresh module registry, and supplies its documented Jest-compatible matcher set. A load error, no specs found, or a watchdog timeout fails the run; add a missing matcher with matching semantics rather than weakening a spec.
 
-Commit the project's package lockfile when its package manager produces one. When using a dedicated test project, mount development packages and fixtures only there; delivery integrity must reject them. Cover the boundaries where a silent regression costs progress: authority, invalid requests, rate limits, failure, cancellation, transitions, rewards and duplicate grants, persistence and session failures, encounters, travel, cleanup, and shared spatial contracts. Static checks do not prove rendering, player controls, persistence across joins, or multiplayer behavior.
+Commit the project's package lockfile when its package manager produces one. When using a dedicated test project, mount development packages and fixtures only there; delivery integrity must reject them. Cover the boundaries where a silent regression costs progress: authority, invalid requests (the hostile inputs [client security](client-security.md) lists), rate limits, failure, cancellation, transitions, rewards and duplicate grants, persistence and session failures, encounters, travel, cleanup, and shared spatial contracts. Static checks do not prove rendering, player controls, persistence across joins, or multiplayer behavior.
 
 ## Verified version-specific issues
 

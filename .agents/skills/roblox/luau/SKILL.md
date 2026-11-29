@@ -1,6 +1,6 @@
 ---
 name: luau
-description: Apply whenever Roblox Luau source is opened, read, reviewed, created, or modified, including scripts, modules, builders, tests, network contracts, and tooling configuration. Enforce readable typed code, server authority, lifecycle cleanup, shared spatial definitions, and the checks configured by the consuming project.
+description: Apply whenever Roblox Luau source is opened, read, reviewed, created, or modified, including scripts, modules, builders, tests, network contracts, and tooling configuration. Enforce readable typed code, server authority and exploit-resistant remotes, lifecycle cleanup, shared spatial definitions, and the checks configured by the consuming project.
 short_description: 'Apply Roblox Luau conventions when reading or changing game code and tooling.'
 user-invocable: false
 ---
@@ -23,7 +23,7 @@ Use `--!strict` for new and rewritten runtime modules. Define precise profiles, 
 
 ## Authority and durable state
 
-Keep authoritative state and rewards on the server. Client requests express intentions. Parse unknown input into bounded tagged values, reject non-finite numbers and invalid indices, and validate player eligibility, session/round identity, ownership, proximity, targets, costs, and rate limits. Static types do not validate client data.
+Keep authoritative state and rewards on the server. Client requests express intentions. Parse unknown input into bounded tagged values, reject non-finite numbers and invalid indices, and validate player eligibility, session/round identity, ownership, proximity, targets, costs, and rate limits. Static types do not validate client data. Read [client security](references/client-security.md) before writing or reviewing a server handler for anything a client drives: remotes, prompts and detectors, Touched, movement, trades or replicated values.
 
 Preserve session ownership, serialized saves, failed-load protection, shutdown saves, and once-only rewards. Never overwrite a failed load with defaults. Keep the save contract unchanged unless the task changes it, migrating as **Data compatibility** says. Read [purchase integrity](references/purchases.md) before adding or changing a purchase. Use isolated Studio profiles and validation keys when testing persistence. Development commands require server-side authorization.
 
