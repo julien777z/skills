@@ -14,7 +14,9 @@ This is the user's standing instruction and holds over a harness default against
   next: it confirms the timer is still scheduled and sets it again when it is gone. A session-only
   timer can lapse across a restart, compaction or handoff without firing, so the first turn after
   one confirms and re-arms it the same way while a worker runs. The scheduled check is removed
-  once no worker runs.
+  once no worker runs. One scheduled check covers every worker the session has running: it names
+  no single worker, and a worker launched while it is scheduled joins it, so a later worker is
+  never left without checks because the timer was set for an earlier one.
 - **Reading:** each check reads the worker's latest activity from whatever the host exposes for
   it: its thread items, the files it writes, the processes or background tasks it runs. A worker
   whose host shows nothing until it finishes is judged by those other signals before it is
@@ -56,7 +58,9 @@ This is the user's standing instruction and holds over a harness default against
   failed and nothing followed. At a later check, one with no activity for 30 minutes, counted
   from its last activity and not before, unless a long command of its own is in progress or it
   waits on a hand-up the coordinator has not answered; waiting on anything else does not excuse
-  it.
+  it. A worker whose turn ended while its task still had work left, such as one that said it will
+  continue when a background job reports, is stalled as soon as a check sees it: nothing wakes a
+  turn that has ended, so it is resumed in its own thread at once.
 - **Response:** a stalled worker is cancelled and relaunched, through `subagent-matrix`'s
   **Dispatch**, with its brief plus what stalled it, such as a failed command it never
   recovered from, input it waits on that nobody sees, or a provider error it never reported. One
