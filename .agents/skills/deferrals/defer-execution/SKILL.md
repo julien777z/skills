@@ -1,8 +1,7 @@
 ---
 name: defer-execution
-description: Schedule an unrecorded scope of work on its own branch off the default branch rather than folding it into the change in flight, either after the originating pull request merges or immediately in a worktree. Use to hand over new work to do separately; use execute-defer-scope for an existing deferral record.
+description: Schedule an unrecorded scope of work on its own branch off the default branch rather than folding it into the change in flight, either after the originating pull request merges or immediately in a worktree. Use to hand over new work to do separately, not for work that already has a deferral record. Run only when the user asks for it.
 short_description: 'Schedule separate work on its own branch, either now or after the current pull request merges.'
-disable-model-invocation: true
 ---
 
 # Defer Execution
@@ -10,22 +9,19 @@ disable-model-invocation: true
 Take a scope of work and get it **done** on a branch of its own, off the default branch, instead
 of folding it into the change already in flight.
 
-**This skill accepts unrecorded scopes and creates no deferral record.** `defer-scope` records the
-durable Linear or repository-fallback entry, and `execute-defer-scope` resolves it. When work already
-has a Linear issue, legacy directory, or record pull request, tell the user to invoke
-`execute-defer-scope` so its record and implementation receive one disposition. A scope handed here is already spoken for;
-recording it would leave the next reader to distinguish work awaiting a decision from work awaiting
-a merge.
+**This skill accepts unrecorded scopes and creates no deferral record.** Work `defer-scope` already
+records is a recorded deferral and not this skill's: decline it, name its record, and tell the user
+to run `/execute-defer-scope` on it, so its record and implementation receive one disposition. A
+scope handed here is already spoken for; recording it would leave the next reader to distinguish
+work awaiting a decision from work awaiting a merge.
 
 When a scope should be both — done after the merge *and* durable if this session ends first — that
 is two invocations, and the user asks for both.
 
 ## Dependencies
-
-- `execute-task` — plan a scope that needs one, and the commit and push cadence of its branch.
-- `subagent-matrix` — dispatch the worker that executes a scope now, in its worktree.
-- `session-ledger` — record a queued-on-merge scope as a step a later turn reads, and the dispatch
-  receipt of a scope executed now.
+- `subagent-matrix`
+- `session-ledger`
+- `defer-scope`
 
 ## The decision
 
@@ -33,8 +29,7 @@ Every invocation resolves to one of two routes. Make the call explicitly and say
 taken and why.
 
 **Execute now, in a worktree.** Take this route whenever the scope cannot conflict with the change
-in flight, whatever its size. A scope that needs a plan gets one through `execute-task`'s **Plan** and still
-runs now, beside the change.
+in flight, whatever its size, including a scope large enough to need a plan.
 
 **Execute after the merge.** Take this route only when the merge supplies something the scope
 uses: it touches files the current branch also touches, or its correct shape depends on what the
@@ -64,16 +59,15 @@ The worktree leaves the current branch's working tree untouched.
 
    ```
    git fetch origin <default-branch>
-   git worktree add <path> -b claude/<slug> origin/<default-branch>
+   git worktree add <path> -b <required-prefix><slug> origin/<default-branch>
    ```
 
 2. **Delegate the work to a subagent** scoped to that worktree, once no other building worker in the
-   session is changing the same files or resources. Invoke `subagent-matrix` at the capability level the
-   work requires, launch its exact resolved identifier, and retain catalogue state, identifier, assignment state
-   and host receipt with the scope's evidence in the task ledger through `session-ledger`, as
-   `subagent-matrix`'s **Dispatch** requires. This keeps the
+   session is changing the same files or resources. Invoke `subagent-matrix` at its standard capability
+   level, launch its exact resolved model, and retain its `subagent-matrix` **Output** dispatch line
+   with the scope's evidence in the task ledger through `session-ledger`. This keeps the
    parent session's own state and working directory where they were. Give the worker the scope, the worktree
-   path, and the commit and push cadence `execute-task`'s **Pre-Push Gate** sets for delegated edits.
+   path, and the commit and push cadence the GitHub rule's **Pre-Push Gate** sets for delegated edits.
 
 3. **Validate inside the worktree** with the repository's own checks for what changed.
 
@@ -104,7 +98,7 @@ The work is owed once the originating pull request lands.
 3. **The merge is observed, never watched for.** It arrives through something delivered or something
    already being read: the merge call's own result, a pull-request-closed notification, a fetch
    showing the squash commit on the default branch, or the user saying it merged. Never arm a timer,
-   monitor, or scheduled check-in for it. The repository's ban on those holds here, and this route
+   monitor, or scheduled check-in for it. The ban on polling a pull request holds here, and this route
    needs no exception to it, because the trigger arrives on its own.
 
 4. **The turn that observes the merge is the turn the branch is created.** Post-merge finalization
@@ -114,7 +108,7 @@ The work is owed once the originating pull request lands.
 
    ```
    git fetch origin <default-branch>
-   git checkout -b claude/<slug> origin/<default-branch>
+   git checkout -b <required-prefix><slug> origin/<default-branch>
    ```
 
    Never branch from the merged working branch, and never stack the work on top of it.
@@ -124,9 +118,8 @@ The work is owed once the originating pull request lands.
 ### The authorization outlives the merge
 
 A queued scope is an outstanding obligation, not a completed execution. Its own invocation authorizes
-it until the branch exists, and no other skill's completion or authorization boundary closes it: a
-workflow that ends by merging the very pull request this scope waits on has not consumed the
-invocation that queued it, and the scope needs no re-invocation to proceed.
+it until the branch exists. The merge of the pull request it waits on, by whatever route, does not
+consume the invocation that queued it, and the scope needs no re-invocation to proceed.
 
 After a context compaction, a session resume, or any summary, re-establish the scope from its step
 in the task ledger, check whether its pull request merged, and start it if it has. Resuming this route is not
@@ -134,29 +127,34 @@ re-executing this skill — the skill has not finished until the branch exists, 
 later turn not to re-run skills that already ran does not reach it.
 
 The ledger step is the session's durable record of the scope, and a task-list item only mirrors it;
-neither is a deferral record. A scope that must outlive the session whatever happens is one to
-record with `defer-scope` as well, which the user asks for.
+neither is a deferral record.
 
 ## Continuing deferred execution
 
-When a scope is already queued or a deferred pull request from this skill is open, **add every
-further deferred scope of its kind to that same branch and pull request** — agent configuration and
-source stay apart except guidance the GitHub rule's **Branches and Pull Requests** puts on the
-source pull request it depends on. This includes an active
-deferred pull request whose implementation is still in progress: do not create a second post-merge
-branch for related deferred work. Check both the session's queued work and open pull requests before
-starting. A scope that arrives before the first pull request opens joins the same future branch.
+**A further deferred scope joins an open or queued deferred branch only when it is on the same
+subject**, so each pull request stays one change a reviewer can judge and merge on its own. Same
+subject means the reviewer would read the two scopes together: the same feature, defect or area of
+the code, such as a second fix to the export page the queued scope already changes. A scope on any
+other subject starts its own branch from the default branch, on whichever route fits it, even while
+an earlier deferred pull request is open or still being implemented.
 
-Update the pull request body to cover the added work when appending. A body describing half of a
-branch is worse than no body.
+- Before starting, check both the session's queued work and its open deferred pull requests for one
+  on the scope's subject.
+- A scope that joins does so on the deferred pull request of its kind, agent configuration and
+  source on separate deferred pull requests; this skill's invocation is the user directing that
+  split under the GitHub rule's **Branches and Pull Requests**.
+- A same-subject scope that arrives before the first pull request opens joins the same future
+  branch.
+- Update the pull request body to cover the added work when appending. A body describing half of a
+  branch is worse than no body.
 
 ## Guardrails
 
 - Never fold the deferred scope into the branch it came from. That is the whole point: it must be
   reviewable and mergeable on its own.
 - Never hand a would-be fix from the change under review here to get it out of that change. That is
-  a deferral, and the deferral mechanism's admission decides whether it may leave the change.
-- Never create a Linear deferral or repository-fallback record for a scope handed only to this skill.
+  a deferral, and `defer-scope`'s admission decides whether it may leave the change.
+- Never record a scope handed only to this skill through `defer-scope`.
   Deferral records describe problems nobody has committed to; this skill's scopes are committed to
   by definition.
 - Never branch a deferred scope from the working branch, on either route.
@@ -166,7 +164,8 @@ branch is worse than no body.
   that turn accomplished.
 - A queued scope survives a summary. Re-establish it and check its pull request rather than reading
   a skill listed as already run as a scope already done.
-- Reuse the existing deferred branch and pull request for every later scope.
+- A later scope reuses an existing deferred branch and pull request only when it is on the same
+  subject, as **Continuing deferred execution** says.
 - Report which route was taken and why, every time. "Deferred" without the route and its reason
   tells the user nothing about when to expect the work.
 - Scheduling is not merging. Opening the pull request completes this skill; merging it is a

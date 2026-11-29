@@ -1,4 +1,5 @@
 ---
+description: Apply when editing TypeScript types, modules, imports, functions, or external-data boundaries.
 alwaysApply: false
 paths:
 - '**/*.ts'
@@ -45,8 +46,10 @@ type Status = (typeof Status)[keyof typeof Status];
 
 - A TS/TSX module must own a broad domain, not a single feature, action, watcher, or one-shot helper. Name modules after the domain (`payments.ts`), not the feature (`refundPayment.ts`).
   **A component module is the exception, here and in the subfolder and fewer-files bullets below**:
-  it exports exactly one component, as the React rules state, and its domain becomes the folder
-  those files share, however few lines each holds.
+  it exports exactly one component, as the general React rule states, and its domain becomes the folder
+  those files share, however few lines each holds. The exception covers a component that earns its
+  place under the general React rule's **Components and Props**; a module whose component that rule calls
+  another's variant or a hook's wrapper merges like any other fragment.
 - Avoid role-suffixed file names like `*Action.ts`, `*Lookup.ts`, `*Watcher.ts`, `*Extractor.ts`, `*Url.ts`, or `*Collections.ts`; the folder already conveys the role.
 - Cross-domain helpers belong in a generic `utils` or `lib` module, not in a module named after a single feature.
 - Split a domain module into a subfolder only when the single file would exceed approximately 1000 lines. Name the folder after the domain and its files after subareas.
@@ -59,28 +62,19 @@ type Status = (typeof Status)[keyof typeof Status];
 - A function with one caller belongs in that caller unless it is genuinely reused, genuinely
   recursive, or long enough that inlining would bury the caller's own shape.
 - **A module that only forwards is not a layer.** When every function in it is one call to the module
-  beneath with the same arguments, delete it and let consumers reach that module. An area's index is
-  not this: it re-exports rather than wraps, and adds no call.
+  beneath with the same arguments, delete it and let consumers reach that module.
 - Never alias a project import to a second name. A collision between two modules' exports is a naming
   defect in one of them; rename it rather than aliasing at the import site.
 
-## Area Imports
+## Imports
 
-- **An area publishes what it offers, and a consumer reaches it in one line.** A directory several
-  modules import from — the controls, the hooks, the helpers, the shared screens — carries an index
-  that re-exports its modules, and a consumer imports the names it needs from that directory rather
-  than from each file inside it. A file wanting four controls and a hook then opens with two import
-  lines instead of five, and moving a module within an area rewrites nothing outside it.
-- **That index is the area's surface, not a shim.** It re-exports every module the area holds and
-  grows as modules are added. The re-export the rule above forbids is the one left behind at a
-  module's old path after a rename, which exists only so stale importers keep resolving; update
-  those importers and delete it.
-- Modules inside an area import their siblings by relative path, never through their own index, so
-  an area never depends on itself. An area whose index would have to re-export another area's
-  modules is two areas rather than one, and an index that would import from a module that imports it
-  back names the cycle rather than creating it.
-- Two names that collide across an area's modules cannot both be published from one index. Rename
-  one for what it is; an index that silently drops the duplicate is a name nobody can import.
+- **Import each name from the module that defines it**, and keep no index file that re-exports a
+  folder's modules (a barrel). Importing through a barrel makes the bundler, the dev server and the
+  test runner load every module it re-exports, which slows builds, cold starts and tests and pulls
+  unused code into a bundle, and it gives every symbol a second path to reach it by. An editor's
+  auto-import and a rename both work on the defining path, so a direct import costs no upkeep.
+- A package published to consumers outside the repository keeps the one entry point its manifest
+  declares as its public surface; nothing inside the repository imports through it.
 
 ## Functions
 
@@ -98,8 +92,10 @@ type Status = (typeof Status)[keyof typeof Status];
 - Give domain-specific parsers, builders and formatters domain-qualified names. A generic name
   promises that any compatible input is accepted and collides when two domains are imported together.
 - **Widen a narrow helper rather than writing a second one beside it.** Two live implementations of
-  one guard, check or transform is the defect whichever came first; a differing message, error type
-  or argument shape is a parameter, not a reason to keep both.
+  one guard, check or transform is the defect whichever came first; a differing error type or
+  argument shape is a parameter, not a reason to keep both. A differing message is neither: a
+  function that throws owns one message for the condition it refuses, takes no error text from its
+  callers, and receives only the facts that message formats, such as a limit.
 
 ## Constants
 
@@ -117,6 +113,12 @@ type Status = (typeof Status)[keyof typeof Status];
   side, the value stays where its owner put it.
 - Read environment variables only in the owning typed configuration module. Import validated values
   elsewhere, and keep server secrets out of modules that browser code can import.
+- That module validates every required configuration value when it loads, a value being required
+  unless it has a default a production deployment can run on with full behavior or its owner
+  documents a supported absence, through the repository's schema validator where it has one, refusing an empty
+  string as it refuses an absent one, such as `z.string().min(1)`, and throws naming the missing
+  value. A read that lets an unset value through, such as `process.env.NAME || null` or
+  `?? ''`, followed by code that skips its work on the empty value, is the defect that section names.
 - Extract a literal only when it is reused or carries domain meaning. Keep trivial single-use
   literals inline.
 - Do not prefix a name with the area it already lives in. The module path says it; add a qualifier
@@ -134,7 +136,7 @@ type Status = (typeof Status)[keyof typeof Status];
   changes.
 - Do not wrap a canonical lookup in a `catch` that swallows the failure and continues with a guessed
   value or a degraded mode. Handling a legitimate *state* of the data is fine; inventing a substitute
-  when the source is unavailable or malformed hides drift and turns an outage into wrong behaviour.
+  when the source is unavailable or malformed hides drift and turns an outage into wrong behavior.
 - Catch the specific error type, never a bare catch-all, unless the handler compensates for a durable
   trace and then re-throws.
 
@@ -155,23 +157,26 @@ type Status = (typeof Status)[keyof typeof Status];
   or filtered once by the repository's lint gate, with its reason beside it, for every package and
   every file, never for one named package — the one configuration entry this section admits. A category turned off for dependencies is off for our own code too; the
   checks that stay on keep our own errors reported.
-- The Comments section's exception admits a tooling directive as something other than prose, so a
-  sweep that strips comments leaves it alone. That is about not deleting one that already exists; it
-  is not licence to add one.
 
 ## Comments
 
 - **The code carries its own explanation, so it carries no comments.** A name, a type, and a
   function small enough to read at once say what a sentence beside them would, and they cannot drift
   from the code the way the sentence does. Where a line needs prose to be understood, rename it,
-  split it, or give the value a type that states what it is.
-- The exception is a directive the tooling reads — a linter suppression, a type-checker instruction
-  — which is not prose and stays.
-- **The other exception is behaviour somebody else owns, which no amount of renaming can make the
+  split it, or give the value a type that states what it is. That includes JSDoc on a prop, field,
+  type or component: a prop's name and type carry what the block would say.
+- The exception is a directive the compiler or a build tool reads, such as a triple-slash
+  reference, which is not prose and stays. A suppression a sweep finds is not deleted as a comment:
+  **Suppressions** governs it, and none is added.
+- **The other exception is behavior somebody else owns, which no amount of renaming can make the
   code show.** A framework that consumes its own headers before your code runs, a browser that sends
   a request for a document when nobody navigated, a library whose call means something other than it
   reads: the reason lives outside this repository, so the code cannot state it and the next reader
-  cannot derive it. One or two lines, factual, about the external behaviour alone.
+  cannot derive it. One or two lines, factual, about the external behavior alone.
+- A requirement behind a value the code states — a minimum length, a format, a header a standard or
+  library requires — is not that exception: the value and its test state it. Nor is a workaround
+  the code already makes evident, such as a comment naming the parser a vendor ships that the code
+  replaced.
 - Judge it by where the reason lives, never by how surprising the line looks. A branch that puzzles a
   reader because the code around it is tangled is a refactor; the same branch puzzling them because a
   protocol says something unexpected is the comment this exception is for.
@@ -183,5 +188,5 @@ type Status = (typeof Status)[keyof typeof Status];
 
 - Do not delete feature logic because it looks extra. Check the active request, the nearby tests, and
   the call sites before concluding that newly added code is dead.
-- Where a cleanup instruction meets clear feature intent, preserve the behaviour and ask rather than
+- Where a cleanup instruction meets clear feature intent, preserve the behavior and ask rather than
   removing the feature.

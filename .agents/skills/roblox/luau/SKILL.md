@@ -2,14 +2,10 @@
 name: luau
 description: Apply whenever Roblox Luau source is opened, read, reviewed, created, or modified, including scripts, modules, builders, tests, network contracts, and tooling configuration. Enforce readable typed code, server authority, lifecycle cleanup, shared spatial definitions, and the checks configured by the consuming project.
 short_description: 'Apply Roblox Luau conventions when reading or changing game code and tooling.'
+user-invocable: false
 ---
 
 # Roblox Luau
-
-## Dependencies
-
-- `roblox-react` — apply for React-rendered Roblox interfaces.
-- `roblox-studio` — apply for Studio operations, playtests, and place synchronization.
 
 Use this skill even for reading existing Roblox Luau so proposed changes follow its ownership and contracts. Inspect the repository's current conventions and canonical implementation before editing. Reading source alone does not require changing it or running the whole validation suite. User instructions and the actual change determine scope.
 
@@ -29,9 +25,9 @@ Use `--!strict` for new and rewritten runtime modules. Define precise profiles, 
 
 Keep authoritative state and rewards on the server. Client requests express intentions. Parse unknown input into bounded tagged values, reject non-finite numbers and invalid indices, and validate player eligibility, session/round identity, ownership, proximity, targets, costs, and rate limits. Static types do not validate client data.
 
-Preserve session ownership, serialized saves, failed-load protection, shutdown saves, and once-only rewards. Never overwrite a failed load with defaults. Keep saves and gameplay contracts unchanged unless the task authorizes a change. Use isolated Studio profiles and validation keys when testing persistence. Development commands require server-side authorization.
+Preserve session ownership, serialized saves, failed-load protection, shutdown saves, and once-only rewards. Never overwrite a failed load with defaults. Keep the save contract unchanged unless the task changes it, migrating as **Data compatibility** says. Read [purchase integrity](references/purchases.md) before adding or changing a purchase. Use isolated Studio profiles and validation keys when testing persistence. Development commands require server-side authorization.
 
-Separate animation/camera completion from authoritative resolution. Missing assets, slow rendering, or cancelled effects must not stall gameplay. Keep content definitions, gameplay services, and client presentation distinct without imposing a large architecture on a small feature.
+Separate animation/camera completion from authoritative resolution. Missing assets, slow rendering, or canceled effects must not stall gameplay. Keep content definitions, gameplay services, and client presentation distinct without imposing a large architecture on a small feature.
 
 ## Structured player persistence
 
@@ -39,7 +35,7 @@ Use ProfileStore through one typed server-side owner for structured player data.
 
 ## Data compatibility
 
-Use versioned, append-only saved-data migrations and ProfileStore reconciliation when saved data changes. Append and test a migration for renamed, removed, split, or reinterpreted fields. A disposable development profile may be reset only when the project authorizes that operation and identifies the affected keys. Never turn a failed or unavailable DataStore read into a default profile save.
+**A save refers to content by a fixed save key, never by its name or code identifier.** An item, spell, quest or any other content a profile stores a reference to carries a key written once into its own definition, never computed from its name or ID at runtime, and the profile reads and writes only that key through one lookup the content's module owns. A key is never changed or reused, and a spec holds every key against a frozen list, so renaming content's display name, code identifier or catalog ID changes no save. Use versioned, append-only saved-data migrations and ProfileStore reconciliation when saved data changes. Append and test a migration for renamed, removed, split, or reinterpreted fields. A disposable development profile may be reset only when the project authorizes that operation and identifies the affected keys. Never turn a failed or unavailable DataStore read into a default profile save.
 
 ## Spatial ownership
 
@@ -51,8 +47,6 @@ Use named attachments or tagged instances for movable interaction anchors. Valid
 
 Give connections, render callbacks, tweens, spawned/delayed work, and camera ownership an explicit owner and cleanup path. Invalidate stale work on unmount, character replacement, streaming removal, encounter exit, and shutdown. Check generation/session identity after every relevant asynchronous wait. Restore prior state rather than guessed defaults; release held inputs even on failure.
 
-For React-rendered Roblox UI work, also apply `roblox-react`. For Studio, assets, playtests, or source/place synchronization, apply `roblox-studio`.
-
 ## Keep guidance current
 
-Record verified reusable Luau/tooling issues and solutions here or in its references. Put React-specific lessons in `roblox-react`, Studio operations in `roblox-studio`, and game-specific rules in the project skill. Replace superseded guidance, label unresolved limits, and leave evidence/logs in the workspace. Edit canonical `.agents` content only; generated provider mirrors belong to Agent Sync.
+Record verified reusable Luau/tooling issues and solutions here or in its references. A lesson whose subject another skill owns goes there, and game-specific rules go in the project skill. Replace superseded guidance, label unresolved limits, and leave evidence/logs in the workspace. Edit canonical `.agents` content only; generated provider mirrors belong to Agent Sync.

@@ -1,0 +1,171 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *));
+
+:root {
+  color-scheme: dark;
+  --radius: 0.5rem;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --good: oklch(0.72 0.17 152);
+  --warning: oklch(0.8 0.15 80);
+  --critical: var(--destructive);
+  --info: oklch(0.7 0.14 250);
+  --next: oklch(0.7 0.16 300);
+  /* Series colors a chart gives values that carry no tone, in order: distinct hues, never a gray and never
+     the purple of the `next` tone, spread around the hue circle in two lightnesses so neighboring
+     hues still part. */
+  --series-1: oklch(0.8 0.14 235);
+  --series-2: oklch(0.64 0.14 50);
+  --series-3: oklch(0.8 0.14 170);
+  --series-4: oklch(0.64 0.14 345);
+  --series-5: oklch(0.64 0.14 205);
+  --series-6: oklch(0.8 0.14 95);
+  --series-7: oklch(0.8 0.14 15);
+  --series-8: oklch(0.64 0.14 130);
+  /* GitHub's pull-request state colors: each state's foreground, and the emphasis its state label fills with. */
+  --pr-open: #3fb950;
+  --pr-open-emphasis: #238636;
+  --pr-draft: #9198a1;
+  --pr-draft-emphasis: #656c76;
+  --pr-merged: #ab7df8;
+  --pr-merged-emphasis: #8957e5;
+  --pr-closed: #f85149;
+  --pr-closed-emphasis: #da3633;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --good: oklch(0.55 0.15 152);
+  --warning: oklch(0.62 0.14 70);
+  --critical: var(--destructive);
+  --info: oklch(0.55 0.16 255);
+  --next: oklch(0.52 0.2 300);
+  --series-1: oklch(0.62 0.14 235);
+  --series-2: oklch(0.47 0.14 50);
+  --series-3: oklch(0.62 0.14 170);
+  --series-4: oklch(0.47 0.14 345);
+  --series-5: oklch(0.47 0.14 205);
+  --series-6: oklch(0.62 0.14 95);
+  --series-7: oklch(0.62 0.14 15);
+  --series-8: oklch(0.47 0.14 130);
+  --pr-open: #1a7f37;
+  --pr-open-emphasis: #1f883d;
+  --pr-draft: #59636e;
+  --pr-draft-emphasis: #59636e;
+  --pr-merged: #8250df;
+  --pr-merged-emphasis: #8250df;
+  --pr-closed: #d1242f;
+  --pr-closed-emphasis: #cf222e;
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-critical: var(--critical);
+  --color-info: var(--info);
+  --color-next: var(--next);
+  --color-pr-open: var(--pr-open);
+  --color-pr-open-emphasis: var(--pr-open-emphasis);
+  --color-pr-draft: var(--pr-draft);
+  --color-pr-draft-emphasis: var(--pr-draft-emphasis);
+  --color-pr-merged: var(--pr-merged);
+  --color-pr-merged-emphasis: var(--pr-merged-emphasis);
+  --color-pr-closed: var(--pr-closed);
+  --color-pr-closed-emphasis: var(--pr-closed-emphasis);
+}
+
+html,
+body {
+  @apply bg-background text-foreground;
+}
+
+body {
+  @apply font-sans antialiased;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* Tailwind v4's preflight gives buttons the default arrow cursor. */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  a:not([data-slot]),
+  button[data-reference] {
+    @apply font-medium text-info underline-offset-4 hover:underline;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--background);
+  }
+}

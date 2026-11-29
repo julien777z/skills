@@ -2,15 +2,15 @@
 name: database-migrations
 description: "Apply before changing persisted database schema or stored representations, including repositories without a migration runner and startup schema reconciliation. Use versioned Alembic revisions, never ad hoc runtime migrations; guide authoring, rebasing, and troubleshooting their canonical chain."
 short_description: 'Guide for authoring, rebasing, and troubleshooting Alembic database migrations, including how to avoid and fix branched migration graphs.'
+user-invocable: false
 ---
 
 # Database Migrations
 
-Read the repository's migration layouts, runner commands, CI jobs, and fixture ownership from its project guidance, opening every `.agents/references/` file its `project.md` points to, before applying this policy. Resolve every role below through it; do not invent local paths.
+Read the repository's migration layouts, runner commands, CI jobs, and fixture ownership from its migration tooling, CI workflows and test fixtures, and the rules its project guidance sets, before applying this policy. Resolve every role below through it; do not invent local paths.
 
 ## Dependencies
-
-- `pre-production` — owns affected-data retention classification before migration planning.
+- `pre-production`
 
 ## Data Scope
 
@@ -19,9 +19,15 @@ on direct invocation. Reuse an already-established affected-data scope without r
 migration workflow.
 
 - When affected data is explicitly nonexistent or disposable, implement and validate the target
-  schema without inventing a preservation backfill, recovery store, or legacy reader. Any needed
-  reset remains an explicit operational action under that policy; it is not runtime reconciliation.
-  Keep the revision chain, destructive-operation declarations, and configured replay tests.
+  schema without inventing a preservation backfill, recovery store, or legacy reader. Disposability
+  decides what a revision must keep, never whether one exists: a change to what deployed databases
+  hold, a reset of stale stored values included, is a revision in the chain, so every environment
+  receives it the same way when it deploys. It may clear or drop disposable values under its
+  destructive-operation declarations. Never hand it to a one-time script, a statement run by hand,
+  or a reset an operator performs per environment. Keep the configured replay tests. Rebuilding a
+  local stack's database is not such a change. A value a new requirement needs that disposable
+  rows lack is still backfilled as `pre-production`'s **Retained Data** says, and only a row that
+  section deletes is dropped.
 - When affected values must survive, apply the retained-data requirements below.
 
 ## Structure
@@ -33,43 +39,59 @@ exception: remove it and establish the revision chain when none exists. A runtim
 require operators to migrate; it must not infer a revision from inspected objects, stamp a baseline,
 or silently accept an unversioned database. Adopting a chain for an existing database requires an
 explicit operational baseline procedure that verifies the known starting schema before recording
-its revision. Keep retained-data transformations in revisions; disposable-data resets remain explicit
-operational actions under the repository's data policy.
+its revision.
 
 Migrations live under the project's revision directory. Each service has one canonical migration
 chain shared by every configured deployment domain.
 
-Every chain is **replayable from an empty database**: its root revision (the project's initial-schema revision name pattern) creates the service schema and all objects, and `alembic upgrade head` on an empty database must always succeed. The migration suite replays all chains from empty on every PR and verifies the result matches the current SQLAlchemy metadata — a migration that cannot deploy fails CI before merge.
+Every chain is **replayable from an empty database**: its root revision (the project's initial-schema revision name pattern) creates the service schema and all objects, and `alembic upgrade head` on an empty database must always succeed. The project's migration replay check, which its CI runs on every pull request, replays all chains from empty and verifies the result matches the current SQLAlchemy metadata, so a migration that cannot deploy fails before merge.
 
 Generated replay rows test the declared migration behavior; they do not expand **Data Scope** into
-a retention obligation for deployed data. Every chain is also replayed **populated**: the project's populated replay test fills every table with generated rows before each revision and compares an exact per-row census before and after each step. Every stored value of every row must survive byte-identical unless the revision's entry in the project's survivorship policy registry declares the change and verifies it per row. A revision that loses or corrupts any row's data without a declaration fails CI. The destructive-operation check additionally scans each revision's `upgrade()` for destructive operations (drops, type changes, UPDATE/DELETE statements, unclassifiable SQL) and requires each one to carry an exact acknowledgment in the same policy registry — missing and stale acknowledgments both fail.
+a retention obligation for deployed data. Every chain is also replayed **populated**: the project's populated replay check fills every table with generated rows before each revision and compares an exact per-row census before and after each step. Every stored value of every row must survive byte-identical unless the revision's entry in the project's survivorship policy registry declares the change and verifies it per row. A revision that loses or corrupts any row's data without a declaration fails that check. The project's destructive-operation check additionally scans each revision's `upgrade()` for destructive operations (drops, type changes, UPDATE/DELETE statements, unclassifiable SQL) and requires each one to carry an exact acknowledgment in the same policy registry — missing and stale acknowledgments both fail.
 
 Shared tooling lives in the project's shared migration package (runner, revision-graph helpers, drift comparison, file validation); the project's migration CI entry point and the test suite both build on it.
 
 ## Authoring Rules
 
-- **Autogenerate is the default for a schema change** — the CI workflow generates the revision.
+- **Autogenerate is the default for a schema change**: the project's revision-generation tooling,
+  which its project guidance or CI names, generates the revision.
   It creates a chain's revision only when the pull request has no unlocked revision on that chain.
   When it has one, the change goes into that file, generated and moved in or written by hand, under
   **Applied Is What Makes History** below; a schema change never opens a second revision.
-- Review handwritten and generated revision docstrings under the shared Python rule's **Formatting
-  and Documentation** migration-revision exception before accepting the revision.
+- Review handwritten and generated revision docstrings under the shared Python formatting rule's
+  **Formatting and Documentation** migration-revision exception before accepting the revision.
 - **A column rename is always hand-written.** Autogenerate compares two schema snapshots, in which a
   rename is indistinguishable from a drop plus an add, so it renders every rename as `drop_column` +
   `add_column` and discards the column's data. Write `op.alter_column(table, old_name,
   new_column_name=new_name)`, which moves the values with the column, and mirror it in `downgrade()`.
-  `reject_implicit_column_renames` refuses to emit the drop-plus-add shape, so this fails at
-  generation rather than in production.
+  The project's revision-generation tooling refuses to emit the drop-plus-add shape, so this fails
+  at generation rather than in production.
+- **Revisions use the project's shared revision utilities, never the raw operation a utility
+  covers.** Tables, the standard entity columns, enums and backfills go through the utilities the
+  project's revision contract names, so two revisions never spell one operation two ways, and the
+  project's structure check is what refuses the raw forms. A generated revision is emitted through
+  those utilities or rewritten onto them before it is accepted. Where the project has no utility
+  for one of those operations, or no check that refuses its raw form, the change whose revision
+  needs the operation adds both before the revision uses it. A revision an environment has applied
+  is converted only by the refactor **Applied Is What Makes History** allows. A utility an applied
+  revision calls is frozen: a changed convention is a new versioned utility, never an edit to that
+  one, since the edit would change what those revisions did.
 - Handwritten backfill and schema-repair migrations keep their Alembic entrypoints in `versions/`
   and place substantial revision-specific logic in the project's revision-owned backfill package.
-- Put generic backfill and rollback mechanics in the project's shared backfill runtime package, with
-  engine-specific helpers under that package's engine owner. Do not promote
-  one-off migration behavior into the shared package.
+- Generic backfill and rollback mechanics that know no project's schema, such as paging, measured
+  progress, resumable checkpoints and running asynchronous code inside a revision, belong to the
+  schema-independent migration library **Migration Support Packages** defines. Do not promote
+  one-off migration behavior into that library or the project's shared backfill runtime package.
+- **Data work is registered inside the revision that owns it**, the pull request's one unlocked
+  revision on that chain under **Applied Is What Makes History**, through the mechanism the
+  project provides for running data work inside a revision, where it has one. An operation that
+  mechanism spreads over several revisions is never a route to a second unlocked revision on one
+  chain.
 - Revision IDs must be real hex strings, not placeholder values like `a1b2c3d4e5f6`.
 - A revision-specific helper under the project's revision-specific fixture package uses the migration filename with
   its leading revision hash and underscore removed. Its test module uses the same name prefixed
   with `test_`: `<revision_id>_<migration_name>.py` pairs with
-  `revisions/<migration_name>.py` and `test_<migration_name>.py`.
+  `<revision fixture package>/<migration_name>.py` and `test_<migration_name>.py`.
 - **Migration scenarios use typed fixtures for every identity.** Reuse the suite's canonical user,
   organization, and related-record fixtures instead of creating ad hoc UUIDs or synthetic rows.
   When a scenario needs a related identifier the fixtures do not model, add a typed fixture at the
@@ -141,7 +163,7 @@ format transition or recovery mechanism for data explicitly declared disposable 
   transformation, upgrade and downgrade outcome, ordering, transaction boundaries, retry behavior, and
   failure behavior stay unchanged. A behavior-preserving refactor may edit its implementation only when
   focused migration tests prove those outcomes equivalent. A correction or intended behavior change is
-  a **new** migration on top. Auto-generated migrations from the GitHub workflow follow the same rule.
+  a **new** migration on top. Revisions the project's generation tooling writes follow the same rule.
 - **A revision no environment has applied yet is not history — edit it in place.** There is no replay
   to preserve, so correct the revision itself rather than layering a second one on top to undo it.
   This holds whatever the mistake is: a destructive body, a wrong constraint name, a missing index. Say
@@ -149,31 +171,39 @@ format transition or recovery mechanism for data explicitly declared disposable 
 - **A pull request holds one unlocked revision per chain.** Every schema or stored-data change the
   pull request makes to that chain's database goes into that revision, whatever its size or concern,
   with its backfill steps inside it in dependency order and its survivorship and
-  destructive-operation entries merged into that revision's own. A revision the pull request adds is
-  unapplied unless it carries the lock marker or the owner reports a deploy of a commit that
-  contains it: the owner runs `lock-revision` before deploying the branch, and that, or such a
-  report, is the only way a chain gains a second revision in one pull request. A reported deploy
-  makes each revision, as it stood at the deployed commit, the applied one: restore its database
-  outcome at that commit, lock it there with the lock marker, and move every later change to its
-  chain into one new revision on top, before any other work on the branch. A pull request found
-  carrying several unlocked revisions on one chain folds them into one before anything else, and a
-  base update that adds revisions re-parents the unlocked one onto the new head.
-- **A revision whose first line is the lock marker counts as applied.** Locking a revision adds
-  this line as the first line of its file and changes nothing else in it:
+  destructive-operation entries merged into that revision's own. A pull request found carrying
+  several unlocked revisions on one chain folds them into one before anything else. A base update
+  that adds revisions to a chain re-parents the branch's unlocked revisions onto the new head, so
+  the chain stays linear. A locked revision is never re-parented, since an environment that applied
+  it already records it in `alembic_version` and would never run the revisions inserted below it:
+  the new revision on top is an Alembic merge revision whose down revisions are the locked head and
+  the base's head, so every environment reaches the base's revisions. A revision the pull request
+  adds is unapplied unless it carries the lock marker or the owner reports a deploy of a commit
+  that contains it. A reported deploy makes the revision
+  applied as it stood at that commit: it gets the lock marker before any other work on the branch,
+  later changes go into a new revision, and no push hold starts, since the deploy has already run.
+- **A locked revision is one whose first line is the lock marker.** The owner locks a branch's
+  revisions before deploying it. Locking adds this line as the first line of the file and changes
+  nothing else in it:
 
   ```python
   # Locked: an environment may have applied this revision. Put later changes in a new revision.
   ```
 
-  A locked revision's id, its parent and what it does to the database stay fixed, so it is never
-  folded, re-parented or regenerated: an environment that applied it would sit on a chain it never
-  ran. Its code may still change when the database outcome stays the same — a simplification, a
-  refactor, a clearer helper — proven by the migration tests. A later change to the database goes
-  into one new revision on top, which the next `lock-revision` locks. A base update that adds
-  revisions to its chain is joined with a merge revision. Where the migration tooling accepts only a
-  linear chain, the base's revision moves instead, re-parented onto the branch's head, once the
-  owner confirms no environment has applied it; one an environment has applied needs the tooling to
-  accept the merge revision first.
+  The marker is this skill's one departure from the shared Python formatting rule's **Formatting
+  and Documentation**, which otherwise admits no comment at the top of a file.
+
+  A lock the owner places is a push hold and nothing more. Until the owner unlocks, no change to a
+  locked revision is pushed, no new revision is pushed, and no source change that depends on either
+  is pushed. That work is committed on a local branch off the pushed head and never pushed, so no
+  push of the pull request's branch carries it, while work that touches no revision keeps pushing
+  from that branch as usual; the hold's record names the local branch and its head. Once the owner
+  unlocks, that branch is rebased onto the pull request's branch, validated as this skill says, and
+  pushed. A locked revision keeps its identity, its parent and its database behavior, so only a
+  refactor **Applied Is What Makes History** allows touches it; every database change goes into the
+  one new revision on top, which work that needs it adds without asking.
+  Unlocking ends the hold and leaves the marker, and later database changes keep going into that
+  new revision.
 - For a revision the pull request did not add, establish "not applied yet" from the real
   `alembic_version` row in every existing environment that may have applied it; the lock marker or
   the owner's report of a deploy settles it for the pull request's own. An explicit user statement
@@ -206,11 +236,28 @@ format transition or recovery mechanism for data explicitly declared disposable 
 - The project's shared migration runtime package contains the Alembic runtime and helpers with multiple migration-set
   consumers. Its chain-owner module owns everything a chain is addressed by: its target, the database
   URL it reads, and whether that database carries the revisions this code does.
-- The project's shared backfill runtime package contains generic backfill and rollback mechanics, grouped further by
-  database engine where their behavior is engine-specific.
+- The schema-independent migration library is a library the project's owner maintains and the
+  project consumes, never the third-party migration framework; it owns the migration mechanics
+  that know no project's schema. A project that consumes none keeps those mechanics in its shared
+  backfill runtime package.
+- The project's shared backfill runtime package contains reusable backfill and rollback mechanics for
+  the project's schema, grouped by database engine where their behavior is engine-specific. When
+  those mechanics need a historical format or conversion, the revision supplies it.
+- **A rebaseline deletes revision-owned code with its revisions, never the shared procedure.**
+  Paging, progress, checkpoint and similar mechanics that name no table or revision are the
+  procedure the next data migration runs on, so a rebaseline that leaves one without a caller moves
+  it to the schema-independent migration library, or where the project consumes none to its
+  shared backfill runtime package, rather than deleting it. The shared Python boundaries rule's
+  deletion of code with no consumer still takes the helper written for one revision, which goes
+  with that revision.
 - The project's revision-owned backfill package contains behaviorally immutable implementation code owned
   by one logical handwritten migration set, including provider and database adapters used only by
   that backfill. Keep it for as long as any deployed database may replay that revision.
+- **A revision owns the data contracts it replays.** Keep the shapes it reads and writes and the
+  validation, serialization, and conversion behavior it relies on in revision-owned code. Use
+  those historical definitions throughout the revision's dependency chain, including through shared
+  helpers, so changing a live service model cannot change a replay. Generic migration mechanics
+  stay shared. Alembic reads current application metadata for schema comparison.
 - Revision files under `versions/` remain the Alembic entrypoints and call the owning backfill
   package when the migration is too substantial to keep inline.
 
@@ -220,34 +267,34 @@ format transition or recovery mechanism for data explicitly declared disposable 
   or verify hook that exists to exercise a single migration dies the moment that revision is
   rebaselined away, so it lives under the project's revision-specific fixture package in a topic module that can be
   deleted whole, not in the module holding the registries.
-- `revisions/` sits at the migration-test root rather than inside `survivorship/`, because the chain
-  tests under `api/` and the shared `conftest.py` read from it too. A package only one suite may
-  import belongs inside that suite; this one never was.
+- The revision-specific fixture package sits at the migration-test root, beside every suite and
+  shared fixture module that reads it, rather than inside any one suite's package. A package only
+  one suite may import belongs inside that suite.
 - The project's survivorship policy registry holds only the registries mapping a revision to its
   expectations. Anything it points at that is specific to one revision — a row-transform verifier, a
   population value factory, a fixture arranging the rows a migration will rewrite — is imported from
-  `revisions/`, never defined inline.
+  the revision-specific fixture package, never defined inline.
 - A rebaseline that drops the migration history is an ordinary possibility here rather than a remote
   one. Keeping the disposable half separable is what makes that a deletion instead of an audit.
 - **The project's durable migration-test helper package is for helpers that outlive every revision, and the test is whether a
   helper names a table.** A helper spelling out columns in raw SQL is pinned to the schema as it stood
   at one revision: the next rename falsifies it and a rebaseline deletes the migration it was written
-  for, so it belongs in `revisions/` however many modules import it. A helper that only drives the
+  for, so it belongs in the revision-specific fixture package however many modules import it. A helper that only drives the
   database engine — suspending foreign-key enforcement, reading a session setting — knows no schema
   and stays.
-- **The tests do not mirror the project's shared migration runtime package, because the project's durable migration-test helper package is already the
-  durable-helper package above.** A module under the project's shared migration runtime package is covered at the migration-test
-  root instead, following the project's declared test layout and package boundaries.
-- Reach for `utils/` because a helper is schema-independent, never because a second test wanted it.
-  Two revisions needing the same seeding is ordinary, and it makes that seeder shared, not durable;
-  promoting it on import count is what leaves the tests' `utils/` package holding the very rows a
-  rebaseline is supposed to take with it.
+- **A module under the project's shared migration runtime package is tested at the migration-test
+  root**, following the project's declared test layout and package boundaries; the tests keep no
+  package that mirrors the runtime package.
+- Reach for the durable helper package because a helper is schema-independent, never because a
+  second test wanted it. Two revisions needing the same seeding is ordinary, and it makes that seeder
+  shared, not durable; promoting it on import count is what leaves the durable package holding the
+  very rows a rebaseline is supposed to take with it.
 
 ### Temporary Backfill Tables
 
 - Put a temporary, migration-owned table that must remain visible to ORM metadata under the owning
   application's declared temporary backfill table package.
-- The `tables/backfills/__init__.py` module exports one metadata registry. The normal table package
+- That package's `__init__` module exports one metadata registry. The normal table package
   imports that registry so drift detection sees every temporary table, but it must not export the
   individual table models as application tables.
 - Application services, routes, and libraries must not import or query backfill table models. If a
@@ -265,7 +312,8 @@ format transition or recovery mechanism for data explicitly declared disposable 
 ### What it is
 
 Each service's canonical migration chain must be **strictly linear** — one head, one tail, no
-forks. Migration-chain validation fails with:
+forks — apart from the merge revision that joins a locked revision to a moved base, as **Applied Is
+What Makes History** says. Migration-chain validation fails with:
 
 > `Expected exactly one head revision, found 2: [...]`
 
@@ -277,26 +325,28 @@ or
 
 1. Your branch is created when the latest migration is revision `X`.
 2. You add a migration with `down_revision = "X"`.
-3. Meanwhile, another migration `Y` (also with `down_revision = "X"`) is merged to main.
+3. Meanwhile, another migration `Y` (also with `down_revision = "X"`) is merged to the default branch.
 4. Now two revisions share the same parent — a fork.
 
 ### How to fix it
 
-1. Identify the actual latest revision on main:
+1. Identify the actual latest revision on the default branch:
    Inspect the project's revision directory.
    Find which file has no other file pointing to it as `down_revision` — that is the current head.
 
-2. Update your migration's `down_revision` to that head:
+2. Update your unlocked revision's `down_revision` to that head:
    ```python
-   down_revision: Union[str, None] = "<actual-head-on-main>"
+   down_revision: str | None = "<actual-head-on-default-branch>"
    ```
+   A locked revision keeps its parent; the new revision on top joins the two heads as **Applied Is
+   What Makes History** says.
 
 3. Also update the `Revises:` comment in the docstring to match.
 
 ### How to prevent it
 
-- **Before opening a PR**, check whether any new migrations have landed on main in the same environment/service since your branch point.
-- **After rebasing or merging main**, re-check `down_revision` in every migration file on your branch.
+- **Before opening a PR**, check whether any new migrations have landed on the default branch in the same environment/service since your branch point.
+- **After rebasing onto or merging the default branch**, re-check `down_revision` in every migration file on your branch.
 - When multiple PRs touch migrations simultaneously, coordinate to ensure only one is open at a
   time per service, or chain them explicitly.
 
@@ -308,8 +358,8 @@ or
 - [ ] Every deployment domain consumes the same canonical revision file
 - [ ] Shared and operation-specific helpers use their correct package
 - [ ] Migration-only provider and database adapters live in the project's revision-owned backfill package
-- [ ] Temporary support tables live under `tables/backfills/`, appear in its metadata registry, and
-      have no application consumers
+- [ ] Temporary support tables live in the temporary backfill table package, appear in its metadata
+      registry, and have no application consumers
 - [ ] A temporary table's cleanup migration removes its ORM metadata registration in the same change
 - [ ] `downgrade()` reverses every `upgrade()` step in the correct order (indexes before columns)
 - [ ] Corrections to auto-generated revisions follow **Applied Is What Makes History**
@@ -324,15 +374,16 @@ or
 
 ## Debugging CI Failures
 
-| CI check name | Likely cause |
+| CI check | Likely cause |
 |---|---|
-| `test-suites (migrations)` (Run Tests) | Branched graph, a runtime error in an `upgrade()` body, or model changes without a matching migration — the failure output names the service chain and shows the missing operations |
-| `Migrations: Generate` | A generated revision is invalid or the chain is no longer linear |
-| `Submit Release (<domain>)` | The release deployment could not be created for that domain |
+| The migration replay test job | Branched graph, a runtime error in an `upgrade()` body, or model changes without a matching migration — the failure output names the service chain and shows the missing operations |
+| The revision-generation workflow | A generated revision is invalid or the chain is no longer linear |
+| The release-submission job for a deployment domain | The release deployment could not be created for that domain |
 | A release deployment stuck at `queued` | No runner is polling that domain, or an earlier release is still migrating |
 | A release deployment reporting `failure` | A pending chain is invalid, two revisions share the same `down_revision`, or the guard refused the activation |
 
-Run the suite locally with the project's full migration validation command; it replays every chain against the local
-Postgres services, so failures reproduce without touching staging.
+Read each job's name from the project's CI workflows. Run the suite locally with the project's full
+migration validation command; it replays every chain against the local database services the
+project's stack runs, so failures reproduce without touching staging.
 
 When a branched-graph error appears ("Expected exactly one head revision"), follow the **How to fix it** steps above.

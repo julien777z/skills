@@ -9,7 +9,7 @@
       ],
       "applies_to": "any identifier, docstring, comment, test name, or route segment",
       "use_instead": "\"admin\" — `Admins`, `is_admin`, `assert_admin`, `/admin/...`.",
-      "why": "The long form buys no clarity over the word everyone already says, and it drifts: one file spells it out while its neighbour abbreviates, so neither name is searchable."
+      "why": "The long form buys no clarity over the word everyone already says, and it drifts: one file spells it out while its neighbor abbreviates, so neither name is searchable."
     },
     {
       "term": "best effort",
@@ -23,12 +23,12 @@
         "currencies"
       ],
       "applies_to": "a database, schema, cache, or record being up to date — identifiers, docstrings, comments, and test names. Money keeps the word.",
-      "use_instead": "Say which side you mean. Something lacking what it should have is \"behind\": `database_is_behind`, `services_behind_this_code`, `ServicesBehindReport`. Something that has it is \"current\": `current_revision`, `is_current`.",
+      "use_instead": "Say which side you mean. Something lacking what it should have is \"behind\": `database_is_behind`, `replicas_behind_primary`, `BehindReplicasReport`. Something that has it is \"current\": `current_revision`, `is_current`.",
       "why": "A currency is money. Reusing it for freshness makes a payment field and a staleness check read as the same subject, so a reader has to reach the surrounding code before knowing which one a name means.",
       "rejected_replacements": [
         {
           "replacement": "Banning \"current\" along with it",
-          "why": "\"current\" is the adjective the misuse was built from, not a form of the banned noun. It is the right word for the revision a database is actually at, and `get_current_revision` is the migration runner's own vocabulary."
+          "why": "\"current\" is the adjective the misuse was built from, not a form of the banned noun. It is the right word for the revision a database is actually at, the word version tools themselves use for it, as in `current_revision`."
         }
       ]
     },
@@ -84,6 +84,18 @@
       "why": "\"Source\" is an abstraction coined one level above the thing it names, so a reader cannot tell it means a git repository checked out beside the project rather than source code, a data source, or a package index."
     },
     {
+      "term": "relock",
+      "variants": [
+        "re-lock",
+        "relocks",
+        "relocked",
+        "relocking"
+      ],
+      "applies_to": "any identifier, workflow, job, step or script name, docstring, comment, test name, pull request, or message to the user",
+      "use_instead": "Name the command that rewrites the lock: a `poetry-lock` workflow or job, a `poetry_lock.py` script, \"run `poetry lock`\" or \"regenerate the lock\" in prose, and the same shape for any other package manager's lock command. For taking a held lock again, \"acquire the lock again\".",
+      "why": "\"Relock\" reads as locking something again, so the reader cannot tell a lockfile rewrite from re-taking a held lock, and it names no tool; the command name says which tool runs and what it writes."
+    },
+    {
       "term": "require",
       "variants": [
         "required",
@@ -96,7 +108,7 @@
       "rejected_replacements": [
         {
           "replacement": "Renaming an error code's \"_REQUIRED\" suffix to \"_ASSERTED\"",
-          "why": "There the word is an adjective for an unmet precondition, not a guard. Name the state instead: `NOT_A_MEMBER`, `ORGANIZATION_CONTEXT_MISSING`."
+          "why": "There the word is an adjective for an unmet precondition, not a guard. Name the state instead: `NOT_A_MEMBER`, `ACCOUNT_MISSING`."
         }
       ]
     },
@@ -133,6 +145,12 @@
       "why": "\"Standing\" reads as a rank or reputation, which is never what these carry."
     },
     {
+      "term": "stub",
+      "applies_to": "application-code identifiers",
+      "use_instead": "\"client\". Keep a generated `*Stub` class name only when referring to that external type.",
+      "why": "In application code the object is the client a caller talks to; \"stub\" names a test double or a generated transport class, so the reader expects a fake."
+    },
+    {
       "term": "tier",
       "variants": [
         "tiers",
@@ -146,11 +164,24 @@
     {
       "term": "validate",
       "applies_to": "a permission, authorization, or access guard — never input validation",
-      "use_instead": "`assert_<condition>` for anything gating access: `assert_admin`, `assert_organization_admin`, `assert_revocable_key`. The call site then reads as the condition that must hold, and the weight of the word matches what refusal costs the caller.",
+      "use_instead": "`assert_<condition>` for anything gating access: `assert_admin`, `assert_team_owner`, `assert_key_is_active`. The call site then reads as the condition that must hold, and the weight of the word matches what refusal costs the caller.",
       "why": "Checking who may do something is not the same act as checking whether a value is well formed, and one word for both makes a permission gate read like a format check. \"validate\" stays correct for input: a pydantic validator, a bounds check on a request field, a payload parsed into a model.",
       "rejected_replacements": [
-        "Banning \"validate\" outright. It is the right word for input validation, and renaming every field and model validator to assert_ made guards of things that only clean a value."
+        {
+          "replacement": "Banning \"validate\" outright",
+          "why": "It is the right word for input validation, and renaming every field and model validator to assert_ makes guards of things that only clean a value."
+        }
       ]
+    },
+    {
+      "term": "birch",
+      "variants": [
+        "birches",
+        "birchwood"
+      ],
+      "applies_to": "any name a person reads or hears: product and player-facing text, an item, character, place or creature, an asset, a file, an identifier, or an object placed in a world",
+      "use_instead": "another wood or tree of the same feel, such as alder, rowan, hazel or willow.",
+      "why": "Spoken, it is heard as the curse, since the two differ by a sound few listeners catch, so players hear the curse rather than the tree."
     }
   ]
 }

@@ -14,7 +14,7 @@ START_MARKER: Final[str] = "<!-- skills:start -->"
 END_MARKER: Final[str] = "<!-- skills:end -->"
 FRONT_MATTER_KEY_PATTERN: Final[re.Pattern[str]] = re.compile(r"^([A-Za-z][\w-]*):\s*(.*)$")
 SENTENCE_PATTERN: Final[re.Pattern[str]] = re.compile(r"(?<=[.!?])\s+")
-MAX_SUMMARY_LENGTH: Final[int] = 140
+USER_ONLY_SENTENCE: Final[str] = "Run only when the user asks for it."
 
 
 def parse_front_matter(path: Path) -> dict[str, str]:
@@ -41,6 +41,7 @@ def parse_front_matter(path: Path) -> dict[str, str]:
         if line[:1].isspace():
             if current_key == "description":
                 front_matter[current_key] += f" {line.strip()}"
+
             continue
 
         match = FRONT_MATTER_KEY_PATTERN.match(line)
@@ -55,6 +56,7 @@ def parse_front_matter(path: Path) -> dict[str, str]:
         if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
             quote = value[0]
             value = value[1:-1]
+
             if quote == "'":
                 value = value.replace("''", "'")
 
@@ -86,12 +88,7 @@ def read_skills() -> list[tuple[Path, dict[str, str]]]:
 def summarize(front_matter: dict[str, str]) -> str:
     """Use the skill's own summary, or its opening sentence if absent."""
 
-    short_description = front_matter.get("short_description")
-    summary = short_description or SENTENCE_PATTERN.split(front_matter["description"])[0]
-
-    if short_description and len(summary) > MAX_SUMMARY_LENGTH:
-        raise ValueError(f"{front_matter['name']} needs a shorter README description")
-    return summary
+    return front_matter.get("short_description") or SENTENCE_PATTERN.split(front_matter["description"])[0]
 
 
 def render_links(skills: list[tuple[Path, dict[str, str]]]) -> str:
@@ -106,11 +103,17 @@ def render_links(skills: list[tuple[Path, dict[str, str]]]) -> str:
     )
 
 
+def is_user_invoked(front_matter: dict[str, str]) -> bool:
+    """Report whether the skill's description restricts it to the user's request."""
+
+    return front_matter["description"].rstrip().endswith(USER_ONLY_SENTENCE)
+
+
 def render_section(skills: list[tuple[Path, dict[str, str]]]) -> str:
     """Render both skill groups, split by how each one is invoked."""
 
-    user_invoked = [skill for skill in skills if skill[1].get("disable-model-invocation") == "true"]
-    model_invoked = [skill for skill in skills if skill[1].get("disable-model-invocation") != "true"]
+    user_invoked = [skill for skill in skills if is_user_invoked(skill[1])]
+    model_invoked = [skill for skill in skills if not is_user_invoked(skill[1])]
 
     return "\n".join(
         [
@@ -118,7 +121,7 @@ def render_section(skills: list[tuple[Path, dict[str, str]]]) -> str:
             "",
             "### User-Invoked",
             "",
-            "These run only when you ask for them by name, such as `/code-slop-doctor`.",
+            "These run only when you ask for them, by name, such as `/code-slop-doctor`, or in your own words.",
             "",
             render_links(user_invoked),
             "",
@@ -150,10 +153,11 @@ def commit_listing(branch: str) -> None:
 
     subprocess.run(["git", "config", "user.name", BOT_NAME], check=True)
     subprocess.run(["git", "config", "user.email", BOT_EMAIL], check=True)
+
     subprocess.run(["git", "add", "--", str(README_PATH)], check=True)
     subprocess.run(["git", "commit", "-m", COMMIT_MESSAGE], check=True)
 
-    if subprocess.run(["git", "push", "origin", f"HEAD:{branch}"]).returncode == 0:
+    if subprocess.run(["git", "push", "origin", f"HEAD:{branch}"], check=False).returncode == 0:
         return
 
     # Another workflow committed to the branch first; rebase onto it and push once more.
@@ -166,11 +170,13 @@ def main() -> None:
     """Render the README's skill listing, or report that it is stale."""
 
     parser = argparse.ArgumentParser(description="Render the README's skill listing.")
+
     parser.add_argument(
         "--check",
         action="store_true",
         help="Exit non-zero when the README does not already match the skills.",
     )
+
     parser.add_argument(
         "--commit-to",
         metavar="BRANCH",

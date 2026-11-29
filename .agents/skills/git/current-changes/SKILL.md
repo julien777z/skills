@@ -11,9 +11,7 @@ change as a whole, then each material change as one sentence with a link to exac
 makes it.
 
 ## Dependencies
-
-- `rewrite-git-history` — run only when a commit mixes changes, so the branch's commits
-  correspond to them before they are linked.
+- `rewrite-git-history`
 
 ## Workflow
 
@@ -24,7 +22,7 @@ makes it.
    files the branch adds. Read the diff itself, not its file list; a file list says where the change
    is, never what it does.
 2. **Group the hunks into material changes.** A material change is a unit of intent a reviewer would
-   name — a shared owner introduced to remove duplication, a contract broken on purpose, a behaviour
+   name — a shared owner introduced to remove duplication, a contract broken on purpose, a behavior
    added or removed, a mechanism replaced by another — never a file, a hunk, or a rename on its own.
    Several hunks across several files usually make one change; one file rarely makes two.
 3. **Fold the tests.** Test changes become one sentence at the end of the list, however many files
@@ -35,8 +33,8 @@ makes it.
    registry so the two services stop keeping their own copies", not a list of files or symbols. A
    deliberate break of a route, payload, or stored shape is named as a break.
 5. **Give each change one link: the commit that makes it.** A reader clicks it and sees how the
-   change is made, so the link is one, not a list. The GitHub rules say a commit carries one material
-   change, so on a branch that keeps them the bullets and the commits correspond one to one.
+   change is made, so the link is one, not a list. On a branch kept to one commit per material
+   change, the bullets and the commits correspond one to one.
    - **Read `git log --oneline <base>..HEAD` before linking anything.** When every commit carries
      one material change, link them as they stand and rebuild nothing. When some commit mixes
      changes and the branch is yours, run `rewrite-git-history` first, then link the commits. The

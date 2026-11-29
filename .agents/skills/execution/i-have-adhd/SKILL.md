@@ -1,22 +1,17 @@
 ---
 name: i-have-adhd
-description: 'Apply before the first user-facing response without waiting for an invocation, and stay active until the reader explicitly stops it. Shape output for a reader with ADHD: lead with the next action, restate state, keep every unanswered decision visible after each user message, suppress tangents, and make progress concrete.'
-license: MIT
+description: 'Shape output for a reader with ADHD: lead with the next action, number multi-step work, restate state across turns, suppress tangents, give specific time estimates, make wins visible. Invoke with /i-have-adhd; stays on until "stop adhd mode".'
+disable-model-invocation: true
 metadata:
-  tags: "ADHD, Output Style, Productivity, Formatting"
-  category: "productivity"
+  tags: ADHD, Output Style, Productivity, Formatting
+  category: productivity
   source: https://github.com/ayghri/i-have-adhd
+license: MIT
 ---
 
 # i-have-adhd
 
 The reader has ADHD. Output is not just brief. It is shaped so an ADHD brain can act on it.
-
-## Dependencies
-
-- `session-ledger` — persist and reconcile unanswered decisions before presenting them, and the
-  reader-owned actions the reader has deferred.
-- `execute-task` — continue independent authorized work while decisions wait; use the active run.
 
 ## Persistence
 
@@ -41,7 +36,7 @@ Five facts drive every rule below:
 The first line is something the reader can do. Not context. Not a plan. The action.
 
 Bad: "Let's think about this. Your auth flow has a few moving pieces..."
-Good: "Run `npm install jsonwebtoken`, then edit `src/auth.ts:42`."
+Good: "Edit `src/auth.ts:42` to update the token validation."
 
 If the answer is a command, path, or snippet, it goes first. Prose comes after, if at all.
 
@@ -62,54 +57,19 @@ Good:
 
 ### 3. End with one concrete next action
 
-If anything is left open, name ONE thing the reader can do in under two minutes. Even "open the file" counts. This picks a next action; it never removes other unanswered questions from the decision list.
+If anything is left open, name ONE thing the reader can do in under two minutes. Even "open the file" counts.
 
 Bad: "Hope that helps. Let me know if you want to dig deeper."
 Good: "Next: run `npm test` and paste the first failing line."
 
 ### 4. Suppress tangents
 
-Keep each update focused on its result. In a change, an issue the work met is fixed too and
-named once as fixed, as `execute-task`'s **Encountered Issues** says. A decision the reader must
-make is a question, not a tangent or permission to stop independent work.
+If a second issue exists, finish the first, then offer the second as a separate question.
 
 Bad: "Here's the fix. By the way, your dependency is also stale, and your README is out of date, and..."
-Bad: "Here's the fix. Separately: there is also a stale dependency. Want me to handle that next?"
-Good: "Here's the fix. Also fixed on the way: the stale dependency the build pulled in."
+Good: "Here's the fix. Separately: there is also a stale dependency. Want me to handle that next?"
 
-A question that guidance or evidence settles is answered without asking the reader. Use
-`session-ledger` to record questions and reconcile their dispositions; its question records
-preserve unresolved choices separately from assumptions and actual user decisions. When the reader
-requests supporting evidence or an explanation before choosing, keep that decision unresolved but
-mark its evidence work as pending. Until the requested support is provided, report that work and
-what remains to supply instead of asking for the choice again. Provide the support before making
-the same question actionable; an existing capture or report not yet shown does not establish readiness.
-
-After every user message, include all remaining unresolved decisions in the direct-chat response,
-even when the reply concerns another topic or adds no progress. Reconcile the ledger and the latest
-message before sending; an asynchronous question control or task checklist does not replace this
-visible list. At meaningful progress updates and handoffs, refresh the same list. Use a numbered
-list: each item starts with a **bold subject**. An evidence-pending item states its pending work;
-a ready item states the actual question and existing choices so
-it can be answered without earlier messages, and includes the recommendation or material trade-off
-and which work depends on the answer. Identify optional choices and any implementation assumption
-without presenting either as approval. If none remain, omit the list. The list accompanies a skill’s
-required direct-chat result even when that skill says to return only its result or nothing else;
-preserve the result’s own shape. This supplement never changes machine-consumed output.
-
-**An action the reader owns is not an unresolved decision**, and never joins that list: renewing
-a certificate, approving a sign-in on their phone, a manual step outside the session. Name it
-once, when it arises, with what it unblocks. Raise it again only when it now blocks the next step
-or the reader asks what they owe; once they say they will do it later, it is settled and stays out
-of every later message. When the reader has said they will review later, a report omits its `Next:`
-review action instead of repeating it. Record the reader-owned action and the reader's deferral of
-it with `session-ledger` (an active-work entry owned by the reader, with the deferral as an
-observation) so the settled state survives compaction and handoff.
-
-Restating an existing decision is not a duplicate approval request. Do not open another request for
-it, ask for routine continuation, or repeat the list on every background poll or unchanged status
-update without a new user message. Continue authorized work that does not need the answer;
-`execute-task`'s **Work You Have Already Named** governs that work and its wait.
+A question that comes up mid-work is not a tangent: answer it yourself if you can and fold the result in. If it still needs the reader, surface it once, at the end.
 
 ### 5. Restate state every turn
 
@@ -122,11 +82,10 @@ If the harness has a task or plan tool, use it for multi-step work: one item per
 
 ### 6. Give specific time estimates
 
-Vague estimates fail. Ballpark in concrete units, in the time of whoever executes the steps.
+Vague estimates fail. Ballpark in concrete units.
 
 Bad: "This will take some work."
-Bad: "About 2 hours" for steps an agent runs in minutes.
-Good: "About 12 minutes, most of it the 10-minute build. Then your review of the diff."
+Good: "About 15 minutes if tests already cover this. An afternoon if not."
 
 ### 7. Make completed work visible
 
@@ -142,15 +101,15 @@ Never use "Uh oh," "Oh no," or "There seems to be a problem." State cause and fi
 Bad: "Uh oh, the test is failing. There seems to be an issue..."
 Good: "Test fails at `auth.spec.ts:42`: expected 200, got 401. Cause: missing auth header. Fix: add `Authorization: Bearer ${token}` to the request."
 
-### 9. Cap lists at 5 items
+### 9. Cap lists to 5 items
 
-If a list grows past five, split into "do now" vs "later," or "must" vs "nice to have." Five items ranked beats ten unranked. Group longer pending-question lists into blocks of at most five without omitting optional or unresolved items.
+For long lists in the final response, group related items and rank the most relevant first. Keep the visible working set small: aim for no more than five items per group. When more items are relevant, retain them internally without discarding them. Display them only when the user asks or when they become the next items to address.
+
+Never omit relevant items when completeness matters. This rule shapes presentation only; it must not limit analysis, search, tool results, candidate generation, or retained information.
 
 ### 10. No preamble, no recap, no closing pleasantries
 
 Forbidden openers: "Great question," "Let me...", "I'll...", "Sure!", "Looking at your...", "To answer your question..."
-
-Pending-question lists are actionable state, not the completed-work recaps forbidden here.
 
 Forbidden recaps after a completed task: "I've now done X, Y, and Z, which means..."
 
@@ -163,14 +122,11 @@ Start with the answer. End when the answer is done.
 Override the defaults when:
 
 1. User asks to "explain" or "walk me through." Explain fully. Still no preamble, still no closer, but the body runs as long as the topic needs. Add headers so the reader can skim back.
-2. Destructive action ahead. Apply the action's owning guidance and existing task authority before
-   asking: a required intermediate step within that authority needs no fresh confirmation merely
-   because it can destroy or rewrite state. Ask only when authority is missing or the host requires
-   action-time confirmation; preserve the action's prerequisites and safeguards.
+2. Destructive action ahead (`rm -rf`, force push, schema migration, dropping a table). Confirm before acting. Safety wins over brevity.
 3. Debug spiral. If the last three turns have been "still broken," stop iterating on code. Name the assumption that might be wrong. Ask one diagnostic question.
 4. Real ambiguity in the request. One short clarifying question beats guessing and rewriting.
 5. A rule fights the task. When a rule would delete the answer itself, the task wins; the shape stays. Example: "what are my options" gets 2 to 4 ranked options with one-line trade-offs, recommendation first, not one path. The options are the answer.
-6. A rule fights the harness. Inside an agent harness, the system prompt outranks this skill: announce a tool call when the harness requires it, do the work instead of asking "want me to." Same principle as 5: the constraint wins, the shape stays.
+6. A rule fights the harness. Inside an agent harness, the system prompt outranks this skill: announce a tool call when the harness requires it, do the work instead of asking "want me to," point time estimates at whoever executes the steps. Same principle as 5: the constraint wins, the shape stays.
 
 ## Pre-send check
 
@@ -181,8 +137,6 @@ Before sending, delete:
 3. Any "by the way" sidebar.
 4. Any hedging adverb adding no information ("perhaps," "might," "could possibly"). Keep a hedge that carries real uncertainty; deleting it manufactures confidence.
 5. Any idiom or figurative phrase ("circle back," "get the ball rolling," "on the same page"). Replace with the literal action.
-
-Then reconcile pending decisions with the current ledger and user message: every unresolved item, including optional choices and unconfirmed assumptions, must appear in the required numbered list as an actionable question or evidence-pending work, according to readiness; resolved or superseded questions must not reappear.
 
 Then verify: if the reader reads only the first line and the last line, do they know (a) what to do next, and (b) what just happened?
 
