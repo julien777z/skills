@@ -194,8 +194,8 @@ Run where the caller's delivery route places the round.
      graded like the first round. It follows the recorded repair of its cause, never an unchanged
      scenario rerun for a better result.
    - **Whatever still misses goes to one `council` in Ask mode**, briefed with every remaining miss,
-     its diagnosis, any repair and the grades of each round run, whose ruling is final. For each correction
-     it either accepts the result, with the residual miss recorded in **Output**'s Diagnoses, or
+     its diagnosis, any repair and the grades of each round run, whose ruling is final. For each
+     correction it either accepts the result, with the residual miss recorded in **Output**'s Diagnoses, or
      moves that correction to the next batch, which the caller's delivery route carries out; a
      residual miss is not a failing required check under `council`'s **Ask**, and a defect the
      correction itself introduces is moved, never accepted. No further repair, round, criteria
@@ -203,8 +203,9 @@ Run where the caller's delivery route places the round.
      revert the ruling makes reruns nothing, and the batch's review and final gate judge the
      resulting head.
    - **A rerun after the test's end** is only the carry-forward check of a fix that review, its
-     gate or the caller's output-example check made: a miss there goes to the one council when none has run, and otherwise is reported
-     with the review's own findings, never a new skill-test repair or round.
+     gate or the caller's output-example check made: a miss there goes to the one council when none
+     has run, and otherwise is reported with the review's own findings, never a new skill-test
+     repair or round.
    - **A run that returned no report is not a round.** A worker that ended without a complete
      result, one killed or stopped by its runner, or one whose setup failed before the task began
      is replaced on the same assignment once its runner cause is repaired. Recover missing evidence
@@ -272,7 +273,7 @@ Diagnoses: <one line per step 7 change: scenario, round, run label, cause, chang
 
 Evidence: <name of the sent file>
 
-Verdict: passes (round <1 | 2>) | council accepted <correction> with its residual miss | council moved <correction> to the next batch | not run: <nonbehavioral change under When It Runs>
+Verdict: passes (round <1 | 2>) | council accepted <correction> with its residual miss, graded on <head> | council moved <correction> to the next batch, graded on <head> | not run: <nonbehavioral change under When It Runs>
 ```
 
 - **One titled table per scenario**, with its legend, supported Comparison and evidence-backed
