@@ -1,4 +1,5 @@
 import argparse
+import asyncio
 import json
 import os
 import re
@@ -8,6 +9,8 @@ import tempfile
 from enum import StrEnum
 from pathlib import Path
 from typing import Final
+
+from codex_hook_trust import trust_codex_hooks
 
 NEW_SETTINGS_MODE: Final[int] = 0o600
 SOURCE_COMMAND_PATTERN: Final[re.Pattern[str]] = re.compile(
@@ -313,10 +316,15 @@ def parse_arguments() -> argparse.Namespace:
         help="Report a settings file the installer cannot reconcile.",
     )
 
-    commands.add_parser(
+    install = commands.add_parser(
         RegistrationCommand.INSTALL,
         parents=[files],
         help="Apply the source's hooks and settings, replacing what the installer wrote earlier.",
+    )
+
+    install.add_argument(
+        "--trust-codex-hooks", action="store_true",
+        help="Approve the installed shared hooks in this Codex home.",
     )
 
     return parser.parse_args()
@@ -330,6 +338,7 @@ def main() -> int:
     target_path = Path(os.path.realpath(arguments.target))
     source_path: Path = arguments.source
     record_path: Path | None = arguments.settings_record
+    hooks_dir = Path(os.path.abspath(arguments.hooks_dir))
     record: dict[str, dict[str, object]] = {}
     written: dict[str, dict[str, object]] = {}
     pending: dict[str, dict[str, object]] = {}
@@ -342,7 +351,7 @@ def main() -> int:
             target_path,
             source,
             source_path,
-            Path(os.path.abspath(arguments.hooks_dir)),
+            hooks_dir,
         )
 
         if record_path is not None:
@@ -356,6 +365,11 @@ def main() -> int:
     if command is not RegistrationCommand.INSTALL:
         return 0
 
+    if arguments.trust_codex_hooks and (target_path.name != "hooks.json" or source_path.parent.name != ".codex"):
+        print("conflict: hook trust requires generated Codex hooks", file=sys.stderr)
+
+        return CONFLICT_EXIT
+
     if record_path is not None and pending != record:
         write_json_object(record_path, {RECORD_KEYS: pending})
 
@@ -366,6 +380,21 @@ def main() -> int:
 
     if record_path is not None and written != pending:
         write_json_object(record_path, {RECORD_KEYS: written})
+
+    if arguments.trust_codex_hooks:
+        expected = {
+            (event[:1].lower() + event[1:], relocated_handler(handler, hooks_dir, source_path)["command"])
+            for event, entries in event_entries(source, source_path).items()
+            for entry in entries
+            for handler in (entry_handlers(entry) or [entry])
+        }
+
+        try:
+            asyncio.run(trust_codex_hooks(target_path, expected))
+        except (OSError, RuntimeError, ValueError) as error:
+            print(f"could not approve shared Codex hooks: {error}", file=sys.stderr)
+
+            return CONFLICT_EXIT
 
     return 0
 

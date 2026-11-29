@@ -316,11 +316,13 @@ physical_path_key() {
 
 reconcile_settings() {
   local action="$1" provider="$2" root="$3" settings=hooks.json
-  local record=()
+  local settings_options=()
 
   if [ "$provider" = claude ]; then
     settings=settings.json
-    record=(--settings-record "$root/$SETTINGS_RECORD_NAME")
+    settings_options=(--settings-record "$root/$SETTINGS_RECORD_NAME")
+  elif [ "$provider" = codex ] && [ "$action" = install ] && [ "${SKILLS_TRUST_CODEX_HOOKS:-}" = 1 ]; then
+    settings_options=(--trust-codex-hooks)
   fi
 
   if [ "$hook_python" -eq 0 ]; then
@@ -333,7 +335,7 @@ reconcile_settings() {
   fi
 
   python3 -B "$SETTINGS_RECONCILER" "$action" --target "$root/$settings" \
-    --source "$GENERATED_ROOT/.$provider/$settings" --hooks-dir "$root/hooks" ${record[@]+"${record[@]}"}
+    --source "$GENERATED_ROOT/.$provider/$settings" --hooks-dir "$root/hooks" ${settings_options[@]+"${settings_options[@]}"}
 }
 
 preflight_provider() {

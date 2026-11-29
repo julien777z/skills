@@ -16,8 +16,14 @@ instead, and installed guidance updates when the next refresh rebuilds it. Insta
 overlay regenerates its provider mirrors with the sync tool the Agent Sync workflow pins. That
 needs Python 3.12 or newer as `python3`, and network access on every overlay install to resolve the
 pinned revision, then to install the tool when that revision is new. Edit skills on a separate
-branch or worktree. For Claude cloud, put this at the start of the environment setup script, before
-project-specific setup commands:
+branch or worktree.
+
+To approve the shared hooks in Codex as part of installation, run
+`SKILLS_TRUST_CODEX_HOOKS=1 bash bootstrap/install.sh` with the Codex CLI on your PATH.
+The installer registers the shared hooks and records their approval in the local Codex config.
+
+For Claude cloud, put this at the start of the environment setup script, before project-specific
+setup commands:
 
 ```bash
 set -e
