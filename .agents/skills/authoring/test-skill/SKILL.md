@@ -19,10 +19,9 @@ confuse those conclusions.
 ## When It Runs
 
 - **Run before merge for every behavior-changing skill, rule, or agent edit**, however it was
-  made, apart from a guidance batch's correction that rewords or tightens an existing rule, which
-  the caller's delivery route judges by its gate alone: in a batch, only a correction that adds a
-  new process or step runs. A rule is reader guidance, so its source type never
-  exempts it. An edit that changes what the skill returns the user runs against the concrete example
+  made, apart from a guidance batch: there only a correction that adds a new process or step runs,
+  and every other, such as a rewording or tightening of an existing rule, is judged by the caller's
+  delivery-route gate alone. A rule is reader guidance, so its source type never exempts it. An edit that changes what the skill returns the user runs against the concrete example
   recorded before the edit; a skill-test run validates that format without proposing or
   awaiting approval for it.
 - **An edit that changes no instruction a reader follows does not run.** A spelling correction or
@@ -281,7 +280,7 @@ Diagnoses: <one line per step 7 change: scenario, round, run label, cause, chang
 
 Evidence: <name of the sent file>
 
-Verdict: passes (round <1 | 2>) | council accepted <correction> with its residual miss, graded on <head> | council moved <correction> to the next batch, graded on <head> | not run: <nonbehavioral change under When It Runs>
+Verdict: passes (round <1 | 2>) | council accepted <correction> with its residual miss, graded on <head> | council moved <correction> to the next batch, graded on <head> | not run: <reason under When It Runs>
 ```
 
 - **One titled table per scenario**, with its legend, supported Comparison and evidence-backed

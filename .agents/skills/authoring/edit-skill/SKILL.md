@@ -170,10 +170,10 @@ small it looks.** Each route below is the gate set its batch passes on the head 
   and the `code-simplify` pass itself, in process; one independent `acceptance-gate` reads the
   batch's delta, briefed as **Brief `review-pass`'s final acceptance** says with the Scope
   Statements as intent; and once it accepts, `test-skill` runs its single-scenario form for each
-  entry that adds a new process or step, entries that fail the same way sharing a scenario, with no
-  control run, since the observed miss already shows the original text failing. No `review-pass`
-  runs. It starts the gate and, for such an entry, the skill test's writer, grader and one reader
-  per scenario: four agents for one correction, one for a rewording. The pull request
+  entry its **When It Runs** tests in a guidance batch, entries that fail the same way sharing a
+  scenario, with no control run, since the observed miss already shows the original text failing.
+  No `review-pass` runs. It starts the gate and, for such an entry, the skill test's writer, grader
+  and one reader per scenario: four agents for one tested correction, one for any other. The pull request
   then merges as **Check the diff file list against the default branch, then merge** says. A
   repair goes back to a fresh gate over its delta and reruns its scenario, within the limits and
   repair bounds **Test the reviewed batch last** sets. A batch that stops
@@ -202,10 +202,10 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    pass. A batch in the set `review-pass`'s **Set and timing** defines merges at a head its
    **Combined Review** accepted.
 4. **Test the reviewed batch last.** Once that review accepts a head, run **Run one `test-skill`
-   round** on it for the entries that add a new process or step: it takes each such entry's
-   reproduction scenario as an input, entries that share a failure class grouped into one scenario.
-   An entry that rewords or tightens an existing rule runs no test, and the gate alone judges it. The round, its one repair, its one rerun and its one
-   final council are bounded as `test-skill`'s **Repair once, rerun once, then one final council**
+   round** on it for the entries `test-skill`'s **When It Runs** tests in a guidance batch: it takes
+   each such entry's reproduction scenario as an input, entries that share a failure class grouped
+   into one scenario, and any other entry runs no test, judged by the gate alone. The round, its one
+   repair, its one rerun and its one final council are bounded as `test-skill`'s **Repair once, rerun once, then one final council**
    says. A guidance repair the round makes, here or on a source pull request under **Resume the
    batch**, is pushed once the **Pre-Push Gate** passes and the scenarios `test-skill` does not
    carry forward rerun on that head at once; the round's repairs then go together to one fresh
@@ -438,17 +438,16 @@ small it looks.** Each route below is the gate set its batch passes on the head 
       from the `council` decision that replaces another repair once 3 review rounds have failed the
       change; acceptance, or that recorded round-limit decision, must cover the final wording before delivery.
    5. **Run one `test-skill` round** over the batch, started and concluded as **Guidance Delivery**
-      says for its route. Give it every entry's reproduction scenario, observed miss, and
-      Scope Statement, whose Stays as it is case is the nearest case and whose lines are the
+      says for its route. Give it, for every entry that route tests, its reproduction scenario,
+      observed miss, and Scope Statement, whose Stays as it is case is the nearest case and whose lines are the
       change's scope its writer checks criteria against, grouping entries that share a failure
       class.
       A correction for a class of recurring failures also exercises a different task that
       reaches the same decision, as the [edit criteria](references/edit-criteria.md)'s
       **Scope Statement** describes. `test-skill` owns scenario writing, coverage, packaging,
       controls, grading, and reruns.
-      Record an entry whose run `test-skill` does not require as `not run: <test-skill reason>`,
-      and one that rewords or tightens an existing rule as `not run: rewording, gate only`; the
-      gate of its batch's route is its check.
+      Record an entry whose run `test-skill` does not require as `not run: <test-skill reason>`;
+      the gate of its batch's route is its check.
 
       **A skill that arrives by relocation is not a skill the change adds**: establish that as the
       [edit criteria](references/edit-criteria.md)'s **Relocations** says, then report `not run:
