@@ -1,6 +1,6 @@
 ---
 name: use-browser
-description: Show the task's current browser page or open a new preview, or operate a browser — by default the agent's persistent browser, usually headless, and the harness's or an MCP browser only when the user asks for it or gives a specific URL to inspect or debug — to open websites, fill forms, click, take screenshots, extract data, test web apps, QA and bug hunts, sign in, or automate Electron apps and Slack. Use whenever a task opens, shows, reloads or controls a browser page, before selecting a browser or binding a task tab, and when a browser or app surface reports an inventory or availability error.
+description: Show the task's current browser page or open a new preview, or operate a browser — by default the agent's persistent browser, headless during agent-only work, and the harness's or an MCP browser only when the user asks for it or gives a specific URL to inspect or debug — to open websites, fill forms, click, take screenshots, extract data, test web apps, QA and bug hunts, sign in, or automate Electron apps and Slack. Use whenever a task opens, shows, reloads or controls a browser page, before selecting a browser or binding a task tab, and when a browser or app surface reports an inventory or availability error.
 short_description: 'Operate a browser or show the user the page in its current browser.'
 allowed-tools: Bash(agent-browser:*), Bash(npx agent-browser:*)
 ---
@@ -32,7 +32,13 @@ task tab's current URL privately, relaunch with `--headed` and the same `main` p
 the task page if needed.
 
 Verify that the accessible window shows the intended page and interaction state. Leave it
-open and wait for handback before interacting.
+open while the user needs it. When the user finishes or hands control back, return the
+`main` session to headless before further agent work. Under the browser lease, save the
+task tab's URL privately, close the headed session, and reopen the page with the same
+persistent profile and `--headed false`. Rebind the task tab and verify the signed-in state
+or the result of the user's action. Coordinate with other task-tab owners before restarting.
+If the page or its necessary state cannot be restored safely, report the blocker and pause
+operations on that page until it can be restored.
 
 ## Showing A Local Page
 
@@ -48,9 +54,10 @@ a local URL served to it or report the preview blocker.
 ## Operating A Browser
 
 - **The agent's own browser is the default.** Use it for public pages, local stacks, walkthroughs,
-  screenshots, recordings, QA and test-account sign-in. If a closed browser will need the
-  user's interaction, start it headed on a desktop they can access. Start headless for agent-only
-  work. Reuse its current visibility while it is running. Install it with
+  screenshots, recordings, QA and test-account sign-in. Use headless for agent-only work.
+  Show the browser when the user asks to see it or needs the visible window to complete a
+  step the agent cannot do, such as signing in. Follow **Showing A Page From The Agent's
+  Browser** for the handoff and return to headless. Install it with
   `npm i -g agent-browser && agent-browser install` and read `agent-browser skills get core`
   before first use. The user's personal browser profile belongs to the user's browser route.
 - **Electron desktop apps and Slack**: the agent launches the app itself where it opens no window
@@ -83,10 +90,10 @@ In the agent's browser:
 - Every agent-owned Chrome or Chromium operation in `agent-browser` uses the session and
   persistent profile named `main`. Use the absolute profile directory
   `$HOME/.agent-browser/profiles/main`. Pass both selectors on every command, directly or through
-  `AGENT_BROWSER_SESSION` and `AGENT_BROWSER_PROFILE`. For a visible window, also pass `--headed`
-  on every command or set `AGENT_BROWSER_HEADED=1`. Keep the same launch settings in follow-up
-  commands so they reuse the running browser. The profile directory retains extensions and site
-  data across launches. Task names belong on tabs. If the persistent profile cannot be used,
+  `AGENT_BROWSER_SESSION` and `AGENT_BROWSER_PROFILE`. Pass `--headed` only on commands for
+  an active visible handoff, including closing that session. Use `--headed false` for agent-only
+  commands so inherited settings cannot relaunch a visible window. The profile directory retains
+  extensions and site data across launches. Task names belong on tabs. If the persistent profile cannot be used,
   report the blocker.
 - Acquire `agent-lock` with key `agent-browser/main` on the browser host before controlling
   the session. Keep the lease while using the browser and while waiting for the user to hand back
