@@ -7,6 +7,8 @@ from typing import TypedDict, cast
 
 
 class CodexHook(TypedDict):
+    """A hook registration returned by the app server."""
+
     key: str
     sourcePath: str
     eventName: str
@@ -16,14 +18,20 @@ class CodexHook(TypedDict):
 
 
 class HookListing(TypedDict):
+    """The hook registrations for one listed workspace."""
+
     hooks: list[CodexHook]
 
 
 class HooksResult(TypedDict):
+    """The result of a hook-list request."""
+
     data: list[HookListing]
 
 
 class HookTrust(TypedDict):
+    """Approval of a native registration hash."""
+
     trusted_hash: str
 
 
