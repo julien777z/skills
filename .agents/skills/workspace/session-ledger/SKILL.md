@@ -82,7 +82,7 @@ identity, never a second authoritative copy of its records.
      or observing an automated output establishes only a reference, never task work. Acting on a
      pre-existing artifact never makes it session-created.
    - For a correction, keep the observed issue, evidence or user instruction, reproduction scenario,
-     intended behavior, the statement of scope its editor wrote, canonical files, local branch, checkpoint and delivery `status` (`pending`,
+     intended behavior, the statement of scope its editor wrote with its flow classification, canonical files, local branch, checkpoint and delivery `status` (`pending`,
      `complete` or `withdrawn`). Keep other
      context needed to resume: decisions and constraints, affected callers, dependencies, check
      results and their validity conditions, open questions and next actions. Choose useful `data`
