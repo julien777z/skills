@@ -19,6 +19,21 @@ operation, a read-only interruption, or the absence of a source diff or pull req
 pending guidance delivery terminal; a genuine authorization or dependency hold still holds only its
 dependent action.
 
+For repair of a deployed operation, record the operation that failed, its environment, the
+user's inputs or source selection, and the observable success condition. Keep that verification
+target when a follow-up addresses a prerequisite, such as a credential, an artifact, or the service
+that orchestrates the operation. After each prerequisite repair, recheck the original operation
+through its normal entry point with the same inputs. If it still fails, read the next failure at
+its owner and carry the repair through every authorized dependency. Tests, service health, and
+successful child operations supply evidence for their own steps. Require evidence for the
+original operation before marking it complete.
+
+When the user asked to restore the ability to act, verify the last available preflight with the
+selected inputs. When they authorized the action itself, perform it and verify its terminal
+result. If the normal route needs an authorization the task does not have, keep that exact step
+open and complete the independent checks. Report the exact remaining gate and the evidence
+that establishes it.
+
 Before a final reply for work that changed repository files, read
 `git status --short --untracked-files=all` in each task checkout and compare its committed diff from
 the task's base with the requested changes. Account for every task-owned file, including new files.
