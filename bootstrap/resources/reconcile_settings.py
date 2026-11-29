@@ -338,7 +338,8 @@ def main() -> int:
 
     arguments = parse_arguments()
     command = RegistrationCommand(arguments.command)
-    target_path = Path(os.path.realpath(arguments.target))
+    registration_path = arguments.target.parent.resolve() / arguments.target.name
+    target_path = registration_path.resolve()
     source_path: Path = arguments.source
     record_path: Path | None = arguments.settings_record
     hooks_dir = Path(os.path.abspath(arguments.hooks_dir))
@@ -368,7 +369,11 @@ def main() -> int:
     if command is not RegistrationCommand.INSTALL:
         return 0
 
-    if arguments.trust_codex_hooks and (target_path.name != "hooks.json" or source_path.parent.name != ".codex"):
+    if arguments.trust_codex_hooks and (
+        registration_path.name != "hooks.json"
+        or registration_path.parent != hooks_dir.parent.resolve()
+        or source_path.parent.name != ".codex"
+    ):
         print("conflict: hook trust requires generated Codex hooks", file=sys.stderr)
 
         return CONFLICT_EXIT
@@ -393,7 +398,7 @@ def main() -> int:
         }
 
         try:
-            asyncio.run(trust_codex_hooks(target_path, expected))
+            asyncio.run(trust_codex_hooks(registration_path, expected))
         except (OSError, RuntimeError, ValueError) as error:
             print(f"could not approve shared Codex hooks: {error}", file=sys.stderr)
 
