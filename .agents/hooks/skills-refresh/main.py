@@ -2,7 +2,7 @@ from json import load
 from os import getpid
 from pathlib import Path
 from subprocess import run
-from sys import argv, executable, stderr, stdin
+from sys import argv, executable, stderr, stdin, version_info
 from tempfile import TemporaryDirectory
 
 
@@ -36,6 +36,9 @@ def reconcile(installer: Path) -> int:
 def main() -> int:
     """Repair installation drift at startup or resume."""
 
+    if version_info < (3, 12):
+        return 0
+
     try:
         if len(argv) == 3 and argv[1] == "--reconcile":
             return reconcile(Path(argv[2]))
@@ -57,6 +60,7 @@ def main() -> int:
 
         if len(argv) == 3 and argv[1] == "--installer":
             installer = Path(argv[2])
+
         lock = agents / "skills/workspace/agent-lock/resources/main.py"
 
         with TemporaryDirectory(prefix="skills-refresh-") as temporary:

@@ -15,7 +15,8 @@ changing installed files, run `bash bootstrap/install.sh --check`. Exit 3 means 
 
 Register an additional configuration root with
 `bash bootstrap/install.sh --register-profile codex=/absolute/path`. Registered roots are also
-checked on startup and resume. Use `claude` or `cursor` for their configuration roots.
+checked on startup and resume. Use `claude` or `cursor` for their configuration roots. The startup
+hook and profile registration require Python 3.12 or newer.
 
 For a local installation, run `bash bootstrap/install.sh` from the main checkout. User-level links
 point into that checkout; pull `main` there after a merge to update installed guidance. While skill
