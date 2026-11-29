@@ -158,8 +158,8 @@ worker start subagents of its own.
 
 **Independent guidance pull requests are delivered in parallel.** An open guidance pull request,
 whichever session or route opened it, whose guidance depends on no other open pull request's
-change runs its route without waiting for another to merge; when another lands, it brings the default branch in through `merge-conflict` and reruns only the gates that
-incorporation affects.
+change runs its route without waiting for another to merge; when another lands, it brings the
+default branch in through `merge-conflict` and reruns only the gates that incorporation affects.
 
 **The batch takes one of two routes, chosen from its diff and its Scope Statements, never from how
 small it looks.** Each route below is the gate set its batch passes on the head that merges.
@@ -213,10 +213,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    and its acceptance gives the head that merges.
    - **A repair during testing fixes only the correction under test**: it rewords, moves or narrows
      the instructions that correction's entry changes, in the files its Scope Statement lists.
-     Anything else the round shows is wrong, such as a skill a reader failed to load or a rule
-     outside the correction that let the miss through, is recorded with `session-ledger` as a
-     `guidance_correction` and goes to the next batch, even when the criterion that showed it
-     also goes to the criteria rewrite.
+     Anything else the round shows is wrong goes to the next batch, as `test-skill`'s **The
+     repair** says.
    - **A repair that would add a new rule goes to the next batch**: a requirement no entry's Scope
      Statement states, however the miss seems to call for it, is recorded the same way, never
      written into the batch under test.
