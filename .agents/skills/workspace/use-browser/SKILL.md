@@ -7,9 +7,9 @@ allowed-tools: Bash(agent-browser:*), Bash(npx agent-browser:*)
 
 # Use Browser
 
-Honor a browser the user explicitly names for the current operation. A request to show an ongoing
-browser task inherits the browser already used for that task. A separate preview selects its own
-browser.
+Honor a browser the user explicitly names for the current operation. If it lacks the required
+account, use its supported sign-in route or report the blocker. A request to show an ongoing
+browser task inherits its browser. A separate preview selects its own browser.
 
 ## Dependencies
 
@@ -17,17 +17,22 @@ browser.
 
 ## Showing A Page From The Agent's Browser
 
-When the user asks to open or show a page already being used in `agent-browser`, including to
-complete sign-in, inspect an error, or take over an interaction, show its task tab in the agent's
-own visible window. Resolve this continuation before selecting a browser for a new preview.
-If the browser is already visible, select the task tab and bring its window forward. If it is
-headless, retain the task tab's current URL, then relaunch it with `--headed` and the same `main`
-profile. Reopen the task page if the relaunch didn't restore it. Keep any sensitive URL out of
-the transcript using the secret handling below.
+When the user asks to open or show a page already being used in the agent's managed
+Chrome or Chromium, show its task tab in that browser's own visible window. This applies
+to sign-in, error inspection, and any interaction the user needs to take over. Resolve this
+continuation before selecting a browser for a new preview. An attached desktop app stays on
+its existing route.
 
-Verify that the visible window has the task page and leave it open for the user. While the user has
-control, wait for their handback before interacting. A screenshot documents a page. Opening the URL
-in another profile starts a different account session.
+Use a desktop the user can access. A headed window on a private virtual display cannot
+serve the handoff. If the browser is already visible, select the task tab and bring its window
+forward. For a headless task, check that the current page and the step the user needs can be
+restored before restarting. Keep the headless session running and report the blocker if the
+display is inaccessible or the current document state would be lost. Otherwise capture the
+task tab's current URL privately, relaunch with `--headed` and the same `main` profile, and reopen
+the task page if needed.
+
+Verify that the accessible window shows the intended page and interaction state. Leave it
+open and wait for handback before interacting.
 
 ## Showing A Local Page
 
@@ -43,8 +48,9 @@ a local URL served to it or report the preview blocker.
 ## Operating A Browser
 
 - **The agent's own browser is the default.** Use it for public pages, local stacks, walkthroughs,
-  screenshots, recordings, QA and test-account sign-in. Start it headless for agent-only work
-  when it is closed. Reuse its current visibility while it is running. Install it with
+  screenshots, recordings, QA and test-account sign-in. If a closed browser will need the
+  user's interaction, start it headed on a desktop they can access. Start headless for agent-only
+  work. Reuse its current visibility while it is running. Install it with
   `npm i -g agent-browser && agent-browser install` and read `agent-browser skills get core`
   before first use. The user's personal browser profile belongs to the user's browser route.
 - **Electron desktop apps and Slack**: the agent launches the app itself where it opens no window
@@ -82,11 +88,17 @@ In the agent's browser:
   commands so they reuse the running browser. The profile directory retains extensions and site
   data across launches. Task names belong on tabs. If the persistent profile cannot be used,
   report the blocker.
-- Use `agent-lock` with key `agent-browser/main` on the browser host when work can overlap. One
-  controller holds the shared browser at a time, including across a user handoff. A new task opens
-  its own tab and records its stable target ID from `tab list --json`. Select and verify that
-  target before acting, including after reconnecting. If the browser restarted and lost the tab,
-  reopen the task page in `main` and record its new target ID. Leave other tasks' tabs alone, and coordinate any browser-wide relaunch with their owners.
+- Acquire `agent-lock` with key `agent-browser/main` on the browser host before controlling
+  the session. Keep the lease while using the browser and while waiting for the user to hand back
+  control. Open a task-owned tab and record its stable target ID from `tab list --json`. Filter
+  inventory locally to the binding metadata before returning any output. Select and verify that
+  target before acting, including after reconnecting. If a restart lost it, reopen the task page
+  in `main` and record its new target ID. Leave other tasks' tabs alone, and coordinate any
+  browser-wide restart with their owners.
+- Keep headers, credentials, request routes, init scripts and emulation overrides scoped to
+  the task. A new tab can inherit session-wide settings. Restore temporary shared settings
+  before releasing the lock. Use a session-wide setting only when you can restore it without
+  interrupting other tabs.
 - Send each step that carries a secret, such as the `open` of a one-time sign-in link or the
   `fill` of a one-time token or a password, to `agent-browser batch` as JSON on standard input and
   discard its standard output, which echoes an opened URL, so no secret reaches a command's
