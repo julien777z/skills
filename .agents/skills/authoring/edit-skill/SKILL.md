@@ -194,9 +194,10 @@ small it looks.** Each route below is the gate set its batch passes on the head 
 2. **Check the sources** as **Run `validate_sources.py check`** says.
 3. **Review the batch once.** Run `review-pass` over the batch at its pushed head, naming every
    head it carries, with one **Review Loop** round in place of its budget of three, then its final
-   acceptance with at most one repair and one fresh gate; a defect that fresh gate still flags
-   holds the merge, recorded with its evidence, and starts no further round. Give it each entry's Scope Statement, with the user's words and evidence,
-   as the intent statement, the brief **Brief `review-pass`'s final acceptance** describes for its
+   acceptance with at most one repair and one fresh gate in place of the repair rounds
+   `acceptance-gate`'s **Bounds** allows; a defect that fresh gate still flags holds the merge,
+   recorded with its evidence, and starts no further round. Give it each entry's Scope Statement,
+   with the user's words and evidence, as the intent statement, the brief **Brief `review-pass`'s final acceptance** describes for its
    reviewer and acceptance gate, and **Check prose duplication**'s checks for its simplification
    pass. A batch in the set `review-pass`'s **Set and timing** defines merges at a head its
    **Combined Review** accepted.
