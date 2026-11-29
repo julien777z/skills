@@ -20,6 +20,13 @@ Build the clean target contract instead of preserving transitional behavior.
   valuable stored evidence exist. Apply an explicit statement that affected data is nonexistent or
   disposable; ask only about a concrete conflicting fact or a genuinely unresolved retention choice.
   Do not invent a production environment or require queries against one to confirm that statement.
+- **Pre-production permits breaking owned contracts, never skipping a migration.** A statement that
+  the product is pre-production or has no real users establishes no record as disposable. Every
+  change to what deployed databases hold ships its versioned migration converting existing rows to
+  the new contract, so the migration process is exercised before launch: a change that stores
+  values normalized differently converts the rows already stored. A statement that particular
+  records are disposable decides only what that migration may clear or fill with placeholders,
+  never whether it exists.
 - Keep owned cutover sequencing in the release procedure. Move affected users to the target
   contract and convert retained data in versioned migrations. Do not add runtime behavior for
   mixed owned versions, half-applied transitions, or an in-flight state the work has established
