@@ -1,4 +1,3 @@
-from collections import Counter
 from collections.abc import Callable
 from json import dumps, loads
 from os import environ
@@ -40,7 +39,7 @@ def read_local_hook_state(config_path: Path) -> dict[str, object]:
 
 def reconcile_codex_hook_state(
     settings_path: Path,
-    expected: Counter[tuple[str, str]],
+    expected: dict[HookSlot, tuple[str, str]],
     moves: dict[HookSlot, HookSlot],
     write_settings: Callable[[], None],
     restore_settings: Callable[[], None],
@@ -134,9 +133,12 @@ def reconcile_codex_hook_state(
                                 raise RuntimeError("Codex returned an invalid hook position")
 
                             command = hook.get("command")
+                            matcher = hook.get("matcher")
+
                             hooks[slot] = ListedHookApproval(
                                 key=key, currentHash=hash_value, trustStatus=status,
                                 command=command if isinstance(command, str) else None,
+                                matcher=matcher if isinstance(matcher, str) else "",
                             )
                         case _:
                             raise RuntimeError("Codex returned an invalid hook approval")
@@ -148,16 +150,17 @@ def reconcile_codex_hook_state(
         ) -> list[ListedHookApproval]:
             """Find each generated registration, including repeated commands in different groups."""
 
-            selected = [
-                (event, hook)
-                for (event, _, _), hook in hooks.items()
-                if (event, hook["command"]) in expected
-            ]
+            selected: list[ListedHookApproval] = []
 
-            if Counter((event, hook["command"]) for event, hook in selected) != expected:
-                raise RuntimeError("Codex did not find exactly the shared hook registrations")
+            for slot, identity in expected.items():
+                hook = hooks.get(slot)
 
-            return [hook for _, hook in selected]
+                if hook is None or (hook["command"], hook["matcher"]) != identity:
+                    raise RuntimeError("Codex did not find the expected shared hook registration")
+
+                selected.append(hook)
+
+            return selected
 
         request(1, "initialize", Initialize(clientInfo=ClientInfo(name="skills-installer", version="1")))
 

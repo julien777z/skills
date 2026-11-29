@@ -7,6 +7,7 @@ class ListedHookApproval(TypedDict):
     currentHash: str
     trustStatus: str
     command: str | None
+    matcher: str
 
 class HookTrust(TypedDict):
     """Approval of a native registration hash."""

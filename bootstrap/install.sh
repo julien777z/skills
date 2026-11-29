@@ -402,14 +402,13 @@ remove_installed_link() {
 }
 
 reconcile_settings() {
-  local action="$1" provider="$2" root="$3" settings=hooks.json link target name
-  local settings_options=()
+  local action="$1" provider="$2" root="$3" settings=hooks.json
+  local settings_options=(--settings-record "$root/$SETTINGS_RECORD_NAME")
 
   if [ "$provider" = claude ]; then
     settings=settings.json
-    settings_options=(--settings-record "$root/$SETTINGS_RECORD_NAME")
   elif [ "$provider" = codex ] && [ "$action" = install ] && [ "$APPROVE_OWNED_HOOKS" -eq 1 ]; then
-    settings_options=(--approve-owned-hooks)
+    settings_options+=(--approve-owned-hooks)
   fi
 
   if [ "$hook_python" -eq 0 ]; then
@@ -420,17 +419,6 @@ reconcile_settings() {
 
     return 0
   fi
-
-  for link in "$root/hooks"/*; do
-    [ -L "$link" ] && check_link "$link" >/dev/null 2>&1 || continue
-    name="${link##*/}"
-    target="$(readlink "$link")"
-
-    case "$target" in
-      */.agents/hooks/"$name"|*/.agents/.auto_generated/."$provider"/hooks/"$name")
-        settings_options+=(--managed-hook "$name") ;;
-    esac
-  done
 
   python3 -B "$SETTINGS_RECONCILER" "$action" --target "$root/$settings" \
     --source "$GENERATED_ROOT/.$provider/$settings" --hooks-dir "$root/hooks" \

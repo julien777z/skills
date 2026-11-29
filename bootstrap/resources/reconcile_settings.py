@@ -8,25 +8,27 @@ import sys
 import tempfile
 from enum import StrEnum
 from pathlib import Path
-from typing import Final
+from typing import Final, TypeAlias
 
 from codex_hook_trust import HookSlot, reconcile_codex_hook_state
+
 
 NEW_SETTINGS_MODE: Final[int] = 0o600
 SOURCE_COMMAND_PATTERN: Final[re.Pattern[str]] = re.compile(
     r'python3 "\$\(git rev-parse --show-toplevel\)/\.agents/hooks/([\w-]+)/main\.py"((?: [\w-]+)*)'
 )
 
-HOOK_NAME_PATTERN: Final[re.Pattern[str]] = re.compile(r"[\w-]+")
 HOOK_ENTRY_POINT: Final[str] = "main.py"
 STARTUP_REFRESH_HOOK: Final[str] = "skills-refresh"
 CONFLICT_EXIT: Final[int] = 1
 # Agent Sync's own notes and the hooks, which are reconciled separately, are never merged as settings.
 UNMERGED_KEYS: Final[frozenset[str]] = frozenset({"$comment", "hooks"})
 RECORD_KEYS: Final[str] = "keys"
+RECORD_HOOKS: Final[str] = "hooks"
 RECORD_WRITTEN: Final[str] = "written"
 RECORD_PREVIOUS: Final[str] = "previous"
 RECORD_EARLIER: Final[str] = "earlier"
+HookIdentity: TypeAlias = tuple[str, str]
 
 
 class RegistrationCommand(StrEnum):
@@ -169,10 +171,40 @@ def is_retired_refresh(words: list[str], hooks_dir: Path) -> bool:
     )
 
 
-def is_installer_handler(
-    handler: dict[str, object], hooks_dir: Path, event: str, managed_names: set[str]
+def hook_matcher(entry: dict[str, object]) -> str:
+    """Return a group's matcher, using an empty string for an unfiltered event."""
+
+    value = entry.get("matcher")
+
+    return value if isinstance(value, str) else ""
+
+
+def hook_identity(
+    event: str, entry: dict[str, object], handler: dict[str, object]
+) -> HookIdentity:
+    """Identify the registration by event, group settings and handler settings."""
+
+    group = {key: value for key, value in entry.items() if key != "hooks"} if entry_handlers(entry) is not None else {}
+
+    return event, json.dumps([group, handler], sort_keys=True, separators=(",", ":"))
+
+
+def is_retired_startup(
+    entry: dict[str, object], handler: dict[str, object], hooks_dir: Path, event: str
 ) -> bool:
-    """Tell whether a handler's command is one the installer writes for this hooks folder."""
+    """Match the startup registration written before the installer kept a record."""
+
+    if event != "SessionStart" or {key: value for key, value in entry.items() if key != "hooks"} != {
+        "matcher": "startup|resume",
+    }:
+        return False
+
+    if {key: value for key, value in handler.items() if key != "command"} != {
+        "type": "command",
+        "timeout": 170,
+        "statusMessage": "Checking installed shared skills",
+    }:
+        return False
 
     command = handler.get("command")
 
@@ -180,41 +212,35 @@ def is_installer_handler(
         return False
 
     try:
-        words = shlex.split(command)
+        return is_retired_refresh(shlex.split(command), hooks_dir)
     except ValueError:
         return False
 
-    if event == "SessionStart" and is_retired_refresh(words, hooks_dir):
-        return True
 
-    if len(words) < 2:
-        return False
+def managed_slots(
+    events: dict[str, list[dict[str, object]]],
+    hooks_dir: Path,
+    registered: Counter[HookIdentity],
+) -> set[HookSlot]:
+    """Match each owned registration at most as often as it was registered."""
 
-    hook = Path(words[1])
-    name = hook.parent.name
-    arguments = words[2:]
+    remaining = registered.copy()
+    slots: set[HookSlot] = set()
+    retired_matched = False
 
-    # Match the profile marker even if this registration points to a previous checkout.
-    if (
-        hook.is_absolute()
-        and hook.parts[-4:] == (".agents", "hooks", STARTUP_REFRESH_HOOK, HOOK_ENTRY_POINT)
-        and arguments == ["--installation-root", str(hooks_dir.parent)]
-    ):
-        return command == installer_command(hook.parent.parent, name, arguments)
+    for event, entries in events.items():
+        for group, entry in enumerate(entries):
+            for index, handler in enumerate(hook_handlers(entry)):
+                identity = hook_identity(event, entry, handler)
 
-    valid_arguments = all(HOOK_NAME_PATTERN.fullmatch(word) is not None for word in arguments)
+                if remaining[identity] > 0:
+                    remaining[identity] -= 1
+                    slots.add((event, group, index))
+                elif not retired_matched and is_retired_startup(entry, handler, hooks_dir, event):
+                    retired_matched = True
+                    slots.add((event, group, index))
 
-    if name == STARTUP_REFRESH_HOOK and len(arguments) == 2 and arguments[0] == "--installer":
-        installer = Path(arguments[1])
-        valid_arguments = installer.is_absolute() and installer.parts[-2:] == ("bootstrap", "install.sh")
-
-    return (
-        hook.name == HOOK_ENTRY_POINT
-        and hook.parent.parent == hooks_dir
-        and name in managed_names
-        and valid_arguments
-        and command == installer_command(hooks_dir, name, arguments)
-    )
+    return slots
 
 
 def take_group_handlers(
@@ -251,19 +277,18 @@ def take_group_handlers(
 def reconcile_hook_entries(
     entries: list[dict[str, object]],
     generated: list[dict[str, object]],
-    hooks_dir: Path,
     event: str,
-    managed_names: set[str],
+    managed_slots: set[HookSlot],
 ) -> list[dict[str, object]]:
     """Update managed registrations in place and append new registrations."""
 
     remaining = generated.copy()
     result: list[dict[str, object]] = []
 
-    for entry in entries:
+    for group, entry in enumerate(entries):
         handlers = entry_handlers(entry)
         actual = hook_handlers(entry)
-        managed = [is_installer_handler(handler, hooks_dir, event, managed_names) for handler in actual]
+        managed = [(event, group, index) in managed_slots for index in range(len(actual))]
 
         if not any(managed):
             result.append(entry)
@@ -308,23 +333,20 @@ def reconciled(
     source: dict[str, object],
     source_path: Path,
     hooks_dir: Path,
-    startup_installer: Path,
-    managed_names: set[str],
+    managed_hooks: Counter[HookIdentity],
 ) -> dict[str, object]:
     """Return the target settings with exactly the source's hooks registered for the installer."""
 
     target_hooks = event_entries(target, target_path)
     source_hooks = event_entries(source, source_path)
+    owned = managed_slots(target_hooks, hooks_dir, managed_hooks)
     hooks: dict[str, list[dict[str, object]]] = {}
 
     for event in dict.fromkeys((*target_hooks, *source_hooks)):
         entries = target_hooks.get(event, [])
-        generated = [
-            relocated_entry(entry, hooks_dir, source_path, startup_installer)
-            for entry in source_hooks.get(event, [])
-        ]
+        generated = source_hooks.get(event, [])
 
-        updated = reconcile_hook_entries(entries, generated, hooks_dir, event, managed_names)
+        updated = reconcile_hook_entries(entries, generated, event, owned)
 
         if updated or not entries:
             hooks[event] = updated
@@ -341,47 +363,60 @@ def reconciled(
 
 
 def personal_hook_moves(
-    target: dict[str, object],
-    content: dict[str, object],
-    path: Path,
-    hooks_dir: Path,
-    managed_names: set[str],
+    target: dict[str, list[dict[str, object]]],
+    result: dict[str, list[dict[str, object]]],
+    previous_slots: set[HookSlot],
+    desired_slots: set[HookSlot],
 ) -> dict[HookSlot, HookSlot]:
     """Identify personal hooks whose native positions shift during reconciliation."""
 
-    def slots(entries: list[dict[str, object]], event: str) -> list[HookSlot]:
+    def slots(entries: list[dict[str, object]], event: str, owned: set[HookSlot]) -> list[HookSlot]:
         native_event = event[:1].lower() + event[1:]
 
         return [
             (native_event, group, index)
             for group, entry in enumerate(entries)
-            for index, handler in enumerate(hook_handlers(entry))
-            if not is_installer_handler(handler, hooks_dir, event, managed_names)
+            for index, _ in enumerate(hook_handlers(entry))
+            if (event, group, index) not in owned
         ]
-
-    target_events = event_entries(target, path)
-    result_events = event_entries(content, path)
 
     return {
         old: new
-        for event, entries in target_events.items()
-        for old, new in zip(slots(entries, event), slots(result_events.get(event, []), event), strict=True)
+        for event, entries in target.items()
+        for old, new in zip(slots(entries, event, previous_slots), slots(result.get(event, []), event, desired_slots), strict=True)
         if old != new
     }
 
 
+def read_settings_record(
+    path: Path,
+) -> tuple[dict[str, dict[str, object]], Counter[HookIdentity]]:
+    """Read the exact registrations and settings written by a previous install."""
 
-def read_settings_record(path: Path) -> dict[str, dict[str, object]]:
-    """Read the settings the installer wrote, with any value each replaced, by key."""
-
-    entries = read_json_object(path).get(RECORD_KEYS, {})
+    document = read_json_object(path)
+    entries = document.get(RECORD_KEYS, {})
+    hooks = document.get(RECORD_HOOKS, [])
 
     if not isinstance(entries, dict) or not all(
         isinstance(entry, dict) and RECORD_WRITTEN in entry for entry in entries.values()
     ):
         raise SettingsConflict(f"{path} does not hold the installer's settings record")
 
-    return entries
+    if not isinstance(hooks, list) or not all(
+        isinstance(hook, list) and len(hook) == 2 and all(isinstance(part, str) for part in hook)
+        for hook in hooks
+    ):
+        raise SettingsConflict(f"{path} does not hold the installer's hook registrations")
+
+    return entries, Counter((event, identity) for event, identity in hooks)
+
+
+def recorded_settings(
+    settings: dict[str, dict[str, object]], hooks: Counter[HookIdentity]
+) -> dict[str, object]:
+    """Build the recoverable record of settings and exact hook registrations."""
+
+    return {RECORD_KEYS: settings, RECORD_HOOKS: sorted(hooks.elements())}
 
 
 def is_installer_value(entry: dict[str, object], value: object) -> bool:
@@ -472,13 +507,9 @@ def parse_arguments() -> argparse.Namespace:
     files.add_argument("--hooks-dir", type=Path, required=True, help="User-level hooks directory.")
     files.add_argument("--startup-installer", type=Path, required=True, help="Installer used for startup repairs.")
     files.add_argument(
-        "--managed-hook", action="append", default=[],
-        help="Name of an existing hook linked to the shared skills checkout.",
-    )
-    files.add_argument(
         "--settings-record",
         type=Path,
-        help="File recording the settings the installer merged and the values they replaced.",
+        help="File recording the hooks and settings the installer wrote.",
     )
 
     parser = argparse.ArgumentParser(
@@ -526,6 +557,7 @@ def main() -> int:
     record: dict[str, dict[str, object]] = {}
     written: dict[str, dict[str, object]] = {}
     pending: dict[str, dict[str, object]] = {}
+    previous_hooks: Counter[HookIdentity] = Counter()
 
     try:
         target = read_json_object(target_path)
@@ -534,39 +566,48 @@ def main() -> int:
             raise SettingsConflict(f"generated hook settings are missing: {source_path}")
 
         source = read_json_object(source_path)
-        managed_names = set(arguments.managed_hook)
+        relocated_hooks = {
+            event: [
+                relocated_entry(entry, hooks_dir, source_path, arguments.startup_installer)
+                for entry in entries
+            ]
+            for event, entries in event_entries(source, source_path).items()
+        }
 
-        for entries in event_entries(source, source_path).values():
-            for entry in entries:
-                for handler in hook_handlers(entry):
-                    generated_command = handler.get("command")
-
-                    if isinstance(generated_command, str):
-                        match = SOURCE_COMMAND_PATTERN.fullmatch(generated_command)
-
-                        if match is not None:
-                            managed_names.add(match.group(1))
-
-        content = reconciled(
-            target,
-            target_path,
-            source,
-            source_path,
-            hooks_dir,
-            arguments.startup_installer,
-            managed_names,
+        desired_hooks = Counter(
+            hook_identity(event, entry, handler)
+            for event, entries in relocated_hooks.items()
+            for entry in entries
+            for handler in hook_handlers(entry)
         )
 
         if record_path is not None:
-            record = read_settings_record(record_path)
+            record, previous_hooks = read_settings_record(record_path)
+
+        managed_hooks = previous_hooks | desired_hooks
+        content = reconciled(
+            target,
+            target_path,
+            {**source, "hooks": relocated_hooks},
+            source_path,
+            hooks_dir,
+            managed_hooks,
+        )
+
+        if record_path is not None and source_path.parent.name == ".claude":
             content, written, pending = merged_settings(content, source, record)
+
     except SettingsConflict as error:
         print(f"conflict: {error}", file=sys.stderr)
 
         return CONFLICT_EXIT
 
     if command is RegistrationCommand.STATUS:
-        return 3 if content != target or written != record else 0
+        record_differs = record_path is not None and (
+            written != record or desired_hooks != previous_hooks
+        )
+
+        return 3 if content != target or record_differs else 0
 
     if command is not RegistrationCommand.INSTALL:
         return 0
@@ -580,8 +621,8 @@ def main() -> int:
 
         return CONFLICT_EXIT
 
-    if record_path is not None and pending != record:
-        write_json_object(record_path, {RECORD_KEYS: pending})
+    if record_path is not None and (pending != record or managed_hooks != previous_hooks):
+        write_json_object(record_path, recorded_settings(pending, managed_hooks))
 
     def apply_settings() -> None:
         if content != target:
@@ -597,23 +638,20 @@ def main() -> int:
             write_json_object(target_path, target)
 
     if source_path.parent.name == ".codex":
-        expected = Counter()
+        target_hooks = event_entries(target, target_path)
+        installed_hooks = event_entries(content, target_path)
+        prior_slots = managed_slots(target_hooks, hooks_dir, managed_hooks)
+        new_slots = managed_slots(installed_hooks, hooks_dir, desired_hooks)
+        expected: dict[HookSlot, tuple[str, str]] = {}
 
         if arguments.approve_owned_hooks:
-            expected.update(
-                (
-                    event[:1].lower() + event[1:],
-                    relocated_command(
-                        handler.get("command"), hooks_dir, source_path, arguments.startup_installer
-                    ),
-                )
-                for event, entries in event_entries(source, source_path).items()
-                for entry in entries
-                for handler in hook_handlers(entry)
-            )
+            for event, group, index in new_slots:
+                entry = installed_hooks[event][group]
+                resolved = hook_handlers(entry)[index]["command"]
+                expected[(event[:1].lower() + event[1:], group, index)] = (resolved, hook_matcher(entry))
 
         try:
-            moves = personal_hook_moves(target, content, target_path, hooks_dir, managed_names)
+            moves = personal_hook_moves(target_hooks, installed_hooks, prior_slots, new_slots)
             reconcile_codex_hook_state(registration_path, expected, moves, apply_settings, restore_settings)
         except (OSError, RuntimeError, SettingsConflict, ValueError) as error:
             print(f"could not reconcile Codex hook approval: {error}", file=sys.stderr)
@@ -622,8 +660,8 @@ def main() -> int:
     else:
         apply_settings()
 
-    if record_path is not None and written != pending:
-        write_json_object(record_path, {RECORD_KEYS: written})
+    if record_path is not None and (written != pending or desired_hooks != managed_hooks):
+        write_json_object(record_path, recorded_settings(written, desired_hooks))
 
     return 0
 
