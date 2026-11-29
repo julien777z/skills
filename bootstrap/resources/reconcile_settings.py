@@ -141,10 +141,10 @@ def is_installer_handler(handler: dict[str, object], hooks_dir: Path) -> bool:
     )
 
 
-def without_installer_handlers(
-    entries: list[dict[str, object]], hooks_dir: Path
+def select_hook_handlers(
+    entries: list[dict[str, object]], hooks_dir: Path, *, managed: bool
 ) -> list[dict[str, object]]:
-    """Drop the installer's handlers from one event's entries, keeping the user's."""
+    """Select the installer's or the user's handlers in their original groups."""
 
     kept_entries: list[dict[str, object]] = []
 
@@ -152,12 +152,12 @@ def without_installer_handlers(
         handlers = entry_handlers(entry)
 
         if handlers is None:
-            if not is_installer_handler(entry, hooks_dir):
+            if is_installer_handler(entry, hooks_dir) == managed:
                 kept_entries.append(entry)
 
             continue
 
-        kept = [handler for handler in handlers if not is_installer_handler(handler, hooks_dir)]
+        kept = [handler for handler in handlers if is_installer_handler(handler, hooks_dir) == managed]
 
         if kept:
             kept_entries.append({**entry, "hooks": kept})
@@ -178,16 +178,19 @@ def reconciled(
     source_hooks = event_entries(source, source_path)
     hooks: dict[str, list[dict[str, object]]] = {}
 
-    for event, entries in target_hooks.items():
-        kept = without_installer_handlers(entries, hooks_dir)
+    for event in dict.fromkeys((*target_hooks, *source_hooks)):
+        entries = target_hooks.get(event, [])
+        generated = [
+            relocated_entry(entry, hooks_dir, source_path) for entry in source_hooks.get(event, [])
+        ]
 
-        if kept or not entries:
-            hooks[event] = kept
+        if select_hook_handlers(entries, hooks_dir, managed=True) == generated:
+            hooks[event] = entries
+        else:
+            updated = select_hook_handlers(entries, hooks_dir, managed=False) + generated
 
-    for event, entries in source_hooks.items():
-        hooks.setdefault(event, []).extend(
-            relocated_entry(entry, hooks_dir, source_path) for entry in entries
-        )
+            if updated:
+                hooks[event] = updated
 
     result = dict(target)
 
