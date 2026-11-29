@@ -156,9 +156,9 @@ request overlaps it. Coordination needs no independent reader, so the route goes
 delegated worker, at `subagent-matrix`'s standard capability level, only where the host lets a
 worker start subagents of its own.
 
-**Independent guidance pull requests are delivered in parallel.** One whose guidance depends on no
-other open pull request's change runs its route without waiting for another to merge; when another
-lands, it brings the default branch in through `merge-conflict` and reruns only the gates that
+**Independent guidance pull requests are delivered in parallel.** An open guidance pull request,
+whichever session or route opened it, whose guidance depends on no other open pull request's
+change runs its route without waiting for another to merge; when another lands, it brings the default branch in through `merge-conflict` and reruns only the gates that
 incorporation affects.
 
 **The batch takes one of two routes, chosen from its diff and its Scope Statements, never from how

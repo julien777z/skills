@@ -167,17 +167,18 @@ identity, never a second authoritative copy of its records.
 
 ## Guidance Batches
 
-Each guidance pull request has one batch in flight at a time, and independent guidance pull
-requests are delivered in parallel, as the guidance delivery route says. A batch is frozen when
+Each guidance pull request has one batch in flight at a time. This section sets when a session's
+next batch is written; open guidance pull requests that are independent, whichever session or route
+opened them, are delivered in parallel, as the guidance delivery route says. A batch is frozen when
 delivery starts, through the guidance delivery route or a request to finish its pull request, and
 takes no entry after that. An entry admitted while it is in flight waits in the ledger, governing
-the session at once, and starts the next batch. A batch is in flight from its freeze until every entry has a verified delivery or a
-recorded hold; a held entry does not keep it in flight. The next batch's edits are written once the
-frozen batch merges or leaves flight on a recorded hold, each on the pull request the GitHub rule's
-**Branches and Pull Requests** selects for it, a held side or agent-configuration pull request
-included; a new guidance pull request opens only when no open one can receive the edit, so a
-repository keeps one open guidance pull request. A user's request during a frozen batch, on its task
-pull request as anywhere, waits the same way.
+the session at once, and starts the next batch. A batch is in flight from its freeze until every
+entry has a verified delivery or a recorded hold; a held entry does not keep it in flight. The next
+batch's edits are written once the frozen batch merges or leaves flight on a recorded hold, each on
+the pull request the GitHub rule's **Branches and Pull Requests** selects for it, a held side or
+agent-configuration pull request included; a new guidance pull request opens only when no open one
+can receive the edit, so a repository keeps one open guidance pull request. A user's request during
+a frozen batch, on its task pull request as anywhere, waits the same way.
 
 A `guidance_correction` marked for the session's held self-improvement pull request belongs to no
 batch: it is written on that pull request as soon as it is recorded, whatever batch is in flight,
