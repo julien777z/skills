@@ -76,6 +76,7 @@ def reconcile_codex_hook_state(
             message = AppServerRequest(id=request_id, method=method, params=params)
 
             process.stdin.write(dumps(message).encode() + b"\n")
+
             process.stdin.flush()
 
             for line in process.stdout:
@@ -158,6 +159,7 @@ def reconcile_codex_hook_state(
             return [hook for _, hook in selected]
 
         request(1, "initialize", Initialize(clientInfo=ClientInfo(name="skills-installer", version="1")))
+
         before: dict[HookSlot, ListedHookApproval] = {}
         state: dict[str, object] = {}
         version = None
@@ -168,6 +170,7 @@ def reconcile_codex_hook_state(
             before = installed_hooks(3)
 
         write_settings()
+
         proposed_state = None
 
         try:
@@ -188,6 +191,7 @@ def reconcile_codex_hook_state(
 
             if moves:
                 updated_state.update(approvals)
+
                 edit = ConfigurationEdit(
                     keyPath="hooks.state", value=updated_state, mergeStrategy="replace",
                 )

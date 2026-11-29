@@ -28,9 +28,9 @@ tree. Use the recorded revisions even when the remote pull request head has adva
 
 An overlay can also carry the recorded `checked_out_branch` at `checked_out_tip`. For a direct
 installation from a non-default branch, use the installed branch and its commit. In either case,
-verify that the branch is the pull request's head branch in the shared repository and that its
-locally applied history contains guidance changes from that pull request. Use the overlay's
-recorded base or the pull request's base for a direct installation.
+verify that the branch is the pull request's head branch in the shared repository. Check its
+contribution in the installed tree in the same way, using the pull request's base when there
+is no overlay.
 
 Verify each candidate is still open on the hosting service and return each confirmed URL once.
 If the worktree, input or pull request state cannot be verified, omit that candidate.
@@ -165,9 +165,10 @@ and lock ownership throughout.
    the installer before any link changes; treat it as recovery work. Resolve each
    installed skill, rule and hook link in every existing user-level agent root and confirm it
    points into the installed source. Confirm each hook registration the installer wrote — in
-   Claude's `settings.json` and Codex's and Cursor's `hooks.json` — runs a `main.py` that resolves
-   through a hook link in that root, unless the installer warned that it registered none. Check Codex's global `AGENTS.md` link when Codex is installed. Preserve
-   provider-owned hidden packages, Claude account-synced skills and the `session-start-hook` skill
+   Claude's `settings.json` and Codex's and Cursor's `hooks.json` — resolves to its expected
+   `main.py`, unless the installer warned that it registered none. Startup repair runs from the
+   installer checkout so it can repair missing hook links. Check Codex's global `AGENTS.md` link
+   when Codex is installed. Preserve provider-owned hidden packages, Claude account-synced skills and the `session-start-hook` skill
    a Claude cloud session supplies. The installer reconciles other user skill entries to the
    selected catalog, replacing foreign links and real entries. Real
    files and foreign links for other artifact types remain protected by conflict preflight.

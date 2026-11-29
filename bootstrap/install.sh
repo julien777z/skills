@@ -431,11 +431,12 @@ preflight_provider() {
 
   check_directory "$root/skills" || return 1
 
-  [ -d "$root" ] || return 0
-
   if [ "$provider" = agents ]; then
-    return "$failed"
+    return 0
   fi
+
+  reconcile_settings check "$provider" "$root" || return 1
+  [ -d "$root" ] || return 0
 
   check_directory "$root/resources" || failed=1
 
@@ -458,8 +459,6 @@ preflight_provider() {
       check_link "$root/hooks/$(basename "$hook")" || failed=1
     done
   fi
-
-  reconcile_settings check "$provider" "$root" || failed=1
 
   if { [ "$provider" = "claude" ] || [ "$provider" = "cursor" ]; } && [ -d "$CANONICAL_AGENTS" ]; then
     check_directory "$root/agents" || failed=1
@@ -718,6 +717,10 @@ add_install_root() {
 
   for index in "${!INSTALL_ROOTS[@]}"; do
     if [ "${INSTALL_PROVIDERS[$index]}" = "$provider" ] && [ "${INSTALL_ROOTS[$index]}" = "$root" ]; then
+      if [ "$profile" -eq 1 ]; then
+        INSTALL_PROFILE_ROOTS[$index]=1
+      fi
+
       return
     fi
   done
@@ -891,7 +894,9 @@ for index in "${!INSTALL_ROOTS[@]}"; do
         exit 1
       fi
 
-      SKIP_SKILL_ROOTS[$index]=1
+      if [ "$PROFILES_ONLY" -eq 0 ] || [ "${INSTALL_PROFILE_ROOTS[$previous]}" -eq 1 ]; then
+        SKIP_SKILL_ROOTS[$index]=1
+      fi
     elif [ "$relationship" != disjoint ]; then
       echo "conflict: nested skills roots: $other and $skills_root" >&2
       exit 1

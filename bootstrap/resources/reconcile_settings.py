@@ -98,6 +98,12 @@ def installer_command(hooks_dir: Path, name: str, arguments: list[str]) -> str:
     return shlex.join(["python3", str(hooks_dir / name / HOOK_ENTRY_POINT), *arguments])
 
 
+def startup_hooks_dir(installer: Path) -> Path:
+    """Locate the stable hooks that can run before user-level links are repaired."""
+
+    return installer.parents[1] / ".agents/hooks"
+
+
 def relocated_command(
     command: object, hooks_dir: Path, path: Path, startup_installer: Path
 ) -> str:
@@ -112,7 +118,8 @@ def relocated_command(
     arguments = match.group(2).split()
 
     if name == STARTUP_REFRESH_HOOK:
-        arguments.extend(("--installer", str(startup_installer)))
+        arguments = ["--installation-root", str(hooks_dir.parent)]
+        hooks_dir = startup_hooks_dir(startup_installer)
 
     return installer_command(hooks_dir, name, arguments)
 
@@ -185,6 +192,14 @@ def is_installer_handler(handler: dict[str, object], hooks_dir: Path, event: str
     name = hook.parent.name
     arguments = words[2:]
 
+    # Match the profile marker even if this registration points to a previous checkout.
+    if (
+        hook.is_absolute()
+        and hook.parts[-4:] == (".agents", "hooks", STARTUP_REFRESH_HOOK, HOOK_ENTRY_POINT)
+        and arguments == ["--installation-root", str(hooks_dir.parent)]
+    ):
+        return command == installer_command(hook.parent.parent, name, arguments)
+
     valid_arguments = all(HOOK_NAME_PATTERN.fullmatch(word) is not None for word in arguments)
 
     if name == STARTUP_REFRESH_HOOK and len(arguments) == 2 and arguments[0] == "--installer":
@@ -232,7 +247,10 @@ def take_group_handlers(
 
 
 def reconcile_hook_entries(
-    entries: list[dict[str, object]], generated: list[dict[str, object]], hooks_dir: Path, event: str
+    entries: list[dict[str, object]],
+    generated: list[dict[str, object]],
+    hooks_dir: Path,
+    event: str,
 ) -> list[dict[str, object]]:
     """Update managed registrations in place and append new registrations."""
 
@@ -319,7 +337,10 @@ def reconciled(
 
 
 def personal_hook_moves(
-    target: dict[str, object], content: dict[str, object], path: Path, hooks_dir: Path
+    target: dict[str, object],
+    content: dict[str, object],
+    path: Path,
+    hooks_dir: Path,
 ) -> dict[HookSlot, HookSlot]:
     """Identify personal hooks whose native positions shift during reconciliation."""
 
@@ -422,6 +443,7 @@ def write_json_object(path: Path, content: dict[str, object]) -> None:
     try:
         with os.fdopen(descriptor, "w") as handle:
             json.dump(content, handle, indent=2)
+
             handle.write("\n")
 
         os.chmod(temporary, mode)
@@ -498,6 +520,10 @@ def main() -> int:
 
     try:
         target = read_json_object(target_path)
+
+        if not source_path.is_file():
+            raise SettingsConflict(f"generated hook settings are missing: {source_path}")
+
         source = read_json_object(source_path)
         content = reconciled(
             target,

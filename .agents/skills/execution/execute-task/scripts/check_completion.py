@@ -154,6 +154,7 @@ def main() -> ExitStatus:
     parser.add_argument("--revision", required=True, help="Current work revision.")
     parser.add_argument("--requirements", required=True, type=Path, help="Recorded requirements file.")
     parser.add_argument("--requirements-sha256", required=True, help="Requirements digest in the ledger.")
+
     arguments = parser.parse_args()
 
     try:

@@ -43,6 +43,14 @@ def main() -> int:
         if len(argv) == 3 and argv[1] == "--reconcile":
             return reconcile(Path(argv[2]))
 
+        activity = "Reconcile installed shared skills"
+
+        if argv[1:]:
+            if len(argv) != 3 or argv[1] != "--installation-root" or not Path(argv[2]).is_absolute():
+                raise ValueError("Expected an absolute installation root")
+
+            activity = f"{activity} for {argv[2]}"
+
         event = load(stdin)
 
         if not isinstance(event, dict):
@@ -58,9 +66,6 @@ def main() -> int:
         agents = next(parent for parent in script.parents if parent.name == ".agents")
         installer = agents.parent / "bootstrap/install.sh"
 
-        if len(argv) == 3 and argv[1] == "--installer":
-            installer = Path(argv[2])
-
         lock = agents / "skills/workspace/agent-lock/resources/main.py"
 
         with TemporaryDirectory(prefix="skills-refresh-") as temporary:
@@ -69,7 +74,7 @@ def main() -> int:
                 [
                     executable, "-B", str(lock), "consume", "skills-install",
                     "--owner", f"startup-{getpid()}",
-                    "--activity", "Reconcile installed shared skills",
+                    "--activity", activity,
                     "--receipt", str(receipt), "--",
                     executable, "-B", str(script), "--reconcile", str(installer),
                 ],
