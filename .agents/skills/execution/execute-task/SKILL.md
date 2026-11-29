@@ -204,6 +204,12 @@ This order grants no deployment or merge authority: **Task Authorization** still
 
 ### Follow-Ups
 
+Reclassify the work a follow-up adds before editing, even when the original task already has a
+verification plan. If it changes instructions, examples, review criteria, hooks, or other agent
+configuration, start the applicable `edit-skill` route for that change. Record the owning guidance
+and its review steps in the task's work record. This applies when the user puts the guidance on a
+source pull request as well as when it gets its own.
+
 **Source or product work that adds to what the task delivers is never parked.** A request, a
 discussion or an answered decision that extends the task's own outcome, such as a check the user
 designs mid-task through answered questions, becomes a step of the active plan record in the turn
@@ -451,6 +457,11 @@ after the streams ran is built, then reaches this checkpoint again when it is fi
 a small review and a large one a full review of the new work.
 
 Follow the selected workflow’s declared verification and delivery sequence and any hold it places on delivery.
+
+Before selecting the completion streams, read the cumulative diff from the task's base, including
+follow-ups and review fixes. Match every guidance change in that diff to the owning delivery route
+and its completed checks. If one has no record, run that route now. A mechanical source check or a
+source-code review does not cover the guidance criteria.
 
 Two streams run side by side from here: the guidance stream and the source stream. When the set
 `review-pass`'s **Set and timing** defines holds more than one pull request, invoke its **Combined
