@@ -35,7 +35,7 @@ Use ProfileStore through one typed server-side owner for structured player data.
 
 ## Data compatibility
 
-**A save refers to content by a fixed save key, never by its name or code identifier.** An item, spell, quest or any other content a profile stores a reference to carries a key written once into its own definition, never computed from its name or ID at runtime, and the profile reads and writes only that key through one lookup the content's module owns. A key is never changed or reused, and a spec holds every key against a frozen list, so renaming content's display name, code identifier or catalog ID changes no save. Every change to the saved shape ships a tested, append-only migration and a guard test catches one that does not, in every game from its first saved profile, as [player data](references/player-data.md) says.
+**A save refers to content by a fixed save key, never by its name or code identifier.** An item, spell, quest or any other content a profile stores a reference to carries a key written once into its own definition, never computed from its name or ID at runtime, and the profile reads and writes only that key through one lookup the content's module owns. A key is never changed or reused, and a spec holds every key against a frozen list, so renaming content's display name, code identifier or catalog ID changes no save. Every change to the saved shape ships a tested, append-only migration and a guard test catches one that does not, in every game from its first saved profile, even where a project rule says to reset instead, as [player data](references/player-data.md) says.
 
 ## Spatial ownership
 
