@@ -413,16 +413,12 @@ Apply [named work](references/named-work.md):
 
 ### Completion
 
+Apply [Ready to Check](references/completion.md#ready-to-check) before starting either completion
+stream, including when the task is operational.
+
 When **Priority**'s broken-deployed-operation recovery applies, first reconcile it against the
 actual deployed operation. Its unmet branch checkpoint or failed default-source retry keeps this
 checkpoint paused; a completed diagnostic or implementation substep does not start either stream.
-
-When an operational, external, or other non-source outcome reaches its authoritative terminal state,
-re-enter this checkpoint before any final report. Reconcile the saved work and pending guidance
-delivery from their current owners, then resume each first nonterminal delivery stage. A completed
-operation, a read-only interruption, or the absence of a source diff or pull request never makes a
-pending guidance delivery terminal; a genuine authorization or dependency hold still holds only its
-dependent action.
 
 Run this checkpoint before reporting a change complete. Verify that each changed repository has a
 pull request carrying the task's final commit. A local installation, configuration, or recovery
@@ -468,7 +464,7 @@ Review** once each has its accepted head.
   nothing else before **Review the pull request**. Each such entry's skill-test round runs on the
   pushed head before **Review the pull request**, as **Guidance Delivery**'s **Test the batch
   first** says, and the round's repairs, each rerun at once, return to review together once it
-  passes. A task with none has no guidance stream.
+  passes. Even a task with no guidance batch runs `process-ledger` at completion.
 - **Source stream**, in this order for each source pull request; an agent-configuration pull
   request belongs to the guidance stream, and a side pull request carrying both kinds to this one:
 
@@ -481,53 +477,15 @@ Review** once each has its accepted head.
    fixup route, or adds a new commit for a new material change, and never rebuilds it again, so the
    commits the user already reviewed keep their shape. A rewrite whose tree proof shows an identical
    tree keeps the acceptance verdict and moves `review-pass`'s reviewed head to the rewritten head.
-3. **Reconcile the result** with **Product Constraints**' target receipt, updating its sources when
-   accepted requirements changed. Verify every requested outcome and every incidental fix, confirm tests and relevant validation
-   cover each of them and every simplification, confirm intentional contract changes are reflected
-   in the expected behavior, and confirm multi-repository delivery artifacts describe only their
-   owning repository. Then build this pull request's ready-for-review message, in the shape below,
-   from `list-prs`, what the run did and `review-pass`'s **Output**; side work never holds it.
-4. **Merge when authorized.** When **Task Authorization** finds the merge authorized, send **Reconcile the result**'s message together with the
-   invocation of `merge-gate`, passing the accepted head, `review-pass`'s **Checks** results with their
-   commands and head as the behaviors local tests already cover, every exclusion it returned with
-   its evidence, and, as its fix rule, `review-pass` over each fix's delta since the accepted head and the
-   GitHub rule's **Pre-Push Gate**, with each fix folded into its commit through `rewrite-git-history`'s
-   fixup route. It inventories exact-head hosted coverage, obtains fresh results only where no
-   equivalent terminal coverage exists, fixes what relevant checks report and merges; when it returns, send one line with the
-   result it read: the merge, or the gate that holds it. Otherwise send **Reconcile the result**'s message; the pull
-   request stays draft.
+3. **Reconcile the result** as [completion](references/completion.md#reconcile-the-result) says.
+4. **Merge when authorized** as [completion](references/completion.md#merge-when-authorized) says.
 
-The ready-for-review message takes exactly this shape, one message per pull request, in every report
-that hands a pull request to the reader for review, a follow-up's included, whether or not the steps
-before it ran; a step that did not run is left out of **Review** as that line says, never reported
-under another label. Its line
-labels are these and no others: each requested outcome, each new behavior worded as new and each
-defect the change needed go in **What landed**, and a fix the change did not need goes in **Side
-work** with the side pull request carrying it. It leaves out
-**Deferred** when nothing was deferred, **Before deploy** when the change needs nothing outside the
-code to deploy, **Still running** when none of this pull request's own work is active, and **Side
-work** when none is open. Use the message as the material for the review request in the question
-tool, as `user-facing-output` directs; the question asks for the review alone, and its own text
-leaves out the **Before deploy** line:
+Before recording task completion or sending its final handoff, run the shared
+[completion check](references/completion.md). A blocked check keeps the task open. Use that
+reference's handoff format after the check accepts.
 
-```markdown
-**Ready for review:** <pull request URL>
-
-- **What landed:** <each requested outcome, each new behavior named as new, and each defect fixed because the change needed it, one clause each>
-- **Review:** <full | delta `<reviewed head>..<head>` | nothing new> · review loop <n> round(s), <n> finding(s) fixed · acceptance passed on `<head>` — leave out each count `review-pass` did not run
-- **History:** <n> commits (<subject> · <subject> · …)
-- **Deferred:**
-  1. <item> — <ground> — <record link>
-- **Before deploy:** <each step only a deployment needs, such as a secret to add, in plain text>
-- **Still running:** <only this pull request's work: the authorized merge through `merge-gate` (CI ~<n> min)>
-- **Side work, not holding this review:** <each side pull request, guidance delivery or skill test still open: link — each incidental fix or other change it carries — its state>
-
-**Next:** <review the pull request; send follow-ups here, `/finish-pr` to review what this pass has not and merge, or `/merge-now` to merge first and review after | review the pull request; it merges once its checks pass>
-```
-
-The run stays open until both streams finish: the source stream when its message is sent, or when
-`merge-gate` returns from an authorized merge; the guidance stream when `process-ledger` reports no
-remaining entries other than kept `review` records, or a concrete retained hold.
+The run stays open until its required work and the completion check are settled. Apply the
+completion reference to an intermediate report, a retained hold, or a user-directed handoff.
 
 A workflow that already runs `review-pass` runs **Review the pull request** as its own; one that already invokes
 `merge-gate` runs **Merge when authorized** as its own.

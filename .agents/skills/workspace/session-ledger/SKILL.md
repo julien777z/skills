@@ -122,6 +122,9 @@ identity, never a second authoritative copy of its records.
      what was done, never what the user approved or decided: a step or decision found only there is
      recorded with origin `agent` and unapproved, never folded into an approved plan, and a plan
      found only there is `shown` at most.
+   - For task completion, keep one `completion` entry with the task's current revision, scope,
+     required additional steps, and observed outcomes. Preserve it across pauses and handoffs.
+     A successful completion receipt applies only to the revision and required steps it covers.
    - For active work, record its owner, priority, status, next action, dependencies and concrete
      blockers so a handoff can resume it without reconstructing the task. Record a priority change
      with its user instruction or urgency evidence and preserve the displaced step. Follow-ups keep
