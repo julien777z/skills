@@ -209,9 +209,10 @@ small it looks.** Each route below is the gate set its batch passes on the head 
      entry recorded after the freeze.
 4. **Review the tested batch once.** Once the skill test reaches its verdict, a pass or the final
    council's ruling, run `review-pass` once over the batch at that head, naming every head it
-   carries and the round's repairs among them. Give it each entry's Scope Statement, with the user's words and evidence, as the intent statement, the
-   brief **Brief `review-pass`'s final acceptance** describes for its reviewer and acceptance gate,
-   and **Check prose duplication**'s checks for its simplification pass. Then **Hold each changed
+   carries and the round's repairs among them. Give it each entry's Scope Statement, with the
+   user's words and evidence, as the intent statement, the brief **Brief `review-pass`'s final
+   acceptance** describes for its reviewer and acceptance gate, and **Check prose duplication**'s
+   checks for its simplification pass. Then **Hold each changed
    output to its concrete example** through **Read the merged text back before using it**. A fix
    that review or its gate makes reruns only the scenarios `test-skill` does not carry forward, on
    the head that review accepts. A batch
