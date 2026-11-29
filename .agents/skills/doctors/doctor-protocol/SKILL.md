@@ -439,8 +439,9 @@ landed.
 **A run's guidance fixes are reviewed once.** Where the run changed agent configuration, **Review
 The Result** and **Accept The Complete Diff** are that change's delivery review and acceptance,
 their reviewers and gate briefed as `edit-skill`'s **Guidance Delivery** asks of a guidance diff's
-readers. Hand that route the accepted head as already reviewed: it adds the source check and one
-skill-test round for the guidance the fixes changed, and starts no second review or acceptance.
+readers. Hand that route the accepted head as already reviewed: it adds the source check and the
+skill-test round for the entries the skill test covers, whose repairs go to one fresh gate over their
+delta, and starts no second review or acceptance.
 
 ## Report
 

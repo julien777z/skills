@@ -156,10 +156,11 @@ request overlaps it. Coordination needs no independent reader, so the route goes
 delegated worker, at `subagent-matrix`'s standard capability level, only where the host lets a
 worker start subagents of its own.
 
-**Independent guidance pull requests are delivered in parallel.** An open guidance pull request,
-whichever session or route opened it, whose guidance depends on no other open pull request's
-change runs its route without waiting for another to merge; when another lands, it brings the
-default branch in through `merge-conflict` and reruns only the gates that incorporation affects.
+**Independent guidance pull requests are delivered in parallel.** Each session delivers the
+guidance pull requests it owns whose guidance depends on no other open pull request's change
+without waiting for another to merge; when another lands, each brings the default branch in through
+`merge-conflict` and reruns only the gates that incorporation affects. A held pull request waits for
+its release.
 
 **The batch takes one of two routes, chosen from its diff and its Scope Statements, never from how
 small it looks.** Each route below is the gate set its batch passes on the head that merges.
@@ -192,25 +193,29 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    source pull request. The steps below
    cover the agent-configuration pull request.
 2. **Check the sources** as **Run `validate_sources.py check`** says.
-3. **Review the batch once.** Run `review-pass` over the batch at its pushed head, naming every
-   head it carries, with one **Review Loop** round in place of its budget of three, then its final
-   acceptance with at most one repair and one fresh gate in place of the repair rounds
-   `acceptance-gate`'s **Bounds** allows; a defect that fresh gate still flags holds the merge,
-   recorded with its evidence, and starts no further round. Give it each entry's Scope Statement,
-   with the user's words and evidence, as the intent statement, the brief **Brief `review-pass`'s final acceptance** describes for its
-   reviewer and acceptance gate, and **Check prose duplication**'s checks for its simplification
-   pass. A batch in the set `review-pass`'s **Set and timing** defines merges at a head its
-   **Combined Review** accepted.
+3. **Review the batch once.** Run `review-pass` over the agent-configuration pull request at its
+   pushed head, naming every head it carries, with one **Review Loop** round in place of its budget
+   of three, then its final acceptance with at most one repair and one fresh gate in place of the
+   repair rounds `acceptance-gate`'s **Bounds** allows; a defect that fresh gate still flags holds
+   the merge, recorded with its evidence, and starts no further round. A source pull request an edit
+   rides keeps `review-pass`'s full loop. Give it each entry's Scope Statement, with the user's
+   words and evidence, as the intent statement, the brief **Brief `review-pass`'s final acceptance**
+   describes for its reviewer and acceptance gate, and **Check prose duplication**'s checks for its
+   simplification pass. A batch in the set `review-pass`'s **Set and timing** defines merges at a
+   head its **Combined Review** accepted, a later round reading any repair this step or the next
+   makes.
 4. **Test the reviewed batch last.** Once that review accepts a head, run **Run one `test-skill`
    round** on it for the entries `test-skill`'s **When It Runs** tests in a guidance batch: it takes
    each such entry's reproduction scenario as an input, entries that share a failure class grouped
    into one scenario, and any other entry runs no test, judged by the gate alone. The round, its one
-   repair, its one rerun and its one final council are bounded as `test-skill`'s **Repair once, rerun once, then one final council**
-   says. A guidance repair the round makes, here or on a source pull request under **Resume the
-   batch**, is pushed once the **Pre-Push Gate** passes and the scenarios `test-skill` does not
-   carry forward rerun on that head at once; the round's repairs then go together to one fresh
-   `acceptance-gate` over their delta, briefed as **Brief `review-pass`'s final acceptance** says,
-   and its acceptance gives the head that merges.
+   repair, its one rerun and its one final council are bounded as `test-skill`'s **Repair once,
+   rerun once, then one final council** says. A guidance repair the round makes is pushed once the
+   **Pre-Push Gate** passes and the scenarios `test-skill` does not carry forward rerun on that head
+   at once. On the agent-configuration pull request the round's repairs then go together to one
+   fresh `acceptance-gate` over their delta, briefed as **Brief `review-pass`'s final acceptance**
+   says, with the same one repair and one fresh gate as the step above, and its acceptance gives the
+   head that merges; on a source pull request under **Resume the batch** they return to that pull
+   request's `review-pass` as a new delta.
    - **A repair during testing fixes only the correction under test**: it rewords, moves or narrows
      the instructions that correction's entry changes, in the files its Scope Statement lists.
      Anything else the round shows is wrong goes to the next batch, as `test-skill`'s **The

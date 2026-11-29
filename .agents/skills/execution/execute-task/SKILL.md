@@ -66,9 +66,10 @@ Before reading code for a plan or selecting targets, load `pre-production`, `sco
 **Product Constraints** and **Task Authorization**.
 
 Before choosing a design, and before the first edit on a path that takes no plan, apply
-`code-simplify`'s **Before Choosing A Design** check to everything the change will add, split or
-rename and write its receipt in the task record, even for a small follow-up, a bug fix or a
-worker's task with no plan of its own; only an edit that adds, splits and renames nothing skips it.
+`code-simplify`'s **Before Choosing A Design** check to everything the change will add and every
+file it will split or rename, and write its receipt in the task record, even for a small follow-up,
+a bug fix or a worker's task with no plan of its own; only an edit that adds nothing and splits or
+renames no file skips it.
 
 ### When A Plan Is Needed
 
@@ -455,9 +456,10 @@ Review** once each has its accepted head.
   history and ready message cover them. An entry recorded after the batch in flight froze is
   delivered in the next batch once the batch in flight merges or leaves flight on a recorded hold,
   as **Guidance Batches** says, so the source stream then waits for that delivery too, and for
-  nothing else before **Review the pull request**. Each such entry's skill-test round runs on the
-  head that review accepts, as **Guidance Delivery**'s **Test the reviewed batch last** says, and
-  the round's repairs, each rerun at once, go together to one fresh gate. Even a task with no guidance batch runs `process-ledger` at completion.
+  nothing else before **Review the pull request**. The skill-test round of each entry it tests runs
+  on the head that review accepts, as **Guidance Delivery**'s **Test the reviewed batch last** says,
+  and the round's repairs, each rerun at once, return to that review together as a new delta. Even a
+  task with no guidance batch runs `process-ledger` at completion.
 - **Source stream**, in this order for each source pull request; an agent-configuration pull
   request belongs to the guidance stream, and a side pull request carrying both kinds to this one:
 
