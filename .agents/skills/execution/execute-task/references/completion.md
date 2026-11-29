@@ -19,6 +19,14 @@ operation, a read-only interruption, or the absence of a source diff or pull req
 pending guidance delivery terminal; a genuine authorization or dependency hold still holds only its
 dependent action.
 
+Before a final reply for work that changed repository files, read
+`git status --short --untracked-files=all` in each task checkout and compare its committed diff from the task's base
+with the requested changes. Account for every task-owned file, including new files. If task
+changes are still local, resume the commit, push, and pull-request steps before reporting
+completion. Read the pull request from the host and record its URL and matching final commit on
+the open draft or the verified merge. A successful deployment or local check supplies verification
+evidence only. Leave unrelated local changes alone.
+
 Before selecting the completion streams, read the cumulative diff from the task's base, including
 follow-ups and review fixes. Match every changed path under `.agents/` to a completed
 `skill-pass` covering that change. Run the pass for any uncovered paths before reporting
