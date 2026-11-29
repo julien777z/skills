@@ -1,11 +1,11 @@
 # Game ideas
 
 The `storytelling` skill's guidance for drafting, ranking and showing three original game ideas
-from the latest Roblox chart study.
+from the Roblox chart study the invocation supplies.
 
 ## What the study supplies
 
-Read the latest study file and every game record it lists, reused records included, for three
+Read the supplied study file and every game record it lists, reused records included, for three
 things. Cite each one an idea uses by its pattern or game IDs and its count, with the study's
 qualifiers.
 

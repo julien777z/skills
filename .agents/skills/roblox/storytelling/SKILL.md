@@ -43,10 +43,9 @@ never given a quest system to carry its story.
 Use this when a chart study is handed over for new-game ideas, a pitch for a game or a brainstorm
 of what might work. Story pitches for an existing game use **Workflow** instead.
 
-Work from the latest Roblox chart study: its study file's synthesis and the game records it lists.
-An invocation that supplies a study file uses it. With none supplied, the skill that studies the Roblox charts runs
-first in its idea mode, which a request for a new game idea already asks for, and hands its study
-back here. A genre, audience or theme the user names is fixed; every other product choice, such as the
+Work from the Roblox chart study file the invocation supplies: its synthesis and the game records
+it lists. With none supplied, return "a chart study file is required" to the caller and draft
+nothing. A genre, audience or theme the user names is fixed; every other product choice, such as the
 audience, tone, scope and first release, is decided here and stated, never put to the user as a
 question.
 
