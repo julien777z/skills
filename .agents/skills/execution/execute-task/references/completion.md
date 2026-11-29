@@ -20,12 +20,13 @@ pending guidance delivery terminal; a genuine authorization or dependency hold s
 dependent action.
 
 Before a final reply for work that changed repository files, read
-`git status --short --untracked-files=all` in each task checkout and compare its committed diff from the task's base
-with the requested changes. Account for every task-owned file, including new files. If task
-changes are still local, resume the commit, push, and pull-request steps before reporting
-completion. Read the pull request from the host and record its URL and matching final commit on
-the open draft or the verified merge. A successful deployment or local check supplies verification
-evidence only. Leave unrelated local changes alone.
+`git status --short --untracked-files=all` in each task checkout and compare its committed diff from
+the task's base with the requested changes. Account for every task-owned file, including new files.
+If task changes are still local, resume the commit, push, and pull-request steps before reporting
+completion. Before pinning the requirements, read each pull request from the host and record its
+URL and matching final commit on the open draft or the verified merge. Keep any changed repository
+without a verified pull request pending. A successful deployment or local check supplies
+verification evidence only. Leave unrelated local changes alone.
 
 Before selecting the completion streams, read the cumulative diff from the task's base, including
 follow-ups and review fixes. Match every changed path under `.agents/` to a completed
@@ -39,6 +40,9 @@ derive the required checks from the accepted scope, target inventory, and owning
 them as a private JSON evidence file and record its path and SHA-256 digest in that entry:
 
 - `task` is the stable task ID.
+- `changed_repositories` lists the canonical GitHub repository URLs for all repositories with
+  task-owned file changes. Derive it from the checkout and task scope independently of PR
+  discovery so a repository stays in the inventory even before its pull request exists.
 - `source_pull_requests` lists the canonical URLs of all source pull requests.
 - `agent_change_targets` lists the stable target identifiers for all changes under `.agents/`.
   Use the pull request URL or the recorded artifact ID for guidance with no pull request.
@@ -62,6 +66,7 @@ at their owners and cite those records in the completion input.
 | `verification` | Every task | The requested outcome was verified through the applicable route, with results for the current work. |
 | `result` | Every task | Reconciliation of requested outcomes, incidental fixes, and remaining work against the task record. |
 | `delivery` | Every task | The requested result is available at its owner. For a repository task this includes the current draft, or the verified merge when authorized and required. |
+| `delivery/<pull-request URL>` | Each pull request in the requirements | Read back the pull request on the host and record the final task commit and matching draft head or verified merge. |
 | `ledger` | Every task | The completion invocation of `process-ledger` reconciled the task's entries and their dispositions. A milestone run does not satisfy this step. |
 | `self-improvement` | Every task | The one-time end-of-task review in `process-ledger` ran and recorded its findings or recorded that it found none. |
 | `review/<target>`, `history/<target>` | Each source pull request | The review verdict and final commit evidence on that pull request. |
@@ -87,7 +92,9 @@ and `evidence`. Use `done` for a verified outcome. Use `waived` only when the us
 waived that step, with their exact words in `user_message`. Evidence identifies the verified result
 or the source of the waiver. Use one outcome per step.
 
-The checker derives mandatory steps and per-target obligations from the pinned requirements.
+The checker requires a pull request in `source_pull_requests` or `agent_change_targets` for every
+changed repository. It derives mandatory steps and per-target obligations from the pinned
+requirements.
 A missing, skipped, stale, failed, or unsupported outcome blocks completion. Exit 0 returns a
 JSON receipt with the task, revision, requirements digest, and satisfied steps. Record it in the
 ledger before marking the run complete or sending the final handoff. Exit 1 lists unsatisfied

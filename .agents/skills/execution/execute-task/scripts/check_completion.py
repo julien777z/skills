@@ -2,6 +2,7 @@ from argparse import ArgumentParser
 from hashlib import sha256
 from json import dumps, load, loads
 from pathlib import Path
+from re import fullmatch
 from sys import exit, stderr, stdin, stdout
 
 from models.completion import (
@@ -82,18 +83,32 @@ def read_requirements(path: Path, expected_digest: str) -> CompletionRequirement
     match loads(data):
         case {
             "task": str(task),
+            "changed_repositories": list(repositories),
             "source_pull_requests": list(pull_requests),
             "agent_change_targets": list(agent_targets),
             "additional_steps": list(additional_steps),
         } if text(task):
             return CompletionRequirements(
                 task=task,
+                changed_repositories=ids(repositories),
                 source_pull_requests=ids(pull_requests),
                 agent_change_targets=ids(agent_targets),
                 additional_steps=ids(additional_steps),
             )
         case _:
-            raise ValueError("Expected a task, target inventories and additional steps")
+            raise ValueError(
+                "Expected a task, changed repositories, target inventories and additional steps"
+            )
+
+
+def pull_request_repository(url: str) -> str | None:
+    """Read the repository from a canonical GitHub pull request URL."""
+
+    match = fullmatch(
+        r"(https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/pull/[1-9][0-9]*",
+        url,
+    )
+    return match[1].lower() if match else None
 
 
 def check_completion(
@@ -114,10 +129,34 @@ def check_completion(
     if task != requirements["task"] or revision != current_revision:
         raise RuntimeError("Completion outcomes do not match the current task and revision")
 
+    source_pull_requests = requirements["source_pull_requests"]
+    pull_requests = set(source_pull_requests)
+    pull_requests.update(
+        target
+        for target in requirements["agent_change_targets"]
+        if pull_request_repository(target)
+    )
+    repositories = {pull_request_repository(url) for url in pull_requests}
+
+    if None in repositories:
+        raise ValueError("Source pull requests must be canonical GitHub pull request URLs")
+
+    uncovered = sorted(
+        repository
+        for repository in requirements["changed_repositories"]
+        if repository.lower() not in repositories
+    )
+
+    if uncovered:
+        raise RuntimeError(
+            "Missing pull requests for changed repositories: " + ", ".join(uncovered)
+        )
+
     required = {"verification", "result", "delivery", "ledger", "self-improvement"}
+    required.update(f"delivery/{url}" for url in pull_requests)
     required.update(
         f"{step}/{target}"
-        for target in requirements["source_pull_requests"]
+        for target in source_pull_requests
         for step in ("review", "history")
     )
 
