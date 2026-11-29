@@ -33,8 +33,9 @@ accepts supplied data; it does not depend on an application, clipboard, or crede
   An authorized request covers applying its disclosed batch; do not ask the user to approve it again.
 
 Merges replace matching variable names and preserve every unrelated variable and provider field.
-An empty value is a value, never a removal. Imported values are non-sensitive by default. Preserve
-existing redaction markers and let T3 store existing secrets unchanged.
+An empty value is a value, never a removal. New variable names are non-sensitive by default.
+Updates keep each existing variable's sensitivity. Preserve redaction markers for untouched
+variables and let T3 store sensitive values.
 
 For a confirmed cloud server, with the resolved helper path in `T3_ENV_SCRIPT`, the verified execution
 environment's ID in `T3_ENVIRONMENT_ID`, and the provider ID from `list` in `T3_PROVIDER_ID`:

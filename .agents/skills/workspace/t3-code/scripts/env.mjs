@@ -45,7 +45,7 @@ Options:
   --help                Show this help
 
 Requires Node.js 22+, an installed T3 CLI and a running target server.
-Values are supplied as data, never as command arguments. Imports are non-sensitive by default.`);
+Values are supplied as data, never as command arguments. New variables are non-sensitive by default.`);
 }
 
 function parseCommand() {
@@ -111,7 +111,13 @@ async function readInput(options) {
   const format = options.format === 'auto'
     ? (input.trimStart().startsWith('{') ? 'json' : 'dotenv')
     : options.format;
-  const parsed = format === 'json' ? JSON.parse(input) : parseEnv(input);
+  let parsed;
+
+  try {
+    parsed = format === 'json' ? JSON.parse(input) : parseEnv(input);
+  } catch {
+    throw new Error(`Input is not valid ${format === 'json' ? 'JSON' : 'dotenv'}.`);
+  }
 
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('Input must be dotenv text or a JSON object of string values.');
@@ -296,15 +302,23 @@ async function openRpc(origin, token) {
 }
 
 function mergeInstance(instance, incoming, options) {
-  const environment = new Map((instance.environment ?? []).map((variable) => [variable.name, variable]));
+  const current = instance.environment ?? [];
 
   if (options.command === 'unset') {
-    for (const name of options.names) environment.delete(name);
-  } else {
-    for (const [name, value] of incoming) environment.set(name, { name, value, sensitive: false });
+    const removed = new Set(options.names);
+    return { ...instance, environment: current.filter(({ name }) => !removed.has(name)) };
   }
 
-  return { ...instance, environment: [...environment.values()] };
+  const existingNames = new Set(current.map(({ name }) => name));
+  const environment = current.map((variable) => incoming.has(variable.name)
+    ? { name: variable.name, value: incoming.get(variable.name), sensitive: variable.sensitive === true }
+    : variable);
+
+  for (const [name, value] of incoming) {
+    if (!existingNames.has(name)) environment.push({ name, value, sensitive: false });
+  }
+
+  return { ...instance, environment };
 }
 
 async function run(options, incoming) {
@@ -385,24 +399,18 @@ async function run(options, incoming) {
           throw new Error(`Provider ${id} variable readback differs from the requested change.`);
         }
 
-        for (const name of incoming.keys()) {
-          const value = actual.environment.find((variable) => variable.name === name);
-          const input = incoming.get(name);
+        for (const [index, expected] of next.environment.entries()) {
+          const observed = actual.environment[index];
+          let retained = isDeepStrictEqual(observed, expected);
 
-          if (value?.sensitive !== false || value?.value !== input) {
-            throw new Error(`Provider ${id} did not retain ${name} as a configured value.`);
+          if (incoming.has(expected.name) && expected.sensitive) {
+            retained = observed.sensitive === true && (expected.value === ''
+              ? observed.value === '' && observed.valueRedacted !== true
+              : observed.valueRedacted === true);
           }
-        }
 
-        const touched = new Set(options.command === 'unset' ? options.names : incoming.keys());
-
-        for (const previous of current.environment ?? []) {
-          if (touched.has(previous.name)) continue;
-
-          const retained = actual.environment.find((variable) => variable.name === previous.name);
-
-          if (!isDeepStrictEqual(previous, retained)) {
-            throw new Error(`Provider ${id} unrelated variable ${previous.name} changed.`);
+          if (!retained) {
+            throw new Error(`Provider ${id} did not retain the expected configuration for ${expected.name}.`);
           }
         }
 
