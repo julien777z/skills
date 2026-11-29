@@ -7,7 +7,7 @@ the skill and **Feature networking** in [architecture](architecture.md). It does
 
 An exploiter runs any code on their own client. They can fire any remote at any rate with any
 arguments, move their character and the unanchored parts they own anywhere, edit their local
-DataModel, and decompile every replicated script. Only the engine-supplied sender argument is
+DataModel, and decompile every script sent to the client. Only the engine-supplied sender argument is
 reliable ([Security tactics](https://create.roblox.com/docs/scripting/security/security-tactics),
 [Client-server boundary](https://create.roblox.com/docs/scripting/security/client-server-boundary)).
 
@@ -22,7 +22,7 @@ reliable ([Security tactics](https://create.roblox.com/docs/scripting/security/s
 
 ## What a typed network library does not check
 
-Blink, like Zap and ByteNet, checks declared shape and bounds only: string and array lengths,
+A typed network library such as Blink checks declared shape and bounds only: string and array lengths,
 numeric ranges, enum values and union variants. Its generated server decoder:
 
 - reads `f32`, `f64` and vector fields raw, so NaN and inf reach the handler. NaN fails every
@@ -43,8 +43,8 @@ A value the client writes or simulates is a claim the server checks, never truth
   client owns. A Touched-driven outcome is confirmed by a server spatial query against server
   positions before it grants anything.
 - **Prompts and detectors:** a ProximityPrompt can fire while disabled, with zero hold time, and its
-  distance and line-of-sight properties can be changed on the client. ClickDetector has no server
-  checks at all. The handler rechecks enabled state, distance from the anchor's server position,
+  distance and line-of-sight properties can be changed on the client. ClickDetector and
+  DragDetector have no server checks at all. The handler rechecks enabled state, distance from the anchor's server position,
   that the player is alive, and eligibility.
 - **Anchors:** a part whose position gates an interaction or a reward is anchored, or owned by the
   server with `SetNetworkOwner(nil)`. Otherwise the client can carry it to the player to pass a
@@ -103,7 +103,8 @@ the log itself, so a flood of requests cannot flood the log.
 
 ## Replicated code
 
-Every replicated script and module can be decompiled, even when disabled or never required
+Every LocalScript, client-run Script and replicated ModuleScript can be decompiled, even when
+disabled or never required
 ([Access control](https://create.roblox.com/docs/scripting/security/access-control)). Server logic,
 server-only branches and secrets stay in server-only containers, never in a shared module behind an
 `IsServer` check.
