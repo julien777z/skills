@@ -89,15 +89,19 @@ def read_requirements(path: Path, expected_digest: str) -> CompletionRequirement
         case {
             "task": str(task),
             "changed_repositories": list(repositories),
+            "source_changed_repositories": list(source_repositories),
             "source_pull_requests": list(pull_requests),
             "agent_change_targets": list(agent_targets),
+            "held_self_improvement_pull_requests": list(held_pull_requests),
             "additional_steps": list(additional_steps),
         } if text(task):
             return CompletionRequirements(
                 task=task,
                 changed_repositories=ids(repositories),
+                source_changed_repositories=ids(source_repositories),
                 source_pull_requests=ids(pull_requests),
                 agent_change_targets=ids(agent_targets),
+                held_self_improvement_pull_requests=ids(held_pull_requests),
                 additional_steps=ids(additional_steps),
             )
         case _:
@@ -133,12 +137,21 @@ def check_completion(
         raise RuntimeError("Completion outcomes do not match the current task and revision")
 
     source_pull_requests = requirements["source_pull_requests"]
+    source_repositories = {pull_request_repository(url) for url in source_pull_requests}
     pull_requests = set(source_pull_requests)
     pull_requests.update(
         target
         for target in requirements["agent_change_targets"]
         if pull_request_repository(target)
     )
+    agent_targets = requirements["agent_change_targets"]
+    held_pull_requests = set(requirements["held_self_improvement_pull_requests"])
+
+    if not held_pull_requests.issubset(set(agent_targets) & pull_requests) or (
+        held_pull_requests.intersection(source_pull_requests)
+    ):
+        raise ValueError("Held self-improvement pull requests must be listed only as guidance targets")
+
     repositories = {pull_request_repository(url) for url in pull_requests}
 
     if None in repositories:
@@ -155,6 +168,15 @@ def check_completion(
             "Missing pull requests for changed repositories: " + ", ".join(uncovered)
         )
 
+    uncovered_source = sorted(
+        repository
+        for repository in requirements["source_changed_repositories"]
+        if repository.lower() not in source_repositories
+    )
+
+    if uncovered_source:
+        raise RuntimeError("Missing source pull requests: " + ", ".join(uncovered_source))
+
     required = {"verification", "result", "delivery", "ledger", "self-improvement"}
     required.update(f"delivery/{url}" for url in pull_requests)
     required.update(
@@ -163,10 +185,9 @@ def check_completion(
         for step in ("review", "history")
     )
 
+    required.update(f"guidance-delivery/{target}" for target in agent_targets)
     required.update(
-        f"{step}/{target}"
-        for target in requirements["agent_change_targets"]
-        for step in ("skill-pass", "guidance-delivery")
+        f"skill-pass/{target}" for target in agent_targets if target not in held_pull_requests
     )
 
     additional_steps = requirements["additional_steps"]

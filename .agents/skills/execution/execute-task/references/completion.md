@@ -24,13 +24,15 @@ Before a final reply for work that changed repository files, read
 the task's base with the requested changes. Account for every task-owned file, including new files.
 If task changes are still local, resume the commit, push, and pull-request steps before reporting
 completion. Before pinning the requirements, read each pull request from the host and record its
-URL and matching final commit on the open draft or the verified merge. Keep any changed repository
-without a verified pull request pending. A successful deployment or local check supplies
+URL and matching final commit on the open draft or the verified merge. Match every task-owned
+change to a verified PR diff, including separate workstreams in the same repository. Keep uncovered
+changes pending. A successful deployment or local check supplies
 verification evidence only. Leave unrelated local changes alone.
 
 Before selecting the completion streams, read the cumulative diff from the task's base, including
 follow-ups and review fixes. Match every changed path under `.agents/` to a completed
-`skill-pass` covering that change. Run the pass for any uncovered paths before reporting
+`skill-pass` covering that change, except on held self-improvement PRs under the GitHub rule's
+**Merge Authorization**. Run the pass for any other uncovered paths before reporting
 completion. Recheck the current head after later pushes, including review and merge-gate fixes,
 before accepting or reporting it. A source-check result or source-code review is insufficient
 evidence.
@@ -43,9 +45,15 @@ them as a private JSON evidence file and record its path and SHA-256 digest in t
 - `changed_repositories` lists the canonical GitHub repository URLs for all repositories with
   task-owned file changes. Derive it from the checkout and task scope independently of PR
   discovery so a repository stays in the inventory even before its pull request exists.
+- `source_changed_repositories` lists the repositories whose task-owned changes require a source
+  PR. Derive it from the same inventory. A separate guidance PR in that repository does not
+  cover those source changes.
 - `source_pull_requests` lists the canonical URLs of all source pull requests.
 - `agent_change_targets` lists the stable target identifiers for all changes under `.agents/`.
   Use the pull request URL or the recorded artifact ID for guidance with no pull request.
+- `held_self_improvement_pull_requests` lists the verified held draft URLs in `agent_change_targets`.
+  Record them only as guidance targets for the task that opened them. A run finishing those PRs
+  uses the regular requirements for their reviewed heads.
 - `additional_steps` lists the stable IDs of any other required end-of-task steps.
 
 Include each list even when it is empty. Preserve the requirements file across retries and
@@ -73,7 +81,8 @@ at their owners and cite those records in the completion input.
 | `ledger` | Every task | The completion invocation of `process-ledger` reconciled the task's entries and their dispositions. A milestone run does not satisfy this step. |
 | `self-improvement` | Every task | The one-time end-of-task review in `process-ledger` ran and recorded its findings or recorded that it found none. |
 | `review/<target>`, `history/<target>` | Each source pull request | The review verdict and final commit evidence on that pull request. |
-| `skill-pass/<target>`, `guidance-delivery/<target>` | Each target with changes under `.agents/` | Coverage verified under [Ready to Check](#ready-to-check) and the guidance route's recorded checks and delivery disposition. |
+| `skill-pass/<target>` | Each guidance target outside the self-improvement hold | Coverage verified under [Ready to Check](#ready-to-check). |
+| `guidance-delivery/<target>` | Each guidance target | The guidance route's recorded delivery disposition. For a held self-improvement PR, record its verified draft and passing local checks. |
 
 Report a genuine blocker or a user-directed pause or handoff without marking the task complete.
 A pending required action remains open, even after reporting it. An authorization for a later
