@@ -98,7 +98,8 @@ visual acceptance even when it does not block movement.
 An object that breaks, shatters or is destroyed leaves the player's view when it
 breaks: its pieces fall away, fade or hide, and no intact or cracked copy stays
 standing. Where nothing else depends on the broken state, a client-side hide for
-that player is enough and needs no saved state.
+that player is enough and needs no saved state, even though the object
+returns whole when the player rejoins.
 
 Review the assembled scene from each normal approach and perform its intended
 activities in context. Check both individual placements and their relationships;
