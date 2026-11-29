@@ -213,6 +213,7 @@ def reconcile_hook_entries(
                 next(updates, None) if owned else handler
                 for handler, owned in zip(actual, managed)
             ]
+
             result.append({**entry, "hooks": [handler for handler in updated if handler is not None]})
 
             continue
