@@ -189,19 +189,10 @@ plan of its own; only an edit that adds nothing skips it.
 
 ### Priority
 
-Record each active task's priority, status and saved next action through `session-ledger`. A
-follow-up joins that record; arrival order does not give it priority. Keep the active higher-priority
-work in hand unless the user explicitly reprioritizes it, evidence establishes greater urgency, or
-that work completes. State and record the reason before switching, preserving the displaced step.
-[Priority](references/priority.md) sets the order and what each rank pauses:
-
-- pending source work ranks above test-only work, whichever was requested or queued first;
-- source work a deploy the user is waiting on needs ranks above simplification, review gates, test
-  work, guidance delivery and cleanup;
-- restoring an authorized broken deployed operation ranks above ordinary tests, review gates,
-  guidance delivery and cleanup, and ends with the deployment back on its own sources.
-
-This order grants no deployment or merge authority: **Task Authorization** still governs both.
+Record each task's priority, status and saved next action through `session-ledger`. Keep the higher
+priority task active until it completes, the user reprioritizes it or evidence establishes greater
+urgency. Record the reason and saved step before switching. [Priority](references/priority.md) sets
+the ranking and pauses. **Task Authorization** governs merges and deployments.
 
 ### Follow-Ups
 
@@ -211,16 +202,10 @@ route and run `skill-pass` over the changed artifact. This covers every kind of 
 whether the change rides a source pull request or gets its own. Record the paths and the pass in
 the task's work record.
 
-**Source or product work that adds to what the task delivers is never parked.** A request, a
-discussion or an answered decision that extends the task's own outcome, such as a check the user
-designs mid-task through answered questions, becomes a step of the active plan record in the turn
-it is requested or its last open decision is answered, and starts in that turn unless **Priority**
-holds it behind higher-ranked work, its line then recording the holding work and saved next action
-as **Work You Have Already Named** says. It lands on the task's pull request and is never reported
-as next. Whether the amended plan is shown first follows **When A Plan Is Needed** and **Showing
-The Plan**.
-
-Classify each source or product follow-up under **When A Plan Is Needed** before preparing a plan. A small, clearly specified follow-up executes on the user's request; only a follow-up outside that exception needs its own plan. A canonical guidance correction follows **When A Plan Is Needed** and waits for no plan; one recorded while a guidance batch is in flight starts the next batch, as `edit-skill`'s **Recording During A Task** says. **Priority** decides when other follow-ups run and whether affected work pauses now; none of the routes below makes arrival order a reason to preempt active recovery.
+Record source or product follow-ups as plan steps when requested or decided. Start them that
+turn unless **Priority** holds them. Keep them on the task's pull request and apply **When A Plan
+Is Needed** and **Showing The Plan** to the amended work. A guidance correction needs no plan.
+If a guidance batch is already in flight, follow `edit-skill`'s **Recording During A Task**.
 
 - **One that touches nothing in flight** — other files, another outcome — leaves the running work
   going. It gets a plan only when **When A Plan Is Needed** calls for one, and runs beside that work
