@@ -74,6 +74,7 @@ follow **Recording During A Task** for the edit's timing.
 - `session-ledger`
 - `update-skills`
 - `council`
+- `merge-conflict`
 - `i-have-adhd`
 - `share-media`
 
@@ -155,6 +156,12 @@ request overlaps it. Coordination needs no independent reader, so the route goes
 delegated worker, at `subagent-matrix`'s standard capability level, only where the host lets a
 worker start subagents of its own.
 
+**Independent guidance pull requests are delivered in parallel.** Each session delivers the
+guidance pull requests it owns whose guidance depends on no other open pull request's change
+without waiting for another to merge; when another lands, each brings the default branch in through
+`merge-conflict` and reruns only the gates that incorporation affects. A held pull request waits for
+its release.
+
 **The batch takes one of two routes, chosen from its diff and its Scope Statements, never from how
 small it looks.** Each route below is the gate set its batch passes on the head that merges.
 
@@ -163,17 +170,19 @@ small it looks.** Each route below is the gate set its batch passes on the head 
   skill, rule, dependency or script. The editing agent runs the source check, `skill-pass`'s pass
   and the `code-simplify` pass itself, in process; one independent `acceptance-gate` reads the
   batch's delta, briefed as **Brief `review-pass`'s final acceptance** says with the Scope
-  Statements as intent; and `test-skill` runs its single-scenario form for each entry, entries that
-  fail the same way sharing a scenario, with no control run, since the observed miss already
-  shows the original text failing. No `review-pass` runs. It starts the gate and the skill test's
-  writer, grader and one reader per scenario: four agents for one correction. The pull request
+  Statements as intent; and once it accepts, `test-skill` runs its single-scenario form for each
+  entry its **When It Runs** tests in a guidance batch, entries that fail the same way sharing a
+  scenario, with no control run, since the observed miss already shows the original text failing.
+  No `review-pass` runs. It starts the gate and, for such an entry, the skill test's writer, grader
+  and one reader per scenario: four agents for one tested correction, one for any other. The pull request
   then merges as **Check the diff file list against the default branch, then merge** says. A
-  repair goes back to a fresh gate over its delta and reruns its scenario. A batch that stops
+  repair goes back to a fresh gate over its delta and reruns its scenario, within the limits and
+  repair bounds **Test the reviewed batch last** sets. A batch that stops
   qualifying, when a repair grows it, moves to the full route and keeps
   every verdict on what did not change.
-- **Full route.** Every other batch, through **Check the sources** to **Review the tested
-  batch once** below. One whose head its invoking workflow already reviewed and accepted skips **Review the
-  tested batch once**'s `review-pass`, as the [edit criteria](references/edit-criteria.md)'s **Already Reviewed Batches** says.
+- **Full route.** Every other batch, through **Check the sources** to **Test the reviewed
+  batch last** below. One whose head its invoking workflow already reviewed and accepted skips **Review the
+  batch once**, as the [edit criteria](references/edit-criteria.md)'s **Already Reviewed Batches** says.
 - A batch that changes no instruction a reader follows, as `test-skill`'s **When It Runs**
   recognizes one, skips the skill test. It still passes the source check and one independent
   `acceptance-gate` read of its delta, briefed as **Brief `review-pass`'s final acceptance** says,
@@ -184,24 +193,43 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    source pull request. The steps below
    cover the agent-configuration pull request.
 2. **Check the sources** as **Run `validate_sources.py check`** says.
-3. **Test the batch first.** Run **Run one `test-skill` round** on the pushed head before any
-   review: it takes every entry's reproduction scenario as an input, entries that share a failure
-   class grouped into one scenario, and its scenario writing, environment and readers need the
-   failure class and the diff, never a reviewed head. A guidance repair the round makes, here or on
-   a source pull request under **Resume the batch**, is pushed once the **Pre-Push Gate** passes
-   and the scenarios `test-skill` does not carry forward rerun on that head at once; no repair
-   waits for a review or a gate before its rerun, since every repair of the round is reviewed
-   together in the next step.
-4. **Review the tested batch once.** Once the skill test passes, run `review-pass` once over the
-   batch at that head, naming every head it carries and the round's repairs among them. Give it
-   each entry's Scope Statement, with the user's words and evidence, as the intent statement, the
-   brief **Brief `review-pass`'s final acceptance** describes for its reviewer and acceptance gate,
-   and **Check prose duplication**'s checks for its simplification pass. Then **Hold each changed
-   output to its concrete example** through **Read the merged text back before using it**. A fix
-   that review or its gate makes reruns only the scenarios `test-skill` does not carry forward, on
-   the head that review accepts. A batch
-   in the set `review-pass`'s **Set and timing** defines merges at a head its **Combined Review**
-   accepted.
+3. **Review the batch once.** Run `review-pass` over the agent-configuration pull request at its
+   pushed head, naming every head it carries, with one **Review Loop** round in place of its budget
+   of three, then its final acceptance with at most one repair and one fresh gate in place of the
+   repair rounds `acceptance-gate`'s **Bounds** allows; a defect that fresh gate still flags holds
+   the merge, recorded with its evidence, and starts no further round. A source pull request an edit
+   rides keeps `review-pass`'s full loop. Give it each entry's Scope Statement, with the user's
+   words and evidence, as the intent statement, the brief **Brief `review-pass`'s final acceptance**
+   describes for its reviewer and acceptance gate, and **Check prose duplication**'s checks for its
+   simplification pass. A batch in the set `review-pass`'s **Set and timing** defines merges at a
+   head its **Combined Review** accepted, a later round reading any repair this step or the next
+   makes.
+4. **Test the reviewed batch last.** Once that review accepts a head, run **Run one `test-skill`
+   round** on it for the entries `test-skill`'s **When It Runs** tests in a guidance batch: it takes
+   each such entry's reproduction scenario as an input, entries that share a failure class grouped
+   into one scenario, and any other entry runs no test, judged by the gate alone. The round, its one
+   repair, its one rerun and its one final council are bounded as `test-skill`'s **Repair once,
+   rerun once, then one final council** says. A guidance repair the round makes is pushed once the
+   **Pre-Push Gate** passes and the scenarios `test-skill` does not carry forward rerun on that head
+   at once. On the agent-configuration pull request the round's repairs then go together to one
+   fresh `acceptance-gate` over their delta, briefed as **Brief `review-pass`'s final acceptance**
+   says, with the same one repair and one fresh gate as the step above, and its acceptance gives the
+   head that merges; on a source pull request under **Resume the batch** they return to that pull
+   request's `review-pass` as a new delta.
+   - **A repair during testing fixes only the correction under test**: it rewords, moves or narrows
+     the instructions that correction's entry changes, in the files its Scope Statement lists.
+     Anything else the round shows is wrong goes to the next batch, as `test-skill`'s **The
+     repair** says.
+   - **A repair that would add a new rule goes to the next batch**: a requirement no entry's Scope
+     Statement states, however the miss seems to call for it, is recorded the same way, never
+     written into the batch under test.
+   - **A correction the council moves to the next batch** leaves this one: its commits are reverted
+     on the batch's pull request, its edit is kept on a branch its entry names, and the entry stays
+     `pending`, starting the next batch as `session-ledger`'s **Guidance Batches** says for an
+     entry recorded after the freeze.
+
+   Then **Hold each changed output to its concrete example** through **Read the merged text back
+   before using it**.
 5. **Record each stage.** After each completed or failed stage, record its exact head, stage result, and first
    nonterminal next stage in each entry. Resume from that stage without repeating completed work.
    After the skill-test round, record the pull request, its head, the skill-test results and the merge or
@@ -213,8 +241,9 @@ small it looks.** Each route below is the gate set its batch passes on the head 
   delivered, or hold the source pull request for it beyond the checks its ridden edits need and the
   delivery of the batch carrying them.
 - **Delivery is the agent's own work, never the user's errand.** It starts at its own trigger
-  without the user asking, and its operational choices — another round, dropping one, accepting a residual miss — are the agent's, a contested one
-  going to `council` in **Ask** mode. No question, report, pending-decision list or note puts such a
+  without the user asking, and its operational choices — the round's one repair, accepting a
+  residual miss, moving a correction to the next batch — are the agent's, the last two going to the
+  one final `council` **Test the reviewed batch last** bounds. No question, report, pending-decision list or note puts such a
   choice to the user or describes a pending batch as waiting on them; one that does is corrected,
   never carried forward. A policy change **Identify the failure class** sends to the user, dropping it
   included, and a user-review hold stay theirs, the policy change asked through the question tool.
@@ -412,8 +441,10 @@ small it looks.** Each route below is the gate set its batch passes on the head 
       from the `council` decision that replaces another repair once 3 review rounds have failed the
       change; acceptance, or that recorded round-limit decision, must cover the final wording before delivery.
    5. **Run one `test-skill` round** over the batch, started and concluded as **Guidance Delivery**
-      says for its route. Give it every entry's reproduction scenario, observed miss, and
-      Scope Statement's Stays as it is case, grouping entries that share a failure class.
+      says for its route. Give it, for every entry that route tests, its reproduction scenario,
+      observed miss, and Scope Statement, whose Stays as it is case is the nearest case and whose lines are the
+      change's scope its writer checks criteria against, grouping entries that share a failure
+      class.
       A correction for a class of recurring failures also exercises a different task that
       reaches the same decision, as the [edit criteria](references/edit-criteria.md)'s
       **Scope Statement** describes. `test-skill` owns scenario writing, coverage, packaging,
@@ -427,7 +458,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    6. **Hold each changed output to its concrete example.** For every skill whose output changed,
       compare one run of your own on the branch in flight and every required skill-test run against that
       example: headings, columns, order, file shape. A divergence is the skill's wording, fixed and
-      rerun; review and the acceptance gate validate the replacement shape before merge.
+      rerun as `test-skill`'s **A rerun after the test's end** says; review and the acceptance gate
+      validate the replacement shape before merge.
    7. **Check the diff file list against the default branch, then merge.** The authorization covers
       a pull request carrying only `.agents` files, and the file outside them that slips in is never
       announced. Read the changed paths, never your memory of what you edited. On a pull request

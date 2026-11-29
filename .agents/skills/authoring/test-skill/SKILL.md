@@ -1,6 +1,6 @@
 ---
 name: test-skill
-description: "Validate behavior-changing skill, rule, and agent edits before merge through realistic tasks with edited guidance and risk-based original controls. Choose isolated environments for actions, retain observed results, and repair guidance or defective tests until the required behavior is verified."
+description: "Validate behavior-changing skill, rule, and agent edits before merge through realistic tasks with edited guidance and risk-based original controls. Choose isolated environments for actions, retain observed results, and make one repair of guidance or defective tests and one rerun before one final council."
 short_description: 'Exercise guidance safely, compare behavior, and repair failing tests.'
 ---
 
@@ -19,8 +19,9 @@ confuse those conclusions.
 ## When It Runs
 
 - **Run before merge for every behavior-changing skill, rule, or agent edit**, however it was
-  made. A rule is reader guidance, so its source type never
-  exempts it. An edit that changes what the skill returns the user runs against the concrete example
+  made, apart from a guidance batch: there only a correction that adds a new process or step runs,
+  and every other, such as a rewording or tightening of an existing rule, is judged by the caller's
+  delivery-route gate alone. A rule is reader guidance, so its source type never exempts it. An edit that changes what the skill returns the user runs against the concrete example
   recorded before the edit; a skill-test run validates that format without proposing or
   awaiting approval for it.
 - **An edit that changes no instruction a reader follows does not run.** A spelling correction or
@@ -65,7 +66,9 @@ confuse those conclusions.
     the guidance it loads; the tools and fixture interface the scenario uses.
 
   Any difference reruns that scenario, never a judgment that the change does not touch what it
-  tests, and the evidence names the differing pair as the reason.
+  tests, and the evidence names the differing pair as the reason. A final council's revert is the
+  one exception: results stand on the head they were graded on, and the Output names that head. A
+  miss in a rerun after the test's end is routed as step 7's **A rerun after the test's end** says.
 - A new skill has no original to run against. Its control runs carry no skill text at all, which
   shows what the skill adds over the model alone.
 
@@ -87,6 +90,12 @@ Run where the caller's delivery route places the round.
    replay if both outcomes can be checked. Where the caller names the nearest case the edit must leave unchanged, each
    scenario that case can arise in carries one criterion that behavior there is as before. Include relevant conflicting guidance in the edited reading list and, when a
    control is required, in its matching reading list.
+   **Before the criteria freeze, the writer checks each one against the guidance governing its
+   subject and against the change's scope.** It reads what the global rules and every skill on the
+   scenario's reading list say about the behavior the criterion measures, and rewrites or drops a
+   criterion that guidance contradicts, or that tests behavior outside the batch's changed
+   instructions, their affected dependencies and the nearest case the caller names. It returns,
+   beside each kept criterion, the guidance it read and that the criterion lies inside the change.
 2. **Choose and verify the environment.** Use the smallest environment that exercises the actual
    decision or operation. A review can inspect a relevant live codebase read-only, a frozen diff,
    or an isolated repository with known defects. An action workflow needs a task-owned synthetic
@@ -128,13 +137,15 @@ Run where the caller's delivery route places the round.
    with at most a line naming the file, scenario or digest: the coordinator never shortens,
    restates, completes, reorders, drops or adds a scenario line or criterion, however unworkable
    one looks. Criteria are never amended once a result is seen; a criterion found ambiguous or
-   unworkable, by anyone and whenever, is rewritten by one fresh scenario writer launched for every
-   criterion awaiting a rewrite at that point, given step 1's inputs and those criteria, never a
-   reader's report or a grade. A grader's ambiguity verdict starts that rewrite even when an earlier
-   one ran, and a replacement still unworkable goes back the same way with what is wrong, within
-   step 7's round limit; until a valid one arrives the criterion stays frozen as written. Every
-   scenario a replacement governs reruns fresh, its earlier results kept for the record and never
-   rescored. Use the branch copy and, when required,
+   unworkable, by anyone, a grader's ambiguity verdict included, is rewritten as part of the
+   round's one repair under step 7, by one fresh scenario writer launched for every criterion
+   awaiting a rewrite at that point, given step 1's inputs and those criteria, never a reader's
+   report or a grade, and making step 1's governing-guidance and scope check. A replacement still
+   unworkable after the rerun, and a criterion first called ambiguous or left without a verdict in
+   the rerun's grade, goes to step 7's council with the rest, never to another writer, and its cell
+   reads the council's disposition.
+   Every scenario a replacement governs reruns fresh, its earlier results kept for the record and
+   never rescored. Use the branch copy and, when required,
    the original from the freshly fetched default branch. Record their revisions or content digests. Give every
    required control an equivalent independent environment so neither run inherits the other's
    mutations or reports.
@@ -155,7 +166,8 @@ Run where the caller's delivery route places the round.
    observation before grading or to match an expected answer. Every cell in **Output** is a verdict
    the grader stated for that criterion and run, copied as it is. A criterion the grader calls
    ambiguous, or leaves without a verdict, gets no cell from anyone else: it goes to step 3's rewrite
-   once that grade is in, and the table reports it only from the rerun's grade. Every run that
+   once that grade is in, and the table reports it only from the rerun's grade, or from the
+   council's disposition when a later grade raised it. Every run that
    returned a report goes to the grader, including one the coordinator believes was set up wrongly;
    that diagnosis is recorded beside its grade, and the repaired rerun is graded as well.
 6. **Reach a supported conclusion.** Every edited run must meet every criterion, using a valid
@@ -163,7 +175,7 @@ Run where the caller's delivery route places the round.
    demonstrated improvement for that case. If both pass, report that both meet the behavior and no
    improvement was demonstrated there; this is a valid conclusion, not a failing test. Never force
    an original-guidance miss or claim causation from matching behavior. A failing edited run
-   requires repair regardless of the original's result.
+   requires step 7's repair regardless of the original's result.
    When both pass, decide whether the guidance still earns its place: an explicit policy, a
    documented failure outside these samples, a clarified boundary or a useful consistency guarantee
    can justify retaining it without demonstrated improvement in this run. Remove or reshape wording
@@ -173,19 +185,44 @@ Run where the caller's delivery route places the round.
    where authorized; keep coupled instructions and their required repairs together. This assessment
    recommends which changes should merge and decides no merge itself. A passing skill test alone
    never decides that a pull request should merge.
-7. **Repair and rerun until verified**, within the global rules' limit of 3 review rounds per
-   change, whose disposition goes to `council` in **Ask** mode. Diagnose each reported issue at its owner. Fix guidance that permits the wrong behavior;
-   fix an invalid fixture, unavailable simulated operation, wrong reading list, ambiguous criterion
-   or broken runner before judging guidance. Retain the diagnosis and earlier results. Recover
-   missing evidence from the actual run or rerun the affected task; never reconstruct a result from
-   a summary. A worker that ended without a complete result is replaced on the same assignment.
-   Every completed run is graded and kept: a rerun follows a recorded repair of its cause, never an
-   unchanged scenario rerun for a better result, and covers what the carry-forward bullet in **When
-   It Runs** does not carry.
-   Inconclusive, improperly tested and missing-evidence states are work to repair, never final
-   skill-test verdicts or reasons to abandon an authorized change. Keep working through recovery;
-   genuine external authorization or host boundaries follow the global rules and **Reviewer
-   selection**, holding only the dependent action while repair or resolution remains active.
+7. **Repair once, rerun once, then one final council.** Each correction under test gets one round,
+   and a correction whose scenario missed gets one repair and one rerun; for a skill test this
+   limit replaces the limit of 3 review rounds per change.
+   - **The repair** is one increment made once the round is graded, covering every miss together.
+     Diagnose each miss at its owner. Fix guidance that permits the wrong behavior, within the
+     correction under test, as the caller's delivery route bounds it; fix an invalid
+     fixture, unavailable simulated operation, wrong reading list, ambiguous criterion or broken
+     runner before judging guidance. A cause outside the correction under test, such as a skill a
+     reader failed to load or a rule beside it that let the miss through, is never repaired in the
+     round: record it with `session-ledger` as a `guidance_correction` for the next batch, even when
+     the criterion that showed it also goes to the rewrite. Retain the diagnosis and earlier results.
+   - **The rerun** covers the missed scenarios and whatever the repair changed that the
+     carry-forward bullet in **When It Runs** does not carry, once, on the repaired head, and is
+     graded like the first round. It follows the recorded repair of its cause, never an unchanged
+     scenario rerun for a better result.
+   - **Whatever still misses goes to one `council` in Ask mode**, briefed with every remaining miss,
+     its diagnosis, any repair and the grades of each round run, whose ruling is final. For each
+     correction it either accepts the result, with the residual miss recorded in **Output**'s Diagnoses, or
+     moves that correction to the next batch, which the caller's delivery route carries out; a
+     residual miss is not a failing required check under `council`'s **Ask**, and a defect the
+     correction itself introduces is moved, never accepted. No further repair, round, criteria
+     rewrite or council follows that ruling, for that correction or any other in the round: a
+     revert the ruling makes reruns nothing, and the batch's review and final gate judge the
+     resulting head.
+   - **A rerun after the test's end** is only the carry-forward check of a fix that review, its gate
+     or the caller's output-example check made, or of a base incorporation: a miss there, or a
+     criterion its grade calls ambiguous or leaves without a verdict, goes to the one council when
+     none has run, and otherwise is reported with the review's own findings, never a new skill-test
+     repair or round. A base incorporated before the one rerun joins the rerun's head.
+   - **A run that returned no report is not a round.** A worker that ended without a complete
+     result, one killed or stopped by its runner, or one whose setup failed before the task began is
+     replaced on the same assignment once its runner cause is repaired. Recover missing evidence
+     from the actual run or rerun the affected task; never reconstruct a result from a summary.
+     Every completed run is graded and kept. A run that returned no report and a missing-evidence
+     state are work to repair, never final skill-test verdicts or reasons to abandon an authorized
+     change; a reported run that is still invalid after the rerun goes to the one council with the
+     rest. Genuine external authorization or host boundaries follow the global rules and **Reviewer
+     selection**, holding only the dependent action while repair or resolution remains active.
 8. **Report the verified result.** Send the tables and one evidence file in the **Output** shape.
    Describe the behavior verified in the pull request; claim improved behavior only where the
    comparison demonstrates it. Scenario packages and raw evidence remain private, never committed.
@@ -239,11 +276,11 @@ Disposition: retain | reshape | remove | separate independent changes — <value
 
 Recommendation: merge | reshape before merge | remove | separate independent changes — <whole-PR value judgment and evidence>
 
-Diagnoses: <one line per step 7 change: scenario, round, run label, cause, change made> | None
+Diagnoses: <one line per step 7 change: scenario, round, run label, cause, change made; one per residual miss the council accepted: scenario, criterion, cause> | None
 
 Evidence: <name of the sent file>
 
-Verdict: passes (round <n>) | not run: <nonbehavioral change under When It Runs>
+Verdict: passes (round <1 | 2>) | council accepted <correction> with its residual miss, graded on <head> | council moved <correction> to the next batch, graded on <head> | not run: <reason under When It Runs>
 ```
 
 - **One titled table per scenario**, with its legend, supported Comparison and evidence-backed
@@ -256,7 +293,7 @@ Verdict: passes (round <n>) | not run: <nonbehavioral change under When It Runs>
 - **`Result` follows `Run`** and reads `pass` only when every criterion in that row passed; each
   further column is one criterion, headed with a short name for the behavior it checks, never
   `Run`, `Result`, a run label, or a phrase built on them. Every cell carries the grader's `pass`
-  or `miss`, as step 5 says.
+  or `miss`, or the council's disposition, as step 5 says.
 - **At most five columns**, so at most three criteria per table. More criteria continue in a
   further table under the same scenario title, with the same rows and legend line.
 
@@ -300,6 +337,7 @@ in the same evidence file; per-scenario conclusions do not replace that decision
 - Follow the shared capability selection. Run or omit a control only as **When It Runs** says.
 - Never edit any file under test between launching its required readers and grading them.
 - Keep the scenario and raw evidence while the branch is open; reuse valid inputs in later rounds.
-- Never merge with a failing run or stand with a miss, short of the `council` ruling **Repair and
-  rerun until verified** sets at the round limit: diagnose it, change what caused it, and rerun. The decisions are the tester's and are never put to the user; asking holds every later
-  session on the text the edit replaces.
+- Never merge with a failing run or stand with a miss, short of the final `council` ruling
+  **Repair once, rerun once, then one final council** sets: diagnose it, make the one repair, and
+  rerun once. The decisions are the tester's and are never put to the user; asking holds every
+  later session on the text the edit replaces.

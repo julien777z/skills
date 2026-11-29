@@ -27,6 +27,7 @@ calling workflow states how its repairs are judged.
 - `run-site`
 - `council`
 - `skill-pass`
+- `test-skill`
 
 ## The Intent Statement
 
@@ -379,7 +380,9 @@ it proposed itself.
   rounds across every kind of check, such as a review, a gate, a smoke test or CI: the first and 2
   after repairs. A round fails a change only when it raised a finding or flag on that change's
   lines. A round a broken runner, fixture or provider cut short before judging the change is not
-  counted, and neither are a style flag and an evidence gap, as the paragraphs above say.
+  counted, and neither are a style flag and an evidence gap, as the paragraphs above say. A
+  guidance skill test's rounds count none of these 3; they keep `test-skill`'s **Repair once,
+  rerun once, then one final council**.
 - **At the limit:** once 3 rounds have failed a change, whatever each raised, `council` in **Ask**
   mode decides between a simpler approach, reverting the change and accepting it with the remaining
   findings recorded, within the limit `council`'s **Ask** sets on what a ruling accepts. That

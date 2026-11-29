@@ -343,8 +343,8 @@ app's own navigation, which is not counted against a page's controls.
 
 A banner, notice, toast, failure, loading state or state page in the wrong place, weight or tone,
 and a page or step that should not exist, against **Shared Surfaces**' bullets on loading and
-missing content and **Layout And Spacing**'s bullets on banners, toasts, failures, tone, navigation,
-plan limits, flows and state pages.
+missing content and on state that stays current, and **Layout And Spacing**'s bullets on banners,
+toasts, failures, tone, navigation, plan limits, flows and state pages.
 
 Evidence: the capture where a scenario reaches the state, otherwise the source that renders it, and
 the request or condition that triggers it.
@@ -367,6 +367,10 @@ the request or condition that triggers it.
   destructive action;
 - every empty or not-found state that can render before its request answers, every second loader
   inside a section that owns its loading, and every loaded view replaced by a skeleton on refresh;
+- every control on an end-user page whose only job is to re-fetch or re-check, such as Refresh,
+  Reload or Update now, and every state that can change on its own shown stale until one is used,
+  apart from a retry of a failed action or load, a control that changes state, and staff or admin
+  tools;
 - every page, layout or gate that renders a notice that the page is for somebody else, and every
   status page standing in a finished flow's place;
 - every flow step that asks the reader for nothing, every flow step rendered as a dialog, every
@@ -377,7 +381,8 @@ the request or condition that triggers it.
 
 Remedy: the presentation the rule gives that condition, through the shared owner of banners,
 failures and notifications; a page that should not exist becomes the redirect and is deleted with
-whatever stored its state. More than two legitimate non-error banners is the run's decision, as
+whatever stored its state; a re-fetch-only control is removed and its state kept current in the
+background. More than two legitimate non-error banners is the run's decision, as
 `SKILL.md`'s **Dispositions** says. Left alone: the page for an address that does not exist, which
 keeps its full-page message; a return page a flow outside the product lands on; an error banner
 beside a status banner; and the behavior behind a state — refetching, caching, redirect logic —

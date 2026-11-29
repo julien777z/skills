@@ -62,8 +62,9 @@ identity, never a second authoritative copy of its records.
   atomically replace the ledger. Read it back only where a later step depends on the write:
   before reporting persistence, before a handoff, an ownership transfer or a worker receiving the
   locator, and after a write that failed or was interrupted. The next update's reread covers every
-  other write. Preserve the previous valid file when validation or writing fails; a failed write
-  remains owed.
+  other write. Preserve the previous valid file when validation or writing fails, and delete the
+  temporary file a failed or interrupted write left, so no stray copy stays beside the ledger; a
+  failed write remains owed.
 
 ## Workflow
 
@@ -105,7 +106,10 @@ identity, never a second authoritative copy of its records.
    - For a question put to the user, record a `question` entry: the question, its options, the
      recommendation, the work that depends on it, its status (`open`, `evidence_pending`,
      `answered` or `withdrawn`), and the user's answer in their words with when it was given.
-     Keep an assumption made without the user as an assumption, never as an answer.
+     Keep an assumption made without the user as an assumption, never as an answer. Recording a
+     question never stands in for asking it: a decision found that the user must make is put to
+     them through the question tool, as the global rules' **Asking the user** says, and an entry
+     recorded before it is asked is put to the user at the next turn that can ask it.
    - For a decision the user states without a recorded question — how a surface looks or reads,
      what a feature does, a scope — record a `decision` entry when it is given: the surface it
      governs and the user's words with when they were given. A later decision on that surface is
@@ -163,16 +167,18 @@ identity, never a second authoritative copy of its records.
 
 ## Guidance Batches
 
-One guidance batch is in flight at a time. It is frozen when delivery starts, through the guidance
-delivery route or a request to finish its pull request, and takes no entry after that. An entry
-admitted while it is in flight waits in the ledger, governing the session at once, and starts the
-next batch. A batch is in flight from its freeze until every entry has a verified delivery or a
-recorded hold; a held entry does not keep it in flight. The next batch's edits are written once the
-frozen batch merges or leaves flight on a recorded hold, each on the pull request the GitHub rule's
-**Branches and Pull Requests** selects for it, a held side or agent-configuration pull request
-included; a new guidance pull request opens only when no open one can receive the edit, so a
-repository keeps one open guidance pull request. A user's request during a frozen batch, on its task
-pull request as anywhere, waits the same way.
+Each guidance pull request has one batch in flight at a time. This section sets when a session's
+next batch is written; the independent guidance pull requests a session owns are delivered in
+parallel, as the guidance delivery route says. A batch is frozen when
+delivery starts, through the guidance delivery route or a request to finish its pull request, and
+takes no entry after that. An entry admitted while it is in flight waits in the ledger, governing
+the session at once, and starts the next batch. A batch is in flight from its freeze until every
+entry has a verified delivery or a recorded hold; a held entry does not keep it in flight. The next
+batch's edits are written once the frozen batch merges or leaves flight on a recorded hold, each on
+the pull request the GitHub rule's **Branches and Pull Requests** selects for it, a held side or
+agent-configuration pull request included; a new guidance pull request opens only when none this
+session owns can receive the edit. A user's request during
+a frozen batch, on its task pull request as anywhere, waits the same way.
 
 A `guidance_correction` marked for the session's held self-improvement pull request belongs to no
 batch: it is written on that pull request as soon as it is recorded, whatever batch is in flight,
