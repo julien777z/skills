@@ -103,8 +103,9 @@ Report the sample, mode, reused games, findings, material evidence limits, the p
 ## Idea mode
 
 Use this mode when the request asks for a game idea. This skill supplies the study and
-`storytelling` proposes the ideas. Reuse the latest study file and its game records when one is
-recent enough for **Reuse**; otherwise run a passive study first. Then hand that study file to
+`storytelling` proposes the ideas. Reuse the latest study file and its game records when its
+`study.observed_at` is within 30 days of the request, the window **Reuse** sets for a record;
+otherwise run a passive study first. Then hand that study file to
 `storytelling`'s **Game ideas**, with the user's request and any genre, audience or theme they
 named. Drafting, review, the dashboard and the game brief are that skill's.
 

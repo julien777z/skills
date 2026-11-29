@@ -42,7 +42,7 @@ game already has and give each story beat one or more of them:
   voices, as **Story structure** and **Dialogue** say.
 - **Text players read.** Results, banners, prompts and hints speak in the game's voice, as
   `roblox-gameplay`'s **Text players read** says.
-- **Quests,** when the game has them, as the [quest reference](quests.md) says.
+- **Quests,** when the game has them. Each quest is a beat: a goal the player can say, an action through the game's own verbs, something the player learns or changes, and a consequence the next quest builds on. A quest that only repeats the last one's verb, enemy and purpose fails the **Repetition** check.
 
 A round-based or session-based game keeps its frame across rounds: what carries from one session
 to the next and what the player's history changes. A story uses the channels the game has and
