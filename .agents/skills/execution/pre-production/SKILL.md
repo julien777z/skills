@@ -28,10 +28,9 @@ Build the clean target contract instead of preserving transitional behavior.
   holding the old one, and a value stored in a new canonical form is converted where it is already
   stored. What that migration may discard follows the disposable development records bullet under
   **Target Contract**.
-- Keep owned cutover sequencing in the release procedure. Move affected users to the target
-  contract and convert retained data in versioned migrations. Do not add runtime behavior for
-  mixed owned versions, half-applied transitions, or an in-flight state the work has established
-  is absent. Ordinary recovery uses the current contract.
+- Keep owned cutover sequencing in the release procedure, and move affected users to the target
+  contract. Do not add runtime behavior for mixed owned versions, half-applied transitions, or an
+  in-flight state the work has established is absent. Ordinary recovery uses the current contract.
 
 ## Target Contract
 
