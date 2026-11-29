@@ -44,7 +44,10 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
 
 1. At completion, first look the task's run over once, as `self-improvement-protocol`'s **End Of
    Task** says: its process and anything it delivered for the user to read. Each guidance fix it
-   finds goes on the session's held self-improvement pull request, never into this batch.
+   finds goes on the session's held self-improvement pull request, never into this batch. Record
+   that review's outcome and evidence in the task's completion record. On a retry, reuse the
+   recorded outcome if it still covers the current work. If the user explicitly waives the review,
+   record the waiver instead. A milestone run does not satisfy completion.
 2. Resolve and read the active task's ledger through `session-ledger`. Honor active recovery priority before permanent guidance delivery; retain its saved next action. Before freezing or prioritizing a batch, reconcile every recorded hold
    with its current owner and authoritative dependency evidence. Discharge a completed dependency,
    and a hold waiting to verify work already merged, which the merge discharged, as `merge-gate`'s
@@ -61,10 +64,12 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
    - `artifact`, `plan`, `question`, and `decision`: reconcile the state with the artifact owner,
      the plan's recorded steps, or user answer. A decision or answered question whose work is open
      is complete only once that work is verified where it lives, never by matching the user's answer
-     alone. They never create guidance merely because they were processed. A complete `plan` stays while its task is active; remove it once the task's outcome
-     is verified complete.
+     alone. They never create guidance merely because they were processed. Keep a `plan` while any step remains open. During completion processing, retire it once its
+     required steps and task outcome are verified, without waiting for the completion receipt.
    - `review`: a pull request's reviewed head. Keep it while that pull request is open; remove it
      once the pull request is merged or closed.
+   - `completion`: the task's completion scope, step outcomes, and validator receipt. Keep it
+     while the task is open, including on retries and handoffs.
    - An unrecognized kind: preserve it only when evidence identifies a concrete owning workflow or
      next action; otherwise remove it as invalid.
 4. A process that failed, was blocked or was never verified on the work is not a
@@ -77,13 +82,15 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
    that entry with its concrete hold and next action until the required delivery is verified
    complete or withdrawn. Reporting a hold does not complete that delivery. Keep every other
    unresolved dependency, uncertainty or next action the same way.
-   A ledger is fully processed only when it has no entries other than kept `review` records,
-   which are pull-request state: report them as kept; they carry no hold.
+   A ledger is fully processed when it has only kept `review` records and the active
+   `completion` record. Report them as kept; they carry no hold. At completion, write the ledger
+   processing outcome and evidence to the completion record. A remaining required action stays
+   open until its owner settles it.
 
 ## Output
 
 Return a compact list of removed entries with their verified dispositions, retained entries with
-their concrete hold and next action, and kept `review` records as kept. Do not include private
+their concrete hold and next action, and kept `review` and `completion` records as kept. Do not include private
 ledger contents in pull-request comments or other public output, other than the generic backup
 comments `session-ledger`'s **Backup** section keeps.
 

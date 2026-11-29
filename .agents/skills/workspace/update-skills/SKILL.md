@@ -1,6 +1,6 @@
 ---
 name: update-skills
-description: Refresh the installed shared skills and rules to the latest default branch while keeping pending skill pull requests, the checked-out skills branch and uncommitted skill edits in effect. Use after a pull request that changes agent configuration merges and its Agent Sync run succeeds, or when the user asks to bring local agent guidance up to date.
+description: Refresh the installed shared skills and rules to the latest default branch while keeping pending skill pull requests, the checked-out skills branch and uncommitted skill edits in effect. Use after a pull request that changes agent configuration merges and its Agent Sync run succeeds, or when the user asks to bring local agent guidance up to date. Its read-only procedure identifies which open guidance pull requests the local install contains.
 short_description: 'Refresh installed skills to the latest default branch, keeping pending skill changes in effect.'
 ---
 
@@ -15,6 +15,25 @@ This skill never copies provider mirrors by hand.
 - `session-ledger`
 - `merge-conflict`
 - `agent-lock`
+
+## Read Installed Pull Requests
+
+This is a read of the active installation. Resolve an installed shared-skill link from the
+session's agent root to its Git worktree and confirm it belongs to the shared skills repository.
+For an overlay, read the `skills-overlay` marker in that worktree's Git directory. Use the marker
+when its `built_head` matches the worktree's head. Take candidate URLs from the `pull_request`
+fields in `pull_requests`. Read each recorded `head` and any `local_tip` from its merge base
+with the overlay's `base`, and verify the resulting `.agents` changes contributed to the installed
+tree. Use the recorded revisions even when the remote pull request head has advanced.
+
+An overlay can also carry the recorded `checked_out_branch` at `checked_out_tip`. For a direct
+installation from a non-default branch, use the installed branch and its commit. In either case,
+verify that the branch is the pull request's head branch in the shared repository. Check its
+contribution in the installed tree in the same way, using the pull request's base when there
+is no overlay.
+
+Verify each candidate is still open on the hosting service and return each confirmed URL once.
+If the worktree, input or pull request state cannot be verified, omit that candidate.
 
 ## What Takes Effect
 
@@ -146,9 +165,10 @@ and lock ownership throughout.
    the installer before any link changes; treat it as recovery work. Resolve each
    installed skill, rule and hook link in every existing user-level agent root and confirm it
    points into the installed source. Confirm each hook registration the installer wrote — in
-   Claude's `settings.json` and Codex's and Cursor's `hooks.json` — runs a `main.py` that resolves
-   through a hook link in that root, unless the installer warned that it registered none. Check Codex's global `AGENTS.md` link when Codex is installed. Preserve
-   provider-owned hidden packages, Claude account-synced skills and the `session-start-hook` skill
+   Claude's `settings.json` and Codex's and Cursor's `hooks.json` — resolves to its expected
+   `main.py`, unless the installer warned that it registered none. Startup repair runs from the
+   installer checkout so it can repair missing hook links. Check Codex's global `AGENTS.md` link
+   when Codex is installed. Preserve provider-owned hidden packages, Claude account-synced skills and the `session-start-hook` skill
    a Claude cloud session supplies. The installer reconciles other user skill entries to the
    selected catalog, replacing foreign links and real entries. Real
    files and foreign links for other artifact types remain protected by conflict preflight.

@@ -9,6 +9,15 @@ vendors the third-party skills and reference collections registered under `.agen
 
 ## Quick Start
 
+The shared startup hook uses the same installer to repair drift in the local installation. It
+checks the selected local checkout or overlay and applies repairs when needed. To check without
+changing installed files, run `bash bootstrap/install.sh --check`. Exit 3 means repairs are needed.
+
+Register an additional configuration root with
+`bash bootstrap/install.sh --register-profile codex=/absolute/path`. Registered roots are also
+checked on startup and resume. Use `claude` or `cursor` for their configuration roots. The startup
+hook and profile registration require Python 3.12 or newer.
+
 For a local installation, run `bash bootstrap/install.sh` from the main checkout. User-level links
 point into that checkout; pull `main` there after a merge to update installed guidance. While skill
 changes are pending, the agent's refresh links them into an overlay worktree beside the checkout
@@ -16,8 +25,15 @@ instead, and installed guidance updates when the next refresh rebuilds it. Insta
 overlay regenerates its provider mirrors with the sync tool the Agent Sync workflow pins. That
 needs Python 3.12 or newer as `python3`, and network access on every overlay install to resolve the
 pinned revision, then to install the tool when that revision is new. Edit skills on a separate
-branch or worktree. For Claude cloud, put this at the start of the environment setup script, before
-project-specific setup commands:
+branch or worktree.
+
+To approve the shared hooks in Codex as part of installation, run
+`bash bootstrap/install.sh --approve-owned-hooks` with the Codex CLI on your PATH.
+The installer records approval for all its shared Codex hooks, including startup repair. Personal
+hooks keep their existing trust settings.
+
+For Claude cloud, put this at the start of the environment setup script, before project-specific
+setup commands:
 
 ```bash
 set -e
@@ -55,13 +71,10 @@ the `session-start-hook` skill a Claude cloud session supplies.
 Other artifact types retain their owned-link pruning and conflict checks.
 
 The installer needs `python3` to validate installation roots. Hook registration needs Python 3.11
-or newer; with an older version the installer links the hooks, warns, and registers none. The `ledger` hook needs PyYAML to check a ledger
-anything has been recorded in. When no ledger records the session at turn end, it creates
-`session-<session ID>.yaml` in the private `agent-ledgers/` state directory and names it once, and at
-session end it deletes that file while it holds nothing but the session's ID. When a ledger the
-session writes lacks a backup comment, it keeps the turn going in Claude Code and Codex and submits
-a follow-up message in Cursor. Codex runs a newly registered hook once it has been reviewed and
-trusted there.
+or newer. The `ledger` hook needs PyYAML to check a ledger with recorded entries. At turn end it
+checks for missing backups and creates a private session ledger if needed. It reports findings
+through hook diagnostics without adding a chat message. At session end it removes only an empty
+ledger it created for that session.
 
 The installer also merges the settings in Claude's generated `settings.json` other than its hooks
 into the user-level `~/.claude/settings.json`, so they apply in every repository:
