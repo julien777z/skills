@@ -19,7 +19,9 @@ or the whole canonical tree — and the pass runs over that.
 
 ## The Pass
 
-Run the steps in order over what the invocation names. A proposed guidance remedy — a question,
+Run the applicable steps in order for every changed path under `.agents/`, including scripts,
+hooks, settings, reference files, and assets. A change on a mixed pull request takes the same pass
+as a change on its own. A proposed guidance remedy — a question,
 recommendation or plan put to the user — is held to the same steps before it is put, as text being
 written is, because a remedy the user approves is then written as proposed, its defects with it. The
 [authoring reference](references/authoring.md) holds the criteria steps 2 and 6 to 9 apply, each
