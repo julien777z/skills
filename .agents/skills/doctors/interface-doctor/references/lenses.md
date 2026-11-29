@@ -368,7 +368,9 @@ the request or condition that triggers it.
 - every empty or not-found state that can render before its request answers, every second loader
   inside a section that owns its loading, and every loaded view replaced by a skeleton on refresh;
 - every control on an end-user page whose only job is to re-fetch or re-check, such as Refresh,
-  Reload or Update now, and every state that can change on its own shown stale until one is used;
+  Reload or Update now, and every state that can change on its own shown stale until one is used,
+  apart from a retry of a failed action or load, a control that changes state, and staff or admin
+  tools;
 - every page, layout or gate that renders a notice that the page is for somebody else, and every
   status page standing in a finished flow's place;
 - every flow step that asks the reader for nothing, every flow step rendered as a dialog, every
@@ -382,8 +384,7 @@ failures and notifications; a page that should not exist becomes the redirect an
 whatever stored its state; a re-fetch-only control is removed and its state kept current in the
 background. More than two legitimate non-error banners is the run's decision, as
 `SKILL.md`'s **Dispositions** says. Left alone: the page for an address that does not exist, which
-keeps its full-page message; a return page a flow outside the product lands on; a retry of a
-failed action or load, a control that changes state, and staff or admin tools; an error banner
+keeps its full-page message; a return page a flow outside the product lands on; an error banner
 beside a status banner; and the behavior behind a state — refetching, caching, redirect logic —
 beyond what the reader sees, which is fixed only where the walk shows it failing.
 
