@@ -152,6 +152,7 @@ def take_group_handlers(
 
     settings = {key: value for key, value in entry.items() if key != "hooks"}
     selected: list[dict[str, object]] = []
+    consumed = 0
 
     for index, candidate in enumerate(remaining):
         handlers = entry_handlers(candidate)
@@ -160,6 +161,7 @@ def take_group_handlers(
         if handlers is None or candidate_settings != settings:
             break
 
+        consumed = index + 1
         needed = count - len(selected)
         selected.extend(handlers[:needed])
 
@@ -169,7 +171,9 @@ def take_group_handlers(
 
             return selected
 
-    return []
+    del remaining[:consumed]
+
+    return selected
 
 
 def reconcile_hook_entries(
@@ -205,10 +209,11 @@ def reconcile_hook_entries(
 
         if replacements:
             updates = iter(replacements)
-            result.append({
-                **entry,
-                "hooks": [next(updates) if owned else handler for handler, owned in zip(actual, managed)],
-            })
+            updated = [
+                next(updates, None) if owned else handler
+                for handler, owned in zip(actual, managed)
+            ]
+            result.append({**entry, "hooks": [handler for handler in updated if handler is not None]})
 
             continue
 
