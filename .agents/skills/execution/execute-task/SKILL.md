@@ -88,7 +88,7 @@ renames no file skips it.
   selects verifies it, on the timing `edit-skill`'s **Recording During A Task** sets for an active task,
   whether the user asked for the correction directly or the run noticed it.
 - **A guidance change whose flow is affected is shown as a proposed flow.** Whenever a change's
-  statement of scope records `flow affected`, as `edit-skill`'s **Scope Statement** defines it,
+  ledger entry records `flow affected`, as `edit-skill`'s **Scope Statement** defines it,
   whatever kind of guidance change it is, build `guidance-flow`'s proposed-flow comparison of its
   pushed branch against the default branch and show it to the user; delivery proceeds unless that
   statement lists something waiting for them. `edit-skill`'s **Guidance Changes Proceed

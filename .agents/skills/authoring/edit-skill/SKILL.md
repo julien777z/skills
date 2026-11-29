@@ -165,8 +165,8 @@ its release.
 **The batch takes one of two routes, chosen from its diff and its Scope Statements, never from how
 small it looks.** Each route below is the gate set its batch passes on the head that merges.
 
-- **Short route.** Every entry changes one requirement in one file, its Scope Statement records
-  `flow not affected` and lists nothing beyond what the user asked, and the batch adds or removes no
+- **Short route.** Every entry changes one requirement in one file, records `flow not affected`
+  and its Scope Statement lists nothing beyond what the user asked, and the batch adds or removes no
   skill, rule, dependency or script. The editing agent runs the source check, `skill-pass`'s pass
   and the `code-simplify` pass itself, in process; one independent `acceptance-gate` reads the
   batch's delta, briefed as **Brief `review-pass`'s final acceptance** says with the Scope
@@ -320,7 +320,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
      point: inspect the owning guidance, related callers and dependencies for what the same class
      of failure needs. Then write the statement in the **Output** shape as the
      [edit criteria](references/edit-criteria.md)'s **Scope Statement** says, store it in the
-     ledger entry, and show it in the message that acknowledges the correction. Its narrow probe
+     ledger entry with the flow classification that section sets, and show it, without that
+     classification, in the message that acknowledges the correction. Its narrow probe
      asks whether a reader could follow the text and still repeat the miss; its broad probe, that
      the nearest case outside the class behaves as before. The edit covers the class the user
      plainly meant, no narrower and no broader. It costs no subagent and holds nothing.
@@ -333,7 +334,7 @@ small it looks.** Each route below is the gate set its batch passes on the head 
        own words. It is asked through the question tool with the standing text it would change,
        and written only once the user's own words, or an invoked skill's explicit instruction for
        that change, approve it, while the rest of the edit proceeds.
-     - **When the statement records `flow affected`**, the user is also shown the proposed-flow
+     - **When the entry records `flow affected`**, the user is also shown the proposed-flow
        comparison of the edit's branch against the default branch once the edit is pushed, built
        through the skill the listing describes as mapping guidance flows. This holds for every
        guidance change: a correction, a gap the agent noticed, a rule or global-rules edit, a
@@ -505,8 +506,6 @@ and recorded, and the Claude Desktop and Codex cloud procedures.
 The Scope Statement, shown in the message that acknowledges a correction, one per entry:
 
 ```markdown
-Guidance change — flow affected | flow not affected
-
 - Noticed: <the gap> (only for a gap the agent noticed itself)
 - From now on: when <situation>, agents <do this> instead of <that>.
 - Also changes, same class: <skill or rule> — <situation>: <new behavior> | None

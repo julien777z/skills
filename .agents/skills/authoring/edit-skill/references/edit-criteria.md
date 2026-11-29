@@ -89,8 +89,9 @@ The statement is written before the edit, in the shape `SKILL.md`'s
   context and state what changes for that reader.
 - **Flow is affected** when any line names a changed step, launch, loop, invocation, borrow, read,
   count, scope or cap in how skills run, or a decision a neighboring skill or rule now makes
-  differently: who decides, act or ask, keep or remove, stop or continue. The statement's heading
-  records which, and a wording fix with no such effect records `flow not affected`.
+  differently: who decides, act or ask, keep or remove, stop or continue. The ledger entry records
+  `flow affected`, and a wording fix with no such effect records `flow not affected`; the statement
+  shown to the user carries neither.
 - **What the statement feeds.** It is the intent statement the review and the acceptance gate
   receive, and its *Stays as it is* line reaches the skill test as the case a scenario must leave
   unchanged.
