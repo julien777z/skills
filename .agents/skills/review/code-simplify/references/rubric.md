@@ -71,6 +71,14 @@ review against an independent search:
 - **Search** the repository and its shared packages by what the addition does and by its key
   operation, never by the name it would be given or by filename; a read of the sibling modules
   alone cannot find the owner another package holds.
+- **A library is an owner too.** Before hand-writing domain logic a library plausibly covers —
+  parsing, formatting, casing, validation, or a table of known words or codes — search the
+  project's existing dependencies and the established maintained libraries for that domain, and
+  build on one that fits: title-casing addresses from hard-coded lists of directionals and unit
+  codes, while the project already depends on an address parser that tags those parts, is the
+  miss. Only what no fitting library covers is hand-written, and its receipt names the libraries
+  checked. Trivial logic no domain library owns stays hand-written, and a dependency the project
+  lacks is added only as the existing dependency guidance admits one.
 - **Reuse** calls the owner as it stands.
 - **Extend** adds the one parameter, condition or case an owner lacks to do the job; a second
   helper beside that owner is standard 4's finding.
