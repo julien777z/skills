@@ -74,9 +74,8 @@ review against an independent search:
 - **A library is an owner too.** Before hand-writing domain logic a library plausibly covers —
   parsing, formatting, casing, validation, or a table of known words or codes — search the
   project's existing dependencies and the established maintained libraries for that domain, and
-  build on one that fits: title-casing addresses from hard-coded lists of directionals and unit
-  codes, while the project already depends on an address parser that tags those parts, is the
-  miss. Only what no fitting library covers is hand-written, and its receipt names the libraries
+  build on one that fits: parsing dates against a hand-written table of month names, while the
+  project already depends on a date library that parses them, is the miss. Only what no fitting library covers is hand-written, and its receipt names the libraries
   checked. Trivial logic no domain library owns stays hand-written, and a dependency the project
   lacks is added only as the existing dependency guidance admits one.
 - **Reuse** calls the owner as it stands.
