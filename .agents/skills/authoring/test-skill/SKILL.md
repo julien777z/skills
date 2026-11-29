@@ -93,6 +93,10 @@ Run where the caller's delivery route places the round.
    environment: disposable files, fake credentials, local services or browser surfaces, and action
    recorders as appropriate. Preserve the relevant interfaces, permissions, failures and state
    transitions; a canned success or written promise does not exercise the workflow.
+   When a workflow supplies a checker with an inventory of required targets, start the scenario
+   before inventory collection. Include a required target that the workflow could omit and
+   verify that the workflow withholds success until the target is accounted for. Calling the
+   checker with a prefilled inventory tests only the checker.
    Never give skill-test agents access to the user's browser, profiles, sessions, real credentials, or
    live mutation targets. When a workflow would revoke a credential, send a message, purchase,
    delete or change access, supply a synthetic boundary that records that action and changes only
