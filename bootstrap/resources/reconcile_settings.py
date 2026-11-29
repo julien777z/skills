@@ -88,10 +88,9 @@ def installer_command(hooks_dir: Path, name: str, arguments: list[str]) -> str:
     return shlex.join(["python3", str(hooks_dir / name / HOOK_ENTRY_POINT), *arguments])
 
 
-def relocated_handler(handler: dict[str, object], hooks_dir: Path, path: Path) -> dict[str, object]:
-    """Point a source handler's command at the hooks linked into the user-level root."""
+def relocated_command(command: object, hooks_dir: Path, path: Path) -> str:
+    """Resolve a generated command to its linked hook."""
 
-    command = handler.get("command")
     match = SOURCE_COMMAND_PATTERN.fullmatch(command) if isinstance(command, str) else None
 
     if match is None:
@@ -99,7 +98,13 @@ def relocated_handler(handler: dict[str, object], hooks_dir: Path, path: Path) -
 
     arguments = match.group(2).split()
 
-    return {**handler, "command": installer_command(hooks_dir, match.group(1), arguments)}
+    return installer_command(hooks_dir, match.group(1), arguments)
+
+
+def relocated_handler(handler: dict[str, object], hooks_dir: Path, path: Path) -> dict[str, object]:
+    """Point a source handler at its linked hook."""
+
+    return {**handler, "command": relocated_command(handler.get("command"), hooks_dir, path)}
 
 
 def relocated_entry(entry: dict[str, object], hooks_dir: Path, path: Path) -> dict[str, object]:
@@ -391,7 +396,10 @@ def main() -> int:
 
     if arguments.trust_codex_hooks:
         expected = {
-            (event[:1].lower() + event[1:], relocated_handler(handler, hooks_dir, source_path)["command"])
+            (
+                event[:1].lower() + event[1:],
+                relocated_command(handler.get("command"), hooks_dir, source_path),
+            )
             for event, entries in event_entries(source, source_path).items()
             for entry in entries
             for handler in (entry_handlers(entry) or [entry])

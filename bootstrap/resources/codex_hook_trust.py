@@ -48,6 +48,7 @@ async def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]])
                 """Send one request and read its response."""
 
                 message = {"id": request_id, "method": method, "params": params}
+
                 process.stdin.write(json.dumps(message).encode() + b"\n")
                 await process.stdin.drain()
 
