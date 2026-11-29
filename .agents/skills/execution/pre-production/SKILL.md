@@ -1,6 +1,6 @@
 ---
 name: pre-production
-description: "The product state before it ships, applied to implementation, review and operational data tasks, maintenance, cleanup, tooling and CI repairs included: build only the target contract, never adding a compatibility shim or keeping support for an obsolete owned contract or revision; update its owned consumers and migrate retained data. Also covers which contracts, environments and records a project's guidance marks as having users or as disposable, what retained data obliges, configuration as an owned contract, deliberate breaks of owned contracts across repositories, adapting to a third-party provider's contract, and what a requiredness change and a backfill owe retained data, including before building anything that needs a value some existing records lack, such as a field a provider newly requires."
+description: "The product state before it ships, applied to implementation, review and operational data tasks, maintenance, cleanup, tooling and CI repairs included: build only the target contract, never adding a compatibility shim or keeping support for an obsolete owned contract or revision; update its owned consumers and migrate retained data. Also covers which contracts, environments and records a project's guidance marks as having users or as disposable, what retained data obliges, configuration as an owned contract, which operation carries a fact about an actor or entity, the reading order of an owned contract's fields and values, deliberate breaks of owned contracts across repositories, adapting to a third-party provider's contract, and what a requiredness change and a backfill owe retained data, including before building anything that needs a value some existing records lack, such as a field a provider newly requires."
 short_description: 'Build the target contract for the product before it ships, with no compatibility for obsolete owned shapes.'
 user-invocable: false
 ---
@@ -40,6 +40,16 @@ Build the clean target contract instead of preserving transitional behavior.
   consumer reads that one representation. A branch, probe, fallback, or helper that accepts an
   earlier representation downstream is compatibility: replace it by updating the adapter and its
   consumers.
+- **A fact about an actor or entity reaches a service on the operation for the resource it applies
+  to.** A consent, an identity or a setting a provider needs is read from the one place the domain
+  keeps it and sent where that resource is created or updated, never added as a field of an
+  operation on a different or child resource that happens to need it first: a member's accepted
+  newsletter terms go on the request that opens the member's mailing-list subscription, never on
+  the request that adds a delivery address, so any later feature that needs the same acceptance
+  reuses it. A value describing the operation's own resource, such as an address's lines on its
+  create, stays on that operation. Where a provider's contract takes the fact only on another
+  operation, it is sent there as the provider requires, still read from the one place the domain
+  keeps it.
 - Keep resilience within the current supported contract: error handling, browser support, empty
   states, and provider-failure behavior the released product needs. Supporting an obsolete owned
   contract or revision is a compatibility shim even when described as resilience or repair.
@@ -48,6 +58,16 @@ Build the clean target contract instead of preserving transitional behavior.
   materially simplifies the result. Update affected consumers and migrate retained data, then remove
   the old shape; update every consumer and generated contract in the same change. A break the
   requested work or a defect requires is made without a question.
+- **An owned wire or schema contract is numbered in reading order.** When a field or value is
+  added to, changed in or removed from an owned protobuf message or enum, API model or owned enum,
+  the whole message, model or enum is renumbered or reordered so related entries sit together,
+  released or not, unless a consumer outside the user's control freezes it, as the next bullet
+  says: a `ship_to_postcode` added to a message whose `ship_to_city` is field 4 becomes field 5,
+  never the next free number at the end, and no gap or reserved slot is kept for stable numbers. A
+  renumbering needs no showing that it materially simplifies the result, as the bullet above asks
+  of other breaks; stored values that depend on the numbers are converted by a migration under
+  **Retained Data**. A third-party contract's order and a table's physical column order stay as
+  they are.
 - **An owned contract stays owned across repositories.** A consumer in a sibling repository the
   user owns makes the break multi-repository work, never somebody else's decision; only a consumer
   outside the user's control freezes a shape. The new shape reaches every site answering the same
@@ -74,6 +94,16 @@ Build the clean target contract instead of preserving transitional behavior.
 - Requiring a field the provider may legitimately omit is still wrong, and moving toward the
   provider's shape never licenses it. Accept what it can send; require only what an owned validation
   or selection boundary proves is present.
+- **A value describing a domain record is derived from that record, never hard-coded.** An entity
+  type, such as person or organization, a tax classification or a country a provider is sent comes
+  from the record's own field through one mapping that covers every variant the domain has: a club
+  whose members are people or organizations sends the provider `person` or `organization` from
+  each member's own kind, never `organization` for all; a mocked gateway and a provider's test mode
+  accept a wrong value, so only a per-variant check of what the provider's client is called with
+  catches one. A value the provider or the product fixes for every record, so no variant of the
+  record can differ, such as one the provider fixes for every caller or the one currency a
+  single-currency product charges in, stays a constant; a value that is only uniform across
+  today's records is still derived.
 
 ## Retained Data
 
