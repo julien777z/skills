@@ -90,8 +90,8 @@ renames no file skips it.
 - **A guidance change whose flow is affected is shown as a proposed flow.** Whenever a change's
   ledger entry records `flow affected`, as `edit-skill`'s **Scope Statement** defines it,
   whatever kind of guidance change it is, build `guidance-flow`'s proposed-flow comparison of its
-  pushed branch against the default branch and show it to the user; delivery proceeds unless that
-  statement lists something waiting for them. `edit-skill`'s **Guidance Changes Proceed
+  pushed branch against the default branch and show it to the user; delivery proceeds unless its
+  Scope Statement lists something waiting for them. `edit-skill`'s **Guidance Changes Proceed
   Automatically** says when one reaches the user.
 - Work a plan in execution already covers takes no new plan: an encountered issue, a gate's or a
   review's flag, a failing check, or a guidance correction discovered during the run. `edit-skill`
