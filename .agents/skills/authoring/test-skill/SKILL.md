@@ -191,7 +191,10 @@ Run where the caller's delivery route places the round.
      Diagnose each miss at its owner. Fix guidance that permits the wrong behavior, within the
      correction under test, as the caller's delivery route bounds it; fix an invalid
      fixture, unavailable simulated operation, wrong reading list, ambiguous criterion or broken
-     runner before judging guidance. Retain the diagnosis and earlier results.
+     runner before judging guidance. A cause outside the correction under test, such as a skill a
+     reader failed to load or a rule beside it that let the miss through, is never repaired in the
+     round: record it with `session-ledger` as a `guidance_correction` for the next batch, even when
+     the criterion that showed it also goes to the rewrite. Retain the diagnosis and earlier results.
    - **The rerun** covers the missed scenarios and whatever the repair changed that the
      carry-forward bullet in **When It Runs** does not carry, once, on the repaired head, and is
      graded like the first round. It follows the recorded repair of its cause, never an unchanged
