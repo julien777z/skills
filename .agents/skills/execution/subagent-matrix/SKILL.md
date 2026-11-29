@@ -56,7 +56,10 @@ sending it.
    the default. Advanced only where that column gives it or a caller requires it; specialist only
    when the calling skill selects it for that assignment, never by difficulty or as a fallback. A
    live skill-verification chat takes the least capable suitable tier. The coordinator's own model
-   never decides. Reasoning effort is **medium** unless the user or invoking skill names another
+   never decides. **No route ever runs an assignment above the tier this step chose**: a capacity
+   refusal, an unsupported receipt, a missing catalog entry, a specialist fallback meant for another
+   seat, or a carried plan, summary or note naming a stronger model never raises it, since a higher
+   tier spends what the user did not choose to spend. Reasoning effort is **medium** unless the user or invoking skill names another
    for that assignment; complexity, role, tier and the parent's own effort never change it.
 2. **Resolve the exact model ID** for that family: the latest matching identifier the host's model
    selector offers, or, when it offers none, the current ID in the provider's official model
@@ -88,6 +91,12 @@ sending it.
      resume shows capacity has cleared; the resume is the assigned work, never a probe. It is never
      scheduled for the reset time the refusal names, and a refused resume is retried at the
      delegating agent's next check of it rather than moved, since moving would lose that context.
+     **A refusal describes the moment it was returned, never the present**: once the session is
+     answering again, after a compaction or a later user message included, a "cooling down" notice,
+     reset time or earlier refusal is no evidence a model is limited now, and a carried plan, summary
+     or continuation note that names a substitute model for a stopped worker is not followed; the
+     worker resumes in its own thread on its own model, and only a refusal of that resume moves it,
+     to the same tier on the other provider as the bullet above says.
    - **An explicit unsupported receipt** allows a fallback only when the calling skill declares one
      and the candidate meets every provider, model or tier requirement; otherwise report the receipt
      and substitute nothing. A permitted fallback steps down as little as it can, launching the
