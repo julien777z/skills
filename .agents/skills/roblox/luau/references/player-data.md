@@ -8,14 +8,14 @@ Follow the [official tutorial](https://madstudioroblox.github.io/ProfileStore/tu
 
 Consult the [current API](https://madstudioroblox.github.io/ProfileStore/api/) before integration. Write only during active ownership, without yielding between the ownership check and critical mutation. Do not bypass normal session locks with the steal option. A save request or session-end callback alone is not proof of durable completion; verify the documented saved-data/after-save boundary for teleport handoff. Use Mock for disposable local checks and a separate validation namespace for real save/rejoin tests; these provide different evidence.
 
-Every game ships versioned, append-only migrations from its first saved profile, released or not: testers and staging players keep their profiles across builds just as players do. No project or release-stage policy opts out, and a new store name or a reset of existing profiles never stands in for a migration.
+Every game ships versioned, append-only migrations from its first saved profile, released or not: testers and staging players keep their profiles across builds just as players do. No project or release-stage policy opts out, and a new store name or a reset of existing profiles never stands in for a migration. A disposable test profile may be reset only when the project authorizes that operation and identifies the affected keys.
 
 - **Each saved-shape change appends one migration**: a field renamed, removed, split, retyped or given a new meaning. Test it against the actual earlier shape. Never edit or reorder a shipped migration.
 - **A migration works on the stored shape**, on its own copy, replacing each nested table it changes rather than editing it in place. It is self-contained: it requires no module that describes today's shape, since those change later.
 - **A guard test fails a shape change that has no migration.** Record the saved shape of each version (field names and value types, recursively, from a profile with every map and list filled), check that the current template encodes to the newest record, and check that the oldest recorded profile migrates to it.
 - **Order on load:** migrate, then reconcile, then validate. A field added with its default and type is filled by reconciliation. ProfileStore's `Reconcile` also fills missing list entries from the template, so a profile that saves lists fills only missing top-level fields.
 - **Reject data from a newer version** without writing it, so an older server never overwrites it, and ask the player to rejoin.
-- **A failed migration or read never saves over the stored profile.** The migrated profile reaches the store only through the next normal save.
+- **A failed migration never saves over the stored profile.** The migrated profile reaches the store only through the next normal save.
 
 Define the migration API and rollout behavior in the consuming project.
 
