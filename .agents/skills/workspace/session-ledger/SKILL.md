@@ -18,9 +18,8 @@ identity, never a second authoritative copy of its records.
   task's metadata before every retrieval or update, and record the absolute locator and stable task
   identity in task context before using it.
   - When the ledger hook runs and no ledger records the session, as **Backup** says, that hook creates
-    `session-<session ID>.yaml` there, listing the ID under `sessions`, and names it to the agent.
-    That file is the ledger of the session's current task when the task has none: resolve that
-    locator rather than creating another.
+    `session-<session ID>.yaml` there, listing the ID under `sessions`.
+    That file is the ledger of the session's current task when the task has none: resolve it by session ID rather than creating another.
   - A new task with no prior ledger, before that file exists or while it holds another task's
     records, creates `<task>.yaml` there.
   - A session that continues a task whose ledger exists, as that task's owner, copies the ID the
@@ -210,17 +209,15 @@ This skill authorizes those comments and their edits under the GitHub rule's **C
   `complete` or `withdrawn`, a question not yet `answered`, and a `guidance_correction` with no
   commit owe no backup. Any other plan, decision or question owes one until its list has an item;
   any other `guidance_correction` until its list holds a comment URL of its own.
-- **The installed `ledger` hook checks the ledgers this session writes.** In Codex it runs at
-  prompt submission and sends findings as developer context for that turn. Address the findings
-  while handling the user's prompt.
-  - In Claude Code the hook can hold the turn back once, and Cursor can submit a follow-up
-    message. Address the findings and end the reopened turn with the user's full reply.
+- **The installed `ledger` hook performs turn-end checks in the background.** It records
+  findings in hook diagnostics and never inserts a message or reopens a turn. The task owner
+  checks its entries against **Backup** before replying, including every backup URL owed.
   - It reads each ledger under `agent-ledgers/` that changed at or after the session's first
     recorded timestamp, or at any time when the transcript records none, and that the session's
     transcript names or whose `sessions` lists the session's ID. A ledger whose text holds the ID
     but cannot be read counts, and is reported.
-  - When it finds none, it creates the session's ledger as **Storage** says and names it: record
-    there whatever this section and **Workflow** keep from the session's work so far.
+  - When it finds none, it creates the session's ledger as **Storage** says. Record there whatever
+    this section and **Workflow** keep from the session's work so far.
   - While one owes a backup or cannot be read, it lists each entry and what it lacks: post or edit
     the comment and record its URL, or repair the ledger.
   - Where the harness runs a session-end hook, the same hook deletes the file it created for the

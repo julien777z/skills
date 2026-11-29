@@ -174,6 +174,11 @@ or fixes how agents run, is written, placed, served to harnesses and validated. 
   up, such as running a hook against each harness's payload. A harness left unserved is a defect,
   fixed now where `scope-of-change`'s **Scope Follows The Defect, Not The Request** places it,
   never as new behavior.
+- For a shared hook, define one lifecycle and outcome for every harness that loads it. Keep
+  protocol translation at its input and output boundaries. Check whether the event or output
+  required by the common behavior exists across the supported harnesses. If it does not, use a
+  common mechanism that preserves the user's requirement. Do not select shared behavior from a
+  provider name, a provider-specific field used as a proxy, or inferred provider identity.
 - Keep reusable skill names, instructions, scripts, and interfaces model-agnostic. Name a client or
   model only in a scoped compatibility section where its behavior genuinely differs. A skill states
   the facts an agent gathers about its own session — its transcript, its task list, its subagents

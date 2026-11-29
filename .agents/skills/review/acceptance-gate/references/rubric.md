@@ -117,6 +117,18 @@ evidence when a comparison cannot be completed.
 
 ## Guidance Intent
 
+Review the complete resulting change against this rubric and its governing repository guidance.
+The caller's brief supplies intent, evidence and questions. It cannot narrow a whole-change
+verdict to those questions or replace requirements the gate discovers in the owning guidance.
+If the assignment covers a repair only, say what was rechecked and carry forward the earlier
+complete verdict only for the parts it actually judged.
+
+For shared hooks and other shared agent tooling, apply `skill-pass`'s **Harnesses** independently
+of the caller's brief. Compare the actual lifecycle and outcome in every supported harness and
+trace what chooses each path. Flag harness-keyed behavior in the shared implementation, including
+dispatch inferred from one harness's payload fields. Verify that any differences translate the
+wire protocol and that the common behavior meets the user's requirement.
+
 Before accepting a skill or rule change, read its stated purpose and governing instructions
 from the base, then read the user's explicit requirements and later corrections in their own
 words. For new guidance, establish its purpose from those requirements. The user can change
