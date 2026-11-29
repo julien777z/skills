@@ -195,7 +195,7 @@ An agent reaches for these on its own whenever the work calls for them.
 - [`test-skill`](.agents/skills/authoring/test-skill/SKILL.md) — Exercise guidance safely, compare behavior, and repair failing tests.
 - [`text-highlight`](.agents/skills/git/text-highlight/SKILL.md) — Show code changes in small diff-shaped excerpts that are easy to locate.
 - [`update-skills`](.agents/skills/workspace/update-skills/SKILL.md) — Refresh installed skills to the latest default branch, keeping pending skill changes in effect.
-- [`use-browser`](.agents/skills/workspace/use-browser/SKILL.md) — Show a local page in the user's browser, or operate a browser.
+- [`use-browser`](.agents/skills/workspace/use-browser/SKILL.md) — Operate a browser or show the user the page in its current browser.
 - [`use-dashboard`](.agents/skills/workspace/use-dashboard/SKILL.md) — Turn a dashboard spec into the shared HTML page and deliver it.
 - [`user-facing-output`](.agents/skills/execution/user-facing-output/SKILL.md) — Keep open decisions visible, ask through the question tool, and word every reply for its reader.
 - [`vercel-composition-patterns`](.agents/skills/web/vercel-composition-patterns/SKILL.md) — React composition patterns that scale.
