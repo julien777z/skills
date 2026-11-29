@@ -191,7 +191,13 @@ def reconcile_hook_entries(
             continue
 
         if all(managed) and remaining:
-            result.append(remaining.pop(0))
+            replacement = remaining[0]
+            replacements = take_group_handlers(remaining, replacement, len(actual)) if handlers else []
+
+            if replacements:
+                result.append({**replacement, "hooks": replacements})
+            else:
+                result.append(remaining.pop(0))
 
             continue
 
