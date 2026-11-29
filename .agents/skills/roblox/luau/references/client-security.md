@@ -11,6 +11,15 @@ DataModel, and decompile every replicated script. Only the engine-supplied sende
 reliable ([Security tactics](https://create.roblox.com/docs/scripting/security/security-tactics),
 [Client-server boundary](https://create.roblox.com/docs/scripting/security/client-server-boundary)).
 
+- [What a typed network library does not check](#what-a-typed-network-library-does-not-check)
+- [Client values are claims](#client-values-are-claims)
+- [Server-to-client calls and relays](#server-to-client-calls-and-relays)
+- [Movement](#movement)
+- [Transfers between players](#transfers-between-players)
+- [Responding to a rejected request](#responding-to-a-rejected-request)
+- [Replicated code](#replicated-code)
+- [Hostile-input tests](#hostile-input-tests)
+
 ## What a typed network library does not check
 
 Blink, like Zap and ByteNet, checks declared shape and bounds only: string and array lengths,

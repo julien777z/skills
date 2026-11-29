@@ -2,6 +2,13 @@
 
 Apply this guidance to the requested genre and map.
 
+- [Composition and traversal](#composition-and-traversal)
+- [Scene audit](#scene-audit)
+- [Functional placement](#functional-placement)
+- [Terrain, paving, and adjoining parts](#terrain-paving-and-adjoining-parts)
+- [Spatial rules and inspection](#spatial-rules-and-inspection)
+- [Frame-relative terrain and scenery](#frame-relative-terrain-and-scenery)
+
 ## Composition and traversal
 
 - Establish a small visual language: palette, materials, architecture, vegetation, silhouettes, and focal landmarks. Detail the player's arrival and main routes first, then connect the rest of the world coherently.
