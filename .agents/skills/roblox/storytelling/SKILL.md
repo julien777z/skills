@@ -1,10 +1,10 @@
 ---
-name: storyline
+name: storytelling
 description: Create, audit, or extend a game's substantial, coherent storyline with short direction pitches the user approves before any full development, a concrete core the player can name and act on (plain stakes, an escalating goal, the next conflict arising), motivated characters, playable story beats, a connected story web, and arcs that each resolve inside a frame that keeps the story open to continue, so the game can grow. Apply when asked to develop or improve a game story; support world and map expansion when the narrative needs it.
 short_description: 'Create or improve a coherent game story with playable beats, resolved arcs and room to continue.'
 ---
 
-# Storyline
+# Storytelling
 
 Create a story players want to act in, not a synopsis pasted over chores. Work across genres; obtain game-specific facts from the current project. Distinguish proposed canon from implemented and playtested content.
 
