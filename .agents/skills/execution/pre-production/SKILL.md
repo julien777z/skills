@@ -100,8 +100,10 @@ Build the clean target contract instead of preserving transitional behavior.
   whose members are people or organizations sends the provider `person` or `organization` from
   each member's own kind, never `organization` for all; a mocked gateway and a provider's test mode
   accept a wrong value, so only a per-variant check of what the provider's client is called with
-  catches one. A value that is the same for every record, such as one the provider fixes for every
-  caller or the one currency a single-currency product charges in, stays a constant.
+  catches one. A value the provider or the product fixes for every record, so no variant of the
+  record can differ, such as one the provider fixes for every caller or the one currency a
+  single-currency product charges in, stays a constant; a value that is only uniform across
+  today's records is still derived.
 
 ## Retained Data
 

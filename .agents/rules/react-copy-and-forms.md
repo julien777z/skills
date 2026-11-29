@@ -56,8 +56,8 @@ paths:
   product should have done itself. When an action reveals that the page shows stale data, such as a
   request refused because the item it targets has changed since the page loaded, the page fetches
   the current data itself — in the background, as a transition that keeps the settled view under
-  the React layout rule's **Shared Surfaces** on screen with no skeleton and no full reload, an
-  update that would move content applied without shifting the reader's position — and
+  the React layout rule's **Shared Surfaces** on screen with no skeleton and no full reload, and
+  with an update that would move content applied without shifting the reader's position — and
   the message states only the condition, such as "This playlist was deleted."
 - **Every section, every step of a flow and every dialog carries a one-sentence description under
   its own heading, inside its surface** — two on a flow's first step, as the React layout rule's

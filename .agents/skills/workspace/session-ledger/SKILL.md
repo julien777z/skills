@@ -109,9 +109,8 @@ identity, never a second authoritative copy of its records.
      `answered` or `withdrawn`), and the user's answer in their words with when it was given.
      Keep an assumption made without the user as an assumption, never as an answer. Recording a
      question never stands in for asking it: a decision found that the user must make is put to
-     them through the question tool, as the global rules' **Asking the user** says, in the turn its
-     supporting material is ready, and an entry recorded before it is asked is put to the user at
-     the next turn that can ask it.
+     them through the question tool, as the global rules' **Asking the user** says, and an entry
+     recorded before it is asked is put to the user at the next turn that can ask it.
    - For a decision the user states without a recorded question — how a surface looks or reads,
      what a feature does, a scope — record a `decision` entry when it is given: the surface it
      governs and the user's words with when they were given. A later decision on that surface is
