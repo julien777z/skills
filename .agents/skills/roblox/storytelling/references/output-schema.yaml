@@ -1,4 +1,4 @@
-schema_version: 3
+schema_version: 4
 mode: audit # create | audit | extend
 premise: ""
 player_role: ""
@@ -6,6 +6,7 @@ audience_and_tone: ""
 assumptions: []
 source_evidence: [] # {path, observation}; observed facts only
 canon_constraints: []
+story_channels: [] # {channel: mechanics | environment | progression | events | characters | text | quests, what_it_carries, examples}; only channels the game has
 journey: [] # {phase: first_launch | onboarding | normal_play | climax | aftermath | revisit, beats, pacing, onboarding_steps, context, exit_condition}
 learned_concepts: [] # {id, plain_explanation, first_use_beat, later_uses}
 characters: [] # {id, name, role, appearance: {silhouette, scale, face, clothing, palette, materials, props, movement, emotional_impression, recognition_cues, shared_base, required_variants, implementation_owner, after_reversal, retained_canon, proposed_additions}, voice, want, need, fear, secret, limitation, arc, relationships: [{character_id, relationship, change}]}
@@ -17,7 +18,7 @@ frame:
     larger_question: "" # what each arc moves forward and none answers
     next_arcs: [] # {id, title, dramatic_question, place, reason_player_goes}; at least two beyond the arcs proposed
 arcs: [] # {id, title, dramatic_question, setup, escalation, reversal, climax, ending, aftermath, frame_advance, next_arc_opening}
-beats: [] # {id, arc_id, world_id, characters, prerequisites, player_goal, player_action, revelation, consequence, dialogue_sample, completion, optional}
+beats: [] # {id, arc_id, world_id, channels, characters, prerequisites, player_goal, player_action, revelation, consequence, dialogue_sample, completion, optional}
 story_web:
     edges: [] # {from, to, kind, reason}; kind: causes | requires | reveals | located_in | relationship | sets_up | pays_off
     setups_and_payoffs: [] # {setup_beat, payoff_beat, promise, resolution}

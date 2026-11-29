@@ -10,8 +10,32 @@ A direction is proposed as a short pitch of plain prose with no beats, no quoted
 
 Two more gates stand beside the **Concrete core** bar, and a pitch passes all of them before the user sees it. A pitch that fails one is handled as the storytelling workflow's review step says and is never among the pitches put to the user.
 
-- **Fits the game's systems.** The writer reads what the game sells and which systems it already has before pitching. A pitch never gives away free what players pay for, never adds a parallel version of a system the game already has, and states any mechanic or reward it adds, such as a follower, a pet, a mount, a currency or an item. A grant made per world is checked for what it adds up to after many worlds, and one that piles up is dropped or changed. The writer also uses which actions players repeat freely, such as a race they can rejoin at will, and how long a world takes: story progress, a reward the story grants and changes to the world hang on story moments, such as a quest's boss, a place reached or a choice made, or on a fixed count sized to the world's length, never on each repetition of a free action, which a player would trigger hundreds of times. Ordinary rewards for repeatable activities stay as **Progression and reward cadence** says. A fix a reviewer suggests is held to the same gate, so a repair never introduces it.
+- **Fits the game's systems.** The writer reads what the game sells and which systems it already has before pitching. A pitch never gives away free what players pay for, never adds a parallel version of a system the game already has, and states any mechanic or reward it adds, such as a follower, a pet, a mount, a currency or an item. A grant made per world is checked for what it adds up to after many worlds, and one that piles up is dropped or changed. The writer also uses which actions players repeat freely, such as a race they can rejoin at will, and how long a world takes: story progress, a reward the story grants and changes to the world hang on story moments, such as a quest's boss or a boss wave, a place reached, an event's finale or a choice made, or on a fixed count sized to the world's length, never on each repetition of a free action, which a player would trigger hundreds of times. Ordinary rewards for repeatable activities stay as **Progression and reward cadence** says. A fix a reviewer suggests is held to the same gate, so a repair never introduces it.
 - **Original and in the game's genre.** A pitch stays in the game's genre and setting, and is checked against well-known games in that space before it is shown. A premise or setting that closely matches a known game, above all one in the same space or from the same company as a game the user names, or that leaves the game's own genre and setting, fails this gate. This holds beside the **Concrete core** line against copying an existing game's story, names or characters.
+
+## Where the story is told
+
+A story is told through the play itself, in every genre. Before pitching, list the channels the
+game already has and give each story beat one or more of them:
+
+- **Mechanics.** The game's own verbs are the story's actions: building up a base is a rise,
+  escaping a rising hazard is a flight, winning a round is a victory over someone.
+- **Environment.** Places show what happened and what is at stake, and change after the player
+  acts: a cleared path, a repaired bridge, a rival's tower that grows.
+- **Progression.** Each unlock, tier, zone or level is a story step, and what the player earns
+  changes what the world says to them.
+- **Events and moments.** A round's opening, a boss wave, a timed event, a season or a one-time
+  world change is a story moment the player remembers.
+- **Characters.** Residents, rivals, companions, shopkeepers and announcers have motives and
+  voices, as **Story structure** and **Dialogue** say.
+- **Text players read.** Results, banners, prompts and hints speak in the game's voice, as
+  `roblox-gameplay`'s **Text players read** says.
+- **Quests,** when the game has them, as the [quest reference](quests.md) says.
+
+A round-based or session-based game keeps its frame across rounds: what carries from one session
+to the next and what the player's history changes. A story uses the channels the game has and
+never needs a new system to be told, as **Fits the game's systems** says. A beat is any of these
+story moments, not only a quest.
 
 ## Story structure
 
@@ -19,11 +43,11 @@ A strong story has a clear initial desire, a disruption the player understands, 
 
 Characters have distinct voices, wants, needs, fears, limitations, secrets, relationships, and reasons to help or oppose one another. Opposition has understandable motives without requiring moral equivalence. Reveals have observable setup and later payoff; a twist must explain prior evidence rather than contradict it. NPCs contribute actions and consequences, not only exposition. Dialogue is concise enough to play, with deeper optional material where appropriate.
 
-Each world has a local dramatic question, visual identity, inhabitants, playable activities, arrival/departure logic, and a satisfying local resolution. Regions connect geographically and causally. Expansion earns its size; repeated tasks change context, stakes, strategy, or relationships. Safe return visits acknowledge completed events and cannot accidentally reset or re-award progression.
+Each world, area or mode has a local dramatic question, visual identity, inhabitants, playable activities, arrival/departure logic, and a satisfying local resolution. Regions connect geographically and causally. Expansion earns its size; repeated tasks change context, stakes, strategy, or relationships. Safe return visits acknowledge completed events and cannot accidentally reset or re-award progression.
 
 The story web includes causal, relationship, knowledge, location, prerequisite, and setup/payoff edges. Dependencies have no impossible cycles; optional content is never required knowledge for a mandatory reveal. Co-op players and returning players can understand their own current objective. The journey starts at first launch: onboarding beats teach while advancing character or conflict, and crucial information survives skipped optional dialogue through readable objective/recap text.
 
-An opening fails when the player cannot explain the immediate stakes or when its actions have no visible consequence. Review onboarding placement, purposeful geography, first-use vocabulary, and concrete character visuals alongside the later plot. Functional quest progression alone does not establish an interesting story.
+An opening fails when the player cannot explain the immediate stakes or when its actions have no visible consequence. Review onboarding placement, purposeful geography, first-use vocabulary, and concrete character visuals alongside the later plot. Working progression alone, a quest chain included, does not establish an interesting story.
 
 ## Room to continue
 
@@ -91,6 +115,9 @@ Run these against a selected story before implementing it:
   character beat changes something each time.
 - **Choice and agency.** The decisive act is the player's, and where the climax is framed as a
   choice the player can actually take a different action and see a response.
+- **Told through play.** Each beat reaches the player through the game's own channels under
+  **Where the story is told**, not through dialogue or a quest log alone, and no beat needs a
+  channel the game lacks.
 - **Absent characters.** A major character absent for long stretches either has a reason the player
   sees or reappears with something new.
 
