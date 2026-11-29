@@ -24,15 +24,12 @@ class HookOutcome(Enum):
 
     END_TURN = 0
     FAILED = 1
-    HOLD_TURN = 2
 
 
 class HookInput(TypedDict):
     """The hook-event payload fields the hook reads."""
 
-    is_session_end: bool
-    is_continuation: bool
-    expects_followup_message: bool
+    event: str
     transcript_path: str | None
     session_id: str | None
 
