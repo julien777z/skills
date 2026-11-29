@@ -30,7 +30,6 @@ class HookInput(TypedDict):
     """The hook-event payload fields the hook reads."""
 
     event: str
-    is_continuation: bool
     transcript_path: str | None
     session_id: str | None
 

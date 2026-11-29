@@ -66,13 +66,10 @@ def read_hook_input() -> HookInput:
         raise TypeError("The hook input is not a JSON object")
 
     transcript_path = payload.get("transcript_path")
-    loop_count = payload.get("loop_count")
     event = payload.get("hook_event_name")
 
     return HookInput(
         event=event.casefold() if isinstance(event, str) else "",
-        is_continuation=payload.get("stop_hook_active") is True
-        or (isinstance(loop_count, int) and loop_count > 0),
         transcript_path=transcript_path if isinstance(transcript_path, str) else None,
         session_id=session_identity(payload),
     )
@@ -147,7 +144,7 @@ def main() -> HookOutcome:
     if hook_input["event"] == "sessionend":
         return end_session(hook_input)
 
-    if hook_input["event"] != "stop" or hook_input["is_continuation"]:
+    if hook_input["event"] != "stop":
         return HookOutcome.END_TURN
 
     session_id = hook_input["session_id"]
