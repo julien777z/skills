@@ -249,15 +249,32 @@ if [ -n "${CLOUD_HOME:-}" ] && [ "$(id -u)" -eq 0 ] && [ "$(stat -c %u "$CLOUD_H
   profile_delegate=1
 fi
 
-if [ "$CHECK_ONLY" -eq 0 ] && [ "$profile_delegate" -eq 0 ] && [ -z "${AGENT_LOCK_RECEIPT:-}" ] &&
-   { [ "$PROFILES_ONLY" -eq 1 ] || [ -n "${REGISTER_PROFILES[0]:-}" ]; }; then
-  lock_directory="$(mktemp -d)"
-  trap 'rm -f "$lock_directory/receipt.json"; rmdir "$lock_directory"' EXIT
-  python3 -B "$REPO_ROOT/.agents/skills/workspace/agent-lock/resources/main.py" consume skills-install \
-    --owner "installer-$$" --activity 'Reconcile shared skills profiles' \
-    --receipt "$lock_directory/receipt.json" -- \
-    bash "$INSTALLER_CHECKOUT/bootstrap/install.sh" --local-only ${original_arguments[@]+"${original_arguments[@]}"}
-  exit
+if [ "$CHECK_ONLY" -eq 0 ] && [ -n "${REGISTER_PROFILES[0]:-}" ]; then
+  registration_python=(python3)
+  if [ "$profile_delegate" -eq 1 ]; then
+    registration_python=(run_as_cloud_user python3)
+  fi
+
+  if ! "${registration_python[@]}" -c 'import sys; sys.exit(sys.version_info < (3, 12))'; then
+    echo "Registering a shared skills profile requires Python 3.12 or newer." >&2
+    exit 1
+  fi
+fi
+
+if [ "$CHECK_ONLY" -eq 0 ] && [ "$profile_delegate" -eq 0 ] && [ -n "${REGISTER_PROFILES[0]:-}" ]; then
+  lock_script="$REPO_ROOT/.agents/skills/workspace/agent-lock/resources/main.py"
+
+  if ! python3 -c 'import json, sys; sys.exit(json.load(open(sys.argv[1])).get("key") != "skills-install")' \
+    "${AGENT_LOCK_RECEIPT:-}" 2>/dev/null ||
+    ! python3 -B "$lock_script" check --receipt "$AGENT_LOCK_RECEIPT" >/dev/null 2>&1; then
+    lock_directory="$(mktemp -d)"
+    trap 'rm -f "$lock_directory/receipt.json"; rmdir "$lock_directory"' EXIT
+    python3 -B "$lock_script" consume skills-install \
+      --owner "installer-$$" --activity 'Register shared skills profiles' \
+      --receipt "$lock_directory/receipt.json" -- \
+      bash "$INSTALLER_CHECKOUT/bootstrap/install.sh" --local-only ${original_arguments[@]+"${original_arguments[@]}"}
+    exit
+  fi
 fi
 
 CANONICAL_SKILLS="$REPO_ROOT/.agents/skills"
@@ -509,7 +526,7 @@ run_skill_operation() {
 }
 
 skill_contract() {
-  local provider="$1" root="$2" skill name source owned
+  local provider="$1" root="$2" comparison_only="$3" skill name source owned
   local sources=()
 
   if [ "$provider" = claude ]; then
@@ -530,6 +547,10 @@ skill_contract() {
     sources+=("$source")
     printf '%s\n' "$source"
   done
+
+  if [ "$comparison_only" -eq 1 ]; then
+    return 0
+  fi
 
   run_skill_operation preflight_skill_reconciliation "$root/skills" ${sources[@]+"${sources[@]}"}
 }
@@ -686,9 +707,10 @@ install_provider() {
 
 INSTALL_PROVIDERS=()
 INSTALL_ROOTS=()
+INSTALL_PROFILE_ROOTS=()
 
 add_install_root() {
-  local provider="$1" root="$2" index
+  local provider="$1" root="$2" profile="${3:-0}" index
 
   for index in "${!INSTALL_ROOTS[@]}"; do
     if [ "${INSTALL_PROVIDERS[$index]}" = "$provider" ] && [ "${INSTALL_ROOTS[$index]}" = "$root" ]; then
@@ -698,35 +720,34 @@ add_install_root() {
 
   INSTALL_PROVIDERS+=("$provider")
   INSTALL_ROOTS+=("$root")
+  INSTALL_PROFILE_ROOTS+=("$profile")
 }
 
-if [ "$PROFILES_ONLY" -eq 0 ]; then
-  for target_home in "${TARGET_HOMES[@]}"; do
-    for provider in "${PROVIDERS[@]}"; do
-      root="$target_home/.$provider"
+for target_home in "${TARGET_HOMES[@]}"; do
+  for provider in "${PROVIDERS[@]}"; do
+    root="$target_home/.$provider"
 
-      [ -d "$root" ] || continue
+    [ -d "$root" ] || continue
 
-      add_install_root "$provider" "$root"
-    done
-
-    if [ -n "${CLOUD_CLAUDE_HOME:-}" ] && { [ "$target_home" = "$CLOUD_CLAUDE_HOME" ] || [ "$target_home" = "$HOME" ]; }; then
-      add_install_root claude "$target_home/.claude"
-    fi
-
-    # Codex discovers user skills here even when its runtime home is ephemeral.
-    if [ -d "$target_home/.agents" ] || [ -d "$target_home/.codex" ] || { [ -n "${CODEX_HOME:-}" ] && { [ "$target_home" = "$HOME" ] || [ "$target_home" = "${CLOUD_HOME:-}" ]; }; }; then
-      add_install_root agents "$target_home/.agents"
-    fi
+    add_install_root "$provider" "$root"
   done
 
-  if [ -n "${CODEX_HOME:-}" ]; then
-    add_install_root codex "$CODEX_HOME"
+  if [ -n "${CLOUD_CLAUDE_HOME:-}" ] && { [ "$target_home" = "$CLOUD_CLAUDE_HOME" ] || [ "$target_home" = "$HOME" ]; }; then
+    add_install_root claude "$target_home/.claude"
   fi
 
-  if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
-    add_install_root claude "$CLAUDE_CONFIG_DIR"
+  # Codex discovers user skills here even when its runtime home is ephemeral.
+  if [ -d "$target_home/.agents" ] || [ -d "$target_home/.codex" ] || { [ -n "${CODEX_HOME:-}" ] && { [ "$target_home" = "$HOME" ] || [ "$target_home" = "${CLOUD_HOME:-}" ]; }; }; then
+    add_install_root agents "$target_home/.agents"
   fi
+done
+
+if [ -n "${CODEX_HOME:-}" ]; then
+  add_install_root codex "$CODEX_HOME"
+fi
+
+if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
+  add_install_root claude "$CLAUDE_CONFIG_DIR"
 fi
 
 run_profiles() {
@@ -748,6 +769,12 @@ run_delegated_profiles() {
     --profiles-only "$@" ${arguments[@]+"${arguments[@]}"}
 }
 
+profile_list="$(run_profiles list ${REGISTER_PROFILES[@]+"${REGISTER_PROFILES[@]}"})"
+
+if [ -z "$profile_list" ]; then
+  profile_delegate=0
+fi
+
 if [ "$profile_delegate" -eq 1 ]; then
   profile_status=0
   run_delegated_profiles --check || profile_status=$?
@@ -757,10 +784,9 @@ if [ "$profile_delegate" -eq 1 ]; then
     *) exit "$profile_status" ;;
   esac
 else
-  profile_list="$(run_profiles list ${REGISTER_PROFILES[@]+"${REGISTER_PROFILES[@]}"})"
   while IFS=$'\t' read -r profile_provider profile_root; do
     [ -n "$profile_provider" ] || continue
-    add_install_root "$profile_provider" "$profile_root"
+    add_install_root "$profile_provider" "$profile_root" 1
   done <<< "$profile_list"
 fi
 
@@ -816,7 +842,13 @@ SOURCE_ROOTS=("$INSTALLER_CHECKOUT" "$(main_checkout_of "$INSTALLER_CHECKOUT")"
 for index in "${!INSTALL_ROOTS[@]}"; do
   root="${INSTALL_ROOTS[$index]}"
   provider="${INSTALL_PROVIDERS[$index]}"
-  check_directory "$root/skills" || exit 1
+  comparison_only=0
+
+  if [ "$PROFILES_ONLY" -eq 1 ] && [ "${INSTALL_PROFILE_ROOTS[$index]}" -eq 0 ]; then
+    comparison_only=1
+  else
+    check_directory "$root/skills" || exit 1
+  fi
 
   skills_root="$root/skills"
   SKIP_SKILL_ROOTS+=(0)
@@ -839,7 +871,7 @@ for index in "${!INSTALL_ROOTS[@]}"; do
     esac
   fi
 
-  contract="$(CLOUD_SKILL_OWNER="${CLOUD_SKILL_OWNERS[$index]}" skill_contract "$provider" "$root")" || exit 1
+  contract="$(CLOUD_SKILL_OWNER="${CLOUD_SKILL_OWNERS[$index]}" skill_contract "$provider" "$root" "$comparison_only")" || exit 1
 
   for previous in "${!SKILL_ROOTS[@]}"; do
     other="${SKILL_ROOTS[$previous]}"
@@ -866,6 +898,8 @@ done
 preflight_ok=1
 
 for index in "${!INSTALL_ROOTS[@]}"; do
+  [ "$PROFILES_ONLY" -eq 0 ] || [ "${INSTALL_PROFILE_ROOTS[$index]}" -eq 1 ] || continue
+
   preflight_provider "${INSTALL_PROVIDERS[$index]}" "${INSTALL_ROOTS[$index]}" || preflight_ok=0
 done
 
@@ -875,6 +909,8 @@ if [ "$preflight_ok" -eq 0 ]; then
 fi
 
 for index in "${!INSTALL_ROOTS[@]}"; do
+  [ "$PROFILES_ONLY" -eq 0 ] || [ "${INSTALL_PROFILE_ROOTS[$index]}" -eq 1 ] || continue
+
   root="${INSTALL_ROOTS[$index]}"
 
   if [ "$CHECK_ONLY" -eq 1 ]; then

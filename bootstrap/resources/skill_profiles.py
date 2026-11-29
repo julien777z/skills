@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from fcntl import LOCK_EX, flock
 from json import dump, loads
 from os import chmod, replace
@@ -44,6 +46,7 @@ def register(path: Path, additions: list[tuple[str, Path]]) -> None:
 
     with path.with_name("profiles.lock").open("a") as lock:
         flock(lock, LOCK_EX)
+
         profiles = list(dict.fromkeys([*read_profiles(path), *additions]))
 
         file = NamedTemporaryFile(mode="w", dir=path.parent, delete=False)
@@ -52,9 +55,11 @@ def register(path: Path, additions: list[tuple[str, Path]]) -> None:
         try:
             with file:
                 dump([f"{provider}={root}" for provider, root in profiles], file, indent=2)
+
                 file.write("\n")
 
             chmod(temporary, 0o600)
+
             replace(temporary, path)
         finally:
             temporary.unlink(missing_ok=True)
