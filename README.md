@@ -29,7 +29,8 @@ branch or worktree.
 
 To approve the shared hooks in Codex as part of installation, run
 `bash bootstrap/install.sh --approve-owned-hooks` with the Codex CLI on your PATH.
-The installer records approval for all its shared Codex hooks, including startup repair. Your own hooks keep their existing trust settings.
+The installer records approval for all its shared Codex hooks, including startup repair. Personal
+hooks keep their existing trust settings.
 
 For Claude cloud, put this at the start of the environment setup script, before project-specific
 setup commands:

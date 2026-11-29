@@ -1,7 +1,11 @@
+from collections import Counter
+from collections.abc import Callable
 from json import dumps, loads
 from os import environ
 from pathlib import Path
 from subprocess import PIPE, Popen
+from tomllib import load
+from typing import TypeAlias
 
 from models.codex_hooks import (
     AppServerRequest,
@@ -15,10 +19,41 @@ from models.codex_hooks import (
 )
 
 
-def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]]) -> None:
-    """Approve the selected registrations through Codex's native hook trust store."""
+HookSlot: TypeAlias = tuple[str, int, int]
 
-    if not expected:
+
+def read_local_hook_state(config_path: Path) -> dict[str, object]:
+    """Read stored approval records from this Codex home."""
+
+    if not config_path.is_file():
+        return {}
+
+    with config_path.open("rb") as handle:
+        config = load(handle)
+
+    hooks = config.get("hooks", {})
+    state = hooks.get("state", {}) if isinstance(hooks, dict) else {}
+
+    return state if isinstance(state, dict) else {}
+
+
+def reconcile_codex_hook_state(
+    settings_path: Path,
+    expected: Counter[tuple[str, str]],
+    moves: dict[HookSlot, HookSlot],
+    write_settings: Callable[[], None],
+    restore_settings: Callable[[], None],
+) -> None:
+    """Preserve personal hook state and optionally approve the shared registrations."""
+
+    config_path = settings_path.parent / "config.toml"
+
+    if moves and not any(key.startswith(f"{settings_path}:") for key in read_local_hook_state(config_path)):
+        moves = {}
+
+    if not expected and not moves:
+        write_settings()
+
         return
 
     process = Popen(
@@ -34,7 +69,7 @@ def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]]) -> No
         def request(
             request_id: int,
             method: str,
-            params: Initialize | ListHooks | EditConfiguration,
+            params: Initialize | ListHooks | EditConfiguration | dict[str, bool],
         ) -> object:
             """Send one JSON-lines request and read its response."""
 
@@ -62,8 +97,8 @@ def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]]) -> No
 
             raise RuntimeError(f"Codex closed its connection during {method}")
 
-        def installed_hooks(request_id: int) -> list[ListedHookApproval]:
-            """Read and validate the expected user-level registrations."""
+        def installed_hooks(request_id: int) -> dict[HookSlot, ListedHookApproval]:
+            """Read the native keys and hashes for this settings file."""
 
             result = request(
                 request_id, "hooks/list", ListHooks(cwds=[str(settings_path.parent.parent)])
@@ -72,7 +107,7 @@ def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]]) -> No
             if not isinstance(result, dict) or not isinstance(result.get("data"), list):
                 raise RuntimeError("Codex returned an invalid hook listing")
 
-            hooks: dict[tuple[str, str], ListedHookApproval] = {}
+            hooks: dict[HookSlot, ListedHookApproval] = {}
 
             for entry in result["data"]:
                 if not isinstance(entry, dict) or not isinstance(entry.get("hooks"), list):
@@ -82,50 +117,155 @@ def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]]) -> No
                     if not isinstance(hook, dict):
                         raise RuntimeError("Codex returned an invalid hook registration")
 
-                    event = hook.get("eventName")
-                    command = hook.get("command")
-
-                    if (
-                        hook.get("sourcePath") != str(settings_path)
-                        or not isinstance(event, str)
-                        or not isinstance(command, str)
-                        or (event, command) not in expected
-                    ):
+                    if hook.get("sourcePath") != str(settings_path):
                         continue
 
                     match hook:
-                        case {"key": str(key), "currentHash": str(hash_value), "trustStatus": str(status)}:
-                            if (event, command) in hooks:
-                                raise RuntimeError("Codex found a duplicate shared hook")
+                        case {
+                            "key": str(key), "eventName": str(event),
+                            "currentHash": str(hash_value), "trustStatus": str(status),
+                        }:
+                            prefix, group, handler = key.rsplit(":", 2)
+                            slot = (event, int(group), int(handler))
 
-                            hooks[(event, command)] = ListedHookApproval(
-                                key=key, currentHash=hash_value, trustStatus=status
+                            if not prefix.startswith(f"{settings_path}:") or slot in hooks:
+                                raise RuntimeError("Codex returned an invalid hook position")
+
+                            command = hook.get("command")
+                            hooks[slot] = ListedHookApproval(
+                                key=key, currentHash=hash_value, trustStatus=status,
+                                command=command if isinstance(command, str) else None,
                             )
                         case _:
-                            raise RuntimeError("Codex returned an invalid shared hook approval")
+                            raise RuntimeError("Codex returned an invalid hook approval")
 
-            if hooks.keys() != expected:
-                raise RuntimeError("Codex did not find every shared hook")
+            return hooks
 
-            return list(hooks.values())
+        def select_owned(
+            hooks: dict[HookSlot, ListedHookApproval],
+        ) -> list[ListedHookApproval]:
+            """Find each generated registration, including repeated commands in different groups."""
+
+            selected = [
+                (event, hook)
+                for (event, _, _), hook in hooks.items()
+                if (event, hook["command"]) in expected
+            ]
+
+            if Counter((event, hook["command"]) for event, hook in selected) != expected:
+                raise RuntimeError("Codex did not find exactly the shared hook registrations")
+
+            return [hook for _, hook in selected]
 
         request(1, "initialize", Initialize(clientInfo=ClientInfo(name="skills-installer", version="1")))
+        before: dict[HookSlot, ListedHookApproval] = {}
+        state: dict[str, object] = {}
+        version = None
 
-        approvals = {
-            hook["key"]: HookTrust(trusted_hash=hook["currentHash"])
-            for hook in installed_hooks(2)
-            if hook["trustStatus"] != "trusted"
-        }
+        if moves:
+            configuration = request(2, "config/read", {"includeLayers": True})
+            state, version = user_hook_state(configuration, config_path)
+            before = installed_hooks(3)
 
-        if approvals:
-            edit = ConfigurationEdit(keyPath="hooks.state", value=approvals, mergeStrategy="upsert")
+        write_settings()
+        proposed_state = None
 
-            request(3, "config/batchWrite", EditConfiguration(edits=[edit], reloadUserConfig=True))
+        try:
+            after = installed_hooks(4)
+            owned = select_owned(after)
+            updated_state = moved_hook_state(state, before, after, moves)
+            approvals = {
+                hook["key"]: HookTrust(trusted_hash=hook["currentHash"])
+                for hook in owned
+                if hook["trustStatus"] != "trusted" or moves
+            }
 
-            if any(hook["trustStatus"] != "trusted" for hook in installed_hooks(4)):
+            if moves:
+                updated_state.update(approvals)
+                edit = ConfigurationEdit(
+                    keyPath="hooks.state", value=updated_state, mergeStrategy="replace",
+                )
+            else:
+                edit = ConfigurationEdit(
+                    keyPath="hooks.state", value=approvals, mergeStrategy="upsert",
+                )
+
+            if approvals or updated_state != state:
+                options = EditConfiguration(edits=[edit], reloadUserConfig=True)
+
+                if version is not None:
+                    options["expectedVersion"] = version
+
+                if moves:
+                    proposed_state = updated_state
+
+                request(5, "config/batchWrite", options)
+        except (OSError, RuntimeError, ValueError):
+            if moves and (
+                proposed_state is None or read_local_hook_state(config_path) != proposed_state
+            ):
+                restore_settings()
+
+            raise
+
+        if approvals or updated_state != state:
+            final = installed_hooks(6)
+
+            if any(hook["trustStatus"] != "trusted" for hook in select_owned(final)):
                 raise RuntimeError("Codex did not retain approval for every shared hook")
+
+            for old_slot, new_slot in moves.items():
+                was_trusted = before[old_slot]["trustStatus"] == "trusted"
+
+                if was_trusted and final[new_slot]["trustStatus"] != "trusted":
+                    raise RuntimeError("Codex did not retain approval for a personal hook")
     finally:
         if process.poll() is None:
             process.terminate()
 
         process.wait()
+
+
+def user_hook_state(result: object, config_path: Path) -> tuple[dict[str, object], str]:
+    """Read the actual user layer and its compare-and-write version."""
+
+    if isinstance(result, dict) and isinstance(result.get("layers"), list):
+        for layer in result["layers"]:
+            match layer:
+                case {"name": {"type": "user", "file": str(file)}, "version": str(version), "config": dict(config)}:
+                    if Path(file) == config_path:
+                        hooks = config.get("hooks", {})
+                        state = hooks.get("state", {}) if isinstance(hooks, dict) else None
+
+                        if isinstance(state, dict):
+                            return state, version
+
+    raise RuntimeError("Codex did not return its user hook state")
+
+
+def moved_hook_state(
+    state: dict[str, object],
+    before: dict[HookSlot, ListedHookApproval],
+    after: dict[HookSlot, ListedHookApproval],
+    moves: dict[HookSlot, HookSlot],
+) -> dict[str, object]:
+    """Move existing records only when the native hash still identifies the same hook."""
+
+    updated = state.copy()
+    translated: dict[str, object] = {}
+
+    for old_slot, new_slot in moves.items():
+        old = before.get(old_slot)
+        new = after.get(new_slot)
+
+        if old is None or new is None or old["currentHash"] != new["currentHash"]:
+            raise RuntimeError("Could not verify a moved personal hook in Codex")
+
+        old_key, new_key = old["key"], new["key"]
+        updated.pop(old_key, None)
+        updated.pop(new_key, None)
+
+        if old_key in state:
+            translated[new_key] = state[old_key]
+
+    return {**updated, **translated}

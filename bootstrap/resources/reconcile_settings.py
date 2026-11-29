@@ -1,3 +1,4 @@
+from collections import Counter
 import argparse
 import json
 import os
@@ -9,7 +10,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Final
 
-from codex_hook_trust import trust_codex_hooks
+from codex_hook_trust import HookSlot, reconcile_codex_hook_state
 
 NEW_SETTINGS_MODE: Final[int] = 0o600
 SOURCE_COMMAND_PATTERN: Final[re.Pattern[str]] = re.compile(
@@ -81,6 +82,14 @@ def entry_handlers(entry: dict[str, object]) -> list[dict[str, object]] | None:
     grouped = entry.get("hooks")
 
     return grouped if isinstance(grouped, list) else None
+
+
+def hook_handlers(entry: dict[str, object]) -> list[dict[str, object]]:
+    """Return the handlers in a grouped or flat registration."""
+
+    handlers = entry_handlers(entry)
+
+    return [entry] if handlers is None else handlers
 
 
 def installer_command(hooks_dir: Path, name: str, arguments: list[str]) -> str:
@@ -232,7 +241,7 @@ def reconcile_hook_entries(
 
     for entry in entries:
         handlers = entry_handlers(entry)
-        actual = handlers if handlers is not None else [entry]
+        actual = hook_handlers(entry)
         managed = [is_installer_handler(handler, hooks_dir, event) for handler in actual]
 
         if not any(managed):
@@ -307,6 +316,33 @@ def reconciled(
         result.setdefault("version", source["version"])
 
     return result
+
+
+def personal_hook_moves(
+    target: dict[str, object], content: dict[str, object], path: Path, hooks_dir: Path
+) -> dict[HookSlot, HookSlot]:
+    """Identify personal hooks whose native positions shift during reconciliation."""
+
+    def slots(entries: list[dict[str, object]], event: str) -> list[HookSlot]:
+        native_event = event[:1].lower() + event[1:]
+
+        return [
+            (native_event, group, index)
+            for group, entry in enumerate(entries)
+            for index, handler in enumerate(hook_handlers(entry))
+            if not is_installer_handler(handler, hooks_dir, event)
+        ]
+
+    target_events = event_entries(target, path)
+    result_events = event_entries(content, path)
+
+    return {
+        old: new
+        for event, entries in target_events.items()
+        for old, new in zip(slots(entries, event), slots(result_events.get(event, []), event), strict=True)
+        if old != new
+    }
+
 
 
 def read_settings_record(path: Path) -> dict[str, dict[str, object]]:
@@ -498,33 +534,47 @@ def main() -> int:
     if record_path is not None and pending != record:
         write_json_object(record_path, {RECORD_KEYS: pending})
 
-    if content != target:
-        write_json_object(target_path, content)
+    def apply_settings() -> None:
+        if content != target:
+            if read_json_object(target_path) != target:
+                raise SettingsConflict(f"{target_path} changed during reconciliation")
 
-        print(f"{target_path}: hooks and settings updated")
+            write_json_object(target_path, content)
+
+            print(f"{target_path}: hooks and settings updated")
+
+    def restore_settings() -> None:
+        if content != target and read_json_object(target_path) == content:
+            write_json_object(target_path, target)
+
+    if source_path.parent.name == ".codex":
+        expected = Counter()
+
+        if arguments.approve_owned_hooks:
+            expected.update(
+                (
+                    event[:1].lower() + event[1:],
+                    relocated_command(
+                        handler.get("command"), hooks_dir, source_path, arguments.startup_installer
+                    ),
+                )
+                for event, entries in event_entries(source, source_path).items()
+                for entry in entries
+                for handler in hook_handlers(entry)
+            )
+
+        try:
+            moves = personal_hook_moves(target, content, target_path, hooks_dir)
+            reconcile_codex_hook_state(registration_path, expected, moves, apply_settings, restore_settings)
+        except (OSError, RuntimeError, SettingsConflict, ValueError) as error:
+            print(f"could not reconcile Codex hook approval: {error}", file=sys.stderr)
+
+            return CONFLICT_EXIT
+    else:
+        apply_settings()
 
     if record_path is not None and written != pending:
         write_json_object(record_path, {RECORD_KEYS: written})
-
-    if arguments.approve_owned_hooks:
-        expected = {
-            (
-                event[:1].lower() + event[1:],
-                relocated_command(
-                    handler.get("command"), hooks_dir, source_path, arguments.startup_installer
-                ),
-            )
-            for event, entries in event_entries(source, source_path).items()
-            for entry in entries
-            for handler in (entry_handlers(entry) or [entry])
-        }
-
-        try:
-            trust_codex_hooks(registration_path, expected)
-        except (OSError, RuntimeError, ValueError) as error:
-            print(f"could not approve shared Codex hooks: {error}", file=sys.stderr)
-
-            return CONFLICT_EXIT
 
     return 0
 

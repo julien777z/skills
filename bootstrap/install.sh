@@ -908,6 +908,13 @@ preflight_ok=1
 for index in "${!INSTALL_ROOTS[@]}"; do
   [ "$PROFILES_ONLY" -eq 0 ] || [ "${INSTALL_PROFILE_ROOTS[$index]}" -eq 1 ] || continue
 
+  if [ "$APPROVE_OWNED_HOOKS" -eq 1 ] && [ "$CHECK_ONLY" -eq 0 ] &&
+    [ "${INSTALL_PROVIDERS[$index]}" = codex ] &&
+    { [ "$hook_python" -eq 0 ] || ! command -v codex >/dev/null 2>&1; }; then
+    echo "Approving shared Codex hooks requires the Codex CLI and Python 3.11 or newer." >&2
+    preflight_ok=0
+  fi
+
   preflight_provider "${INSTALL_PROVIDERS[$index]}" "${INSTALL_ROOTS[$index]}" || preflight_ok=0
 done
 
