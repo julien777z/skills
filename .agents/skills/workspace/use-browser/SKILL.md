@@ -33,12 +33,14 @@ the task page if needed.
 
 Verify that the accessible window shows the intended page and interaction state. Leave it
 open while the user needs it. When the user finishes or hands control back, return the
-`main` session to headless before further agent work. Under the browser lease, save the
-task tab's URL privately, close the headed session, and reopen the page with the same
-persistent profile and `--headed false`. Rebind the task tab and verify the signed-in state
-or the result of the user's action. Coordinate with other task-tab owners before restarting.
-If the page or its necessary state cannot be restored safely, report the blocker and pause
-operations on that page until it can be restored.
+`main` session to headless before further agent work. Do the same if agent-only work finds
+`main` already headed with no active handoff. Under the browser lease, confirm the task page
+and required state can be restored and coordinate with other task-tab owners before closing.
+If a restart would lose required state or interrupt another handoff, preserve the running
+session, report the blocker, and pause browser work until the restart is safe. Otherwise
+save the task tab's URL privately, close the headed session, and reopen the page with the
+same persistent profile and `--headed false`. Rebind the task tab and verify the signed-in
+state or the result of the user's action.
 
 ## Showing A Local Page
 
