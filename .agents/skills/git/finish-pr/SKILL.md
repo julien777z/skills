@@ -112,9 +112,9 @@ A target labeled `self-improvement` has had no review, gate or skill test, as th
 **Merge Authorization** holds it. This run starts them: the `guidance_correction` entries marked
 for that pull request, rebuilt from their backups where another session recorded them, as `session-ledger`'s
 **Storage** counts them, go to
-`edit-skill`'s **Guidance Delivery** route as one batch over the pull request's whole diff, skill
-test included, beside **Workflow**'s review, and the label is removed once they pass, before its
-merge.
+`edit-skill`'s **Guidance Delivery** route as one batch over the pull request's whole diff, in
+that route's order, its review first and any skill test it runs last, and the label is removed
+once they pass, before its merge.
 
 ## Workflow
 
