@@ -440,13 +440,6 @@ a small review and a large one a full review of the new work.
 
 Follow the selected workflow’s declared verification and delivery sequence and any hold it places on delivery.
 
-Before selecting the completion streams, read the cumulative diff from the task's base, including
-follow-ups and review fixes. Match every changed path under `.agents/` to a completed
-`skill-pass` covering that change. Run the pass for any uncovered paths before reporting
-completion. Recheck the current head after later pushes, including review and merge-gate fixes,
-before accepting or reporting it. A source-check result or source-code review is insufficient
-evidence.
-
 Two streams run side by side from here: the guidance stream and the source stream. When the set
 `review-pass`'s **Set and timing** defines holds more than one pull request, invoke its **Combined
 Review** once each has its accepted head.

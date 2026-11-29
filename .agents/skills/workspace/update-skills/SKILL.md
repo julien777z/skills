@@ -1,6 +1,6 @@
 ---
 name: update-skills
-description: Refresh the installed shared skills and rules to the latest default branch while keeping pending skill pull requests, the checked-out skills branch and uncommitted skill edits in effect. Use after a pull request that changes agent configuration merges and its Agent Sync run succeeds, or when the user asks to bring local agent guidance up to date.
+description: Refresh the installed shared skills and rules to the latest default branch while keeping pending skill pull requests, the checked-out skills branch and uncommitted skill edits in effect. Use after a pull request that changes agent configuration merges and its Agent Sync run succeeds, or when the user asks to bring local agent guidance up to date. Its read-only procedure identifies which open guidance pull requests the local install contains.
 short_description: 'Refresh installed skills to the latest default branch, keeping pending skill changes in effect.'
 ---
 
@@ -15,6 +15,25 @@ This skill never copies provider mirrors by hand.
 - `session-ledger`
 - `merge-conflict`
 - `agent-lock`
+
+## Read Installed Pull Requests
+
+This is a read of the active installation. Resolve an installed shared-skill link from the
+session's agent root to its Git worktree and confirm it belongs to the shared skills repository.
+For an overlay, read the `skills-overlay` marker in that worktree's Git directory. Use the marker
+when its `built_head` matches the worktree's head. Take candidate URLs from the `pull_request`
+fields in `pull_requests`. Read each recorded `head` and any `local_tip` from its merge base
+with the overlay's `base`, and verify the resulting `.agents` changes contributed to the installed
+tree. Use the recorded revisions even when the remote pull request head has advanced.
+
+An overlay can also carry the recorded `checked_out_branch` at `checked_out_tip`. For a direct
+installation from a non-default branch, use the installed branch and its commit. In either case,
+verify that the branch is the pull request's head branch in the shared repository and that its
+locally applied history contains guidance changes from that pull request. Use the overlay's
+recorded base or the pull request's base for a direct installation.
+
+Verify each candidate is still open on the hosting service and return each confirmed URL once.
+If the worktree, input or pull request state cannot be verified, omit that candidate.
 
 ## What Takes Effect
 

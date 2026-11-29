@@ -19,6 +19,13 @@ operation, a read-only interruption, or the absence of a source diff or pull req
 pending guidance delivery terminal; a genuine authorization or dependency hold still holds only its
 dependent action.
 
+Before selecting the completion streams, read the cumulative diff from the task's base, including
+follow-ups and review fixes. Match every changed path under `.agents/` to a completed
+`skill-pass` covering that change. Run the pass for any uncovered paths before reporting
+completion. Recheck the current head after later pushes, including review and merge-gate fixes,
+before accepting or reporting it. A source-check result or source-code review is insufficient
+evidence.
+
 Keep one `completion` entry in the private task ledger. Before running the completion steps,
 derive the required checks from the accepted scope, target inventory, and owning workflows. Save
 them as a private JSON evidence file and record its path and SHA-256 digest in that entry:
@@ -100,8 +107,10 @@ it before making a completion claim.
 
 ## Handoff Format
 
-The ready-for-review message takes exactly this shape, one message per pull request, in every report
-that hands a pull request to the reader for review, including a follow-up. Use it as an in-progress
+The body of the ready-for-review message takes exactly this shape, one message per pull request,
+in every report that hands a pull request to the reader for review, including a follow-up. In a
+final chat reply, append any local guidance list under `user-facing-output`'s **Locally Applied
+Guidance** after the message body. Use it as an in-progress
 report once that pull request's own checks have passed, even while other task work continues.
 The final task handoff still requires an accepted completion check. Leave out review steps that
 did not run. Its line

@@ -1,6 +1,6 @@
 ---
 name: user-facing-output
-description: "Apply before the first user-facing response and to every response the user reads, without waiting for an invocation. On top of `i-have-adhd` it owns the list of open decisions shown after each user message, evidence-pending questions, putting decisions and reader-owned actions to the question tool, the closing line, reporting as fixed an issue the work met, and side work apart from the task's pull request, and what the text says: a link for anything the reader might open, a proposal never reading as done, a web product's views called pages, text written for the user rather than for reviewers or workers, and new behavior named as new."
+description: "Apply before the first user-facing response and to every response the user reads, without waiting for an invocation. On top of `i-have-adhd` it owns the list of open decisions shown after each user message, the list of open guidance pull requests applied locally, evidence-pending questions, putting decisions and reader-owned actions to the question tool, the closing line, reporting as fixed an issue the work met, and side work apart from the task's pull request, and what the text says: a link for anything the reader might open, a proposal never reading as done, a web product's views called pages, text written for the user rather than for reviewers or workers, and new behavior named as new."
 short_description: 'Keep open decisions visible, ask through the question tool, and word every reply for its reader.'
 user-invocable: false
 ---
@@ -19,6 +19,7 @@ output.
 - `session-ledger`
 - `share-media`
 - `merge-gate`
+- `update-skills`
 
 ## Open Decisions
 
@@ -66,7 +67,21 @@ output.
   **Skills that always run** says, and wait for a pending result rather than reporting it as a
   blocker.
 
+## Locally Applied Guidance
+
+After the normal text of a final chat reply, append one list of the shared-guidance pull requests
+verified as installed locally and still open. Read `update-skills`'s **Read Installed Pull Requests**
+for the evidence. Use that section only and omit the list when it returns no URLs.
+
+```markdown
+These guidance pull requests are applied locally:
+
+- [<pull request URL>](<pull request URL>)
+```
+
 ## Closing Line
+
+Keep the closing line with the normal reply, before the local guidance list when present.
 
 - **The closing next action is work the reader does**, such as reviewing a pull request at its
   link. It is never a request that they authorize a merge, deployment, publication or release,
