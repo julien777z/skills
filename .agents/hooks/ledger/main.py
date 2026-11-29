@@ -43,6 +43,8 @@ else:
 logger = logging.getLogger(__name__)
 
 FOLLOWUP_EVENT_NAME: Final[str] = "stop"
+CODEX_PROMPT_EVENT: Final[str] = "UserPromptSubmit"
+PROMPT_EVENTS: Final[frozenset[str]] = frozenset({CODEX_PROMPT_EVENT, "beforeSubmitPrompt"})
 SESSION_END_EVENT_NAMES: Final[frozenset[str]] = frozenset({"SessionEnd", "sessionEnd"})
 SESSION_ID_FIELDS: Final[tuple[str, ...]] = ("session_id", "conversation_id")
 SESSION_ID_PATTERN: Final[re.Pattern[str]] = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
@@ -80,19 +82,29 @@ def read_hook_input() -> HookInput:
 
     transcript_path = payload.get("transcript_path")
     loop_count = payload.get("loop_count")
+    event = payload.get("hook_event_name")
+    is_codex = isinstance(payload.get("turn_id"), str)
+    is_codex_prompt = is_codex and event == CODEX_PROMPT_EVENT
 
     return HookInput(
-        is_session_end=payload.get("hook_event_name") in SESSION_END_EVENT_NAMES,
+        is_session_end=event in SESSION_END_EVENT_NAMES,
+        is_codex_prompt=is_codex_prompt,
+        skip_event=(event in PROMPT_EVENTS and not is_codex_prompt) or (event == "Stop" and is_codex),
         is_continuation=payload.get("stop_hook_active") is True
         or (isinstance(loop_count, int) and loop_count > 0),
-        expects_followup_message=payload.get("hook_event_name") == FOLLOWUP_EVENT_NAME,
+        expects_followup_message=event == FOLLOWUP_EVENT_NAME,
         transcript_path=transcript_path if isinstance(transcript_path, str) else None,
         session_id=session_identity(payload),
     )
 
 
 def deliver(hook_input: HookInput, message: str) -> HookOutcome:
-    """Hand the agent the work this message names and the instruction to end with its reply."""
+    """Deliver ledger work through the harness's event output."""
+
+    if hook_input["is_codex_prompt"]:
+        print(message)
+
+        return HookOutcome.END_TURN
 
     message = f"{message}\n\n{prompt(REPLY_PROMPT_FILENAME)}"
 
@@ -178,7 +190,7 @@ def main() -> HookOutcome:
     if hook_input["is_session_end"]:
         return end_session(hook_input)
 
-    if hook_input["is_continuation"]:
+    if hook_input["skip_event"] or hook_input["is_continuation"]:
         return HookOutcome.END_TURN
 
     session_id = hook_input["session_id"]

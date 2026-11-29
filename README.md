@@ -62,12 +62,12 @@ Other artifact types retain their owned-link pruning and conflict checks.
 
 The installer needs `python3` to validate installation roots. Hook registration needs Python 3.11
 or newer; with an older version the installer links the hooks, warns, and registers none. The `ledger` hook needs PyYAML to check a ledger
-anything has been recorded in. When no ledger records the session at turn end, it creates
+anything has been recorded in. When no ledger records the session, it creates
 `session-<session ID>.yaml` in the private `agent-ledgers/` state directory and names it once, and at
 session end it deletes that file while it holds nothing but the session's ID. When a ledger the
-session writes lacks a backup comment, it keeps the turn going in Claude Code and Codex and submits
-a follow-up message in Cursor. Codex runs a newly registered hook once it has been reviewed and
-trusted there.
+session writes lacks a backup comment, it keeps the turn going in Claude Code and submits a
+follow-up message in Cursor. In Codex it checks before a user prompt and supplies the findings as
+developer context for that turn. Codex runs a newly registered hook once it has been trusted.
 
 The installer also merges the settings in Claude's generated `settings.json` other than its hooks
 into the user-level `~/.claude/settings.json`, so they apply in every repository:
