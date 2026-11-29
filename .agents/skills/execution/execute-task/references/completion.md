@@ -57,7 +57,7 @@ at their owners and cite those records in the completion input.
 | `ledger` | Every task | The completion invocation of `process-ledger` reconciled the task's entries and their dispositions. A milestone run does not satisfy this step. |
 | `self-improvement` | Every task | The one-time end-of-task review in `process-ledger` ran and recorded its findings or recorded that it found none. |
 | `review/<target>`, `history/<target>` | Each source pull request | The review verdict and final commit evidence on that pull request. |
-| `skill-pass/<target>`, `guidance-delivery/<target>` | Each target with changes under `.agents/` | Skill Pass covers every changed path on that target's final head. The guidance route records its checks and delivery disposition. |
+| `skill-pass/<target>`, `guidance-delivery/<target>` | Each target with changes under `.agents/` | Coverage verified under [Ready to Check](#ready-to-check) and the guidance route's recorded checks and delivery disposition. |
 
 Report a genuine blocker or a user-directed pause or handoff without marking the task complete.
 A pending required action remains open, even after reporting it. An authorization for a later
@@ -108,10 +108,9 @@ it before making a completion claim.
 ## Handoff Format
 
 The body of the ready-for-review message takes exactly this shape, one message per pull request,
-in every report that hands a pull request to the reader for review, including a follow-up. In a
-final chat reply, append any local guidance list under `user-facing-output`'s **Locally Applied
-Guidance** after the message body. Use it as an in-progress
-report once that pull request's own checks have passed, even while other task work continues.
+in every report that hands a pull request to the reader for review, including a follow-up. Use it as
+an in-progress report once that pull request's own checks have passed, even while other task
+work continues.
 The final task handoff still requires an accepted completion check. Leave out review steps that
 did not run. Its line
 labels are these and no others: each requested outcome, each new behavior worded as new and each

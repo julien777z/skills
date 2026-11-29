@@ -53,7 +53,7 @@ step naming the section it reads, the
    whatever its subject, and hold a cut to its **Cutting A Passage**. For a set of files or the
    whole tree, run `wording` as **Source Check** says first and start with the files it ranks
    highest.
-5. **Conflicts.** Apply **Conflict Check**.
+5. **Conflicts and duplication.** Apply **Conflict Check** and **Prose Duplication**.
 6. **Placement.** Test each requirement against the authoring reference's **Where Guidance Lives**:
    name the skill that runs when the requirement applies before accepting it in a rule file or
    `.agents/global.md`, and confirm no rule file or `.agents/global.md` names an individual skill
@@ -156,8 +156,10 @@ matches name forms only, so a passing check never replaces this audit.
 
 ## Prose Duplication
 
-Prose duplicates as readily as code, and no mechanical check catches it. Read every file the pass covers whole, a one-line rule edit as much as a new skill,
-for these shapes:
+Use the readers and evidence found in **Conflict Check** to compare the action or decision each
+passage requires. Record the owning section and keep the requirement there. A caller or entry
+point links there and supplies the trigger or inputs it owns. Judge a working restatement at the
+point of use under the authoring reference's **Writing** criteria. Check for these shapes:
 
 - guidance duplicated between peer rules or skills, a caller and a skill it always invokes
   included, or between two files of one skill;
