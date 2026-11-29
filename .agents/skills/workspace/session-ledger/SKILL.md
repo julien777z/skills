@@ -167,10 +167,11 @@ identity, never a second authoritative copy of its records.
 
 ## Guidance Batches
 
-One guidance batch is in flight at a time. It is frozen when delivery starts, through the guidance
-delivery route or a request to finish its pull request, and takes no entry after that. An entry
-admitted while it is in flight waits in the ledger, governing the session at once, and starts the
-next batch. A batch is in flight from its freeze until every entry has a verified delivery or a
+Each guidance pull request has one batch in flight at a time, and independent guidance pull
+requests are delivered in parallel, as the guidance delivery route says. A batch is frozen when
+delivery starts, through the guidance delivery route or a request to finish its pull request, and
+takes no entry after that. An entry admitted while it is in flight waits in the ledger, governing
+the session at once, and starts the next batch. A batch is in flight from its freeze until every entry has a verified delivery or a
 recorded hold; a held entry does not keep it in flight. The next batch's edits are written once the
 frozen batch merges or leaves flight on a recorded hold, each on the pull request the GitHub rule's
 **Branches and Pull Requests** selects for it, a held side or agent-configuration pull request

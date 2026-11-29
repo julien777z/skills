@@ -74,6 +74,7 @@ follow **Recording During A Task** for the edit's timing.
 - `session-ledger`
 - `update-skills`
 - `council`
+- `merge-conflict`
 - `i-have-adhd`
 - `share-media`
 
@@ -154,6 +155,11 @@ reviewer, gate and skill-test agents in the background so the user's review of t
 request overlaps it. Coordination needs no independent reader, so the route goes whole to a
 delegated worker, at `subagent-matrix`'s standard capability level, only where the host lets a
 worker start subagents of its own.
+
+**Independent guidance pull requests are delivered in parallel.** One whose guidance depends on no
+other open pull request's change runs its route without waiting for another to merge; when another
+lands, it brings the default branch in through `merge-conflict` and reruns only the gates that
+incorporation affects.
 
 **The batch takes one of two routes, chosen from its diff and its Scope Statements, never from how
 small it looks.** Each route below is the gate set its batch passes on the head that merges.
