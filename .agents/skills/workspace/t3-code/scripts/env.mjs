@@ -379,6 +379,7 @@ async function run(options, incoming) {
     const summary = selected.map((id) => {
       const provider = available.get(id);
       const current = settings.providerInstances[id] ?? { driver: provider.driver };
+      if (incoming.size) mergeInstance(current, incoming, options);
       const names = (current.environment ?? []).map((variable) => variable.name);
 
       return { id, name: provider.displayName ?? id, driver: provider.driver, variables: names,
