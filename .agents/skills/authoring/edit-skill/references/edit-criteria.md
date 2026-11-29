@@ -187,7 +187,7 @@ the invocation supplies all of these for the batch's complete `.agents` diff at 
   workflow's intent statement where no Scope Statement exists.
 
 The route then runs **Run `validate_sources.py check`** and
-**Run one `test-skill` round** for the guidance the diff changed, started on that head, and no
+**Run one `test-skill` round** for the entries that add a new process or step, started on that head, and no
 `review-pass`. The repairs the skill-test round makes are rerun at once and go to one fresh
 `acceptance-gate` over their delta, as **Guidance Delivery**'s **Test the reviewed batch last**
 says, and a head that moved since the acceptance for any other reason

@@ -19,7 +19,9 @@ confuse those conclusions.
 ## When It Runs
 
 - **Run before merge for every behavior-changing skill, rule, or agent edit**, however it was
-  made. A rule is reader guidance, so its source type never
+  made, apart from a guidance batch's correction that rewords or tightens an existing rule, which
+  the caller's delivery route judges by its gate alone: in a batch, only a correction that adds a
+  new process or step runs. A rule is reader guidance, so its source type never
   exempts it. An edit that changes what the skill returns the user runs against the concrete example
   recorded before the edit; a skill-test run validates that format without proposing or
   awaiting approval for it.
