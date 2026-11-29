@@ -26,7 +26,7 @@ Log through a typed `log` port. Use `LogService:Info` / `Warn` with a stable mes
 
 Resolve environment centrally and lazily. Distinguish production, staging, development, and a dedicated test place. Production must be explicitly configured; an unknown universe must not silently use production data. Treat leaked test-place markers in a listed game universe as invalid test isolation. Studio uses mock persistence by default; explicit persistence verification uses an isolated namespace and real cloud-backed editor. Never label mock saves as durable persistence evidence.
 
-Keep ProfileStore behind the server persistence boundary and one typed session owner. Compose each feature's save contract into the current profile shape. Preserve cancellation during load, presence checks after yields, failed-load protection, active ownership, serialized durable save confirmation, session loss, shutdown, and save-before-travel. Follow the project's release and data-retention policy for migrations.
+Keep ProfileStore behind the server persistence boundary and one typed session owner. Compose each feature's save contract into the current profile shape. Preserve cancellation during load, presence checks after yields, failed-load protection, active ownership, serialized durable save confirmation, session loss, shutdown, and save-before-travel. Migrate every saved-shape change as [player data](player-data.md) says.
 
 ## Feature networking
 
