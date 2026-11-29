@@ -169,7 +169,9 @@ def is_retired_refresh(words: list[str], hooks_dir: Path) -> bool:
     )
 
 
-def is_installer_handler(handler: dict[str, object], hooks_dir: Path, event: str) -> bool:
+def is_installer_handler(
+    handler: dict[str, object], hooks_dir: Path, event: str, managed_names: set[str]
+) -> bool:
     """Tell whether a handler's command is one the installer writes for this hooks folder."""
 
     command = handler.get("command")
@@ -209,7 +211,7 @@ def is_installer_handler(handler: dict[str, object], hooks_dir: Path, event: str
     return (
         hook.name == HOOK_ENTRY_POINT
         and hook.parent.parent == hooks_dir
-        and HOOK_NAME_PATTERN.fullmatch(name) is not None
+        and name in managed_names
         and valid_arguments
         and command == installer_command(hooks_dir, name, arguments)
     )
@@ -251,6 +253,7 @@ def reconcile_hook_entries(
     generated: list[dict[str, object]],
     hooks_dir: Path,
     event: str,
+    managed_names: set[str],
 ) -> list[dict[str, object]]:
     """Update managed registrations in place and append new registrations."""
 
@@ -260,7 +263,7 @@ def reconcile_hook_entries(
     for entry in entries:
         handlers = entry_handlers(entry)
         actual = hook_handlers(entry)
-        managed = [is_installer_handler(handler, hooks_dir, event) for handler in actual]
+        managed = [is_installer_handler(handler, hooks_dir, event, managed_names) for handler in actual]
 
         if not any(managed):
             result.append(entry)
@@ -306,6 +309,7 @@ def reconciled(
     source_path: Path,
     hooks_dir: Path,
     startup_installer: Path,
+    managed_names: set[str],
 ) -> dict[str, object]:
     """Return the target settings with exactly the source's hooks registered for the installer."""
 
@@ -320,7 +324,7 @@ def reconciled(
             for entry in source_hooks.get(event, [])
         ]
 
-        updated = reconcile_hook_entries(entries, generated, hooks_dir, event)
+        updated = reconcile_hook_entries(entries, generated, hooks_dir, event, managed_names)
 
         if updated or not entries:
             hooks[event] = updated
@@ -341,6 +345,7 @@ def personal_hook_moves(
     content: dict[str, object],
     path: Path,
     hooks_dir: Path,
+    managed_names: set[str],
 ) -> dict[HookSlot, HookSlot]:
     """Identify personal hooks whose native positions shift during reconciliation."""
 
@@ -351,7 +356,7 @@ def personal_hook_moves(
             (native_event, group, index)
             for group, entry in enumerate(entries)
             for index, handler in enumerate(hook_handlers(entry))
-            if not is_installer_handler(handler, hooks_dir, event)
+            if not is_installer_handler(handler, hooks_dir, event, managed_names)
         ]
 
     target_events = event_entries(target, path)
@@ -467,6 +472,10 @@ def parse_arguments() -> argparse.Namespace:
     files.add_argument("--hooks-dir", type=Path, required=True, help="User-level hooks directory.")
     files.add_argument("--startup-installer", type=Path, required=True, help="Installer used for startup repairs.")
     files.add_argument(
+        "--managed-hook", action="append", default=[],
+        help="Name of an existing hook linked to the shared skills checkout.",
+    )
+    files.add_argument(
         "--settings-record",
         type=Path,
         help="File recording the settings the installer merged and the values they replaced.",
@@ -525,6 +534,19 @@ def main() -> int:
             raise SettingsConflict(f"generated hook settings are missing: {source_path}")
 
         source = read_json_object(source_path)
+        managed_names = set(arguments.managed_hook)
+
+        for entries in event_entries(source, source_path).values():
+            for entry in entries:
+                for handler in hook_handlers(entry):
+                    generated_command = handler.get("command")
+
+                    if isinstance(generated_command, str):
+                        match = SOURCE_COMMAND_PATTERN.fullmatch(generated_command)
+
+                        if match is not None:
+                            managed_names.add(match.group(1))
+
         content = reconciled(
             target,
             target_path,
@@ -532,6 +554,7 @@ def main() -> int:
             source_path,
             hooks_dir,
             arguments.startup_installer,
+            managed_names,
         )
 
         if record_path is not None:
@@ -590,7 +613,7 @@ def main() -> int:
             )
 
         try:
-            moves = personal_hook_moves(target, content, target_path, hooks_dir)
+            moves = personal_hook_moves(target, content, target_path, hooks_dir, managed_names)
             reconcile_codex_hook_state(registration_path, expected, moves, apply_settings, restore_settings)
         except (OSError, RuntimeError, SettingsConflict, ValueError) as error:
             print(f"could not reconcile Codex hook approval: {error}", file=sys.stderr)

@@ -16,6 +16,7 @@ from models.codex_hooks import (
     Initialize,
     ListedHookApproval,
     ListHooks,
+    ReadConfiguration,
 )
 
 
@@ -69,7 +70,7 @@ def reconcile_codex_hook_state(
         def request(
             request_id: int,
             method: str,
-            params: Initialize | ListHooks | EditConfiguration | dict[str, bool],
+            params: Initialize | ListHooks | EditConfiguration | ReadConfiguration,
         ) -> object:
             """Send one JSON-lines request and read its response."""
 
@@ -165,7 +166,7 @@ def reconcile_codex_hook_state(
         version = None
 
         if moves:
-            configuration = request(2, "config/read", {"includeLayers": True})
+            configuration = request(2, "config/read", ReadConfiguration(includeLayers=True))
             state, version = user_hook_state(configuration, config_path)
             before = installed_hooks(3)
 

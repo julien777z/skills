@@ -30,6 +30,12 @@ class ListHooks(TypedDict):
 
     cwds: list[str]
 
+class ReadConfiguration(TypedDict):
+    """Select the layer information returned by the configuration read."""
+
+    includeLayers: bool
+
+
 class ConfigurationEdit(TypedDict):
     """An update to the native hook trust store."""
 
@@ -50,4 +56,4 @@ class AppServerRequest(TypedDict):
 
     id: int
     method: str
-    params: Initialize | ListHooks | EditConfiguration | dict[str, bool]
+    params: Initialize | ListHooks | EditConfiguration | ReadConfiguration

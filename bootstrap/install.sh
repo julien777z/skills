@@ -402,7 +402,7 @@ remove_installed_link() {
 }
 
 reconcile_settings() {
-  local action="$1" provider="$2" root="$3" settings=hooks.json
+  local action="$1" provider="$2" root="$3" settings=hooks.json link target name
   local settings_options=()
 
   if [ "$provider" = claude ]; then
@@ -420,6 +420,17 @@ reconcile_settings() {
 
     return 0
   fi
+
+  for link in "$root/hooks"/*; do
+    [ -L "$link" ] && check_link "$link" >/dev/null 2>&1 || continue
+    name="${link##*/}"
+    target="$(readlink "$link")"
+
+    case "$target" in
+      */.agents/hooks/"$name"|*/.agents/.auto_generated/."$provider"/hooks/"$name")
+        settings_options+=(--managed-hook "$name") ;;
+    esac
+  done
 
   python3 -B "$SETTINGS_RECONCILER" "$action" --target "$root/$settings" \
     --source "$GENERATED_ROOT/.$provider/$settings" --hooks-dir "$root/hooks" \
@@ -648,7 +659,6 @@ install_provider() {
     done
   fi
 
-  prune_links "$root/hooks"
   if [ "$CHECK_ONLY" -eq 1 ]; then
     local status=0
     reconcile_settings status "$provider" "$root" || status=$?
@@ -660,6 +670,7 @@ install_provider() {
   else
     reconcile_settings install "$provider" "$root"
   fi
+  prune_links "$root/hooks"
 
   if { [ "$provider" = "claude" ] || [ "$provider" = "cursor" ]; } && [ -d "$CANONICAL_AGENTS" ]; then
     ensure_install_directory "$root/agents"
