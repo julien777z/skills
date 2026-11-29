@@ -1,7 +1,7 @@
 ---
 name: use-browser
 description: Show the task's current browser page or open a new preview, or operate a browser — by default the agent's persistent browser, usually headless, and the harness's or an MCP browser only when the user asks for it or gives a specific URL to inspect or debug — to open websites, fill forms, click, take screenshots, extract data, test web apps, QA and bug hunts, sign in, or automate Electron apps and Slack. Use whenever a task opens, shows, reloads or controls a browser page, before selecting a browser or binding a task tab, and when a browser or app surface reports an inventory or availability error.
-short_description: 'Show a local page in the user''s browser, or operate a browser.'
+short_description: 'Operate a browser or show the user the page in its current browser.'
 allowed-tools: Bash(agent-browser:*), Bash(npx agent-browser:*)
 ---
 
@@ -86,7 +86,7 @@ In the agent's browser:
   controller holds the shared browser at a time, including across a user handoff. A new task opens
   its own tab and records its stable target ID from `tab list --json`. Select and verify that
   target before acting, including after reconnecting. If the browser restarted and lost the tab,
-  reopen the task page in `main` and record its new target ID. Leave other tasks' tabs alone.
+  reopen the task page in `main` and record its new target ID. Leave other tasks' tabs alone, and coordinate any browser-wide relaunch with their owners.
 - Send each step that carries a secret, such as the `open` of a one-time sign-in link or the
   `fill` of a one-time token or a password, to `agent-browser batch` as JSON on standard input and
   discard its standard output, which echoes an opened URL, so no secret reaches a command's
