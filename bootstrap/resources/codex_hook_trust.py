@@ -3,30 +3,15 @@ import json
 import os
 from asyncio.subprocess import PIPE
 from pathlib import Path
-from typing import TypedDict, cast
+from typing import TypedDict
 
 
-class CodexHook(TypedDict):
-    """A hook registration returned by the app server."""
+class ListedHookApproval(TypedDict):
+    """The approval fields for a selected native hook."""
 
     key: str
-    sourcePath: str
-    eventName: str
-    command: str
     currentHash: str
     trustStatus: str
-
-
-class HookListing(TypedDict):
-    """The hook registrations for one listed workspace."""
-
-    hooks: list[CodexHook]
-
-
-class HooksResult(TypedDict):
-    """The result of a hook-list request."""
-
-    data: list[HookListing]
 
 
 class HookTrust(TypedDict):
@@ -75,16 +60,22 @@ async def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]])
                     response = json.loads(line)
                     line.clear()
 
+                    if not isinstance(response, dict):
+                        raise RuntimeError("Codex returned an invalid response")
+
                     if response.get("id") != request_id:
                         continue
 
                     if "error" in response:
-                        raise RuntimeError(f"Codex {method} failed: {response['error']['message']}")
+                        raise RuntimeError(f"Codex {method} failed: {response['error']}")
+
+                    if "result" not in response:
+                        raise RuntimeError(f"Codex returned no result for {method}")
 
                     return response["result"]
 
-            async def installed_hooks(request_id: int) -> list[CodexHook]:
-                """Read the matching user-level registrations and check their identities."""
+            async def installed_hooks(request_id: int) -> list[ListedHookApproval]:
+                """Read and validate the expected user-level registrations."""
 
                 result = await request(
                     request_id, "hooks/list", {"cwds": [str(settings_path.parent.parent)]}
@@ -93,19 +84,42 @@ async def trust_codex_hooks(settings_path: Path, expected: set[tuple[str, str]])
                 if not isinstance(result, dict) or not isinstance(result.get("data"), list):
                     raise RuntimeError("Codex returned an invalid hook listing")
 
-                listing = cast(HooksResult, result)
-                hooks = [
-                    hook for entry in listing["data"] for hook in entry["hooks"]
-                    if hook.get("sourcePath") == str(settings_path)
-                    and (hook.get("eventName"), hook.get("command")) in expected
-                ]
+                hooks: dict[tuple[str, str], ListedHookApproval] = {}
 
-                if len(hooks) != len(expected) or {
-                    (hook["eventName"], hook["command"]) for hook in hooks
-                } != expected:
-                    raise RuntimeError("Codex did not find exactly one of each shared hook")
+                for entry in result["data"]:
+                    if not isinstance(entry, dict) or not isinstance(entry.get("hooks"), list):
+                        raise RuntimeError("Codex returned an invalid hook listing")
 
-                return hooks
+                    for hook in entry["hooks"]:
+                        if not isinstance(hook, dict):
+                            raise RuntimeError("Codex returned an invalid hook registration")
+
+                        event = hook.get("eventName")
+                        command = hook.get("command")
+
+                        if (
+                            hook.get("sourcePath") != str(settings_path)
+                            or not isinstance(event, str)
+                            or not isinstance(command, str)
+                            or (event, command) not in expected
+                        ):
+                            continue
+
+                        match hook:
+                            case {"key": str(key), "currentHash": str(hash_value), "trustStatus": str(status)}:
+                                if (event, command) in hooks:
+                                    raise RuntimeError("Codex found a duplicate shared hook")
+
+                                hooks[(event, command)] = ListedHookApproval(
+                                    key=key, currentHash=hash_value, trustStatus=status
+                                )
+                            case _:
+                                raise RuntimeError("Codex returned an invalid shared hook approval")
+
+                if hooks.keys() != expected:
+                    raise RuntimeError("Codex did not find every shared hook")
+
+                return list(hooks.values())
 
             await request(
                 1, "initialize", {"clientInfo": {"name": "skills-installer", "version": "1"}}
