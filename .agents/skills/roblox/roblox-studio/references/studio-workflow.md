@@ -2,7 +2,7 @@
 
 ## Identity, source, and assets
 
-Record the intended experience (universe), place IDs, owner, local file, and build paths. Verify the active Studio title and place ID before writing or publishing from Studio. Create a new experience when requested; never copy an excluded recent project. Updates must preserve existing saved progress and authored artwork.
+Record the intended experience (universe), place IDs, owner, local file, and build paths. Verify the active Studio title and place ID before writing or publishing from Studio. Create a new experience when requested; never copy an excluded recent project. An update loses no saved progress or authored artwork.
 
 Every place, for iteration and for delivery alike, is a `rojo build` of the repository's code, art, area and terrain files, laid out as [the project layout](#project-layout) says; test a built place's contents in a fresh session when serialization is affected. Check serializer compatibility against the installed versions and current official releases before diagnosing an asset as corrupt.
 
@@ -55,18 +55,18 @@ Editor `require()` caches ModuleScript values even after source synchronization.
 
 ## Studio's interface and native UI fallback
 
-**Anything chosen through Studio's interface is chosen from fresh accessibility state and a fresh screenshot, never from a position remembered from an earlier run**: an experience tile, a place row, an asset, a menu item or a dialog button. Studio reorders its lists by recent use, so the spot that held one game's experience last time can hold another's now. After each click, capture again and confirm that the item Studio now shows selected or opened is the intended one before the next click: Studio can register a click on a neighboring row, or move the cursor without delivering the click, so neither the coordinates sent nor the tool's success status shows what was chosen. On macOS, before the first click in Studio's main window, set and check its origin as [direct guest control](testing.md#direct-guest-control) describes. Before a destructive confirmation such as Overwrite, capture the dialog again and check that it names the intended experience and place. Native menus often expose a `Cancel` secondary action that works when a generic Escape keystroke does not.
+**Anything chosen through Studio's interface is chosen from fresh accessibility state and a fresh screenshot, never from a position remembered from an earlier run**: an experience tile, a place row, an asset, a menu item or a dialog button. Studio reorders its lists by recent use, so the spot that held one game's experience last time can hold another's now. After each click, capture again and confirm that the item Studio now shows selected or opened is the intended one before the next click: Studio can register a click on a neighboring row, or move the cursor without delivering the click, so neither the coordinates sent nor the tool's success status shows what was chosen. On macOS, before the first click in Studio's main window, set and check its origin as [direct VM control](testing.md#direct-vm-control) describes. Before a destructive confirmation such as Overwrite, capture the dialog again and check that it names the intended experience and place. Native menus often expose a `Cancel` secondary action that works when a generic Escape keystroke does not.
 
-Use AppleScript/System Events or another native fallback only within the user's authorization and active tool policy. With authorized native HID input, activate and verify the exact target process immediately before sending input. Release all held keys/buttons. Identify the named main window: window 1 can be a tooltip or tiny auxiliary window. Convert downscaled screenshot coordinates to the actual window bounds before clicking. A PID-targeted event may behave differently from a foreground HID event.
+Input posted inside the runner needs no authorization, as [direct VM control](testing.md#direct-vm-control) says. On the user's own desktop, which applies only when they chose host Studio, use AppleScript/System Events or another native route only within the user's authorization and active tool policy. Before sending native input anywhere, activate and verify the exact target process immediately before sending input. Release all held keys/buttons. Identify the named main window: window 1 can be a tooltip or tiny auxiliary window. Convert downscaled screenshot coordinates to the actual window bounds before clicking. A PID-targeted event may behave differently from a foreground HID event.
 
 Opening a local place can launch a separate Studio process. An existing app-control handle may remain attached to the old DataModel. Verify the new file and process before editing. Close each task-owned editor other than [the game's warm editors](testing.md#keep-the-games-editors-warm) once its changes are saved and any publication confirmed, before opening the next place, as [leaving the shared runner as you found it](testing.md#leave-the-shared-runner-as-you-found-it) describes. Preserve unrelated user-owned instances.
 
 Multiple browser processes can have different tabs/accounts. An AppleScript browser query may reach a separate automation instance rather than the signed-in visible browser. Verify the actual page/account through the chosen surface. Do not browse unrelated user tabs to compensate.
 
-Before sending native input, check the desktop that receives it — the runner's guest, or the user's own desktop when they chose host Studio: whether the screen is locked
+Before sending native input, check the desktop that receives it — the runner's VM, or the user's own desktop when they chose host Studio: whether the screen is locked
 (`CGSessionCopyCurrentDictionary()` reports `CGSSessionScreenIsLocked`) and whether the process
 sending input is trusted for accessibility (`AXIsProcessTrusted()`). A small Swift script run with
-`swift` reads both without extra packages. A locked screen drops synthetic input. The agent unlocks the guest itself; on the user's own
+`swift` reads both without extra packages. A locked screen drops synthetic input. The agent unlocks the VM itself; on the user's own
 desktop the unlock is the user's step, while the settings change it unblocks stays the agent's.
 
 For a Studio setting or permission an operation reports as missing, open the setting the error
@@ -85,21 +85,21 @@ a per-project subfolder there, such as `~/Roblox/Uploads/<project>/`, and upload
 repository keeps the editable source and export. Approve the directory as the setting paragraph
 above says.
 
-A locked desktop affects operations that depend on that desktop. Independent guest access follows the [testing reference](testing.md); independent file, build, and API work can continue.
+A locked desktop affects operations that depend on that desktop. Independent VM access follows the [testing reference](testing.md); independent file, build, and API work can continue.
 
 ## Delivery
 
 **Existing places publish through Open Cloud from the project's deploy workflow**, and need no Studio runner:
 
-- **Triggers.** A push to the default branch publishes to staging; a manual dispatch takes an environment input and publishes the dispatched branch. The job runs under that GitHub environment, runs the project's tests and integrity check, builds every place with `rojo build` as a binary `.rbxl`, and calls one checked-in script.
+- **Triggers.** A push to the default branch publishes to staging; a manual dispatch takes an environment input and publishes the dispatched branch. The job runs under that GitHub environment, runs the place integrity check and nothing else that gates it, builds every place with `rojo build` as a binary `.rbxl`, and calls one checked-in script.
 - **The script** reads the universe and place IDs from the project's own configuration, and stops with a clear message for an environment that names no universe. It publishes each place, maps before the start place, with `POST https://apis.roblox.com/universes/v1/{universeId}/places/{placeId}/versions?versionType=Published`, the place file as the body and the key in the `x-api-key` header. It then reads each place's update time back through Open Cloud v2 `GetPlace` and writes a table of places and times to the run's summary.
 - **Binary builds.** The endpoint refuses a place over 10 MiB, and an XML `.rbxlx` of the same place is far larger.
 - **Key scope.** The project's Open Cloud key gets `universe-places` write on each experience the workflow publishes to, added in the Creator Dashboard. Adding a permission keeps the key's secret, so the stored secret keeps working. The Assets API's place route is never used: its key permission covers every asset the account can reach.
-- **Setting it up.** A project without the workflow gets it as source work, in the two pull requests the GitHub rules' **Workflows** section sets for a new workflow with a manual dispatch: a placeholder on the default branch first, then the real workflow tested by dispatching it on its branch.
+- **Setting it up.** A project without the workflow gets it as source work, in the two pull requests the `github-workflows` rule's **Branch Runs And Dispatch** sets for a new workflow with a manual dispatch: a placeholder on the default branch first, then the real workflow tested by dispatching it on its branch.
 
 Choose the experience, place and confirmation in Studio's publish dialogs as [Studio's interface and native UI fallback](#studios-interface-and-native-ui-fallback) says. To add a newly built map to an existing experience, use Studio’s Publish to Roblox As, select the verified experience, then Add as a new place. The dashboard’s Add A Place flow may list existing places to move instead. A Rojo project name does not guarantee the published place name; inspect and update the child place’s metadata after creation.
 
-Build the place from the delivery head with `rojo build`, compare expected source revisions, and confirm temporary fixtures are absent. Retain a reproducible build and editable asset originals. Publish only to the authorized place, owner, and visibility. Inspect terminal publication success, destination, and version. Do not routinely launch the published client; use the narrow live-test criteria in [testing guidance](testing.md). A saved file, successful upload, Studio test, and live-client test are distinct evidence.
+Build the place from the delivery head with `rojo build`, compare expected source revisions, and confirm temporary fixtures are absent. Retain a reproducible build and editable asset originals. Publish only to the verified place, owner, and visibility. Inspect terminal publication success, destination, and version. Do not routinely launch the published client; use the narrow live-test criteria in [testing guidance](testing.md). A saved file, successful upload, Studio test, and live-client test are distinct evidence.
 
 ### Spatial queries in larger maps
 

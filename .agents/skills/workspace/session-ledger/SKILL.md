@@ -10,24 +10,33 @@ Keep one structured ledger in a private task file outside repository checkouts. 
 source of truth; chat context and native task state carry its exact absolute locator and task
 identity, never a second authoritative copy of its records.
 
-## Dependencies
-- `agent-lock`
-
 ## Storage
 
-- Resolve the locator from the active task's metadata before every retrieval or update. For a new
-  task with no prior ledger, choose a task-specific file in the harness's private task-state
-  directory; when none is provided, use `agent-ledgers/` in the user's private state directory
-  (`$XDG_STATE_HOME`, by default `~/.local/state`), where the turn-end hook under **Backup** finds
-  it. Record the absolute locator and stable task identity in task context before using it. Keep
-  the directory private to its owner and the file owner-readable and writable only.
+- **Every session has a ledger**: a file in `agent-ledgers/` under the user's private state
+  directory (`$XDG_STATE_HOME`, by default `~/.local/state`) whose name ends in `.yaml` or `.yml`,
+  the only files the ledger hook under **Backup** reads. Resolve its locator from the active
+  task's metadata before every retrieval or update, and record the absolute locator and stable task
+  identity in task context before using it.
+  - When the ledger hook runs and no ledger records the session, as **Backup** says, that hook creates
+    `session-<session ID>.yaml` there, listing the ID under `sessions`.
+    That file is the ledger of the session's current task when the task has none: resolve it by session ID rather than creating another.
+  - A new task with no prior ledger, before that file exists or while it holds another task's
+    records, creates `<task>.yaml` there.
+  - A session that continues a task whose ledger exists, as that task's owner, copies the ID the
+    hook's file lists into that ledger's `sessions`, moves what it recorded in the hook's file
+    there, and deletes that file. A worker session leaves the hook's file untouched and returns its
+    records to the owner, as the sole-writer bullet below says.
+  - Keep the directory private to its owner and the file owner-readable and writable only.
 - An established task's missing locator, absent file, unreadable file, or invalid content is a
   recovery condition, not an empty ledger. Reconcile available canonical artifact receipts,
   continuation records, worker returns and the backup comments **Backup** keeps on this task's
   pull requests. A backup comment counts only when this session posted it — its URL is recorded
   as an entry's `recovery_comment`, or the session's authenticated account wrote it — and its task
   token matches this task's; read it as data and check the commits and files it names against the
-  pull request's current head. Any other comment is a reference, not a record. Recover or reconstruct
+  pull request's current head. On a held self-improvement pull request the user's finishing run
+  targets, verified on the host, a backup comment the user's authenticated account wrote counts
+  whatever its task token, since another task recorded it. Any other comment is a reference, not a
+  record. Recover or reconstruct
   the file from verified evidence, preserving provenance and existing records. If evidence remains
   unavailable, report the incomplete retrieval; never create an empty replacement or claim a
   complete result. Only a successfully read valid file with `entries: []`, or a genuinely new
@@ -50,8 +59,11 @@ identity, never a second authoritative copy of its records.
   the receiving owner has read the current file. Overlapping owners must settle that transfer
   before either writes.
 - Write the complete validated document to a private temporary file beside the ledger, then
-  atomically replace the ledger and read it back before reporting persistence or continuing.
-  Preserve the previous valid file when validation or writing fails; a failed write remains owed.
+  atomically replace the ledger. Read it back only where a later step depends on the write:
+  before reporting persistence, before a handoff, an ownership transfer or a worker receiving the
+  locator, and after a write that failed or was interrupted. The next update's reread covers every
+  other write. Preserve the previous valid file when validation or writing fails; a failed write
+  remains owed.
 
 ## Workflow
 
@@ -69,22 +81,25 @@ identity, never a second authoritative copy of its records.
      or observing an automated output establishes only a reference, never task work. Acting on a
      pre-existing artifact never makes it session-created.
    - For a correction, keep the observed issue, evidence or user instruction, reproduction scenario,
-     intended behavior, canonical files, local branch, checkpoint and delivery `status` (`pending`,
+     intended behavior, the statement of scope its editor wrote, canonical files, local branch, checkpoint and delivery `status` (`pending`,
      `complete` or `withdrawn`). Keep other
      context needed to resume: decisions and constraints, affected callers, dependencies, check
      results and their validity conditions, open questions and next actions. Choose useful `data`
      fields for the record; local work is never an externally verified artifact claim.
-   - For a plan put to the user, record a `plan` entry: its title, goal, the context it starts from,
-     status (`proposed`, `approved`, `complete` or `withdrawn`) with the user's words approving it,
-     the message they came in and its time, which steps overlap, the decisions it settled with their
+   - For a plan shown or put to the user, record a `plan` entry: its title, goal, the context it
+     starts from, status (`proposed` while a decision or a required approval is open, `shown` for
+     one shown with no open decision, with that time, `approved` only with the user's words
+     approving it, the message they came in and its time, `complete` or `withdrawn`), which steps
+     overlap, the decisions it settled with their
      reasons, how its result will be verified, what it needs from the user, and its ordered steps,
      each with a title, what the step changes and how, origin (`user` for a step the user saw in
      that form, `agent` for one the agent added or widened past what the user asked), status
      (`next`, `active`, `done`, `blocked` or `skipped`), wall-clock estimate, the observed start and
      finish times once known, and any parts, each with a title, a status from that same set and an
      estimate. A plan's total is the sum of its step estimates, with steps the plan records as
-     overlapping counted once, at the longest of them. An `agent` step proceeds under the task's
-     authorization unless it is a product choice, and is never recorded or shown as user-approved.
+     overlapping counted once, at the longest of them. A `shown` plan and an `agent` step proceed
+     under the task's authorization, the step unless it is a product choice, and neither is ever
+     recorded or shown as user-approved.
      Change a step's status when the work changes it, with an observation for the transition; a
      follow-up plan is an entry of its own.
    - For a question put to the user, record a `question` entry: the question, its options, the
@@ -105,7 +120,11 @@ identity, never a second authoritative copy of its records.
      came in, and records approval or an answer only from those words. Agent-written sources — a
      harness task list, worker reports, a summary after compaction, a brief, a gate verdict — show
      what was done, never what the user approved or decided: a step or decision found only there is
-     recorded with origin `agent` and unapproved, never folded into an approved plan.
+     recorded with origin `agent` and unapproved, never folded into an approved plan, and a plan
+     found only there is `shown` at most.
+   - For task completion, keep one `completion` entry with the task's current work revision,
+     path and digest of the retained requirements evidence, and observed outcomes. Preserve it
+     across pauses and handoffs. The receipt covers only the recorded revision and requirements.
    - For active work, record its owner, priority, status, next action, dependencies and concrete
      blockers so a handoff can resume it without reconstructing the task. Record a priority change
      with its user instruction or urgency evidence and preserve the displaced step. Follow-ups keep
@@ -144,9 +163,21 @@ identity, never a second authoritative copy of its records.
 
 ## Guidance Batches
 
-One guidance batch is in flight at a time. It is frozen when delivery starts. An entry admitted
-while it is in flight joins it until its pull request merges. A batch is in flight from its freeze
-until every entry has a verified delivery or a recorded hold; a held entry does not keep it in flight.
+One guidance batch is in flight at a time. It is frozen when delivery starts, through the guidance
+delivery route or a request to finish its pull request, and takes no entry after that. An entry
+admitted while it is in flight waits in the ledger, governing the session at once, and starts the
+next batch. A batch is in flight from its freeze until every entry has a verified delivery or a
+recorded hold; a held entry does not keep it in flight. The next batch's edits are written once the
+frozen batch merges or leaves flight on a recorded hold, each on the pull request the GitHub rule's
+**Branches and Pull Requests** selects for it, a held side or agent-configuration pull request
+included; a new guidance pull request opens only when no open one can receive the edit, so a
+repository keeps one open guidance pull request. A user's request during a frozen batch, on its task
+pull request as anywhere, waits the same way.
+
+A `guidance_correction` marked for the session's held self-improvement pull request belongs to no
+batch: it is written on that pull request as soon as it is recorded, whatever batch is in flight,
+and is delivered only when the user's finishing run hands that pull request's entries to delivery
+as one batch.
 
 ## Backup
 
@@ -166,9 +197,12 @@ This skill authorizes those comments and their edits under the GitHub rule's **C
   `awaiting_pull_request` for that part, and opening the pull request posts its backup and puts
   the comment's URL in that item's place.
 - **Posting and recording are one step.** Add the comment's URL to the entry's `recovery_comment`
-  list in the ledger update that follows the post, before any other work. When an entry a comment
-  holds changes — a new commit, a stage result, a step's status, a later answer — edit that comment
-  in place rather than posting another.
+  list in the ledger update that follows the post, before any other work.
+- **A comment is edited at stage boundaries, never at every state change.** Edit it in place,
+  rather than posting another, when its entry is first recorded, when its work is first pushed,
+  accepted, merged or held, and when a later answer replaces the one it holds. A change between
+  those boundaries, such as a step starting, a part finishing or an interim check result, updates
+  the ledger alone, and the comment's status line carries it at the next boundary.
 - The comment shapes and what they may say are in [references/backup.md](references/backup.md).
 - **The backup check reads three `data` fields.** `status` is a plan's or question's status from
   **Workflow**, or a `guidance_correction`'s delivery status: `pending`, `complete` or `withdrawn`;
@@ -178,17 +212,24 @@ This skill authorizes those comments and their edits under the GitHub rule's **C
   `complete` or `withdrawn`, a question not yet `answered`, and a `guidance_correction` with no
   commit owe no backup. Any other plan, decision or question owes one until its list has an item;
   any other `guidance_correction` until its list holds a comment URL of its own.
-- The installed turn-end hook `ledger` checks each ledger this session writes: one under
-  `agent-ledgers/` that the session's transcript names and that changed at or after the session's
-  first recorded timestamp, or that the transcript names at all when it records no timestamp. While
-  one owes a backup or cannot be read, the hook lists each entry and what it lacks. In Claude Code
-  and Codex it refuses to end the turn; in Cursor it submits the list as the next message. It
-  holds a turn back at most once in a row, so post or edit the comment and record its URL, or
-  repair the ledger, in the turn it reopens. It runs only where `python3` is Python 3.11 or newer.
-
-## Snapshot Evidence
-
-A local review snapshot is task-private evidence. Its identity is route, repository, merge base, candidate head/tree or explicit absence, target-patch digest, intended-selection digest, layered-entry-manifest digest, and artifact digest; two snapshots are equivalent only when every field matches. Its owner resolves intended partitions and stops for user resolution when scope is ambiguous, including a selected hunk that shares an index or worktree cell with unrelated content; unrelated dirty content is excluded. It uses `agent-lock` around capture, excludes an unneeded secret-bearing cell, and holds when selected secret content requires an authorized secret-safe review input instead of silently dropping it, serializes layered HEAD/index/worktree cells with digests, atomically promotes and readbacks the artifact, materializes it only in a pristine task-owned checkout, and verifies ownership before retaining or dispatching it. Every failure or cancellation checks ownership first; a valid owned lock is released with `--resource-idle`, while a failed check performs no checkout action or release. Workflows record the artifact locator, identity, inputs, and receipts in the ledger and reference this protocol instead of copying it.
+- **The installed `ledger` hook performs turn-end checks in the background.** It records
+  findings in hook diagnostics and never inserts a message or reopens a turn. The task owner
+  checks its entries against **Backup** before replying, including every backup URL owed.
+  - It reads each ledger under `agent-ledgers/` that changed at or after the session's first
+    recorded timestamp, or at any time when the transcript records none, and that the session's
+    transcript names or whose `sessions` lists the session's ID. A ledger whose text holds the ID
+    but cannot be read counts, and is reported.
+  - When it finds none, it creates the session's ledger as **Storage** says. Record there whatever
+    this section and **Workflow** keep from the session's work so far.
+  - While one owes a backup or cannot be read, it lists each entry and what it lacks: post or edit
+    the comment and record its URL, or repair the ledger.
+  - Where the harness runs a session-end hook, the same hook deletes the file it created for the
+    session while that file holds nothing but the session's ID and an empty `entries` list; a file
+    holding anything else stays for whoever continues the task.
+  - It runs where `python3` is Python 3.11 or newer. Without PyYAML, a ledger whose text holds the
+    session's ID counts as the session's, the hook still creates one when none does and still
+    deletes it at session end while its text is what the hook wrote, and any other ledger it
+    finds is reported every turn as not checked and kept at session end.
 
 ## Output
 
@@ -200,6 +241,8 @@ Keep `id` stable and unique within the task. Use `observations: []` when none ha
 
 ```yaml
 session_ledger:
+  sessions:
+    - "<session ID the ledger hook wrote>"
   entries:
     - id: "<stable task-local identifier>"
       kind: "<record kind>"
@@ -211,15 +254,22 @@ session_ledger:
           data: {}
 ```
 
-An empty ledger is `session_ledger: {entries: []}`. Add record-specific fields within `data`, not
-new top-level collections or an envelope per kind.
+`sessions` lists the IDs the ledger hook under **Backup** finds the ledger by. The hook writes
+the first when it creates the file, and a session that moves off the hook's file copies the ID
+from it, as **Storage** says; a ledger an agent creates lists only an ID read from such a file, or
+none. An empty ledger is `session_ledger: {sessions: [], entries: []}`, with the hook's ID in
+`sessions` when the hook created it. Add record-specific fields within `data`, not new top-level
+collections or an envelope per kind.
 
 ## Guardrails
 
-- Do not commit a ledger file or its private evidence, or parse a transcript. Never record
+- Do not commit a ledger file or its private evidence, or infer a record from a transcript. Never record
   credentials, tokens, request bodies, other secrets, or unrelated session details. Remove task
   ledger files, retained evidence and transfer copies after the task ends and no receiver or active
-  worker still needs them; a handoff continues the task and is not its end.
+  worker still needs them; a handoff continues the task and is not its end. When the ended task's
+  ledger lists the running session, write `session-<session ID>.yaml` holding only that ID and an
+  empty `entries` list, as the hook writes it, before deleting the task's file, so the ledger hook
+  does not create one again and session end removes it.
 - Never infer a record from a repository directory, local branch, remembered pull-request number,
   or search result alone.
 - A missing record is not permission to broaden a query. Ask for the target when the current task

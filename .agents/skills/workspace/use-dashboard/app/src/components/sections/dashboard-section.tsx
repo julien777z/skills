@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { type Section, SectionType } from '@/spec';
 import { BoardSection } from './board-section';
 import { ChangesSection } from './changes-section';
+import { ChartSection } from './chart-section';
 import { DiagramSection } from './diagram-section';
 import { FiguresSection } from './figures-section';
 import { LinksSection } from './links-section';
@@ -11,6 +12,7 @@ import { OutlineSection } from './outline-section';
 import { QuestionsSection } from './questions-section';
 import { TableSection } from './table-section';
 import { TabsSection } from './tabs-section';
+import { TimelineSection } from './timeline-section';
 import { TreeSection } from './tree-section';
 
 export function DashboardSection({ section }: { section: Section }): ReactNode {
@@ -37,5 +39,9 @@ export function DashboardSection({ section }: { section: Section }): ReactNode {
       return <TabsSection section={section} />;
     case SectionType.FIGURES:
       return <FiguresSection section={section} />;
+    case SectionType.TIMELINE:
+      return <TimelineSection section={section} />;
+    case SectionType.CHART:
+      return <ChartSection section={section} />;
   }
 }

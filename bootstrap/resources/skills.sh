@@ -1,19 +1,29 @@
-# Hidden provider packages are outside the user catalog. Claude also owns synced skills.
+# Hidden provider packages are outside the user catalog. Claude also owns the skills it syncs from
+# an account and the one a cloud session supplies.
+CLAUDE_OWNED_SKILLS='synced session-start-hook'
+
 protected_skill() {
   local provider="$1" name="$2" root="$3" path_helper="$4"
-  local entry_key synced_key
+  local entry_key lowered owned owned_key
 
   case "$name" in
     .*) return 0 ;;
   esac
 
   [ "$provider" = claude ] || return 1
-  [[ "$name" =~ ^[sS][yY][nN][cC][eE][dD]$ ]] || return 1
 
-  entry_key="$(python3 "$path_helper" "$root/skills/$name" --entry)" || return 0
-  synced_key="$(python3 "$path_helper" "$root/skills/synced" --entry)" || return 0
+  lowered="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')"
 
-  [ "$entry_key" = "$synced_key" ]
+  for owned in $CLAUDE_OWNED_SKILLS; do
+    [ "$lowered" = "$owned" ] || continue
+
+    entry_key="$(python3 "$path_helper" "$root/skills/$name" --entry)" || return 0
+    owned_key="$(python3 "$path_helper" "$root/skills/$owned" --entry)" || return 0
+
+    [ "$entry_key" = "$owned_key" ] && return 0
+  done
+
+  return 1
 }
 
 preflight_skill_reconciliation() {
@@ -46,11 +56,11 @@ preflight_skill_reconciliation() {
 }
 
 reconcile_skill_links() {
-  local provider="$1" root="$2" path_helper="$3"
-  local entry expected found name source
+  local provider="$1" root="$2" path_helper="$3" check_only="$4"
+  local entry expected found name source changed=0
   local desired_links=()
 
-  shift 3
+  shift 4
 
   if [ "$(( $# % 2 ))" -ne 0 ]; then
     printf '%s\n' 'Expected skill name and source pairs' >&2
@@ -77,7 +87,12 @@ reconcile_skill_links() {
     shift 2
   done
 
-  mkdir -p "$root/skills" || return 1
+  if [ ! -d "$root/skills" ]; then
+    changed=1
+    if [ "$check_only" -eq 0 ]; then
+      mkdir -p "$root/skills" || return 1
+    fi
+  fi
 
   # Prune first so a differently cased alias can be replaced with its canonical spelling.
   for entry in "$root/skills"/*; do
@@ -98,7 +113,10 @@ reconcile_skill_links() {
     done
 
     [ "$found" -eq 0 ] || continue
-    rm -rf -- "$entry" || return 1
+    changed=1
+    if [ "$check_only" -eq 0 ]; then
+      rm -rf -- "$entry" || return 1
+    fi
   done
 
   set -- ${desired_links[@]+"${desired_links[@]}"}
@@ -112,10 +130,16 @@ reconcile_skill_links() {
       continue
     fi
 
+    changed=1
+    [ "$check_only" -eq 0 ] || continue
+
     if [ -L "$entry" ] || [ -e "$entry" ]; then
       rm -rf -- "$entry" || return 1
     fi
 
     ln -s "$source" "$entry" || return 1
   done
+  if [ "$check_only" -eq 1 ] && [ "$changed" -eq 1 ]; then
+    return 3
+  fi
 }

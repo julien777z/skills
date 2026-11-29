@@ -1,7 +1,9 @@
 import fcntl
 import gzip
 import logging
+import math
 import os
+import re
 import shutil
 import subprocess
 from argparse import ArgumentParser
@@ -19,6 +21,7 @@ from typing import Final, cast
 from xml.etree.ElementTree import ParseError, fromstring
 
 from models import (
+    ChartKind,
     Change,
     Field,
     ObjectShape,
@@ -38,6 +41,11 @@ APP_ROOT: Final[Path] = Path(__file__).resolve().parent.parent / "app"
 APP_BUILD_OUTPUTS: Final[tuple[str, ...]] = ("node_modules", "dist")
 APP_LOCKFILE: Final[str] = "package-lock.json"
 APP_TYPES_PATH: Final[str] = "src/spec.ts"
+BROWSER_MOMENT: Final[re.Pattern[str]] = re.compile(
+    r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})"
+)
+
+MAX_TIMELINE_GAPS: Final[int] = 10
 CACHE_ROOT: Final[Path] = (
     Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "use-dashboard"
 )
@@ -55,6 +63,7 @@ DOCUMENT_PREAMBLE: Final[str] = (
 )
 INSTALL_MARKER: Final[str] = "node_modules/.use-dashboard-installed"
 MAX_METRICS: Final[int] = 4
+MAX_PIE_ITEMS: Final[int] = 8
 OVERVIEW_TITLE: Final[str] = "Overview"
 PROPOSALS_TITLE: Final[str] = "Proposals"
 WAITING_STATUS: Final[dict[str, str]] = {"label": "Waiting on you", "tone": Tone.WARNING.value}
@@ -165,15 +174,31 @@ def check_choice[E: StrEnum](value: object, path: str, choices: type[E]) -> E:
     return choices(value)
 
 
-def check_fraction(value: object, path: str) -> None:
-    """Require a number from 0 to 1."""
+def check_number(value: object, path: str, maximum: float | None = None) -> None:
+    """Require a number of at least 0, and at most `maximum` when one is given."""
 
     if (
         isinstance(value, bool)
         or not isinstance(value, int | float)
-        or not 0 <= value <= 1
+        or not math.isfinite(value)
+        or value < 0
+        or (maximum is not None and value > maximum)
     ):
-        raise DashboardSpecError(f"{path} must be a number from 0 to 1")
+        bounds = f"from 0 to {maximum:g}" if maximum is not None else "of at least 0"
+
+        raise DashboardSpecError(f"{path} must be a number {bounds}")
+
+
+def check_chart(chart: dict[str, object], path: str) -> None:
+    """Require a chart to hold some amount to draw, and a pie to hold no more parts than it has colors."""
+
+    items = cast(list[dict[str, object]], chart["items"])
+
+    if not any(cast(float, item["value"]) > 0 for item in items):
+        raise DashboardSpecError(f"{path}.items must hold a value above 0")
+
+    if chart["kind"] == ChartKind.PIE and len(items) > MAX_PIE_ITEMS:
+        raise DashboardSpecError(f"{path}.items must hold at most {MAX_PIE_ITEMS} items in a pie")
 
 
 def check_whole_number(value: object, path: str) -> None:
@@ -199,6 +224,42 @@ def check_timestamp(value: object, path: str) -> None:
         datetime.fromisoformat(str(value))
     except ValueError as error:
         raise DashboardSpecError(f"{path} must be an ISO 8601 timestamp") from error
+
+
+def check_moment(value: object, path: str) -> None:
+    """Require an ISO 8601 timestamp with its UTC offset, in the extended form browsers parse."""
+
+    check_timestamp(value, path)
+
+    if not BROWSER_MOMENT.fullmatch(str(value)):
+        raise DashboardSpecError(f"{path} must read like 2026-11-10T10:00:00+00:00")
+
+
+def check_timeline(section: dict[str, object], path: str) -> None:
+    """Require gaps that never overlap."""
+
+    gaps = sorted(
+        (datetime.fromisoformat(str(gap["start"])), datetime.fromisoformat(str(gap["end"])), index)
+        for index, gap in enumerate(section.get("gaps", []))
+    )
+
+    for (_, previous_end, previous), (start, _, index) in zip(gaps, gaps[1:], strict=False):
+        if start < previous_end:
+            raise DashboardSpecError(f"{path}.gaps[{index}] overlaps {path}.gaps[{previous}]")
+
+
+def check_lasting_span(span: dict[str, object], path: str) -> None:
+    """Require a span to end later than it starts."""
+
+    if datetime.fromisoformat(str(span["end"])) <= datetime.fromisoformat(str(span["start"])):
+        raise DashboardSpecError(f"{path}.end must be later than {path}.start")
+
+
+def check_span(span: dict[str, object], path: str) -> None:
+    """Require a span to end no earlier than it starts."""
+
+    if datetime.fromisoformat(str(span["end"])) < datetime.fromisoformat(str(span["start"])):
+        raise DashboardSpecError(f"{path}.end must not be earlier than {path}.start")
 
 
 def check_object(value: object, path: str, shape: ObjectShape) -> dict[str, object]:
@@ -476,6 +537,15 @@ def check_tabs(tabs: dict[str, object], path: str) -> None:
         raise DashboardSpecError(f"{path}.tabs must hold a tab with sections")
 
 
+def check_outline_item_text(item: dict[str, object], path: str) -> None:
+    """Require an outline item to say something under its title."""
+
+    if not {"detail", "current", "proposed"} & set(item):
+        raise DashboardSpecError(
+            f"{path} must have at least one of detail, current and proposed"
+        )
+
+
 def check_reference_target(reference: dict[str, object], path: str) -> None:
     """Require a reference to link to a URL or open details, never both or neither."""
 
@@ -503,9 +573,11 @@ TEXT: Final[Field] = Field(check=check_text, typescript="string")
 TEXTS: Final[Field] = Field(check=check_texts, typescript="string[]")
 ROWS: Final[Field] = Field(check=check_rows, typescript="string[][]")
 TIMESTAMP: Final[Field] = Field(check=check_timestamp, typescript="string")
-FRACTION: Final[Field] = Field(check=check_fraction, typescript="number")
+FRACTION: Final[Field] = Field(check=partial(check_number, maximum=1), typescript="number")
 WHOLE_NUMBER: Final[Field] = Field(check=check_whole_number, typescript="number")
 FLAG: Final[Field] = Field(check=check_flag, typescript="boolean")
+MOMENT: Final[Field] = Field(check=check_moment, typescript="string")
+AMOUNT: Final[Field] = Field(check=check_number, typescript="number")
 SECTIONS: Final[Field] = Field(check=check_sections, typescript="Section[]")
 TONE: Final[Field] = Field(
     check=partial(check_choice, choices=Tone), typescript=Tone.__name__, choices=Tone
@@ -670,6 +742,8 @@ CHANGE_ITEM_SHAPE: Final[ObjectShape] = ObjectShape(
         "name": TEXT,
         "change": CHANGE,
         "detail": TEXT,
+        "current": TEXT,
+        "proposed": TEXT,
         "links": SOURCE_LINKS,
         "group": TEXT,
     },
@@ -680,13 +754,16 @@ OUTLINE_ITEM_SHAPE: Final[ObjectShape] = ObjectShape(
     fields={
         "title": TEXT,
         "detail": TEXT,
+        "current": TEXT,
+        "proposed": TEXT,
         "tone": TONE,
         "tag": TEXT,
         "meta": TEXT,
         "links": SOURCE_LINKS,
         "points": TEXTS,
     },
-    required=frozenset({"title", "detail"}),
+    required=frozenset({"title"}),
+    relations=check_outline_item_text,
 )
 OUTLINE_GROUP_SHAPE: Final[ObjectShape] = ObjectShape(
     name="OutlineGroup",
@@ -771,11 +848,56 @@ FIGURE_SHAPE: Final[ObjectShape] = ObjectShape(
     },
     required=frozenset({"image", "alt"}),
 )
+
+CHART_ITEM_SHAPE: Final[ObjectShape] = ObjectShape(
+    name="ChartItem",
+    fields={
+        "label": TEXT,
+        "value": AMOUNT,
+        "figure": TEXT,
+        "detail": TEXT,
+        "tone": TONE,
+        "details": Field(check=check_section, typescript="Section"),
+    },
+    required=frozenset({"label", "value", "figure"}),
+)
+
 TAB_SHAPE: Final[ObjectShape] = ObjectShape(
     name="Tab",
     fields={"label": TEXT, "sections": SECTIONS},
     required=frozenset({"label", "sections"}),
 )
+
+TIMELINE_BAR_SHAPE: Final[ObjectShape] = ObjectShape(
+    name="TimelineBar",
+    fields={"start": MOMENT, "end": MOMENT, "tone": TONE, "label": TEXT},
+    required=frozenset({"start", "end"}),
+    relations=check_span,
+)
+
+TIMELINE_LANE_SHAPE: Final[ObjectShape] = ObjectShape(
+    name="TimelineLane",
+    fields={
+        "label": TEXT,
+        "tag": TEXT,
+        "tone": TONE,
+        "details": Field(check=check_section, typescript="Section"),
+        "bars": Field(
+            check=partial(check_objects, shape=TIMELINE_BAR_SHAPE),
+            typescript="TimelineBar[]",
+            shape=TIMELINE_BAR_SHAPE,
+        ),
+    },
+    required=frozenset({"label", "bars"}),
+)
+
+TIMELINE_GAP_SHAPE: Final[ObjectShape] = ObjectShape(
+    name="TimelineGap",
+    fields={"start": MOMENT, "end": MOMENT, "label": TEXT},
+    required=frozenset({"start", "end", "label"}),
+    relations=check_lasting_span,
+)
+
 NOTICE_SHAPE: Final[ObjectShape] = ObjectShape(
     name="Notice",
     fields={"title": TEXT, "body": TEXT, "tone": TONE},
@@ -889,6 +1011,41 @@ SECTION_SHAPES: Final[dict[SectionType, ObjectShape]] = {
             "stacked": FLAG,
         },
         frozenset({"items"}),
+    ),
+    SectionType.TIMELINE: section_shape(
+        SectionType.TIMELINE,
+        {
+            "lanes": Field(
+                check=partial(check_objects, shape=TIMELINE_LANE_SHAPE, unique="label"),
+                typescript="TimelineLane[]",
+                shape=TIMELINE_LANE_SHAPE,
+            ),
+            "gaps": Field(
+                check=partial(check_objects, shape=TIMELINE_GAP_SHAPE, max_entries=MAX_TIMELINE_GAPS),
+                typescript="TimelineGap[]",
+                shape=TIMELINE_GAP_SHAPE,
+            ),
+        },
+        frozenset({"lanes"}),
+        check_timeline,
+    ),
+    SectionType.CHART: section_shape(
+        SectionType.CHART,
+        {
+            "kind": Field(
+                check=partial(check_choice, choices=ChartKind),
+                typescript=ChartKind.__name__,
+                choices=ChartKind,
+            ),
+            "items": Field(
+                check=partial(check_objects, shape=CHART_ITEM_SHAPE, unique="label"),
+                typescript="ChartItem[]",
+                shape=CHART_ITEM_SHAPE,
+            ),
+            "total": TEXT,
+        },
+        frozenset({"kind", "items"}),
+        check_chart,
     ),
     SectionType.TABLE: section_shape(
         SectionType.TABLE,

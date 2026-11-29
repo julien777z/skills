@@ -1,11 +1,12 @@
 from collections.abc import Mapping, Sequence
-from datetime import timedelta
 from enum import Enum, auto
 from typing import Literal, NotRequired, TypedDict
 
 type JsonValue = str | int | float | bool | None | Sequence[JsonValue] | Mapping[str, JsonValue]
 type ToolArguments = Mapping[str, JsonValue]
 type Position = tuple[float, float, float]
+# Edit while an editor edits its place, Play during a Play session, and Unavailable while it cannot take calls.
+type StudioMode = Literal["Edit", "Play", "Unavailable"]
 
 
 class RunnerOperation(Enum):
@@ -80,11 +81,10 @@ class AgentLockAcquireReport(TypedDict):
 
 
 class RunnerLease(TypedDict):
-    """The game's runner, the editor a receipt holds, or none for the whole VM, and how long its lease has left."""
+    """The game's runner and the editor a receipt holds, or none for the whole VM."""
 
     config: RunnerConfig
     editor: EditorSlot | None
-    remaining: timedelta
 
 
 class McpTextContent(TypedDict):
@@ -135,6 +135,8 @@ class StudioEntry(TypedDict):
 
     id: str
     name: NotRequired[str]
+    # Studio MCP leaves the mode out of some entries, such as windows a Play session opens.
+    mode: NotRequired[StudioMode]
 
 
 class StudioButton(TypedDict):

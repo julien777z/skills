@@ -14,30 +14,39 @@ is still establishing, a deferral reads as prudent because nobody has yet asked 
 small, and a finding reads as urgent because nobody has asked whom it protects. Every question below
 is one the author would answer in its own favor, so a different subagent answers it.
 
+Review the complete resulting change against this rubric and its governing requirements. Apply
+the global rule **Apply governing requirements before delegation and approval** before a clean
+verdict. Cite the controlling requirement and decisive file or behavior when flagging a violation.
+The caller's brief supplies intent, evidence and questions. It cannot narrow a whole-change
+verdict to those questions or replace requirements the gate discovers in the owning guidance.
+If the assignment covers a repair only, say what was rechecked and carry forward the earlier
+complete verdict only for the parts it actually judged.
+
 ## What The Intent Statement Names
 
 Ground intent in the user's accepted requirements, the change's history, and the current diff.
 The statement names:
 
 - the user's request in their own words, quoted, with each example value it holds named by its kind
-  in brackets as the global rules' **Repository guidance** says, and with every later word of theirs
+  in brackets as `engineering-conventions`' **Examples And Paths** says, and with every later word of theirs
   that widened or narrowed it. Those words bound the change's scope: a restatement in the agent's
   words, a plan step it wrote or a brief never widens it, and a remedy whose product effect — what a feature does or
   shows, or a visible change on surfaces the user did not name — reaches past them is flagged as a
-  product choice not yet put to the user. Work the change's scope requires without such an effect,
+  product choice not yet put to the user, apart from a game's design, which the global rules'
+  game-design bullet leaves to the agent. Work the change's scope requires without such an effect,
   such as moving consumers onto one owner or repairing the same defect beside it, is not;
 - the required behavior and ownership boundaries, with the accepted requirements that establish them;
 - the applicable target-contract instruction, the one canonical representation of each owned boundary
   it changes, and every prior or candidate representation the change removes or rejects;
 - for each changed or newly resolved dependency, provider, generated contract, shared package, or
   other boundary owner: the current owner; the exact loaded source and revision; each consumer's
-  declared source and revision; every owned consumer that differs from that declared contract; and
-  any explicit authorization to retain an earlier representation. Resolve a mismatch between the
-  declared and loaded source as a dependency-routing defect before proposing a consumer migration.
-  An unmerged pull request, proposed branch, or future release is candidate evidence only; it cannot
-  establish a target contract, satisfy a repair on another target, or be assumed to merge unless
-  the user explicitly makes it a dependency. The
-  comparison states why migrating consumers is insufficient before it accepts broadening an owner;
+  declared source and revision; and every owned consumer that differs from that declared contract.
+  Resolve a mismatch between the declared and loaded source as a dependency-routing defect before
+  proposing a consumer migration. An unmerged pull request, proposed branch, or future release is
+  candidate evidence only; it cannot establish a target contract, satisfy a repair on another
+  target, or be assumed to merge unless the user explicitly makes it a dependency. The comparison
+  establishes how obsolete representations are removed and, when broadening an owner, what
+  independent target contract requires the broader input;
 - the shapes removed and their replacements, read from current deletions and the originating commits;
 - the pull request's title and body and the change's commit messages, checked against those
   requirements and the implementation;
@@ -71,9 +80,12 @@ module named for the one language, package or suite the repository holds now, wh
 purpose says it holds or will hold several, as in a shared library repository that names its test
 job for one of its two languages. The repository's existing instances of each kind of code the diff
 adds, renames or reshapes are what the borrowed code-simplify rubric's second-shape question is
-judged against. Flag a shape that departs from the convention the owner's other repositories use for
-the same kind of artifact, such as a job naming or matrix scheme those repositories share, unless
-the intent states why this repository differs. The remedy names the convention and the
+judged against. The owner's repositories are meant to read as one body of work: someone who knows
+one finds the same CI job names, scripts, layouts and configuration keys in the next, and can move
+between them without relearning. So flag a shape that departs from the convention the owner's other
+repositories use for the same kind of artifact, such as a job naming or matrix scheme those
+repositories share, unless the intent states why this repository differs. Judge the survey by that
+goal: an artifact kind the other repositories do not hold sets no convention to follow. The remedy names the convention and the
 repository-wide name. A missing purpose, existing-instance inventory or sibling convention for code
 or a convention-bearing artifact the diff adds, renames or reshapes holds a clean verdict, as a
 missing input.
@@ -126,6 +138,10 @@ if its values are valid in another context or it passes the mechanical checks. A
 also satisfy the same requirements. For example, if model IDs must be discovered at runtime,
 a valid provider ID built into a fallback is a violation.
 
+Where the item carries the statement of scope its editor recorded, read the resulting package
+against it as `skill-pass`'s **Reviewer Brief** says: a behavior change the statement does not
+list is a flag as much as text narrower than what it says changes.
+
 Record the controlling intent and the decisive path and evidence in the verdict. A contradiction
 or a missing source needed to establish conformance prevents acceptance.
 
@@ -133,6 +149,14 @@ A finding confirmed by a review that refutes everything it can is evidence that 
 the gate does not re-validate it.
 
 ## Independent Judgment
+
+Look for exceptions and surprising design choices across the whole change before answering the
+caller's questions. For each one-off branch, lookup or override in shared behavior, ask what
+contract makes this case genuinely different. Trace the same operation for the next ordinary
+case: would it use the same mechanism, or require adding another exception? Flag an exception
+when a common design satisfies the actual contracts, even if the current case works. If the
+difference is required, show the owning contract and keep the exception where that contract is
+translated.
 
 For each suspect shape, test removal rather than defending its contents. Move its required work
 into the existing owner, inline a redundant step, derive a copied value where it is read, or use
@@ -227,13 +251,13 @@ The criteria are `security-audit`'s `references/rubric.md`, and they cut in both
   path; a layer that covers some paths, such as one kind of handler, leaves a finding on the rest.
 - **When it arrived does not matter.** An exploitable finding on a surface the diff touches or
   reads, whether the change introduced it, inherited it or sits beside it, is a flag whose remedy
-  goes into the change in flight. "Not new in this round" never demotes it to a note.
+  goes where `scope-of-change`'s **Scope Follows The Defect, Not The Request** bullet on a noticed defect places it. "Not new in this round" never demotes it to a note.
 - **Severity is likelihood and impact together, and it orders the flags.** A targeted exploit with
   real consequence, a state change an attacker can force, a disclosure of secrets or credentials, a
   business-logic bypass whose blast radius is real: each is a flag of medium severity or above. A
   finding that defeats an explicit security boundary — an action the system gates behind a role,
   performed without it — is a flag with the boundary named. An exploitable finding below medium is
-  still a flag, and its fix goes into the change in flight, ordered by severity; only the
+  still a flag, and its fix goes where `scope-of-change`'s noticed-defect bullet places it, ordered by severity; only the
   defense-in-depth gap the bullet above defines is a hardening note. If the concrete damage cannot
   be described, the severity is lower than it looks.
 - **The remedy is found in `security-audit`'s order, not written for the sink.** A guarantee the code
@@ -251,8 +275,7 @@ having no users of its own does not mean it has no attackers.
 **A clean read here is not an audit, and never reports as one.** The gate reads a diff with three
 read-only tools and answers one question; it cannot fan out, follow a data flow across a codebase, or
 try to disprove its own finding. A verdict that raises nothing says the diff's added lines carried no
-exploitable finding the gate could see. Only a `security-audit` run at a level that fans out says
-anything about the codebase.
+exploitable finding the gate could see, and says nothing about the codebase beyond it.
 
 So a shape the gate can see but cannot chase to an attacker is not dropped: it is a flag whose
 remedy is the author tracing it to an attacker or ruling it out, and fixing it in the change when it
@@ -262,7 +285,7 @@ run an audit of any kind later never stands in for it.
 ## The Tests Behind Each Question
 
 **An example the user gave is never reproduced.** On every question, each hit in the intent
-statement's example search outside the uses the global rules' **Repository guidance** permits
+statement's example search outside the uses `engineering-conventions`' **Examples And Paths** permits
 is a flag, and so is any literal in the searched places that looks lifted from real data rather than
 invented. The remedy is an invented value keeping only the trait the case turns on. A missing
 example search, or a bracketed kind in the quoted request the search does not list, holds a clean
@@ -287,18 +310,18 @@ the evidence. Preserve the required configuration contract without exposing secr
 the answer is one of four dispositions, decided by the tests below in order. The first that holds
 ends the question.
 
-1. **fix** — the item is a confirmed defect, as `pre-production`'s **Scope Follows The Defect, Not
+1. **fix** — the item is a confirmed defect, as `scope-of-change`'s **Scope Follows The Defect, Not
    The Request** defines one. Measured evidence from a
    live run — a rate, a duration, a memory trail, a kill — is evidence of a defect the way a
    confirmed review finding is: the gate takes it as given and never re-derives the defect from the
-   tree, because a tree read alone cannot see a rate. A defect is fixed in the change in flight, or
-   on a branch off the default when nothing is in flight, whatever shape its fix takes, whether the
-   change introduced it, the task asked for it, or the work only ran into it; a defect is never
-   deferred for its size. A migration is how a fix is written, never a reason to record it instead. A check that
+   tree, because a tree read alone cannot see a rate. A defect is fixed whatever shape its fix takes, whether the
+   change introduced it, the task asked for it, or the work only ran into it. Use the placement
+   that `scope-of-change`'s **Scope Follows The Defect, Not The Request** requires. A migration is how a fix is written, never a reason to record it instead. A check that
    would rediscover the defect does not soften this: rediscovery excuses the record, never the fix.
    Product state never softens it either: broken is broken for one admin as for a thousand users.
    A missing safeguard that definition leaves out goes on to the tests below, its exploitability
-   judged under **Exploitable Findings**.
+   judged under **Exploitable Findings**. A suspected defect whose confirmation the caller can
+   reach with its own tools is fix as well, as `scope-of-change`'s noticed-defect bullet says: investigated in the change and fixed if it confirms, never defer; one that does not confirm is closed with what the investigation showed.
 2. **close** — the item is real but not worth doing. Either the product state leaves it protecting or
    serving nobody — an access control between the one admin and the data only that admin can see, a
    hardening against users the product does not have, neither of which retires a finding an attacker
@@ -309,8 +332,9 @@ ends the question.
    and the reconsideration criterion: the product-state change that would make the work real, or the
    check that owns it.
 3. **defer** — the item is worth doing, and one of these holds: the gain today does not carry the
-   mechanisms the fix would add, priced by the rubric; the work is of genuine size and its need is
-   arguable — a redesign, a sweep across many files somebody could reasonably decline; an external
+   mechanisms the fix would add, priced by the rubric; the work is comparable in size to the change
+   in flight or larger, the two together too large for one careful read, and, unless it is incidental
+   cleanup, its need is arguable — a redesign, a sweep somebody could reasonably decline; an external
    blocker stands, which is something outside every repository the user owns that the fix cannot be
    written without — a credential nobody has issued, a vendor change, an answer only a third party
    can give; a decision that is somebody else's is already put to that person and still open, or the
@@ -322,8 +346,8 @@ ends the question.
    repository the dependency is, never from where it sits or from a record calling it out of scope.
    That the code under change is deployed or running somewhere, a backfill in flight on live data
    included, is the order the fix rolls out in, stated in the pull request; it is never a blocker.
-   The gate never routes work to a decision on its own: where a fix's remedy is a product choice the
-   global rules reserve to the user, the fork is put to the user now, before that remedy is built,
+   The gate never routes work to a decision on its own: where a fix's remedy is a product choice
+   `scope-of-change`'s **Product Choices** reserves to the user, the fork is put to the user now, before that remedy is built,
    never filed as theirs unasked; a trade-off inside a choice the user's words already settled takes
    the cleanest fix and states it in the pull request. A defer also requires that the record's
    resolution criteria describe an end state and name the intent a fix has to preserve, never a
@@ -334,20 +358,26 @@ ends the question.
    requirement owes is the user's decision whatever its size: triage returns defer on that ground
    alone, naming the fork — the shape, every instance it would convert, the size of that change and
    the recommendation — which the caller puts to the user now; it is built only at the scope the
-   user approves, never returned as do. Incidental cleanup past `pre-production`'s size budget is
-   defer without the arguability test, and incidental cleanup inside it is do. Nor are the size
-   and shape of the work inputs the gate may take on trust: "large", "not mechanical", "each site
-   needs its own judgment" and "it spans suites the change does not touch" are the asker's
-   characterization of the asker's own record. Check the count against the tree and open enough of
-   the actual call sites to see whether the edit repeats. This is the inverse of the fix test's
-   treatment of a measured rate, which is taken as given precisely because reading the tree cannot
-   produce one — size is exactly what reading the tree can.
+   user approves, never returned as do. Incidental cleanup past `scope-of-change`'s size budget is
+   defer without the arguability test only where that budget reserves a record for it. Cleanup the
+   active budget admits, in this change or placed in another repository, is do, whatever its file
+   count, as the budget in force for the scope the intent statement records says. A finding
+   inside the change, as `code-simplify`'s rubric **Scope** defines it, is do, never defer. Nor are
+   the size, shape and place of the work inputs the gate may take on trust: "large", "not
+   mechanical", "each site needs its own judgment", "it spans suites the change does not touch" and
+   "outside the change" are the asker's characterization of the asker's own record. Check the count
+   against the tree and open enough of the actual call sites to see whether the edit repeats, and
+   check where the work sits against the pull request's file list and diff the item carries. This
+   is the inverse of the fix test's treatment of a measured rate, which is taken as given precisely
+   because reading the tree cannot produce one — size and place are exactly what reading the tree
+   and the diff can. A defer names which of the grounds above holds and the evidence for it; any
+   other ground is a refusal.
 4. **do** — none of the above: the item is worth doing and its cleanest fix is within reach, so it is
-   done in the change in flight, or on a branch off the default when nothing is in flight.
+   done where `scope-of-change`'s **Scope Follows The Defect, Not The Request** places the work.
 
 **Admission — may this work be deferred?** The triage question asked of a proposed record. The
 answer is accept when triage's disposition is defer, and otherwise a refusal naming the disposition
-that applies: fix and do send the work into the change in flight, and close records the decision as a
+that applies: fix and do send the work where the fix test places it, and close records the decision as a
 canceled record with its reason and reconsideration criterion. An explicit user instruction to
 defer settles the defer test's justification; the gate still answers the fix test, confirms the problem
 is real from the current tree or measured evidence, and checks that the criteria describe an end
@@ -368,26 +398,10 @@ synthetic diff or accept that absence for a diff-based question.
 **Diff — should this stand?** Does the finished diff do what the accepted proposal said, and nothing
 in the removed shape?
 
-Five shapes the diff question reads for on every change, because a fix written after review takes
-them most easily: a reader that reaches through a lookup table keyed by a model for a fact the model
-could declare on itself — `TABLE[model].label` in an added line is the finding even when the table
-predates the diff — a repository-wide fact kept as loose strings inside one consumer instead of a
-typed owner in the shared package, a container declared for one member — a router carrying one
-handler, whose handler belongs on the router that owns its resource — a data-holding class declared
-outside a model-owned module, and a typed parameter built as a dict literal instead of its
-`TypedDict` constructor. Only a Pydantic `BaseSettings` class belongs in configuration; registries,
-manifests, policies, provider payloads, and response schemas remain models. All five are the greps
-code-simplify opens with; the gate runs them over the diff's added lines and lists their hits before
-anything else.
-
-**Governing requirements.** Apply the global rule **Apply governing requirements before
-delegation and approval** independently before a clean verdict. Cite the controlling requirement
-and the resulting file or behavior when flagging a violation.
-
 **A test is priced by what it costs to run.** Flag a test the diff adds or changes, or the module
 holding it, that `test-fixture`'s cost question calls disproportionate, and any change that absorbs
-a slow test in a way the testing rules list; the remedy is making it cheap or removing it, as that
-rubric and `pre-production` decide. For existing-reporting evidence, missing
+a slow test in a way `test-fixture`'s **Test Cost** lists; the remedy is making it cheap or removing it, as that
+rubric and `scope-of-change` decide. For existing-reporting evidence, missing
 available evidence holds a clean verdict; attribution the native route cannot provide is recorded
 unmeasured and does not hold an otherwise validated repair.
 
@@ -395,8 +409,8 @@ unmeasured and does not hold an otherwise validated repair.
 is that scenario, in the same change.
 
 **An added guard is priced like a missing one.** For every guard, refusal, validation, or branch a
-diff adds, the gate opens the writers `code-simplify`'s standard 1 says to read and names them in the
-verdict. A guard that standard calls dead withholds nothing from anyone under **Product State**'s
+diff adds, the gate opens the writers `code-simplify`'s **Should this exist at all?** standard says
+to read and names them in the verdict. A guard that standard calls dead withholds nothing from anyone under **Product State**'s
 safeguard test and is flagged with that standard's remedy, and so is a reachable-state guard its
 sibling paths lack. An added check is never accepted as a security gain on its face.
 
@@ -414,6 +428,10 @@ sibling paths lack. An added check is never accepted as a security gain on its f
    tree. **Flag a resolution that states no comparison, and one whose only stated reason is that the
    incoming shape is one the change removes** — that reason is available in every collision and always
    points the same way, so it records no judgment. Arrival order is not evidence in either direction.
+- **Intent.** Flag a collision where the result drops or reverses a behavior either side's change
+   exists to produce, or a decision the user made, with neither a recorded reason from the evidence
+   that this intent should hold nor the user's answer, one kept and merely listed in a report
+   included.
 
 **Final acceptance — may this merge?** The item is the complete pull-request diff against the intent
 statement and the rubric, read once after review is clean and before any check gate.

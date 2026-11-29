@@ -1,34 +1,47 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *));
 
 :root {
   color-scheme: dark;
-  --radius: 0.625rem;
-  --background: oklch(0.141 0.005 285.823);
+  --radius: 0.5rem;
+  --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
+  --card: oklch(0.145 0 0);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
+  --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.92 0.004 286.32);
-  --primary-foreground: oklch(0.21 0.006 285.885);
-  --secondary: oklch(0.274 0.006 286.033);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.552 0.016 285.938);
+  --ring: oklch(0.556 0 0);
   --good: oklch(0.72 0.17 152);
   --warning: oklch(0.8 0.15 80);
   --critical: var(--destructive);
   --info: oklch(0.7 0.14 250);
-  --done: oklch(0.7 0.16 300);
+  --next: oklch(0.7 0.16 300);
+  /* Series colors a chart gives values that carry no tone, in order: distinct hues, never a gray and never
+     the purple of the `next` tone, spread around the hue circle in two lightnesses so neighboring
+     hues still part. */
+  --series-1: oklch(0.8 0.14 235);
+  --series-2: oklch(0.64 0.14 50);
+  --series-3: oklch(0.8 0.14 170);
+  --series-4: oklch(0.64 0.14 345);
+  --series-5: oklch(0.64 0.14 205);
+  --series-6: oklch(0.8 0.14 95);
+  --series-7: oklch(0.8 0.14 15);
+  --series-8: oklch(0.64 0.14 130);
   /* GitHub's pull-request state colors: each state's foreground, and the emphasis its state label fills with. */
   --pr-open: #3fb950;
   --pr-open-emphasis: #238636;
@@ -43,28 +56,36 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
+  --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
   --good: oklch(0.55 0.15 152);
   --warning: oklch(0.62 0.14 70);
   --critical: var(--destructive);
   --info: oklch(0.55 0.16 255);
-  --done: oklch(0.52 0.2 300);
+  --next: oklch(0.52 0.2 300);
+  --series-1: oklch(0.62 0.14 235);
+  --series-2: oklch(0.47 0.14 50);
+  --series-3: oklch(0.62 0.14 170);
+  --series-4: oklch(0.47 0.14 345);
+  --series-5: oklch(0.47 0.14 205);
+  --series-6: oklch(0.62 0.14 95);
+  --series-7: oklch(0.62 0.14 15);
+  --series-8: oklch(0.47 0.14 130);
   --pr-open: #1a7f37;
   --pr-open-emphasis: #1f883d;
   --pr-draft: #59636e;
@@ -76,8 +97,8 @@
 }
 
 @theme inline {
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -104,7 +125,7 @@
   --color-warning: var(--warning);
   --color-critical: var(--critical);
   --color-info: var(--info);
-  --color-done: var(--done);
+  --color-next: var(--next);
   --color-pr-open: var(--pr-open);
   --color-pr-open-emphasis: var(--pr-open-emphasis);
   --color-pr-draft: var(--pr-draft);
@@ -146,22 +167,5 @@ body {
     z-index: 50;
     height: env(safe-area-inset-top, 0px);
     background: var(--background);
-  }
-}
-
-@layer utilities {
-  .scrollbar-visible::-webkit-scrollbar {
-    height: 6px;
-  }
-
-  .scrollbar-visible::-webkit-scrollbar-thumb {
-    border-radius: 9999px;
-    background: var(--border);
-  }
-
-  @supports not selector(::-webkit-scrollbar) {
-    .scrollbar-visible {
-      scrollbar-width: thin;
-    }
   }
 }
