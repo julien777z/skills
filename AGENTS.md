@@ -72,6 +72,13 @@ only a subject no skill runs for.
   that message as their response" or "do not re-ask", a mode change, system notice, summary, plan
   record or worker report does not. A plan held for approval that exits without it remains the
   live plan: continue in the same file and re-present it rather than replacing it.
+- **Apply governing requirements before delegation and approval.** For each target repository
+  and scope, resolve the user's requirements, project guidance, and applicable scoped rules.
+  Before dispatch, identify the relevant requirements and their sources in the worker brief.
+  Before approving, independently compare the complete change and resulting affected files with
+  those requirements. Classify artifacts by what they do, including behavior embedded in other
+  files. A concrete violation blocks approval even if checks passed or an earlier review approved
+  the change. Recheck affected work when the governing requirements change.
 - **Standing guidance yields only to the user's own words or a change to the guidance itself.**
   Before sending or acting on a proposed action, recommendation, question, deferral or delegated
   instruction, identify the applicable guidance and available review evidence, the next action they
@@ -310,11 +317,13 @@ holds its procedure.
   every guidance edit the trial work makes rides that pull request, a rule governing the trial
   itself included, and the user's word on the capability decides all of it. Keeping it ends the
   hold and removes the label, and dropping it closes the pull request this session opened.
-- **A self-improvement pull request is held until the user runs `finish-pr` on it.** It carries
-  every guidance fix an agent makes for a flaw it found in its own work under
-  `self-improvement-protocol`, and every change the user asks for about that same work, so the two
-  are reviewed and tested together; a guidance failure the user reports about anything else takes
-  the side pull request's route. It is one draft per session and repository, labeled
+- **A self-improvement pull request is held until the user runs `finish-pr` on it.** Open and
+  label it with the first guidance fix for a flaw the agent independently found in its own work
+  and recorded in the session ledger under `self-improvement-protocol`. Route a flaw first surfaced by the user under
+  **Branches and Pull Requests**, even when the agent later diagnoses its cause or finds
+  supporting evidence.
+  User follow-ups to an independently recorded finding join its self-improvement pull request
+  so they are reviewed and tested together. It is one draft per session and repository, labeled
   `self-improvement`, apart from the task's, the side and the session's agent-configuration pull
   requests, selected as the side pull request is, by this session's creation receipt verified
   remotely, never by its label; every later self-improvement fix of the session joins it. Each push

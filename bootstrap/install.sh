@@ -9,6 +9,29 @@ readonly PATH_HELPER="$INSTALLER_DIR/resources/path_key.py"
 readonly SKILLS_REMOTE='https://github.com/julien777z/skills.git'
 readonly GENERATED_DIRNAME='.agents/.auto_generated'
 reexecuted=0
+CHECK_ONLY=0
+LOCAL_ONLY=0
+APPROVE_OWNED_HOOKS=0
+INSTALL_DRIFT=0
+PROFILES_ONLY=0
+original_arguments=("$@")
+REGISTER_PROFILES=()
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --check) CHECK_ONLY=1; LOCAL_ONLY=1 ;;
+    --local-only) LOCAL_ONLY=1 ;;
+    --approve-owned-hooks) APPROVE_OWNED_HOOKS=1 ;;
+    --profiles-only) PROFILES_ONLY=1; LOCAL_ONLY=1 ;;
+    --register-profile)
+      shift
+      [ "$#" -gt 0 ] || { echo "--register-profile requires provider=/absolute/path" >&2; exit 1; }
+      REGISTER_PROFILES+=("$1")
+      ;;
+    *) echo "Unknown installer option: $1" >&2; exit 1 ;;
+  esac
+  shift
+done
 
 if IFS= read -r -u 9 reexec_root 2>/dev/null && [ "$reexec_root" = "$REPO_ROOT" ]; then
   reexecuted=1
@@ -117,7 +140,7 @@ if [[ "$REPO_ROOT" == */.local/share/agent-skills ]]; then
 
   is_skills_checkout "$REPO_ROOT" || { echo "Setup clone is not the skills repository: $REPO_ROOT" >&2; exit 1; }
 
-  if [ "$reexecuted" -eq 0 ]; then
+  if [ "$reexecuted" -eq 0 ] && [ "$LOCAL_ONLY" -eq 0 ]; then
     if [ -n "$(run_as_cloud_user git -C "$REPO_ROOT" status --porcelain)" ]; then
       echo "Skills setup clone has local edits; refusing to overwrite them: $REPO_ROOT" >&2
       exit 1
@@ -160,7 +183,7 @@ if [[ "$REPO_ROOT" == */.local/share/agent-skills ]]; then
       exec 9<"$reexec_marker"
       rm -f "$reexec_marker"
 
-      exec bash "$REPO_ROOT/bootstrap/install.sh"
+      exec bash "$REPO_ROOT/bootstrap/install.sh" ${original_arguments[@]+"${original_arguments[@]}"}
     fi
   fi
 
@@ -216,11 +239,44 @@ if [ -n "$overlay_root" ]; then
   echo "Using the refresh overlay $overlay_root; update-skills rebuilds it from the latest default branch."
   REPO_ROOT="$overlay_root"
 
-  python3 -B "$REPO_ROOT/.agents/skills/authoring/skill-pass/scripts/validate_sources.py" mirror \
-    --root "$REPO_ROOT" --output-dir "$GENERATED_DIRNAME" || {
+  if [ "$LOCAL_ONLY" -eq 0 ] && ! python3 -B "$REPO_ROOT/.agents/skills/authoring/skill-pass/scripts/validate_sources.py" mirror \
+    --root "$REPO_ROOT" --output-dir "$GENERATED_DIRNAME"; then
     echo "Could not regenerate the provider mirrors in $REPO_ROOT; no links were changed." >&2
     exit 1
-  }
+  fi
+fi
+
+profile_delegate=0
+if [ -n "${CLOUD_HOME:-}" ] && [ "$(id -u)" -eq 0 ] && [ "$(stat -c %u "$CLOUD_HOME")" -ne 0 ]; then
+  profile_delegate=1
+fi
+
+if [ "$CHECK_ONLY" -eq 0 ] && [ -n "${REGISTER_PROFILES[0]:-}" ]; then
+  registration_python=(python3)
+  if [ "$profile_delegate" -eq 1 ]; then
+    registration_python=(run_as_cloud_user python3)
+  fi
+
+  if ! "${registration_python[@]}" -c 'import sys; sys.exit(sys.version_info < (3, 12))'; then
+    echo "Registering a shared skills profile requires Python 3.12 or newer." >&2
+    exit 1
+  fi
+fi
+
+if [ "$CHECK_ONLY" -eq 0 ] && [ "$profile_delegate" -eq 0 ] && [ -n "${REGISTER_PROFILES[0]:-}" ]; then
+  lock_script="$REPO_ROOT/.agents/skills/workspace/agent-lock/resources/main.py"
+
+  if ! python3 -c 'import json, sys; sys.exit(json.load(open(sys.argv[1])).get("key") != "skills-install")' \
+    "${AGENT_LOCK_RECEIPT:-}" 2>/dev/null ||
+    ! python3 -B "$lock_script" check --receipt "$AGENT_LOCK_RECEIPT" >/dev/null 2>&1; then
+    lock_directory="$(mktemp -d)"
+    trap 'rm -f "$lock_directory/receipt.json"; rmdir "$lock_directory"' EXIT
+    python3 -B "$lock_script" consume skills-install \
+      --owner "installer-$$" --activity 'Register shared skills profiles' \
+      --receipt "$lock_directory/receipt.json" -- \
+      bash "$INSTALLER_CHECKOUT/bootstrap/install.sh" --local-only ${original_arguments[@]+"${original_arguments[@]}"}
+    exit
+  fi
 fi
 
 CANONICAL_SKILLS="$REPO_ROOT/.agents/skills"
@@ -314,13 +370,45 @@ physical_path_key() {
   python3 "$PATH_HELPER" "$@"
 }
 
+ensure_install_directory() {
+  [ -d "$1" ] && return 0
+
+  if [ "$CHECK_ONLY" -eq 1 ]; then
+    INSTALL_DRIFT=1
+  else
+    mkdir -p -- "$1"
+  fi
+}
+
+install_link() {
+  local source="$1" target="$2"
+  if [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
+    return 0
+  fi
+
+  if [ "$CHECK_ONLY" -eq 1 ]; then
+    INSTALL_DRIFT=1
+  else
+    ln -sfn "$source" "$target"
+  fi
+}
+
+remove_installed_link() {
+  if [ "$CHECK_ONLY" -eq 1 ]; then
+    INSTALL_DRIFT=1
+  else
+    rm -f -- "$1"
+  fi
+}
+
 reconcile_settings() {
   local action="$1" provider="$2" root="$3" settings=hooks.json
-  local record=()
+  local settings_options=(--settings-record "$root/$SETTINGS_RECORD_NAME")
 
   if [ "$provider" = claude ]; then
     settings=settings.json
-    record=(--settings-record "$root/$SETTINGS_RECORD_NAME")
+  elif [ "$provider" = codex ] && [ "$action" = install ] && [ "$APPROVE_OWNED_HOOKS" -eq 1 ]; then
+    settings_options+=(--approve-owned-hooks)
   fi
 
   if [ "$hook_python" -eq 0 ]; then
@@ -333,7 +421,8 @@ reconcile_settings() {
   fi
 
   python3 -B "$SETTINGS_RECONCILER" "$action" --target "$root/$settings" \
-    --source "$GENERATED_ROOT/.$provider/$settings" --hooks-dir "$root/hooks" ${record[@]+"${record[@]}"}
+    --source "$GENERATED_ROOT/.$provider/$settings" --hooks-dir "$root/hooks" \
+    --startup-installer "$INSTALLER_CHECKOUT/bootstrap/install.sh" ${settings_options[@]+"${settings_options[@]}"}
 }
 
 preflight_provider() {
@@ -341,11 +430,12 @@ preflight_provider() {
 
   check_directory "$root/skills" || return 1
 
-  [ -d "$root" ] || return 0
-
   if [ "$provider" = agents ]; then
-    return "$failed"
+    return 0
   fi
+
+  reconcile_settings check "$provider" "$root" || return 1
+  [ -d "$root" ] || return 0
 
   check_directory "$root/resources" || failed=1
 
@@ -368,8 +458,6 @@ preflight_provider() {
       check_link "$root/hooks/$(basename "$hook")" || failed=1
     done
   fi
-
-  reconcile_settings check "$provider" "$root" || failed=1
 
   if { [ "$provider" = "claude" ] || [ "$provider" = "cursor" ]; } && [ -d "$CANONICAL_AGENTS" ]; then
     check_directory "$root/agents" || failed=1
@@ -440,7 +528,7 @@ run_skill_operation() {
 }
 
 skill_contract() {
-  local provider="$1" root="$2" skill name source owned
+  local provider="$1" root="$2" comparison_only="$3" skill name source owned
   local sources=()
 
   if [ "$provider" = claude ]; then
@@ -462,6 +550,10 @@ skill_contract() {
     printf '%s\n' "$source"
   done
 
+  if [ "$comparison_only" -eq 1 ]; then
+    return 0
+  fi
+
   run_skill_operation preflight_skill_reconciliation "$root/skills" ${sources[@]+"${sources[@]}"}
 }
 
@@ -475,7 +567,13 @@ reconcile_skills() {
     skills=$((skills + 1))
   done
 
-  run_skill_operation reconcile_skill_links "$provider" "$root" "$PATH_HELPER" ${links[@]+"${links[@]}"}
+  local status=0
+  run_skill_operation reconcile_skill_links "$provider" "$root" "$PATH_HELPER" "$CHECK_ONLY" ${links[@]+"${links[@]}"} || status=$?
+  case "$status" in
+    0) ;;
+    3) INSTALL_DRIFT=1 ;;
+    *) return "$status" ;;
+  esac
 }
 
 prune_links() {
@@ -487,7 +585,7 @@ prune_links() {
     target="$(readlink "$link")"
 
     case "$target" in
-      "$REPO_ROOT"/*) [ -e "$link" ] || rm -f "$link" ;;
+      "$REPO_ROOT"/*) [ -e "$link" ] || remove_installed_link "$link" ;;
       *)
         check_link "$link" >/dev/null 2>&1 || continue
 
@@ -497,7 +595,7 @@ prune_links() {
 
         relative="${target#"$old_root"/}"
 
-        [ -e "$REPO_ROOT/$relative" ] || rm -f "$link"
+        [ -e "$REPO_ROOT/$relative" ] || remove_installed_link "$link"
         ;;
     esac
   done
@@ -521,14 +619,14 @@ install_provider() {
   fi
 
   if [ -d "$CANONICAL_RESOURCES" ]; then
-    mkdir -p "$root/resources"
+    ensure_install_directory "$root/resources"
 
     for resource in "$CANONICAL_RESOURCES"/*; do
       [ -d "$resource" ] || continue
 
       name="$(basename "$resource")"
 
-      ln -sfn "$resource" "$root/resources/$name"
+      install_link "$resource" "$root/resources/$name"
       resources=$((resources + 1))
     done
 
@@ -537,30 +635,40 @@ install_provider() {
   prune_links "$root/resources"
 
   if [ -d "$CANONICAL_HOOKS" ]; then
-    mkdir -p "$root/hooks"
+    ensure_install_directory "$root/hooks"
 
     for hook in "$CANONICAL_HOOKS"/*; do
       [ -d "$hook" ] || continue
 
       name="$(basename "$hook")"
 
-      ln -sfn "$(link_source "$provider" hooks "$name" "$hook")" "$root/hooks/$name"
+      install_link "$(link_source "$provider" hooks "$name" "$hook")" "$root/hooks/$name"
       hooks=$((hooks + 1))
     done
   fi
 
+  if [ "$CHECK_ONLY" -eq 1 ]; then
+    local status=0
+    reconcile_settings status "$provider" "$root" || status=$?
+    case "$status" in
+      0) ;;
+      3) INSTALL_DRIFT=1 ;;
+      *) return "$status" ;;
+    esac
+  else
+    reconcile_settings install "$provider" "$root"
+  fi
   prune_links "$root/hooks"
-  reconcile_settings install "$provider" "$root"
 
   if { [ "$provider" = "claude" ] || [ "$provider" = "cursor" ]; } && [ -d "$CANONICAL_AGENTS" ]; then
-    mkdir -p "$root/agents"
+    ensure_install_directory "$root/agents"
 
     for agent in "$CANONICAL_AGENTS"/*.md; do
       [ -f "$agent" ] || continue
 
       name="$(basename "$agent")"
 
-      ln -sfn "$(link_source "$provider" agents "$name" "$agent")" "$root/agents/$name"
+      install_link "$(link_source "$provider" agents "$name" "$agent")" "$root/agents/$name"
       agents=$((agents + 1))
     done
 
@@ -568,7 +676,7 @@ install_provider() {
   fi
 
   if [ -d "$CANONICAL_RULES" ]; then
-    mkdir -p "$root/rules"
+    ensure_install_directory "$root/rules"
 
     for rule in "$CANONICAL_RULES"/*.md; do
       [ -f "$rule" ] || continue
@@ -577,7 +685,7 @@ install_provider() {
 
       if [ "$provider" = "cursor" ]; then name="${name%.md}.mdc"; fi
 
-      ln -sfn "$(link_source "$provider" rules "$name" "$rule")" "$root/rules/$name"
+      install_link "$(link_source "$provider" rules "$name" "$rule")" "$root/rules/$name"
       rules=$((rules + 1))
     done
 
@@ -588,12 +696,12 @@ install_provider() {
     name="global.md"
     if [ "$provider" = "cursor" ]; then name="global.mdc"; fi
 
-    ln -sfn "$CANONICAL_GLOBAL" "$root/rules/$name"
+    install_link "$CANONICAL_GLOBAL" "$root/rules/$name"
     rules=$((rules + 1))
   fi
 
   if [ "$provider" = "codex" ]; then
-    ln -sfn "$CANONICAL_GLOBAL" "$root/AGENTS.md"
+    install_link "$CANONICAL_GLOBAL" "$root/AGENTS.md"
   fi
 
   echo "$root: $skills skills, $agents agents, $rules rules, $resources resources, $hooks hooks linked"
@@ -601,18 +709,24 @@ install_provider() {
 
 INSTALL_PROVIDERS=()
 INSTALL_ROOTS=()
+INSTALL_PROFILE_ROOTS=()
 
 add_install_root() {
-  local provider="$1" root="$2" index
+  local provider="$1" root="$2" profile="${3:-0}" index
 
   for index in "${!INSTALL_ROOTS[@]}"; do
     if [ "${INSTALL_PROVIDERS[$index]}" = "$provider" ] && [ "${INSTALL_ROOTS[$index]}" = "$root" ]; then
+      if [ "$profile" -eq 1 ]; then
+        INSTALL_PROFILE_ROOTS[$index]=1
+      fi
+
       return
     fi
   done
 
   INSTALL_PROVIDERS+=("$provider")
   INSTALL_ROOTS+=("$root")
+  INSTALL_PROFILE_ROOTS+=("$profile")
 }
 
 for target_home in "${TARGET_HOMES[@]}"; do
@@ -636,6 +750,54 @@ done
 
 if [ -n "${CODEX_HOME:-}" ]; then
   add_install_root codex "$CODEX_HOME"
+fi
+
+if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
+  add_install_root claude "$CLAUDE_CONFIG_DIR"
+fi
+
+run_profiles() {
+  if [ -n "${CLOUD_HOME:-}" ]; then
+    run_as_cloud_user python3 -B "$INSTALLER_DIR/resources/skill_profiles.py" "$CLOUD_HOME" "$@"
+  else
+    python3 -B "$INSTALLER_DIR/resources/skill_profiles.py" "$HOME" "$@"
+  fi
+}
+
+run_delegated_profiles() {
+  local profile arguments=()
+
+  if [ "$APPROVE_OWNED_HOOKS" -eq 1 ]; then
+    arguments+=(--approve-owned-hooks)
+  fi
+
+  for profile in ${REGISTER_PROFILES[@]+"${REGISTER_PROFILES[@]}"}; do
+    arguments+=(--register-profile "$profile")
+  done
+
+  run_as_cloud_user env -u AGENT_LOCK_RECEIPT bash "$INSTALLER_CHECKOUT/bootstrap/install.sh" \
+    --profiles-only "$@" ${arguments[@]+"${arguments[@]}"}
+}
+
+profile_list="$(run_profiles list ${REGISTER_PROFILES[@]+"${REGISTER_PROFILES[@]}"})"
+
+if [ -z "$profile_list" ]; then
+  profile_delegate=0
+fi
+
+if [ "$profile_delegate" -eq 1 ]; then
+  profile_status=0
+  run_delegated_profiles --check || profile_status=$?
+  case "$profile_status" in
+    0) ;;
+    3) INSTALL_DRIFT=1 ;;
+    *) exit "$profile_status" ;;
+  esac
+else
+  while IFS=$'\t' read -r profile_provider profile_root; do
+    [ -n "$profile_provider" ] || continue
+    add_install_root "$profile_provider" "$profile_root" 1
+  done <<< "$profile_list"
 fi
 
 # Freeze and validate every skills root before writing target skills or configuration.
@@ -690,7 +852,13 @@ SOURCE_ROOTS=("$INSTALLER_CHECKOUT" "$(main_checkout_of "$INSTALLER_CHECKOUT")"
 for index in "${!INSTALL_ROOTS[@]}"; do
   root="${INSTALL_ROOTS[$index]}"
   provider="${INSTALL_PROVIDERS[$index]}"
-  check_directory "$root/skills" || exit 1
+  comparison_only=0
+
+  if [ "$PROFILES_ONLY" -eq 1 ] && [ "${INSTALL_PROFILE_ROOTS[$index]}" -eq 0 ]; then
+    comparison_only=1
+  else
+    check_directory "$root/skills" || exit 1
+  fi
 
   skills_root="$root/skills"
   SKIP_SKILL_ROOTS+=(0)
@@ -713,7 +881,7 @@ for index in "${!INSTALL_ROOTS[@]}"; do
     esac
   fi
 
-  contract="$(CLOUD_SKILL_OWNER="${CLOUD_SKILL_OWNERS[$index]}" skill_contract "$provider" "$root")" || exit 1
+  contract="$(CLOUD_SKILL_OWNER="${CLOUD_SKILL_OWNERS[$index]}" skill_contract "$provider" "$root" "$comparison_only")" || exit 1
 
   for previous in "${!SKILL_ROOTS[@]}"; do
     other="${SKILL_ROOTS[$previous]}"
@@ -725,7 +893,9 @@ for index in "${!INSTALL_ROOTS[@]}"; do
         exit 1
       fi
 
-      SKIP_SKILL_ROOTS[$index]=1
+      if [ "$PROFILES_ONLY" -eq 0 ] || [ "${INSTALL_PROFILE_ROOTS[$previous]}" -eq 1 ]; then
+        SKIP_SKILL_ROOTS[$index]=1
+      fi
     elif [ "$relationship" != disjoint ]; then
       echo "conflict: nested skills roots: $other and $skills_root" >&2
       exit 1
@@ -740,6 +910,15 @@ done
 preflight_ok=1
 
 for index in "${!INSTALL_ROOTS[@]}"; do
+  [ "$PROFILES_ONLY" -eq 0 ] || [ "${INSTALL_PROFILE_ROOTS[$index]}" -eq 1 ] || continue
+
+  if [ "$APPROVE_OWNED_HOOKS" -eq 1 ] && [ "$CHECK_ONLY" -eq 0 ] &&
+    [ "${INSTALL_PROVIDERS[$index]}" = codex ] &&
+    { [ "$hook_python" -eq 0 ] || ! command -v codex >/dev/null 2>&1; }; then
+    echo "Approving shared Codex hooks requires the Codex CLI and Python 3.11 or newer." >&2
+    preflight_ok=0
+  fi
+
   preflight_provider "${INSTALL_PROVIDERS[$index]}" "${INSTALL_ROOTS[$index]}" || preflight_ok=0
 done
 
@@ -749,9 +928,13 @@ if [ "$preflight_ok" -eq 0 ]; then
 fi
 
 for index in "${!INSTALL_ROOTS[@]}"; do
+  [ "$PROFILES_ONLY" -eq 0 ] || [ "${INSTALL_PROFILE_ROOTS[$index]}" -eq 1 ] || continue
+
   root="${INSTALL_ROOTS[$index]}"
 
-  if [ "${CLOUD_SKILL_OWNERS[$index]}" -eq 1 ]; then
+  if [ "$CHECK_ONLY" -eq 1 ]; then
+    ensure_install_directory "$root"
+  elif [ "${CLOUD_SKILL_OWNERS[$index]}" -eq 1 ]; then
     run_as_cloud_user mkdir -p -- "$root"
   else
     mkdir -p -- "$root"
@@ -761,12 +944,23 @@ for index in "${!INSTALL_ROOTS[@]}"; do
     install_provider "${INSTALL_PROVIDERS[$index]}" "$root"
 done
 
+if [ "$CHECK_ONLY" -eq 1 ]; then
+  [ "$INSTALL_DRIFT" -eq 0 ] && exit 0
+  exit 3
+fi
+
+if [ "$profile_delegate" -eq 1 ]; then
+  run_delegated_profiles
+elif [ -n "${REGISTER_PROFILES[0]:-}" ]; then
+  run_profiles register "${REGISTER_PROFILES[@]}"
+fi
+
 if [ "$found_root" -eq 0 ]; then
   echo "No user-level agent root found (looked for .claude, .codex, .cursor); nothing linked."
 else
   echo "Installed skills from $REPO_ROOT"
 fi
 
-if [ "${CLOUD_HOME:-}" = /home/claude ]; then
+if [ "${CLOUD_HOME:-}" = /home/claude ] && [ "$LOCAL_ONLY" -eq 0 ]; then
   bash "$INSTALLER_DIR/resources/install_pass_cli.sh"
 fi

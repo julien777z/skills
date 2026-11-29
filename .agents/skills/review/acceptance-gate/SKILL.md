@@ -27,6 +27,7 @@ calling workflow states how its repairs are judged.
 - `run-site`
 - `council`
 - `skill-pass`
+- `test-skill`
 
 ## The Intent Statement
 
@@ -124,7 +125,8 @@ after them say:
    package contents and the real case it governs, when supplied;
 4. the affected-repository map required by `code-simplify`'s **Trace Changed Flows**. For each
    changed file group, resolve its project guidance, scoped repository rules and installed shared
-   rules by path. Supply the complete text and scope of each source inline or in a named file. In a
+   rules by path. Include the governing user and repository requirements for the complete change.
+   Supply the complete text and scope of each source inline or in a named file. In a
    repository the owner does not own, as `engineering-conventions`' **Whose Standards Apply** defines it, the
    brief says so: the gate judges the change against the request, its defects and that repository's
    own guidance and conventions, and a shared rule's standard is no flag there.
@@ -175,8 +177,9 @@ shape is named in the flag. A remedy that sends the author to an existing piece 
 a duplicate is not an owner. An increment fixing an earlier flag is judged as the **Diff** question
 says for repairs, its own lines read the same way, never only against that flag.
 
-Before the design comparison, verify that the supplied rule sources are complete and cover the
-file groups in the diff. Check preambles, imports, declarations and executable bodies in the
+Before the design comparison, apply the global rule **Apply governing requirements before
+delegation and approval**. Verify that the supplied sources cover the affected scope of the
+question and cite the controlling requirement and decisive file or behavior for each violation. Check preambles, imports, declarations and executable bodies in the
 scope above. For Python, check the opening statement and each data-holding declaration's bases
 and decorators against the language rules before judging its placement. Flag each violation by
 line and rule even when a narrower check passes. Formatting, type and CI checks prove only the
@@ -270,7 +273,9 @@ An invocation that names several frozen diffs, each with its exact head and inte
 fresh gate that inspects them together and returns a distinct verdict for each head. Its prompt
 names every head and intent, and its evidence retains the per-head disposition. Retain an earlier
 per-head acceptance only while that head, its inputs, and its affected-repository map remain exact;
-rerun the changed head and its dependent gates without invalidating unrelated heads. A shared
+rerun the changed head and its dependent gates without invalidating unrelated heads. If the
+governing requirements change, repeat the affected review and acceptance with the current
+sources. A repair question keeps its own scope. A shared
 question never lets an author judge their own work or collapse distinct verdicts.
 
 ## Questions
@@ -375,7 +380,9 @@ it proposed itself.
   rounds across every kind of check, such as a review, a gate, a smoke test or CI: the first and 2
   after repairs. A round fails a change only when it raised a finding or flag on that change's
   lines. A round a broken runner, fixture or provider cut short before judging the change is not
-  counted, and neither are a style flag and an evidence gap, as the paragraphs above say.
+  counted, and neither are a style flag and an evidence gap, as the paragraphs above say. A
+  guidance skill test's rounds count none of these 3; they keep `test-skill`'s **Repair once,
+  rerun once, then one final council**.
 - **At the limit:** once 3 rounds have failed a change, whatever each raised, `council` in **Ask**
   mode decides between a simpler approach, reverting the change and accepting it with the remaining
   findings recorded, within the limit `council`'s **Ask** sets on what a ruling accepts. That

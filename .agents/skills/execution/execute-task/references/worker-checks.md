@@ -22,7 +22,10 @@ This is the user's standing instruction and holds over a harness default against
 - **Look-over:** each 30-minute check also looks at what the worker produced since the last
   one: its commits, its reported progress and every capture or other media it made that the
   coordinator has not already read, each read whole, compared with its brief and the design it
-  carries. The early checks only read liveness. The look-over is a coordinator's quick read,
+  carries. The look-over is a backstop for captures, never their route to the user: they arrive
+  and are shown as each is made, by the route `share-media` gives a worker's captures, and one the
+  look-over finds unsent means that route failed and is repaired. The early checks only read
+  liveness. The look-over is a coordinator's quick read,
   never a review pass, a gate, or a request that the worker record or test more, since its own
   workflow runs those. Something wrong, odd or unclear goes to the worker as a queued question or
   a request to look into it, and its answer is read when it arrives.

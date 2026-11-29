@@ -42,21 +42,8 @@ else:
 
 logger = logging.getLogger(__name__)
 
-FOLLOWUP_EVENT_NAME: Final[str] = "stop"
-SESSION_END_EVENT_NAMES: Final[frozenset[str]] = frozenset({"SessionEnd", "sessionEnd"})
 SESSION_ID_FIELDS: Final[tuple[str, ...]] = ("session_id", "conversation_id")
 SESSION_ID_PATTERN: Final[re.Pattern[str]] = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
-PROMPTS_DIRECTORY: Final[Path] = Path(os.path.abspath(__file__)).parent / "prompts"
-CREATED_LEDGER_PROMPT_FILENAME: Final[str] = "created-ledger.md"
-MISSING_BACKUPS_PROMPT_FILENAME: Final[str] = "missing-backups.md"
-UNREADABLE_LEDGERS_PROMPT_FILENAME: Final[str] = "unreadable-ledgers.md"
-REPLY_PROMPT_FILENAME: Final[str] = "reply.md"
-
-
-def prompt(filename: str) -> str:
-    """Read one of the hook's prompts to the agent."""
-
-    return (PROMPTS_DIRECTORY / filename).read_text(encoding="utf-8").strip()
 
 
 def session_identity(payload: dict[object, object]) -> str | None:
@@ -71,7 +58,7 @@ def session_identity(payload: dict[object, object]) -> str | None:
 
 
 def read_hook_input() -> HookInput:
-    """Read the turn-end or session-end payload the harness writes to standard input."""
+    """Read the lifecycle event from standard input."""
 
     payload: object = json.load(sys.stdin)
 
@@ -79,50 +66,29 @@ def read_hook_input() -> HookInput:
         raise TypeError("The hook input is not a JSON object")
 
     transcript_path = payload.get("transcript_path")
-    loop_count = payload.get("loop_count")
+    event = payload.get("hook_event_name")
 
     return HookInput(
-        is_session_end=payload.get("hook_event_name") in SESSION_END_EVENT_NAMES,
-        is_continuation=payload.get("stop_hook_active") is True
-        or (isinstance(loop_count, int) and loop_count > 0),
-        expects_followup_message=payload.get("hook_event_name") == FOLLOWUP_EVENT_NAME,
+        event=event.casefold() if isinstance(event, str) else "",
         transcript_path=transcript_path if isinstance(transcript_path, str) else None,
         session_id=session_identity(payload),
     )
 
 
-def deliver(hook_input: HookInput, message: str) -> HookOutcome:
-    """Hand the agent the work this message names and the instruction to end with its reply."""
-
-    message = f"{message}\n\n{prompt(REPLY_PROMPT_FILENAME)}"
-
-    if hook_input["expects_followup_message"]:
-        print(json.dumps({"followup_message": message}))
-
-        return HookOutcome.END_TURN
-
-    print(message, file=sys.stderr)
-
-    return HookOutcome.HOLD_TURN
-
-
 def create_ledger(hook_input: HookInput) -> HookOutcome:
-    """Create the session's ledger and name it to the agent."""
+    """Create the session's ledger in private state."""
 
     if hook_input["session_id"] is None:
         return HookOutcome.END_TURN
 
     try:
-        created = create_session_ledger(hook_input["session_id"])
+        create_session_ledger(hook_input["session_id"])
     except OSError:
         logger.exception("The session's ledger could not be created")
 
         return HookOutcome.FAILED
 
-    if created is None:
-        return HookOutcome.END_TURN
-
-    return deliver(hook_input, prompt(CREATED_LEDGER_PROMPT_FILENAME).format(path=created))
+    return HookOutcome.END_TURN
 
 
 def end_session(hook_input: HookInput) -> HookOutcome:
@@ -175,10 +141,10 @@ def main() -> HookOutcome:
 
     hook_input = read_hook_input()
 
-    if hook_input["is_session_end"]:
+    if hook_input["event"] == "sessionend":
         return end_session(hook_input)
 
-    if hook_input["is_continuation"]:
+    if hook_input["event"] != "stop":
         return HookOutcome.END_TURN
 
     session_id = hook_input["session_id"]
@@ -188,8 +154,7 @@ def main() -> HookOutcome:
         return create_ledger(hook_input)
 
     checked = False
-    unreadable: list[str] = []
-    missing: list[str] = []
+    reports: list[str] = []
 
     for ledger in sorted(named | mentioning):
         try:
@@ -213,32 +178,28 @@ def main() -> HookOutcome:
             findings = ledger_findings(document)
         except (OSError, UnicodeDecodeError, *YAML_ERRORS, LedgerFormatError) as error:
             checked = True
-            unreadable.append(f"{ledger} could not be read: {error}")
+            reports.append(f"{ledger} could not be read: {error}")
 
             continue
 
         checked = True
 
         if findings:
-            missing.append(
+            reports.append(
                 f"{ledger} has entries missing their backup comment:\n" + "\n".join(findings)
             )
 
     if not checked:
         return create_ledger(hook_input)
 
-    reports = unreadable + missing
 
     if not reports:
         return HookOutcome.END_TURN
 
-    if unreadable:
-        reports.append(prompt(UNREADABLE_LEDGERS_PROMPT_FILENAME))
+    for report in reports:
+        logger.warning("%s", report)
 
-    if missing:
-        reports.append(prompt(MISSING_BACKUPS_PROMPT_FILENAME))
-
-    return deliver(hook_input, "\n\n".join(reports))
+    return HookOutcome.FAILED
 
 
 if __name__ == "__main__":

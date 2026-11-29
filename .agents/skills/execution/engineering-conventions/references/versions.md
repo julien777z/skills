@@ -28,3 +28,12 @@ or a reference to external code.
   owner's own projects. Raise its minimum once keeping the lower release no longer makes sense,
   such as when the formatter or the code would stay on the older release's syntax. A library
   published for consumers outside the owner's projects keeps the range its language rule sets.
+
+- **Resolve dependencies for the target before choosing an older runtime or base image.** Set the
+  intended version in the repository's existing version source. Use it in CI, the build, and the
+  dependency resolver. When an install or build fails with an existing lockfile, refresh the
+  affected packages and their transitive dependencies for that version and the supported build
+  platforms. Install from the refreshed lock and rerun the failing check on the target. Consider
+  an older runtime or base image only when fresh resolution or verification identifies an
+  incompatible requirement the owner cannot update. Record the requirement and failing check
+  beside the hold.

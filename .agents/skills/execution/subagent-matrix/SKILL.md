@@ -114,6 +114,10 @@ it reads back into the waiting step. It
 matters most for an independent step, one whose value is a judgment the author does not make about
 its own work: a subagent gives it a fresh context and returns its verdict into the step waiting on it.
 
+- Before dispatching or expanding an assignment, apply the global rule **Apply governing
+  requirements before delegation and approval** to the work in the brief, including verification
+  the worker is allowed to add or run. Give the worker the requirements before work in that scope
+  starts.
 - **Never route one elsewhere**: not through a new remote or cloud session, a scheduled trigger or
   routine, or a message asking any session but the delegating agent to run it; their verdicts never
   return to the waiting step. The one exception is a reader whose test requires that it load no
@@ -146,11 +150,11 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   original and checks its target and coverage before counting completion; a rewritten summary
   never replaces missing evidence. Recover an original from host output when possible; otherwise
   repeat only the unproven step.
-- **A worker hands each capture the user should see up as it is made**, through any mid-run channel
-  the host gives it, with the file path and the caption `share-media` requires; a capture worker
-  sends what each capture shows and leaves the caption to the delegating agent. Work that makes
-  such captures goes to a worker the delegating agent can resume or hear from mid-run; where the
-  host offers neither, split the work so each delegation ends at one capture.
+- **A worker hands each capture the user should see up as it is made**, by the route `share-media`
+  gives a worker's captures, with the file path and the caption `share-media` requires; a capture
+  worker sends what each capture shows and leaves the caption to the delegating agent. Where the
+  host offers no mid-run channel and no capture list file the delegating agent can watch while the
+  worker runs, split the work so each delegation ends at one capture.
 - **At most five execution workers run at once in a session**: subagents that implement,
   investigate or test a scope. A reviewer, gate, validator or reader a step requires is not one and
   starts when its step reaches it. Count the running workers before launching one; a host or

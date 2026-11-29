@@ -41,6 +41,7 @@ def parse_front_matter(path: Path) -> dict[str, str]:
         if line[:1].isspace():
             if current_key == "description":
                 front_matter[current_key] += f" {line.strip()}"
+
             continue
 
         match = FRONT_MATTER_KEY_PATTERN.match(line)
@@ -55,6 +56,7 @@ def parse_front_matter(path: Path) -> dict[str, str]:
         if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
             quote = value[0]
             value = value[1:-1]
+
             if quote == "'":
                 value = value.replace("''", "'")
 
@@ -119,7 +121,7 @@ def render_section(skills: list[tuple[Path, dict[str, str]]]) -> str:
             "",
             "### User-Invoked",
             "",
-            "These run only when you ask for them by name, such as `/code-slop-doctor`.",
+            "These run only when you ask for them, by name, such as `/code-slop-doctor`, or in your own words.",
             "",
             render_links(user_invoked),
             "",
@@ -151,6 +153,7 @@ def commit_listing(branch: str) -> None:
 
     subprocess.run(["git", "config", "user.name", BOT_NAME], check=True)
     subprocess.run(["git", "config", "user.email", BOT_EMAIL], check=True)
+
     subprocess.run(["git", "add", "--", str(README_PATH)], check=True)
     subprocess.run(["git", "commit", "-m", COMMIT_MESSAGE], check=True)
 
@@ -167,11 +170,13 @@ def main() -> None:
     """Render the README's skill listing, or report that it is stale."""
 
     parser = argparse.ArgumentParser(description="Render the README's skill listing.")
+
     parser.add_argument(
         "--check",
         action="store_true",
         help="Exit non-zero when the README does not already match the skills.",
     )
+
     parser.add_argument(
         "--commit-to",
         metavar="BRANCH",

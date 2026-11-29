@@ -5,12 +5,13 @@ Choose coverage for the affected behavior, qualify the available runner, then ve
 Contents: **Coverage and verification**, **Choose coverage for the change**, **Evidence types, not
 sequential delivery gates**, **Studio test orchestration**, **Keep the game's test helpers in its
 repository**, **Input coordinates: the phone notch matters**, **Coverage and visual inspection**,
-**Placement and before-and-after verification**, **Report honestly**, **Persistence fixtures and
-place arrival**, **Choose and qualify a runner**, **Tart VM capabilities**, **Direct VM control**,
-**Authentication and user handoff**, **Keep the game's editors warm**, **Leave the shared runner as
-you found it**, **End of session for a retained VM**, **Studio MCP connection and input**, **Connect
-to the intended editor**, **Qualify input and capture**, **Pending and partial test startup**,
-**Engine test suites through an existing editor**, **Optional VM desktop viewer**.
+**Playtest recordings**, **Placement and before-and-after verification**, **Report honestly**,
+**Persistence fixtures and place arrival**, **Choose and qualify a runner**, **Tart VM capabilities**,
+**Direct VM control**, **Authentication and user handoff**, **Keep the game's editors warm**,
+**Leave the shared runner as you found it**, **End of session for a retained VM**, **Studio MCP
+connection and input**, **Connect to the intended editor**, **Qualify input and capture**,
+**Pending and partial test startup**, **Engine test suites through an existing editor**,
+**Optional VM desktop viewer**.
 
 ## Coverage and verification
 
@@ -65,7 +66,8 @@ double it where a helper calls it, so the game's CI runs them with no skills pre
 - pressing a prompt or a control through real input, and reading back that it responded;
 - starting an encounter, a match or another game mode from its real entry point;
 - running a multi-client test and counting the clients that actually joined;
-- capturing the viewport and recording motion.
+- capturing the viewport, and recording each playtest and cutting its frames as
+  [playtest recordings](#playtest-recordings) says.
 
 What every helper must get right:
 
@@ -138,6 +140,53 @@ Actively use the camera during the walkthrough. Periodically orbit left and righ
 When the game supports normal camera-orbit input, press the right mouse button, allow a frame for the camera to lock the cursor, then use `VirtualInput:SendMouseDelta()` while locked. `SendMousePosition()` positions the pointer; use relative motion for locked-cursor camera controls. Assert that the camera actually changed and the character stayed still. Release the mouse button in failure cleanup as well as on success. See [VirtualInput](https://create.roblox.com/docs/reference/engine/classes/VirtualInput).
 
 When mobile coverage is warranted by the change, use Studio's device simulator to test the touch branch and actual interactions. Confirm that touch input was delivered, that affected scrollable content moves, and that movement controls do not overlap interactive UI. Record the simulated device and safe viewport; do not claim physical-device performance from an emulator.
+
+## Playtest recordings
+
+Every Play session a check runs is recorded, whatever it checks, from just before Play starts until
+just after it stops, and the recording's frames are read before any account of the run is trusted:
+a worker's report, a script's pass or a log. Stills taken at a check's planned moments show what the
+check looked for; a defect beside or between them, such as a face drawn twice on one head, a
+character standing in a scene the story has not brought them to yet, or a prop sunk into the
+ground, shows only in the frames. The game's capture helper does all of this in one step; a check
+without one builds it there, as [the game's test helpers](#keep-the-games-test-helpers-in-its-repository) says.
+
+- **Record the display the editor draws on.** On the Tart runner, record the VM's main display with
+  `screencapture -v -x -D 1` inside the VM, with the held editor's window in front and sized to the
+  screen and the pointer moved off the game view; in a session with several clients, the window in
+  front is the client the check judges. The recording films whatever is in front, so it runs under
+  the VM's focus lock for the whole session, as [direct VM control](#direct-vm-control) says. Hide
+  the game's pointer for the session, so the frames show the game rather than where the check's
+  own input points: once, as the Play client answers and before any scene is judged, install a
+  per-frame hide, since a game may show the pointer again, such as when a window opens. That
+  install and the Play view's edge marks below are the only `Client` scripts the recording runs,
+  both before a game-owned camera frames anything, as [qualify input and capture](#qualify-input-and-capture)
+  requires. On the Linux runner, record the Xvfb display.
+- **One recorded session at a time on a Tart VM.** While one slot records, the other slots of the
+  pool do only work that needs neither the focus lock nor a window grab, such as Edit-mode work,
+  source syncs and engine suites, and their recorded sessions and editor launches wait for the lock.
+- **Keep it going to the end.** A recording can end partway through a session under load: check it
+  every few seconds, start the next segment once one has ended, and join the segments in order. A
+  check that times out on a starved guest is retried, never read as the recording's end.
+- **Take stills another way meanwhile.** On the Tart runner a window grab cannot be taken while the
+  display records, so a check's stills during a recorded session come through Studio MCP's
+  viewport capture, which leaves world-space text out; that text is judged in the recording's
+  frames, which draw it.
+- **Crop each stretch to the view it showed.** Studio draws the Play view in another place than the
+  Edit viewport, so one crop for the whole video cuts one of them or keeps editor chrome. Find each
+  view from marks the capture helper draws at its edges for a moment, as a temporary overlay it
+  injects and removes when each view first appears, the Edit viewport's before Play starts and
+  again once the client has gone, the Play view's between, never from a fixed offset.
+- **Cut it into frames** with `ffmpeg`: one frame a second, a frame at each scene change, and one
+  contact sheet.
+- **Read the frames one at a time**, region by region as `share-media` reads any capture: every
+  face, who is present and whether they belong at that point in the story, what each subject
+  touches, and every prop and structure. A defect found is fixed and the session recorded again.
+- **What reaches the user:** the contact sheet, and the frames that show a defect beside the
+  frames of its fix, sent as `share-media` sends captures. Every other frame stays with the
+  recording once read.
+- **A place change ends the recording.** Studio stops Play when the game teleports to another
+  place, so the arrival is recorded in its own session in the destination place.
 
 ## Placement and before-and-after verification
 
@@ -235,7 +284,7 @@ This example applies only when the host configures the shared values in `~/.conf
 | --- | --- |
 | `<vm>/editor-<n>`, one per slot | One check in that slot: its Play sessions, its captures, its VM folder and its code sync. A check takes whichever slot comes free first with `acquire_editor_lock` |
 | `<vm>` | Work on the whole VM: starting, stopping, restarting or resizing it, updating Studio, signing in, renaming. `acquire_runner_lock` takes it and then every editor's key, so the work starts once no check holds an editor; the key alone holds off no check and launches no editor |
-| `<vm>/focus` | A step that reaches only the VM's frontmost window, held through `focused_input` for that step alone: an editor launch until the editor registers, and a click or capture another editor's window would take; a published-player session, which holds no editor or VM lease, takes it through `agent-lock` for each burst instead, as [playing a published experience](#play-a-published-experience) describes |
+| `<vm>/focus` | A step that reaches only the VM's frontmost window, held through `focused_input` for each such step: an editor launch until the editor registers, a click or capture another editor's window would take, and a playtest's recording, whose step is its whole session, as [playtest recordings](#playtest-recordings) says; a published-player session, which holds no editor or VM lease, takes it through `agent-lock` for each burst instead, as [playing a published experience](#play-a-published-experience) describes |
 
 A rename holds the locks on both the old and the new name, in the order `agent-lock` sets for several keys, through `tart rename`, the settings-file update and moving the host-key pin to the new name, confirmed by a `runner_ssh.sh hostname` that answers; never rename another session's VM while it is in use.
 
@@ -648,10 +697,12 @@ window system, and release every held key/button.
 Studio MCP's input and the [VirtualInput helper](../scripts/virtual_input.luau) reach an editor's Client data model
 whichever window is in front, and `screencapture -o -l <window-id>` grabs an editor's window while another covers
 it, drawn as it is now, and a covered editor keeps running and drawing. So a check sends input through its editor's
-own MCP connection, captures its own editor's window by ID, and records motion as a run of those window grabs. Input
-posted through CoreGraphics or System Events, a whole-screen capture or recording, and an editor launch reach or take
-the front window, so each runs as a short step under the VM's focus lock (`studio_mcp.focused_input`) while the
-other editors' checks go on; a whole-screen capture serves runner diagnostics, never a check's evidence.
+own MCP connection and captures its own editor's window by ID. Input posted through CoreGraphics or System Events, a
+whole-screen capture or recording, and an editor launch reach or take the front window, so each runs under the VM's
+focus lock (`studio_mcp.focused_input`) while the other editors' checks go on as far as that lock allows: a short step for input, a still or a
+launch, and the whole session for a playtest's recording. A whole-screen still serves runner diagnostics, never a
+check's evidence; a playtest's recording, cropped to the views it showed, is evidence, as
+[playtest recordings](#playtest-recordings) says.
 
 A helper should refuse host execution, target a verified process/window, confirm foreground focus
 before input, and bound key holds. Check existing VM Accessibility and Screen Recording access;
@@ -768,7 +819,8 @@ session cookies. Continue independent work while the question waits.
 The default check loop reuses the editors kept open in the game's VM on the game's built place, one
 per slot of its pool, each with source synced into it over its own Studio MCP connection, so a
 check costs a sync and a Play session rather than a build, a copy and an editor launch, and as many
-checks run at once as the pool has slots.
+checks run at once as the pool has slots, their recorded Play sessions taking turns as
+[playtest recordings](#playtest-recordings) says.
 
 - **Each slot of the pool has its own of everything a check touches.** Its lock key, its VM
   folder `studio-places/editor-<n>/` holding its place copy, its place file named for the slot, so
@@ -1027,12 +1079,11 @@ screenshot or screen recording that could include unrelated private content. Its
 image block; save/decode that block directly instead of printing its base64 data.
 World-space text, such as floating score labels, status words and nameplates, is verified only in a
 capture shown to draw it: confirm a known label appears in the frame before judging its spacing or
-style from it. Take that capture as a grab of the Studio window inside the VM
-(`screencapture -x -o -l <window-id>`, as [direct VM control](#direct-vm-control) describes),
-which draws that text, or, for text that appears and fades, a recording of the VM's desktop
-(`screencapture -v` inside the VM) turned into frames and one contact sheet of them; on the Linux
-runner, an X screenshot or recording of the Xvfb display. The game's capture helper uses the window
-grab for every check that judges world-space text.
+style from it. Outside a recorded session, take that capture as a grab of the Studio window inside
+the VM (`screencapture -x -o -l <window-id>`, as [direct VM control](#direct-vm-control) describes),
+which draws that text; on the Linux runner, an X screenshot of the Xvfb display. During a Play
+session, and for text that appears and fades, judge it in the playtest recording's frames, as
+[playtest recordings](#playtest-recordings) says.
 
 If those captures are black while the VM desktop remains visible, use the qualified
 [VM desktop viewer](#optional-vm-desktop-viewer) when appropriate. Keep capture failure

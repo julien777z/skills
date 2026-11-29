@@ -14,13 +14,12 @@ identity, never a second authoritative copy of its records.
 
 - **Every session has a ledger**: a file in `agent-ledgers/` under the user's private state
   directory (`$XDG_STATE_HOME`, by default `~/.local/state`) whose name ends in `.yaml` or `.yml`,
-  the only files the turn-end hook under **Backup** reads. Resolve its locator from the active
+  the only files the ledger hook under **Backup** reads. Resolve its locator from the active
   task's metadata before every retrieval or update, and record the absolute locator and stable task
   identity in task context before using it.
-  - When a turn ends and no ledger records the session, as **Backup** says, that hook creates
-    `session-<session ID>.yaml` there, listing the ID under `sessions`, and names it to the agent.
-    That file is the ledger of the session's current task when the task has none: resolve that
-    locator rather than creating another.
+  - When the ledger hook runs and no ledger records the session, as **Backup** says, that hook creates
+    `session-<session ID>.yaml` there, listing the ID under `sessions`.
+    That file is the ledger of the session's current task when the task has none: resolve it by session ID rather than creating another.
   - A new task with no prior ledger, before that file exists or while it holds another task's
     records, creates `<task>.yaml` there.
   - A session that continues a task whose ledger exists, as that task's owner, copies the ID the
@@ -127,6 +126,9 @@ identity, never a second authoritative copy of its records.
      what was done, never what the user approved or decided: a step or decision found only there is
      recorded with origin `agent` and unapproved, never folded into an approved plan, and a plan
      found only there is `shown` at most.
+   - For task completion, keep one `completion` entry with the task's current work revision,
+     path and digest of the retained requirements evidence, and observed outcomes. Preserve it
+     across pauses and handoffs. The receipt covers only the recorded revision and requirements.
    - For active work, record its owner, priority, status, next action, dependencies and concrete
      blockers so a handoff can resume it without reconstructing the task. Record a priority change
      with its user instruction or urgency evidence and preserve the displaced step. Follow-ups keep
@@ -214,20 +216,17 @@ This skill authorizes those comments and their edits under the GitHub rule's **C
   `complete` or `withdrawn`, a question not yet `answered`, and a `guidance_correction` with no
   commit owe no backup. Any other plan, decision or question owes one until its list has an item;
   any other `guidance_correction` until its list holds a comment URL of its own.
-- **The installed turn-end hook `ledger` checks the ledgers this session writes and holds the turn
-  back at most once in a row**, so do what it names in the turn it reopens, then end that turn with
-  the reply the user was owed, given again in full and naming no ledger unless work the hook named
-  could not be done, since its last message is the one the user reads.
+- **The installed `ledger` hook performs turn-end checks in the background.** It records
+  findings in hook diagnostics and never inserts a message or reopens a turn. The task owner
+  checks its entries against **Backup** before replying, including every backup URL owed.
   - It reads each ledger under `agent-ledgers/` that changed at or after the session's first
     recorded timestamp, or at any time when the transcript records none, and that the session's
     transcript names or whose `sessions` lists the session's ID. A ledger whose text holds the ID
     but cannot be read counts, and is reported.
-  - When it finds none, it creates the session's ledger as **Storage** says and names it: record
-    there whatever this section and **Workflow** keep from the session's work so far.
+  - When it finds none, it creates the session's ledger as **Storage** says. Record there whatever
+    this section and **Workflow** keep from the session's work so far.
   - While one owes a backup or cannot be read, it lists each entry and what it lacks: post or edit
     the comment and record its URL, or repair the ledger.
-  - In Claude Code and Codex it refuses to end the turn; in Cursor it submits its message as the
-    next one.
   - Where the harness runs a session-end hook, the same hook deletes the file it created for the
     session while that file holds nothing but the session's ID and an empty `entries` list; a file
     holding anything else stays for whoever continues the task.
@@ -247,7 +246,7 @@ Keep `id` stable and unique within the task. Use `observations: []` when none ha
 ```yaml
 session_ledger:
   sessions:
-    - "<session ID the turn-end hook wrote>"
+    - "<session ID the ledger hook wrote>"
   entries:
     - id: "<stable task-local identifier>"
       kind: "<record kind>"
@@ -259,7 +258,7 @@ session_ledger:
           data: {}
 ```
 
-`sessions` lists the IDs the turn-end hook under **Backup** finds the ledger by. The hook writes
+`sessions` lists the IDs the ledger hook under **Backup** finds the ledger by. The hook writes
 the first when it creates the file, and a session that moves off the hook's file copies the ID
 from it, as **Storage** says; a ledger an agent creates lists only an ID read from such a file, or
 none. An empty ledger is `session_ledger: {sessions: [], entries: []}`, with the hook's ID in
@@ -273,7 +272,7 @@ collections or an envelope per kind.
   ledger files, retained evidence and transfer copies after the task ends and no receiver or active
   worker still needs them; a handoff continues the task and is not its end. When the ended task's
   ledger lists the running session, write `session-<session ID>.yaml` holding only that ID and an
-  empty `entries` list, as the hook writes it, before deleting the task's file, so the turn-end hook
+  empty `entries` list, as the hook writes it, before deleting the task's file, so the ledger hook
   does not create one again and session end removes it.
 - Never infer a record from a repository directory, local branch, remembered pull-request number,
   or search result alone.

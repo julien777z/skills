@@ -10,11 +10,12 @@ Intent: <the user's words for this work, each decision recorded on it, and what 
 Scope: <the plan step, or the coupled steps in order, with the invariant the work keeps>
 Files: <exact paths to change; they bound the scope, not the design>
 Repo: <abs path> Worktree: <abs path> Branch: <the pull request's branch> Head: <sha> (one line per pull request of a bulk set)
-Rules: <rule files whose patterns match those paths; the repository's `.agents/tools/` folder>
+Rules: <project guidance and scoped rules that govern this work and its verification, with sources; the repository's `.agents/tools/` folder>
 Reuse: <one receipt per addition the plan names: what it does · searched · found · reuse | extend | new: why>
 Push checks: <each fast check command with its scope; never a test suite>
 Suites: <each test suite command with its scope, run once at the end | none: a later assignment ends the task>
 Result: <abs path the complete report is written to>
+Captures: <the route share-media gives a worker's captures: the mid-run channel, or the abs path of the capture list file to append `<abs path><tab><caption>` lines to | none: no captures asked for>
 Findings (fix only): <each finding verbatim with its id, severity and the reviewer's remedy · remedies
 already tried and why each failed · round <n> of 3>
 
