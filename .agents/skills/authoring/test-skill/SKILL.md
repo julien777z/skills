@@ -180,8 +180,8 @@ Run where the caller's delivery route places the round.
    recommends which changes should merge and decides no merge itself. A passing skill test alone
    never decides that a pull request should merge.
 7. **Repair once, rerun once, then one final council.** Each correction under test gets one round,
-   and a correction whose scenario missed gets one repair and one rerun; this limit replaces the
-   global rules' 3 review rounds for a skill test.
+   and a correction whose scenario missed gets one repair and one rerun; for a skill test this
+   limit replaces the limit of 3 review rounds per change.
    - **The repair** is one increment made once the round is graded, covering every miss together.
      Diagnose each miss at its owner. Fix guidance that permits the wrong behavior, within the
      correction under test, as the caller's delivery route bounds it; fix an invalid
@@ -194,16 +194,23 @@ Run where the caller's delivery route places the round.
    - **Whatever still misses goes to one `council` in Ask mode**, briefed with every remaining miss,
      its diagnosis, the repair and both rounds' grades, whose ruling is final. For each correction
      it either accepts the result, with the residual miss recorded in **Output**'s Diagnoses, or
-     moves that correction to the next batch, which the caller's delivery route carries out. No
-     further repair, round, criteria rewrite or council follows that ruling, for that correction or
-     any other in the round.
+     moves that correction to the next batch, which the caller's delivery route carries out; a
+     residual miss is not a failing required check under `council`'s **Ask**, and a defect the
+     correction itself introduces is moved, never accepted. No further repair, round, criteria
+     rewrite or council follows that ruling, for that correction or any other in the round: a
+     revert the ruling makes reruns nothing, and the batch's review and final gate judge the
+     resulting head.
+   - **A rerun after the test's end** is only the carry-forward check of a fix that review or its
+     gate made: a miss there goes to the one council when none has run, and otherwise is reported
+     with the review's own findings, never a new skill-test repair or round.
    - **A run that returned no report is not a round.** A worker that ended without a complete
      result, one killed or stopped by its runner, or one whose setup failed before the task began
      is replaced on the same assignment once its runner cause is repaired. Recover missing evidence
      from the actual run or rerun the affected task; never reconstruct a result from a summary.
      Every completed run is graded and kept.
-   Inconclusive, improperly tested and missing-evidence states are work to repair, never final
-   skill-test verdicts or reasons to abandon an authorized change. Keep working through recovery;
+   A run with no report and a missing-evidence state are work to repair, never final skill-test
+   verdicts or reasons to abandon an authorized change; a reported run that is still invalid after
+   the rerun goes to the one council with the rest. Keep working through recovery;
    genuine external authorization or host boundaries follow the global rules and **Reviewer
    selection**, holding only the dependent action while repair or resolution remains active.
 8. **Report the verified result.** Send the tables and one evidence file in the **Output** shape.
