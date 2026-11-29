@@ -29,6 +29,7 @@ class RegistrationCommand(StrEnum):
     """An operation the script runs on one settings file."""
 
     CHECK = "check"
+    STATUS = "status"
     INSTALL = "install"
 
 
@@ -314,6 +315,12 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     commands.add_parser(
+        RegistrationCommand.STATUS,
+        parents=[files],
+        help="Check whether the installed settings match the source.",
+    )
+
+    commands.add_parser(
         RegistrationCommand.INSTALL,
         parents=[files],
         help="Apply the source's hooks and settings, replacing what the installer wrote earlier.",
@@ -352,6 +359,9 @@ def main() -> int:
         print(f"conflict: {error}", file=sys.stderr)
 
         return CONFLICT_EXIT
+
+    if command is RegistrationCommand.STATUS:
+        return 3 if content != target or written != record else 0
 
     if command is not RegistrationCommand.INSTALL:
         return 0
