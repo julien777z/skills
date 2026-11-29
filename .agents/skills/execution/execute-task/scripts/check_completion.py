@@ -146,9 +146,11 @@ def check_completion(
     )
     agent_targets = requirements["agent_change_targets"]
     held_pull_requests = set(requirements["held_self_improvement_pull_requests"])
+    source_pr_identities = {url.lower() for url in source_pull_requests}
+    held_pr_identities = {url.lower() for url in held_pull_requests}
 
     if not held_pull_requests.issubset(set(agent_targets) & pull_requests) or (
-        held_pull_requests.intersection(source_pull_requests)
+        held_pr_identities & source_pr_identities
     ):
         raise ValueError("Held self-improvement pull requests must be listed only as guidance targets")
 
