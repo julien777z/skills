@@ -35,7 +35,7 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
 - A repair the batch's own review or gate requires, and one its skill-test round requires inside
   the correction under test, is the batch's work under `acceptance-gate`'s **Bounds** and
   `test-skill`, never a new entry; anything else the skill-test round exposes goes to the next
-  batch, as `edit-skill`'s **Test the batch first** says.
+  batch, as `edit-skill`'s **Test the reviewed batch last** says.
 - **A run that finds a batch in flight** freezes nothing. It leaves the batch to its owner while the
   owner's record shows it delivering and the owner is live; otherwise it takes ownership under
   `session-ledger`'s transfer rule and resumes the batch at its recorded first nonterminal stage.

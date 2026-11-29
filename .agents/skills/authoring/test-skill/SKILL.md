@@ -19,8 +19,9 @@ confuse those conclusions.
 ## When It Runs
 
 - **Run before merge for every behavior-changing skill, rule, or agent edit**, however it was
-  made. A rule is reader guidance, so its source type never
-  exempts it. An edit that changes what the skill returns the user runs against the concrete example
+  made, apart from a guidance batch: there only a correction that adds a new process or step runs,
+  and every other, such as a rewording or tightening of an existing rule, is judged by the caller's
+  delivery-route gate alone. A rule is reader guidance, so its source type never exempts it. An edit that changes what the skill returns the user runs against the concrete example
   recorded before the edit; a skill-test run validates that format without proposing or
   awaiting approval for it.
 - **An edit that changes no instruction a reader follows does not run.** A spelling correction or
@@ -191,7 +192,10 @@ Run where the caller's delivery route places the round.
      Diagnose each miss at its owner. Fix guidance that permits the wrong behavior, within the
      correction under test, as the caller's delivery route bounds it; fix an invalid
      fixture, unavailable simulated operation, wrong reading list, ambiguous criterion or broken
-     runner before judging guidance. Retain the diagnosis and earlier results.
+     runner before judging guidance. A cause outside the correction under test, such as a skill a
+     reader failed to load or a rule beside it that let the miss through, is never repaired in the
+     round: record it with `session-ledger` as a `guidance_correction` for the next batch, even when
+     the criterion that showed it also goes to the rewrite. Retain the diagnosis and earlier results.
    - **The rerun** covers the missed scenarios and whatever the repair changed that the
      carry-forward bullet in **When It Runs** does not carry, once, on the repaired head, and is
      graded like the first round. It follows the recorded repair of its cause, never an unchanged
@@ -276,7 +280,7 @@ Diagnoses: <one line per step 7 change: scenario, round, run label, cause, chang
 
 Evidence: <name of the sent file>
 
-Verdict: passes (round <1 | 2>) | council accepted <correction> with its residual miss, graded on <head> | council moved <correction> to the next batch, graded on <head> | not run: <nonbehavioral change under When It Runs>
+Verdict: passes (round <1 | 2>) | council accepted <correction> with its residual miss, graded on <head> | council moved <correction> to the next batch, graded on <head> | not run: <reason under When It Runs>
 ```
 
 - **One titled table per scenario**, with its legend, supported Comparison and evidence-backed
