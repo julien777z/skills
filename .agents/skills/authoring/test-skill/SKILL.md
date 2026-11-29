@@ -65,9 +65,9 @@ confuse those conclusions.
     the guidance it loads; the tools and fixture interface the scenario uses.
 
   Any difference reruns that scenario, never a judgment that the change does not touch what it
-  tests, and the evidence names the differing pair as the reason. The exceptions are step 7's: a
-  final council's revert, after which results stand on the head they were graded on and the
-  Output names that head, and a rerun **A rerun after the test's end** governs.
+  tests, and the evidence names the differing pair as the reason. A final council's revert is the
+  one exception: results stand on the head they were graded on, and the Output names that head. A
+  miss in a rerun after the test's end is routed as step 7's **A rerun after the test's end** says.
 - A new skill has no original to run against. Its control runs carry no skill text at all, which
   shows what the skill adds over the model alone.
 
@@ -166,7 +166,7 @@ Run where the caller's delivery route places the round.
    the grader stated for that criterion and run, copied as it is. A criterion the grader calls
    ambiguous, or leaves without a verdict, gets no cell from anyone else: it goes to step 3's rewrite
    once that grade is in, and the table reports it only from the rerun's grade, or from the
-   council's disposition when the rerun's grade raised it. Every run that
+   council's disposition when a later grade raised it. Every run that
    returned a report goes to the grader, including one the coordinator believes was set up wrongly;
    that diagnosis is recorded beside its grade, and the repaired rerun is graded as well.
 6. **Reach a supported conclusion.** Every edited run must meet every criterion, using a valid
@@ -206,16 +206,16 @@ Run where the caller's delivery route places the round.
      revert the ruling makes reruns nothing, and the batch's review and final gate judge the
      resulting head.
    - **A rerun after the test's end** is only the carry-forward check of a fix that review, its
-     gate or the caller's output-example check made, or of a base incorporation: a miss there goes
-     to the one council when none has run, and otherwise is reported with the review's own
-     findings, never a new skill-test repair or round. A base incorporated before the one rerun
+     gate or the caller's output-example check made, or of a base incorporation: a miss there, or a
+     criterion its grade calls ambiguous or leaves without a verdict, goes to the one council when
+     none has run, and otherwise is reported with the review's own findings, never a new skill-test repair or round. A base incorporated before the one rerun
      joins the rerun's head.
    - **A run that returned no report is not a round.** A worker that ended without a complete
      result, one killed or stopped by its runner, or one whose setup failed before the task began
      is replaced on the same assignment once its runner cause is repaired. Recover missing evidence
      from the actual run or rerun the affected task; never reconstruct a result from a summary.
-     Every completed run is graded and kept. Such a run and a missing-evidence state are work to
-     repair, never final skill-test verdicts or reasons to abandon an authorized change; a reported
+     Every completed run is graded and kept. A run that returned no report and a missing-evidence
+     state are work to repair, never final skill-test verdicts or reasons to abandon an authorized change; a reported
      run that is still invalid after the rerun goes to the one council with the rest. Genuine
      external authorization or host boundaries follow the global rules and **Reviewer selection**,
      holding only the dependent action while repair or resolution remains active.
