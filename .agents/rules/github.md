@@ -127,9 +127,10 @@ alwaysApply: true
   itself included, and the user's word on the capability decides all of it. Keeping it ends the
   hold and removes the label, and dropping it closes the pull request this session opened.
 - **A self-improvement pull request is held until the user runs `finish-pr` on it.** Open and
-  label it when the session ledger records a flaw the agent found independently in its own work
-  under `self-improvement-protocol`. A flaw first surfaced by the user takes the side pull
-  request's route, even when the agent later diagnoses its cause or finds supporting evidence.
+  label it with the first guidance fix for a flaw the agent independently found in its own work
+  and recorded in the session ledger under `self-improvement-protocol`. Route a flaw first surfaced by the user under
+  **Branches and Pull Requests**, even when the agent later diagnoses its cause or finds
+  supporting evidence.
   User follow-ups to an independently recorded finding join its self-improvement pull request
   so they are reviewed and tested together. It is one draft per session and repository, labeled
   `self-improvement`, apart from the task's, the side and the session's agent-configuration pull

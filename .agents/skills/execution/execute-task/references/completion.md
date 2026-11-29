@@ -48,10 +48,13 @@ them as a private JSON evidence file and record its path and SHA-256 digest in t
   Use the pull request URL or the recorded artifact ID for guidance with no pull request.
 - `additional_steps` lists the stable IDs of any other required end-of-task steps.
 
-Include each list even when it is empty. Preserve that requirements file across retries and
-handoffs. Update it and record the reason when the accepted scope changes. A withdrawn obligation
-requires evidence of the user's instruction. Derive the list independently of the outcome records
-so an unperformed step stays required.
+Include each list even when it is empty. Preserve the requirements file across retries and
+handoffs. Before invoking the checker, reconcile it against the current task-owned changes and PR
+inventory, including work introduced by completion itself. Apply the owning workflow's delivery
+requirements to that work, including any hold. Record a new file and digest when the verified
+inventory or accepted scope changes. A withdrawn obligation requires evidence of the user's
+instruction. Derive the list independently of the outcome records so an unperformed step stays
+required.
 
 Use the current work revision from the ledger, covering the requested outcome and each final
 repository head or other verified artifact revision. When work changes, invalidate the affected

@@ -2,8 +2,9 @@ from argparse import ArgumentParser
 from hashlib import sha256
 from json import dumps, load, loads
 from pathlib import Path
-from re import fullmatch
+from re import Pattern, compile
 from sys import exit, stderr, stdin, stdout
+from typing import Final
 
 from models.completion import (
     CompletionReceipt,
@@ -11,6 +12,10 @@ from models.completion import (
     ExitStatus,
     Outcome,
     OutcomeState,
+)
+
+GITHUB_PULL_REQUEST: Final[Pattern[str]] = compile(
+    r"(https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/pull/[1-9][0-9]*"
 )
 
 
@@ -104,10 +109,8 @@ def read_requirements(path: Path, expected_digest: str) -> CompletionRequirement
 def pull_request_repository(url: str) -> str | None:
     """Read the repository from a canonical GitHub pull request URL."""
 
-    match = fullmatch(
-        r"(https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/pull/[1-9][0-9]*",
-        url,
-    )
+    match = GITHUB_PULL_REQUEST.fullmatch(url)
+
     return match[1].lower() if match else None
 
 
