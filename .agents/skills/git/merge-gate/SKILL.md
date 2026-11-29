@@ -79,8 +79,9 @@ for an agent-configuration change, Agent Sync handling before this skill finishe
 
 ## Inputs
 
-The caller supplies the repository, the pull request, the head SHA its final acceptance passed, the
-affected behaviors its local tests already cover, and its fix rule: the review a fix made here gets.
+The caller supplies the repository, the pull request, the head SHA its final acceptance passed,
+its recorded governing requirements, the affected behaviors its local tests already cover, and
+its fix rule, which specifies the review a fix made here gets.
 Such a fix lands after final acceptance, so its delta since the accepted head is reviewed and
 accepted under that rule before the merge. For every local result this gate relies on, obtain a receipt from the
 caller or native validation evidence identifying its command and covered behavior, source head,
@@ -147,8 +148,9 @@ test jobs run once, on the head about to merge.
 
 1. **Bind the accepted head before the gate.** Re-read the pull request and record its head and base
    SHA. Its head must equal the SHA that passed acceptance before dependency inventory, receipt
-   reuse, exclusions, or hosted-result inventory. Send any new commits through the
-   caller's rule and restart this gate.
+   reuse, exclusions, or hosted-result inventory. Compare the current governing requirements with
+   the accepted review's recorded sources. Send new commits or work affected by changed requirements
+   through the caller's review rule and restart this gate.
 2. **Verify delivery dependencies before merge.** Inventory what the complete consumer head
    resolves for its build, validation, packaging and delivered behavior, following the
    [delivery dependency criteria](references/delivery-dependencies.md). Compare every consuming
@@ -266,8 +268,9 @@ When GitHub reports a conflict, or the merge is rejected for one:
 
 Recheck delivery dependency state, resolved revisions and the recorded default-branch comparison,
 then re-read the pull request after the check gate and require its head to equal the head that passed
-acceptance. On a head mismatch, put the added commits through the caller's rule and repeat the check
-gate. On a base mismatch, apply the execution-input comparison of **For a runtime diff, inventory every check** and, when equivalence is not
+acceptance. Recheck the governing requirements against the accepted review's sources as in
+**Bind the accepted head before the gate**. On a head or requirements mismatch, put the affected
+work through the caller's rule and repeat the check gate. On a base mismatch, apply the execution-input comparison of **For a runtime diff, inventory every check** and, when equivalence is not
 evidenced, incorporate it through `merge-conflict`, run the caller's rule, and repeat the gate. Then
 squash-merge
 with the accepted head SHA in the request —

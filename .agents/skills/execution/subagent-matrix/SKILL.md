@@ -114,6 +114,10 @@ it reads back into the waiting step. It
 matters most for an independent step, one whose value is a judgment the author does not make about
 its own work: a subagent gives it a fresh context and returns its verdict into the step waiting on it.
 
+- Before dispatching or expanding an assignment, apply the global rule **Apply governing
+  requirements before delegation and approval** to the work in the brief, including verification
+  the worker is allowed to add or run. Give the worker the requirements before work in that scope
+  starts.
 - **Never route one elsewhere**: not through a new remote or cloud session, a scheduled trigger or
   routine, or a message asking any session but the delegating agent to run it; their verdicts never
   return to the waiting step. The one exception is a reader whose test requires that it load no

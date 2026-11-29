@@ -130,9 +130,8 @@ Before the first step, follow `stop-gates`' **Asking While Paused** once for the
 1. **Review the whole pull request.** Invoke `review-pass` on the pull request, or once on a bulk
    set as its **Targets** names one, with its intent statement, asking for the whole pull request:
    its complete merge-base diff, the full contents of every touched file, related code and sibling
-   modules. Its **Range** decides what an earlier pass already covers: a pull request whose recorded
-   `whole` head has not moved keeps that verdict and is reviewed again by no one, and one that moved
-   since gets only its delta from that head. It returns the accepted head.
+   modules. Its **Range** decides what earlier evidence still covers by comparing the head, intent,
+   and governing requirements. It returns the accepted head and the requirements it was judged against.
 2. **Review the combined set.** When the selected units hold more than one member of the set
    `review-pass`'s **Set and timing** defines, invoke its **Combined Review** over those members
    once **Review the whole pull request** has returned for each. A member goes on only at a head
@@ -140,7 +139,8 @@ Before the first step, follow `stop-gates`' **Asking While Paused** once for the
 3. **Gate and merge.** When merge is withheld, the unit ends at that head, its pull request left draft. A dependent unit
    holds at that head until its dependency merges and then repoints, as **Dependent Pull Requests**
    says. Otherwise invoke `merge-gate` with:
-   - the pull request and the head `review-pass` accepted, or a dependent unit's repointed head;
+   - the pull request, its accepted head or a dependent unit's repointed head, and the requirements
+     that review judged it against;
    - its **Checks** results, with their commands and head, as the behaviors local tests already cover;
    - that this caller owns the primary checkout refresh after applicable CI writes and Agent Sync;
    - every exclusion it returned, with its evidence;

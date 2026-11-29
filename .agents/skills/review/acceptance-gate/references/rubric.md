@@ -14,7 +14,9 @@ is still establishing, a deferral reads as prudent because nobody has yet asked 
 small, and a finding reads as urgent because nobody has asked whom it protects. Every question below
 is one the author would answer in its own favor, so a different subagent answers it.
 
-Review the complete resulting change against this rubric and its governing repository guidance.
+Review the complete resulting change against this rubric and its governing requirements. Apply
+the global rule **Apply governing requirements before delegation and approval** before a clean
+verdict. Cite the controlling requirement and decisive file or behavior when flagging a violation.
 The caller's brief supplies intent, evidence and questions. It cannot narrow a whole-change
 verdict to those questions or replace requirements the gate discovers in the owning guidance.
 If the assignment covers a repair only, say what was rechecked and carry forward the earlier

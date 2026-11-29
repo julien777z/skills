@@ -100,13 +100,13 @@ Each pass reviews only what no earlier pass reviewed.
   the delta is measured from it, so an accepted head that has not moved keeps its verdict;
   otherwise the delta is the complete merge-base diff. A pass records `whole` when its range was the
   complete merge-base diff or the delta since a `whole` record, whoever asked, and `delta` otherwise.
-- **A guidance review is reusable only with matching intent and governing guidance.** Before
-  selecting the review range, compare the current user requirements and base guidance with the
-  recorded comparison. If it is missing or its inputs changed, use the complete target patch to
-  identify the affected packages and include their diff in the review range, even if the latest
-  delta changes other files. Pass the current inputs to final acceptance and record the sources
-  checked with the verdict, including the requirements checked and the base revision or content
-  digest of the governing guidance.
+- **A review is reusable only with matching intent and governing requirements.** Before selecting
+  the review range, apply the global rule **Apply governing requirements before delegation and
+  approval**. Compare the current requirements and guidance with the recorded inputs. If the
+  comparison is missing or its inputs changed, use the complete target patch to identify affected
+  files and packages. Include their diff in the review range even when the latest delta touches
+  other files, and read their resulting files. Pass the current inputs to final acceptance and
+  record the requirements and guidance revisions or content digests with the verdict.
 - **An empty delta** runs only **Review Threads** when the recorded verdict is reusable. A
   thread fix is a new delta.
 - **A delta that touches a skill or rule is reviewed as the package it results in.** The **Review
@@ -149,7 +149,8 @@ incoming behavior reconciled with the change's intent in the description.
 
 ## Checks
 
-The checks CI runs on a pull request run in full once per pull request, with each job's own
+Resolve the governing requirements before selecting checks. Run the permitted CI checks in full
+once per pull request, with each job's own
 command and scope, on the head put to final acceptance. Before the review, a receipt for the same
 head and inputs, such as the one the GitHub rule's **Pre-Push Gate** left, stands for a run, and
 only what it does not cover runs; a fix made during the pass runs the checks covering the changed
@@ -236,14 +237,14 @@ These run in the order below, in process unless a pass says otherwise.
 
 ## Review Loop
 
-One reviewer reads the change, the author answers each finding, and the next round checks only what
-changed. Make the smallest changes that answer real findings, and push back on the rest.
+One reviewer reads the change and the author answers each finding. Make the smallest changes
+that answer real findings, and push back on the rest.
 
 - **Budget:** three rounds. Round 1 reviews the pass's unreviewed delta, as **Range** sets it, with the
-  merge-base diff as context; later rounds review the changed code and the findings still open,
-  whatever the delta touches. Stop early
-  when a round returns only nits; a declined nit or an edit that changes only wording or formatting
-  needs no new round. These rounds count the pull request's review loop; one finding's fix still
+  merge-base diff as context. Later rounds check the changed code, open findings, and work affected
+  by changed governing requirements, including files outside the latest delta. When the governing
+  requirements still match, stop early on a nit-only round. Declining a nit or changing only
+  wording or formatting then needs no new round. These rounds count the pull request's review loop; one finding's fix still
   follows the limit of 3 review rounds per change, as `acceptance-gate`'s **Bounds** counts them.
 - **Reviewer:** dispatch an independent reviewer on the running session's provider through
   `subagent-matrix` at medium effort: the cheap tier during implementation, and the standard tier
@@ -259,7 +260,7 @@ changed. Make the smallest changes that answer real findings, and push back on t
   and is too large for one careful read: up to five reviewers, one per area group, each briefed with
   its group's paths and the whole diff as context, so a finding that crosses groups is still seen.
   Merge their findings into one ledger before answering. Later rounds go back to one reviewer over
-  the changed code and the open findings.
+  the following round's scope.
 - **Panel round 1 for risky deltas:** when the delta touches security, permissions, auth, data loss
   or concurrency, round 1 goes to `council` in **Ask** mode with the round's brief, in place of the
   single reviewer, and its findings become the ledger. When round 1 is also split, the risky area
@@ -268,14 +269,14 @@ changed. Make the smallest changes that answer real findings, and push back on t
   replaced by it: it runs beside round 1, whoever reads that round, on a line-pattern match.
 - **Brief:** send [the reviewer brief](references/reviewer-brief.md), this skill's reference holding
   the round text and severity scale, with the repository, base, intent, out-of-scope note, check
-  results, applicable repository rules, and the Whole and Guidance intent fields filled in.
+  results, and the Governing requirements, Whole, and Guidance intent fields filled in.
   Fill its reuse field with the receipts `code-simplify`'s **Before Choosing A Design** check
   left, or `none written`; the reviewer makes its own search either way, and its `Reuse search`
-  reply is kept for final acceptance. Use the same diff command every round.
+  reply is kept for final acceptance. Refresh the brief and diff command when the review scope changes.
 - **Answer each finding** after checking it and its severity against the code yourself:
   - agree: make the smallest fix, preferring to delete or narrow code over a new lock, cache, helper
-    or option, and add one focused test that fails without the fix when the repository has a test
-    setup and the intent needs it;
+    or option. Add a focused test that fails without the fix when the repository has a test setup,
+    governing requirements permit it, and the intent needs it. Otherwise use permitted verification;
   - disagree: say why, with evidence such as a file and line, a test or output; the finding stays
     open until the reviewer marks it resolved or a ruling below settles it, so a reply never ends
     the loop;
@@ -283,13 +284,15 @@ changed. Make the smallest changes that answer real findings, and push back on t
     it in one line;
   - outside the change: fix every bug as `scope-of-change`'s **Scope Follows The Defect, Not The Request**
     requires. Use its size budget and `defer-scope` for cleanup.
-- **Next round** only while budget remains and a blocker or should is open, or code or guidance
-  behavior changed since the last approval. Run the checks covering the fix and `git diff --shortstat <base>` first; if
+- **Next round** only while budget remains and a blocker or should is open, or the code, guidance
+  behavior, or governing requirements changed since the last approval. Resolve **Range** again
+  when requirements change. Run the checks covering the fix and `git diff --shortstat <base>` first; if
   an addition belongs to the pull request under the GitHub rule's **Branches and Pull Requests**,
   refresh the intent before judging growth. Cut growth beyond the refreshed intent and honor the
   user's explicit scope limits. Never agree just to end the loop.
 - **Stop** when the reviewer approves the current diff with no blocker or should open and no concern
-  of your own. A spent budget is not approval.
+  of your own. Check that the governing requirements still match the brief before using the verdict,
+  including on a nit-only round. A spent budget is not approval.
 - **A finding still disputed after two replies** goes to the user when it is the user's decision,
   a product, scope, security, disclosure or authorization choice, with both sides in two or three
   lines each. Any other goes to `council` in **Ask** mode for a ruling, with the finding, the
@@ -319,9 +322,9 @@ review.
 - **Reviewer:** one per round, however many pull requests the set holds, resolved and launched as
   **Review Loop**'s **Reviewer** bullet says, read-only and starting no subagents. Send the
   **Combined review** form of [the reviewer brief](references/reviewer-brief.md) with each pull
-  request's checkout, base, accepted head, intent statement and description. The reviewer reads
-  every complete merge-base diff together; a stacked pull request's diff is its own patch against
-  the branch it builds on.
+  request's checkout, base, accepted head, intent statement, governing requirements and description.
+  The reviewer reads every complete merge-base diff together. A stacked pull request's diff is its
+  own patch against the branch it builds on.
 - **What it looks for:** the flaws of the combination the **Combined review** form of the
   reviewer brief lists.
 - **Findings:** check each against the code as **Answer each finding** says. A confirmed finding
@@ -330,12 +333,13 @@ review.
   change's limit of 3 review rounds, as `acceptance-gate`'s **Bounds** counts them. A finding that
   spans repositories is reported in user chat; each fix's commits, description and threads speak
   only of their own repository, under the GitHub rule's independent publishing context.
-- **A later round** runs only when a later change moves a head the round read: the reviewer reads
-  what changed, with the other heads as context and a pull request merged since at its merged
-  commit. A rewrite whose tree is identical keeps the verdict.
-- **Verdict:** one per head. With `session-ledger`, add to each head's `review` entry the heads it
-  was read with and `accepted` or the findings still open. A head this round has not accepted is
-  returned as held and is not a head to merge.
+- **A later round** runs when a head or the governing requirements for the combination change.
+  The reviewer reads the changes and the affected scope, with the other heads as context and a
+  pull request merged since at its merged commit. A rewrite with the same tree and requirements
+  keeps the verdict.
+- **Verdict:** one per head. With `session-ledger`, add to each head's `review` entry the heads and
+  governing sources it was read with and `accepted` or the findings still open. A head this round
+  has not accepted is returned as held and is not a head to merge.
 
 ## Harness Compatibility
 
