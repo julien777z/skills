@@ -145,12 +145,6 @@ def is_installer_handler(handler: dict[str, object], hooks_dir: Path) -> bool:
     )
 
 
-def registration_commands(entry: dict[str, object]) -> list[object]:
-    """Return the ordered commands that identify a registration."""
-
-    return [handler.get("command") for handler in (entry_handlers(entry) or [entry])]
-
-
 def reconcile_hook_entries(
     entries: list[dict[str, object]], generated: list[dict[str, object]], hooks_dir: Path
 ) -> list[dict[str, object]]:
@@ -169,26 +163,24 @@ def reconcile_hook_entries(
 
             continue
 
-        managed_commands = [handler.get("command") for handler, owned in zip(actual, managed) if owned]
-        replacement = next(
-            (
-                candidate for candidate in remaining
-                if registration_commands(candidate) == managed_commands
-                and (all(managed) or candidate.get("matcher") == entry.get("matcher"))
-                and (handlers is None) == (entry_handlers(candidate) is None)
-            ),
-            None,
+        replacement = remaining[0] if remaining else None
+        replacement_handlers = entry_handlers(replacement) if replacement is not None else None
+        can_update_group = (
+            replacement is not None
+            and replacement_handlers is not None
+            and replacement.get("matcher") == entry.get("matcher")
+            and len(replacement_handlers) == sum(managed)
         )
 
-        if replacement is not None:
-            remaining.remove(replacement)
+        if replacement is not None and (all(managed) or can_update_group):
+            remaining.pop(0)
 
             if all(managed):
                 result.append(replacement)
 
                 continue
 
-            updates = iter(entry_handlers(replacement) or [])
+            updates = iter(replacement_handlers or [])
             result.append({
                 **entry,
                 "hooks": [next(updates) if owned else handler for handler, owned in zip(actual, managed)],
