@@ -259,7 +259,7 @@ Disposition: retain | reshape | remove | separate independent changes — <value
 
 Recommendation: merge | reshape before merge | remove | separate independent changes — <whole-PR value judgment and evidence>
 
-Diagnoses: <one line per step 7 change: scenario, round, run label, cause, change made> | None
+Diagnoses: <one line per step 7 change: scenario, round, run label, cause, change made; one per residual miss the council accepted: scenario, criterion, cause> | None
 
 Evidence: <name of the sent file>
 

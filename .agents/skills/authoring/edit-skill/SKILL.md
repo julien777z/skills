@@ -198,7 +198,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
      the instructions that correction's entry changes, in the files its Scope Statement lists.
      Anything else the round shows is wrong, such as a skill a reader failed to load or a rule
      outside the correction that let the miss through, is recorded with `session-ledger` as a
-     `guidance_correction` and goes to the next batch.
+     `guidance_correction` and goes to the next batch, even when the criterion that showed it
+     also goes to the criteria rewrite.
    - **A repair that would add a new rule goes to the next batch**: a requirement no entry's Scope
      Statement states, however the miss seems to call for it, is recorded the same way, never
      written into the batch under test.
