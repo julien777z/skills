@@ -65,9 +65,9 @@ confuse those conclusions.
     the guidance it loads; the tools and fixture interface the scenario uses.
 
   Any difference reruns that scenario, never a judgment that the change does not touch what it
-  tests, and the evidence names the differing pair as the reason. The one exception is a final
-  council's revert, after which results stand on the head they were graded on, as step 7 says, and
-  the Output names that head.
+  tests, and the evidence names the differing pair as the reason. The exceptions are step 7's: a
+  final council's revert, after which results stand on the head they were graded on and the
+  Output names that head, and a rerun **A rerun after the test's end** governs.
 - A new skill has no original to run against. Its control runs carry no skill text at all, which
   shows what the skill adds over the model alone.
 
@@ -140,7 +140,9 @@ Run where the caller's delivery route places the round.
    round's one repair under step 7, by one fresh scenario writer launched for every criterion
    awaiting a rewrite at that point, given step 1's inputs and those criteria, never a reader's
    report or a grade, and making step 1's governing-guidance and scope check. A replacement still
-   unworkable after the rerun goes to step 7's council with the rest, never to another writer.
+   unworkable after the rerun, and a criterion first called ambiguous or left without a verdict in
+   the rerun's grade, goes to step 7's council with the rest, never to another writer, and its cell
+   reads the council's disposition.
    Every scenario a replacement governs reruns fresh, its earlier results kept for the record and
    never rescored. Use the branch copy and, when required,
    the original from the freshly fetched default branch. Record their revisions or content digests. Give every
@@ -163,7 +165,8 @@ Run where the caller's delivery route places the round.
    observation before grading or to match an expected answer. Every cell in **Output** is a verdict
    the grader stated for that criterion and run, copied as it is. A criterion the grader calls
    ambiguous, or leaves without a verdict, gets no cell from anyone else: it goes to step 3's rewrite
-   once that grade is in, and the table reports it only from the rerun's grade. Every run that
+   once that grade is in, and the table reports it only from the rerun's grade, or from the
+   council's disposition when the rerun's grade raised it. Every run that
    returned a report goes to the grader, including one the coordinator believes was set up wrongly;
    that diagnosis is recorded beside its grade, and the repaired rerun is graded as well.
 6. **Reach a supported conclusion.** Every edited run must meet every criterion, using a valid
@@ -203,19 +206,19 @@ Run where the caller's delivery route places the round.
      revert the ruling makes reruns nothing, and the batch's review and final gate judge the
      resulting head.
    - **A rerun after the test's end** is only the carry-forward check of a fix that review, its
-     gate or the caller's output-example check made: a miss there goes to the one council when none
-     has run, and otherwise is reported with the review's own findings, never a new skill-test
-     repair or round.
+     gate or the caller's output-example check made, or of a base incorporation: a miss there goes
+     to the one council when none has run, and otherwise is reported with the review's own
+     findings, never a new skill-test repair or round. A base incorporated before the one rerun
+     joins the rerun's head.
    - **A run that returned no report is not a round.** A worker that ended without a complete
      result, one killed or stopped by its runner, or one whose setup failed before the task began
      is replaced on the same assignment once its runner cause is repaired. Recover missing evidence
      from the actual run or rerun the affected task; never reconstruct a result from a summary.
-     Every completed run is graded and kept.
-   A run with no report and a missing-evidence state are work to repair, never final skill-test
-   verdicts or reasons to abandon an authorized change; a reported run that is still invalid after
-   the rerun goes to the one council with the rest. Keep working through recovery;
-   genuine external authorization or host boundaries follow the global rules and **Reviewer
-   selection**, holding only the dependent action while repair or resolution remains active.
+     Every completed run is graded and kept. Such a run and a missing-evidence state are work to
+     repair, never final skill-test verdicts or reasons to abandon an authorized change; a reported
+     run that is still invalid after the rerun goes to the one council with the rest. Genuine
+     external authorization or host boundaries follow the global rules and **Reviewer selection**,
+     holding only the dependent action while repair or resolution remains active.
 8. **Report the verified result.** Send the tables and one evidence file in the **Output** shape.
    Describe the behavior verified in the pull request; claim improved behavior only where the
    comparison demonstrates it. Scenario packages and raw evidence remain private, never committed.
@@ -286,7 +289,7 @@ Verdict: passes (round <1 | 2>) | council accepted <correction> with its residua
 - **`Result` follows `Run`** and reads `pass` only when every criterion in that row passed; each
   further column is one criterion, headed with a short name for the behavior it checks, never
   `Run`, `Result`, a run label, or a phrase built on them. Every cell carries the grader's `pass`
-  or `miss`, as step 5 says.
+  or `miss`, or the council's disposition, as step 5 says.
 - **At most five columns**, so at most three criteria per table. More criteria continue in a
   further table under the same scenario title, with the same rows and legend line.
 
