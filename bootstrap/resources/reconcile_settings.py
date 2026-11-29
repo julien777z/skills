@@ -31,6 +31,7 @@ class RegistrationCommand(StrEnum):
     """An operation the script runs on one settings file."""
 
     CHECK = "check"
+    STATUS = "status"
     INSTALL = "install"
 
 
@@ -377,6 +378,12 @@ def parse_arguments() -> argparse.Namespace:
         help="Report a settings file the installer cannot reconcile.",
     )
 
+    commands.add_parser(
+        RegistrationCommand.STATUS,
+        parents=[files],
+        help="Check whether the installed settings match the source.",
+    )
+
     install = commands.add_parser(
         RegistrationCommand.INSTALL,
         parents=[files],
@@ -384,7 +391,7 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     install.add_argument(
-        "--trust-codex-hooks", action="store_true",
+        "--approve-owned-hooks", action="store_true",
         help="Approve the installed shared hooks in this Codex home.",
     )
 
@@ -424,10 +431,13 @@ def main() -> int:
 
         return CONFLICT_EXIT
 
+    if command is RegistrationCommand.STATUS:
+        return 3 if content != target or written != record else 0
+
     if command is not RegistrationCommand.INSTALL:
         return 0
 
-    if arguments.trust_codex_hooks and (
+    if arguments.approve_owned_hooks and (
         registration_path.name != "hooks.json"
         or registration_path.parent != hooks_dir.parent.resolve()
         or source_path.parent.name != ".codex"
@@ -447,7 +457,7 @@ def main() -> int:
     if record_path is not None and written != pending:
         write_json_object(record_path, {RECORD_KEYS: written})
 
-    if arguments.trust_codex_hooks:
+    if arguments.approve_owned_hooks:
         expected = {
             (
                 event[:1].lower() + event[1:],

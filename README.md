@@ -9,6 +9,14 @@ vendors the third-party skills and reference collections registered under `.agen
 
 ## Quick Start
 
+The shared startup hook uses the same installer to repair drift in the local installation. It
+checks the selected local checkout or overlay and applies repairs when needed. To check without
+changing installed files, run `bash bootstrap/install.sh --check`. Exit 3 means repairs are needed.
+
+Register an additional configuration root with
+`bash bootstrap/install.sh --register-profile codex=/absolute/path`. Registered roots are also
+checked on startup and resume. Use `claude` or `cursor` for their configuration roots.
+
 For a local installation, run `bash bootstrap/install.sh` from the main checkout. User-level links
 point into that checkout; pull `main` there after a merge to update installed guidance. While skill
 changes are pending, the agent's refresh links them into an overlay worktree beside the checkout
@@ -19,8 +27,8 @@ pinned revision, then to install the tool when that revision is new. Edit skills
 branch or worktree.
 
 To approve the shared hooks in Codex as part of installation, run
-`SKILLS_TRUST_CODEX_HOOKS=1 bash bootstrap/install.sh` with the Codex CLI on your PATH.
-The installer registers the shared hooks and records their approval in the local Codex config.
+`bash bootstrap/install.sh --approve-owned-hooks` with the Codex CLI on your PATH.
+The installer records approval for all its shared Codex hooks, including startup repair. Your own hooks keep their existing trust settings.
 
 For Claude cloud, put this at the start of the environment setup script, before project-specific
 setup commands:
@@ -198,7 +206,7 @@ An agent reaches for these on its own whenever the work calls for them.
 - [`test-skill`](.agents/skills/authoring/test-skill/SKILL.md) — Exercise guidance safely, compare behavior, and repair failing tests.
 - [`text-highlight`](.agents/skills/git/text-highlight/SKILL.md) — Show code changes in small diff-shaped excerpts that are easy to locate.
 - [`update-skills`](.agents/skills/workspace/update-skills/SKILL.md) — Refresh installed skills to the latest default branch, keeping pending skill changes in effect.
-- [`use-browser`](.agents/skills/workspace/use-browser/SKILL.md) — Show a local page in the user's browser, or operate a browser.
+- [`use-browser`](.agents/skills/workspace/use-browser/SKILL.md) — Operate a browser or show the user the page in its current browser.
 - [`use-dashboard`](.agents/skills/workspace/use-dashboard/SKILL.md) — Turn a dashboard spec into the shared HTML page and deliver it.
 - [`user-facing-output`](.agents/skills/execution/user-facing-output/SKILL.md) — Keep open decisions visible, ask through the question tool, and word every reply for its reader.
 - [`vercel-composition-patterns`](.agents/skills/web/vercel-composition-patterns/SKILL.md) — React composition patterns that scale.

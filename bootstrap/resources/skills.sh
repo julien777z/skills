@@ -56,11 +56,11 @@ preflight_skill_reconciliation() {
 }
 
 reconcile_skill_links() {
-  local provider="$1" root="$2" path_helper="$3"
-  local entry expected found name source
+  local provider="$1" root="$2" path_helper="$3" check_only="$4"
+  local entry expected found name source changed=0
   local desired_links=()
 
-  shift 3
+  shift 4
 
   if [ "$(( $# % 2 ))" -ne 0 ]; then
     printf '%s\n' 'Expected skill name and source pairs' >&2
@@ -87,7 +87,12 @@ reconcile_skill_links() {
     shift 2
   done
 
-  mkdir -p "$root/skills" || return 1
+  if [ ! -d "$root/skills" ]; then
+    changed=1
+    if [ "$check_only" -eq 0 ]; then
+      mkdir -p "$root/skills" || return 1
+    fi
+  fi
 
   # Prune first so a differently cased alias can be replaced with its canonical spelling.
   for entry in "$root/skills"/*; do
@@ -108,7 +113,10 @@ reconcile_skill_links() {
     done
 
     [ "$found" -eq 0 ] || continue
-    rm -rf -- "$entry" || return 1
+    changed=1
+    if [ "$check_only" -eq 0 ]; then
+      rm -rf -- "$entry" || return 1
+    fi
   done
 
   set -- ${desired_links[@]+"${desired_links[@]}"}
@@ -122,10 +130,16 @@ reconcile_skill_links() {
       continue
     fi
 
+    changed=1
+    [ "$check_only" -eq 0 ] || continue
+
     if [ -L "$entry" ] || [ -e "$entry" ]; then
       rm -rf -- "$entry" || return 1
     fi
 
     ln -s "$source" "$entry" || return 1
   done
+  if [ "$check_only" -eq 1 ] && [ "$changed" -eq 1 ]; then
+    return 3
+  fi
 }
