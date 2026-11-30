@@ -87,11 +87,13 @@ Keep the closing line with the normal reply, before the local guidance list when
   link. It is never a request that they authorize a merge, deployment, publication or release,
   which the global rules reserve to their own words, and never an answer to a decision, which goes
   to the question tool. Picking it removes no unanswered question from the list.
-- **A pull request goes to the reader for review only once the agent owes it nothing.** While a
-  review, gate, check, skill test or fix the agent runs or still owes on it is open, the closing
-  line hands the reader no action on it, "Review it" included, and the reply says what is still
-  running instead. "Next: review the guidance pull request" sent while its skill test has not run
-  reads as finished work and hands the reader a draft the agent will still change.
+- **A pull request goes to the reader for review only once the agent owes it nothing that can
+  still change it.** While a review, gate, check, skill test or fix the agent runs or still owes on
+  it is open, the closing line hands the reader no action on it, "Review it" included, and the reply
+  says what is still running instead. "Next: review the checkout pull request" sent while a
+  review-loop fix to its retry logic is still unpushed hands the reader a diff the agent will still
+  change. An authorized merge already in flight through `merge-gate` changes nothing the reader
+  reviews, so its pull request keeps the ready-for-review **Next:** line.
 - **The closing line is never the agent's action.** Authorized work the agent has not finished is
   done in this turn, never named as next. "Next: nothing needed from you. I'm moving on to the
   release notes." ends a turn on work never started: start the release notes instead.
