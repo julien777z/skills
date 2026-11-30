@@ -1,6 +1,6 @@
 ---
 name: acceptance-gate
-description: Independent read-only verdict on a pull request's complete diff before merge, run once per pull request; also for a triage or deferral decision, a list of borderline incidental items, and base incorporation; per plan step only for a finished step that later steps build on. Never run per fix, apart from one fresh gate over the repairs of, and answers to, a verdict's defect flags; a style flag waits for final acceptance, and evidence a gate asked for goes back to the same run.
+description: Independent read-only verdict on a pull request's complete diff before merge, run once per pull request; also for a triage or deferral decision, a list of borderline incidental items, and base incorporation; per plan step only for a finished step that later steps build on. Never run per fix, apart from one fresh gate over the repairs of, and answers to, a verdict's defect flags; a style fix closes with the author's re-read and checks, and evidence a gate asked for goes back to the same run.
 short_description: 'Have an independent reviewer decide whether a proposed change fits the task and the repository.'
 ---
 
@@ -11,8 +11,9 @@ state and the change's intent, applies the repository's rubric, and answers one 
 once over a pull request's complete diff, before its merge, and otherwise only for the questions
 below that a caller cannot settle alone. A plan step or worker task is gated only when later steps
 build on it; every other step, and every fix to a review finding, gets its author's own checks,
-while a gate's flag is closed only by a fresh gate under **Bounds**, apart from a proposal whose
-calling workflow states how its repairs are judged.
+while a gate's flag is closed only by a fresh gate under **Bounds**, apart from the style and
+evidence exceptions **Bounds** names and a proposal whose calling workflow states how its repairs
+are judged.
 `references/rubric.md` holds what it judges by; this file holds how it is run.
 
 ## Dependencies
@@ -367,10 +368,15 @@ and a proposal whose calling workflow states how its repairs are judged.
 **Each flag carries its severity, `defect` or `style`.** A style flag concerns only the form of
 lines whose behavior, structure and contract stand: a docstring's or comment's length, a missing
 blank line, a name's length, wording that misstates nothing. Everything else is a defect, however
-small its fix. The author fixes a style flag and runs the checks covering it, and final acceptance,
-which every change gets before it merges, confirms it; a style flag final acceptance raised is
-confirmed by a fresh re-check of those lines alone. A style flag costs no round, under the
-3-round limit or the repair rounds below, and never goes to `council`.
+small its fix. **A style fix never reopens a review or a gate.** The author fixes a style flag, or a
+finding a check or scan raises that meets the same definition, in a commit of its own holding only
+those changes, re-reads the changed lines and runs the checks covering them, and that closes it: no
+fresh gate, re-check, review round or `council` follows. The commit closes its style flags, and its
+head becomes the accepted head, recorded as such, when the head before it was accepted or style
+flags were that verdict's only flags; otherwise the verdict's open defect flags still go to their
+one fresh gate, whose acceptance gives the accepted head. A commit holding
+anything else, an unused import removed or statements reordered included, reopens review as any
+fix does. A style flag costs no round, under the 3-round limit or the repair rounds below.
 
 **A gap in the evidence a gate was given is not a failed round.** A gate whose verdict waits only
 on evidence it names, such as a source excerpt or a run's output, receives that evidence in the same

@@ -140,14 +140,13 @@ the run's evidence and `review-pass`'s **Output**. Side work never holds this re
 ## Merge When Authorized
 
 Keep the pull request draft when a merge is outside the authorized scope. For an authorized merge,
-show the review message as an
-in-progress update and invoke `merge-gate` with the accepted head, its recorded governing
-requirements, `review-pass`'s **Checks** commands and head, and each evidenced exclusion. For a fix,
-run `review-pass` over its delta and
-the GitHub rule's **Pre-Push Gate**. Fold the fix into its commit through `rewrite-git-history`'s
-fixup route. `merge-gate` inventories hosted coverage for the accepted head, obtains missing
-results, fixes relevant failures and merges. Reconcile the merge result or the gate that holds
-it before making a completion claim.
+show the review message as an in-progress update and invoke `merge-gate` with the accepted head, its
+recorded governing requirements, `review-pass`'s **Checks** commands and head, and each evidenced
+exclusion. For a fix, apart from a style fix `acceptance-gate`'s **Bounds** closes with its author's
+checks, run `review-pass` over its delta and the GitHub rule's **Pre-Push Gate**. Fold the fix into
+its commit through `rewrite-git-history`'s fixup route. `merge-gate` inventories hosted coverage for
+the accepted head, obtains missing results, fixes relevant failures and merges. Reconcile the merge
+result or the gate that holds it before making a completion claim.
 
 ## Handoff Format
 

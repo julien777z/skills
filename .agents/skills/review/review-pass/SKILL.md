@@ -202,12 +202,14 @@ CI baseline failure as `scope-of-change`'s **Encountered Issues** requires.
    search, and the **Diff Review** result when it ran. Repair and answer every flag the verdict
    raises together, as one increment under `acceptance-gate`'s **Bounds**, whose one fresh gate's
    acceptance makes that increment's head the accepted head.
-8. **Confirm the inputs.** Re-read the head, base and merge base where they live: the pull request's remote, or the local
-   checkout for a local target; a merged range does not move. Confirm the current requirements and
-   governing guidance still match the intent the reviewers and gate received. If they changed, return
-   to **Resolve the target** to review and gate the affected work under the current intent. A moved base returns the
-   pass to **Recheck the base**, and new commits return it to **Resolve the target**. When all inputs match, record the accepted
-   head under **Range** and return its **Output**.
+8. **Confirm the inputs.** Re-read the head, base and merge base where they live: the pull request's
+   remote, or the local checkout for a local target; a merged range does not move. Confirm the
+   current requirements and governing guidance still match the intent the reviewers and gate
+   received. If they changed, return to **Resolve the target** to review and gate the affected work
+   under the current intent. A moved base returns the pass to **Recheck the base**, and new commits,
+   apart from a style fix `acceptance-gate`'s **Bounds** lets keep the verdict, return it to
+   **Resolve the target**. When all inputs match, record the accepted head under **Range** and
+   return its **Output**.
 
 A finding is outside the change only when it lies outside the pull request's whole diff against its
 merge base, as `code-simplify`'s rubric defines the change, never merely outside the delta a round
