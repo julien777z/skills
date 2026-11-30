@@ -78,7 +78,8 @@ step is a new approval boundary, and how a step or choice reaches the user.
   any relevant work is running. Carry out a clear request when the verified impact is within
   existing authorization. When one request applies the same unclear action to several targets,
   resolve it for the whole group before changing any of them. Use the question tool to ask about
-  the concrete choices, such as archive or permanent deletion, and include their verified effects.
+  the concrete choices, such as archive or permanent deletion. Report the verified impact for
+  each target, including empty targets, and which related work continues under those choices.
   Continue independent actions the user has clearly authorized.
 - **An encountered issue's remedy passes the product-choice test before it is chosen**, as
   `scope-of-change`'s **Product Choices** sets, including one proposed by a worker or reviewer. An
