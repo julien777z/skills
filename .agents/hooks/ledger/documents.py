@@ -1,10 +1,14 @@
 from collections import defaultdict
+import re
 from typing import Final
 
 from models import BackedUpKind, BackupRecord, EntryStatus, LedgerFormatError
 
 AWAITING_PULL_REQUEST: Final[str] = "awaiting_pull_request"
 COMMENT_URL_PREFIX: Final[str] = "https://"
+MINIMUM_COMPLETION_STEPS: Final[frozenset[str]] = frozenset(
+    {"verification", "result", "delivery", "ledger", "self-improvement"}
+)
 BACKED_UP_KINDS: Final[frozenset[str]] = frozenset(BackedUpKind)
 SETTLED_STATUSES: Final[frozenset[EntryStatus]] = frozenset(
     {EntryStatus.COMPLETE, EntryStatus.WITHDRAWN}
@@ -176,3 +180,56 @@ def ledger_findings(document: object) -> list[str]:
             findings.append(f"- {record['id']} ({record['kind']}): {problem}")
 
     return findings
+
+
+def completion_pending(document: object, session_id: str) -> bool:
+    """Tell whether this session owns a tracked task without a current stop record."""
+
+    if session_id not in ledger_sessions(document):
+        return False
+
+    entries = ledger_mapping(document).get("entries")
+    if not isinstance(entries, list):
+        raise LedgerFormatError("session_ledger has no entries list")
+
+    return any(
+        not completion_recorded(data)
+        for entry in entries
+        if isinstance(entry, dict) and entry.get("kind") == "completion"
+        if isinstance(data := entry.get("data"), dict) and data.get("owner_session") == session_id
+    )
+
+
+def completion_recorded(data: dict[object, object]) -> bool:
+    """Check that an accepted receipt or an evidenced checkpoint belongs to current work."""
+
+    revision = data.get("revision")
+    if not isinstance(revision, str) or not revision:
+        return False
+
+    receipt = data.get("receipt")
+    if isinstance(receipt, dict):
+        digest = data.get("requirements_sha256")
+        task = data.get("task")
+        steps = receipt.get("steps")
+        if (
+            isinstance(task, str) and bool(task)
+            and isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest) is not None
+            and receipt.get("task") == task
+            and receipt.get("revision") == revision
+            and receipt.get("requirements_sha256") == digest
+            and isinstance(steps, list)
+            and MINIMUM_COMPLETION_STEPS.issubset(step for step in steps if isinstance(step, str))
+        ):
+            return True
+
+    checkpoint = data.get("checkpoint")
+    return (
+        isinstance(checkpoint, dict)
+        and checkpoint.get("revision") == revision
+        and checkpoint.get("reason") in ("user-pause", "handoff", "user-decision", "external-blocker")
+        and all(
+            isinstance(value := checkpoint.get(field), str) and bool(value.strip())
+            for field in ("evidence", "look_back", "next_action")
+        )
+    )

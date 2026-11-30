@@ -71,10 +71,12 @@ the `session-start-hook` skill a Claude cloud session supplies.
 Other artifact types retain their owned-link pruning and conflict checks.
 
 The installer needs `python3` to validate installation roots. Hook registration needs Python 3.11
-or newer. The `ledger` hook needs PyYAML to check a ledger with recorded entries. At turn end it
-checks for missing backups and creates a private session ledger if needed. It reports findings
-through hook diagnostics without adding a chat message. At session end it removes only an empty
-ledger it created for that session.
+or newer. The `ledger` hook needs PyYAML in the registered Python environment to check a ledger
+with recorded entries. At session start it creates a private session ledger if needed. At turn
+end it checks for missing backups and creates the ledger if startup did not. Backup findings
+remain diagnostics. On a harness that supports Stop continuation,
+the hook asks the task owner to continue once if an owned task lacks a current completion receipt
+or checkpoint. At session end it removes only an empty ledger it created for that session.
 
 The installer also merges the settings in Claude's generated `settings.json` other than its hooks
 into the user-level `~/.claude/settings.json`, so they apply in every repository:

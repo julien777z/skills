@@ -3,12 +3,32 @@
 Apply this reference at the **Completion** checkpoint for every task run by the skill, including
 tasks whose outcome is operational or external.
 
+- [Track the task before work](#track-the-task-before-work)
 - [Ready to check](#ready-to-check)
 - [Required outcomes](#required-outcomes)
 - [Check and record completion](#check-and-record-completion)
 - [Reconcile the result](#reconcile-the-result)
 - [Merge when authorized](#merge-when-authorized)
 - [Handoff format](#handoff-format)
+
+## Track the Task Before Work
+
+When an execution run starts, write its one `completion` entry in the task ledger before work.
+Record the stable `task` ID, the current work `revision`, and `owner_session`, the owning harness
+session ID. Add that ID to the ledger's `sessions` list. Update the owner on a verified handoff.
+Workers and standalone read-only requests do not arm this check. When resuming after a pause or
+checkpoint, clear the old `checkpoint` before doing further task work, and update the revision as
+the work changes. Keep a prior receipt as evidence; only one matching the current work can close it.
+
+When a turn must end while the task is open, record `checkpoint` on that entry after the
+unfinished-response look-back. It carries the current `revision`, a `reason` of `user-pause`,
+`handoff`, `user-decision`, or `external-blocker`, the source `evidence` that requires the wait or
+handoff, the `look_back` evidence locator, and the concrete `next_action` that resumes the work.
+An agent-owned step that can proceed is no checkpoint.
+
+On harnesses that identify the first Stop attempt, the ledger hook requests one continuation when
+it finds an owned task without a current completion receipt or checkpoint. It reads only the
+ledger and never runs the completion workflow itself. Its prompt adds no authorization.
 
 ## Ready to Check
 
@@ -52,9 +72,9 @@ completion. Recheck the current head after later pushes, including review and me
 before accepting or reporting it. A source-check result or source-code review is insufficient
 evidence.
 
-Keep one `completion` entry in the private task ledger. Before running the completion steps,
+Update the existing `completion` entry in the private task ledger. Before running the completion steps,
 derive the required checks from the accepted scope, target inventory, and owning workflows. Save
-them as a private JSON evidence file and record its path and SHA-256 digest in that entry:
+them as a private JSON evidence file and record its path and `requirements_sha256` in that entry:
 
 - `task` is the stable task ID.
 - `changed_repositories` lists the canonical GitHub repository URLs for all repositories with
@@ -123,8 +143,9 @@ The checker requires a pull request in `source_pull_requests` or `agent_change_t
 changed repository. It derives mandatory steps and per-target obligations from the pinned
 requirements.
 A missing, skipped, stale, failed, or unsupported outcome blocks completion. Exit 0 returns a
-JSON receipt with the task, revision, requirements digest, and satisfied steps. Record it in the
-ledger before marking the run complete or sending the final handoff. Exit 1 lists unsatisfied
+JSON receipt with the task, revision, requirements digest, and satisfied steps. Record that
+successful result verbatim as `data.receipt` on the completion entry before marking the run
+complete or sending the final handoff. Exit 1 lists unsatisfied
 steps or a mismatch that blocks completion. Resolve it and rerun the check. Exit 2 means the input
 is invalid. A missing receipt or a receipt for different work or requirements leaves the task open.
 

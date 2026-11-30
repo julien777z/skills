@@ -8,7 +8,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Final
 
-from documents import is_untouched_session_ledger, ledger_findings, ledger_sessions
+from documents import completion_pending, is_untouched_session_ledger, ledger_findings, ledger_sessions
 from ledgers import (
     create_session_ledger,
     session_ledger_path,
@@ -44,6 +44,13 @@ logger = logging.getLogger(__name__)
 
 SESSION_ID_FIELDS: Final[tuple[str, ...]] = ("session_id", "conversation_id")
 SESSION_ID_PATTERN: Final[re.Pattern[str]] = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+COMPLETION_PROMPT: Final[str] = (
+    "The completion hook found an owned task without a current completion receipt or a recorded "
+    "checkpoint. This reminder grants no new authorization. Re-enter execute-task and finish the "
+    "outstanding work, including the self-improvement look-back and completion check. If the turn "
+    "must end with the task open, run the unfinished-response look-back and record the reason and "
+    "resume step before replying."
+)
 
 
 def session_identity(payload: dict[object, object]) -> str | None:
@@ -67,11 +74,18 @@ def read_hook_input() -> HookInput:
 
     transcript_path = payload.get("transcript_path")
     event = payload.get("hook_event_name")
+    stop_response = None
+    if payload.get("stop_hook_active") is False:
+        stop_response = "block"
+    elif payload.get("status") == "completed" and type(payload.get("loop_count")) is int:
+        if payload["loop_count"] == 0:
+            stop_response = "followup"
 
     return HookInput(
         event=event.casefold() if isinstance(event, str) else "",
         transcript_path=transcript_path if isinstance(transcript_path, str) else None,
         session_id=session_identity(payload),
+        stop_response=stop_response,
     )
 
 
@@ -144,6 +158,9 @@ def main() -> HookOutcome:
     if hook_input["event"] == "sessionend":
         return end_session(hook_input)
 
+    if hook_input["event"] == "sessionstart":
+        return create_ledger(hook_input)
+
     if hook_input["event"] != "stop":
         return HookOutcome.END_TURN
 
@@ -154,6 +171,7 @@ def main() -> HookOutcome:
         return create_ledger(hook_input)
 
     checked = False
+    needs_completion = False
     reports: list[str] = []
 
     for ledger in sorted(named | mentioning):
@@ -176,6 +194,8 @@ def main() -> HookOutcome:
                 continue
 
             findings = ledger_findings(document)
+            if hook_input["stop_response"] and session_id is not None:
+                needs_completion |= completion_pending(document, session_id)
         except (OSError, UnicodeDecodeError, *YAML_ERRORS, LedgerFormatError) as error:
             checked = True
             reports.append(f"{ledger} could not be read: {error}")
@@ -193,13 +213,19 @@ def main() -> HookOutcome:
         return create_ledger(hook_input)
 
 
-    if not reports:
-        return HookOutcome.END_TURN
-
     for report in reports:
         logger.warning("%s", report)
 
-    return HookOutcome.FAILED
+    if needs_completion:
+        response = (
+            {"followup_message": COMPLETION_PROMPT}
+            if hook_input["stop_response"] == "followup"
+            else {"decision": "block", "reason": COMPLETION_PROMPT}
+        )
+        print(json.dumps(response))
+        return HookOutcome.END_TURN
+
+    return HookOutcome.FAILED if reports else HookOutcome.END_TURN
 
 
 if __name__ == "__main__":
