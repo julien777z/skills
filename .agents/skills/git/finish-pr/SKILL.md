@@ -190,8 +190,9 @@ draft where the gate held it before `merge-gate` marked it ready. A failed readi
 itself a host gate with its evidence. GitHub
 head lag and a retryable rate limit are nonterminal.
 
-Once its merges are verified, and before the **Report**, run the end-of-task look-over over the
-task and this run's own process, as `self-improvement-protocol`'s **End Of Task** says.
+Once every unit has its disposition, merged or not, and before the **Report**, run the end-of-task
+look-over over the task and this run's own process, as `self-improvement-protocol`'s **End Of
+Task** says.
 
 ## Local Checkout
 

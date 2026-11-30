@@ -1,6 +1,6 @@
 ---
 name: self-improvement-protocol
-description: How an agent improves its own work and guidance — the interface it delivers, such as a dashboard, its own process, such as wasted effort, repeated or empty review rounds and subagents that cost more than they found, and the guidance that let either through — judged from evidence as the person the work is for, fixed at the owner every case shares, and repeated until a pass finds nothing worth changing, apart from the single end-of-task pass. Read from a skill that declares it, such as a skill that improves dashboards, a look-over before delivering a page, or the end-of-task look-over; never invoked on its own.
+description: How an agent improves its own work and guidance — the interface it delivers, such as a dashboard, its own process, such as wasted effort, repeated or empty review rounds and subagents that cost more than they found, and the guidance that let either through — judged from evidence as the person the work is for, fixed at the owner every case shares, and repeated until a pass finds nothing worth changing, apart from the end-of-task pass. Read from a skill that declares it, such as a skill that improves dashboards, a look-over before delivering a page, or the end-of-task look-over; never invoked on its own.
 short_description: 'Judge and fix the agent''s own interfaces, process and guidance from evidence.'
 user-invocable: false
 ---
@@ -88,13 +88,13 @@ there, and record its creation receipt through `session-ledger`.
 
 ## End Of Task
 
-The look-over a task's ledger processing runs at its completion is one pass that takes only guidance
+The look-over a task's ledger processing runs at its completion is one pass each time it runs, taking only guidance
 fixes that clear the bar under **How To Judge**: it sweeps the run for flaws, such as those in captures, that no guidance fix recorded when
 they were judged, sends no worker back to rework what the task delivered, and does not iterate.
 It runs when the task's work is handed back to the user, such as a pull request reported ready for
 their review, and again when a finishing run merges it, covering that run's own process. **Each fix
-it takes is written and pushed in that same turn** as **Delivery** says; recording a fix and
-reporting it as not yet written is the miss.
+it takes is written and pushed in that same turn** as **Delivery** says; a fix left unwritten
+after that turn, however it is recorded or reported, is the miss.
 
 ## Iterate
 
@@ -110,5 +110,5 @@ files the pass did not edit is reported as unchanged.
 ```markdown
 **<skill>:** <each change, one line, as what the reader sees or the agent does now, or unchanged>
 **<skill>:** ...
-**Passes:** <n>, the last finding nothing worth changing, or 1 at the end of a task
+**Passes:** <n>, the last finding nothing worth changing, or 1 for an end-of-task pass
 ```

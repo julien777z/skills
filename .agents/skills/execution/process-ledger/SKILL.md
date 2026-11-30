@@ -44,13 +44,11 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
 ## Workflow
 
 1. Before any final response that leaves an authorized task unfinished, also look the run over once
-   as `self-improvement-protocol`'s **End Of Task** says, and record and route its findings; a
+   as `self-improvement-protocol`'s **End Of Task** says, and take its findings as it says; a
    reported obstacle does not turn unfinished work into completion or replace its recovery.
    At completion, first look the task's run over once, as `self-improvement-protocol`'s **End Of
    Task** says: its process and anything it delivered for the user to read. Each guidance fix it
-   finds goes where the GitHub rule's **Merge Authorization** places it: one for a flaw the user
-   had not raised is written and pushed in this run on the session's held self-improvement pull
-   request, as **End Of Task** says, never into this batch. Record
+   finds is taken as **End Of Task** says, never into this batch. Record
    that review's outcome and evidence in the task's completion record. On a retry, reuse the
    recorded outcome if it still covers the current work. If the user explicitly waives the review,
    record the waiver instead. A milestone run does not satisfy completion.
