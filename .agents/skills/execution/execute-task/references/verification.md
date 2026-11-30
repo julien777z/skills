@@ -109,8 +109,8 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
   them, such as locked database revisions, and the fixes of a review the user asked for without a
   push, which stay local until they ask.
 - **A simplification pass and a gate** run when `SKILL.md`'s **Ongoing Simplification** and
-  **Completion** say, never per push, with a gate's flag closed by the fresh gate
-  `acceptance-gate`'s **Bounds** requires.
+  **Completion** say, never per push, with a gate's flag closed as `acceptance-gate`'s **Bounds**
+  says.
 
 ## Suites And Failures
 
