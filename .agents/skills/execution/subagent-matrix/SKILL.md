@@ -202,7 +202,7 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   stopped through its teardown or kept under its stack guidance's exception: a reviewing, merging,
   investigating or testing worker can end its turn on a background suite or job as an editing one
   can. A read-only reader with no shell, whose prompt its owning skill fixes, such as an
-  `acceptance-gate` gate, takes none.
+  independent gate, takes none.
 - **A running worker is told when guidance it works under changes**: which file, each section that
   changed, and what it says.
 - **An editing worker's own worktree** is the host's worktree isolation where it offers one,
