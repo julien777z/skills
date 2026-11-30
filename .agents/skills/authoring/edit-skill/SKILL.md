@@ -82,19 +82,18 @@ During A Task** sets the edit's timing.
 Honor the selected workflow's verification sequence and any delivery or installation hold when
 recording or delivering a batch.
 
-- A guidance fix for a flaw the agent found in its own work and recorded before the user raised it,
-  during a task or at its completion, goes on the session's held self-improvement pull request as the GitHub rule's **Merge
-  Authorization** says. It is recorded as the bullet below on recording says, backed up as every
-  entry is, and marked for that pull request, which keeps it out of every batch as `session-ledger`'s
-  **Guidance Batches** says; it then runs **Validate input** through **Branch and commit** there at
-  once. A gap in how guidance handles anything else follows the bullets below unchanged.
+- A guidance fix for a flaw the agent found in its own work and recorded before the user raised it
+  goes on the session's held self-improvement pull request as the GitHub rule's **Merge
+  Authorization** says: recorded and backed up as every entry is, marked for that pull request,
+  which keeps it out of every batch as `session-ledger`'s **Guidance Batches** says, and run from
+  **Validate input** through **Branch and commit** there at once. Any other gap follows the bullets
+  below.
 - A process correction waits for its verified run or merge to be written, as **A process is encoded
   only once it has worked** says, never to be classified; any other is recorded once diagnosed.
 - A direct request to change guidance, such as "use edit-skill to reflect that", is recorded the
-  same way. While another task runs, the requested action is the behavior it describes, applied to
-  the current work, and the guidance edit is its record. While a guidance batch is in flight, the
-  request starts the next batch, as the bullet below on a correction recorded once the batch is
-  frozen says, and the user's words are its evidence.
+  same way, the user's words its evidence. While another task runs, the requested action is the
+  behavior it describes, applied to the current work, and the guidance edit is its record; while a
+  batch is in flight, it starts the next batch as the bullet below on a frozen batch says.
 - Record the correction as a `guidance_correction` entry with `session-ledger`: the user's words, if
   any, quoted as `engineering-conventions`' **Examples And Paths** says, the evidence of the gap, and for a
   process its verified run, a reproduction scenario, the Scope Statement **Identify the failure class** writes,
@@ -148,18 +147,18 @@ recording or delivering a batch.
 This route delivers the frozen batch of `guidance_correction` entries its invocation names
 beside the source stream, or the held self-improvement pull request the user's finishing run
 hands it, whose fixes it never delivers before that run, as the GitHub rule's **Merge
-Authorization** says. It holds the source pull request only for the checks its ridden edits
-need and the delivery of the batch carrying them; only an edit on that pull request, or one the GitHub rule's **Merge Authorization** holds for a source pull request, waits for that merge. **The primary agent coordinates it**, starting its
-reviewer, gate and skill-test agents in the background so the user's review of the source pull
-request overlaps it. Coordination needs no independent reader, so the route goes whole to a
-delegated worker, at `subagent-matrix`'s standard capability level, only where the host lets a
-worker start subagents of its own.
+Authorization** says. It holds the source pull request only for the checks its ridden edits need
+and the delivery of the batch carrying them; only an edit on that pull request, or one the GitHub
+rule's **Merge Authorization** holds for a source pull request, waits for that merge. **The
+primary agent coordinates it**, starting its reviewer, gate and skill-test agents in the
+background so the user's review of the source pull request overlaps it. Coordination needs no
+independent reader, so the route goes whole to a delegated worker, at `subagent-matrix`'s standard
+capability level, only where the host lets a worker start subagents of its own.
 
-**Independent guidance pull requests are delivered in parallel.** Each session delivers the
-guidance pull requests it owns whose guidance depends on no other open pull request's change
-without waiting for another to merge; when another lands, each brings the default branch in through
-`merge-conflict` and reruns only the gates that incorporation affects. A held pull request waits for
-its release.
+**Independent guidance pull requests are delivered in parallel.** A session delivers each one it
+owns that depends on no other open pull request's change without waiting for another to merge;
+when another lands, each brings the default branch in through `merge-conflict` and reruns only the
+gates that incorporation affects. A held pull request waits for its release.
 
 **The batch takes one of two routes, chosen from its diff and its Scope Statements, never from how
 small it looks.** Each route below is the gate set its batch passes on the head that merges.
@@ -189,26 +188,28 @@ small it looks.** Each route below is the gate set its batch passes on the head 
 
 1. **Resume the batch** as the [edit criteria](references/edit-criteria.md)'s **Resuming A
    Batch** says, including an entry rebuilt from its backup comment and an edit that rides a
-   source pull request. The steps below
-   cover the agent-configuration pull request.
+   source pull request. The steps below cover the agent-configuration pull request.
 2. **Check the sources** as **Run `validate_sources.py check`** says.
 3. **Review the batch once.** Run `review-pass` over the agent-configuration pull request at its
    pushed head, naming every head it carries, with one **Review Loop** round in place of its budget
    of three, then its final acceptance with at most two repairs, each read by one fresh gate over
-   its delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows. Every flag the
-   second fresh gate raises, a new one included, goes to one final `council` in Ask mode, within the
-   limit its **Ask** sets on what a ruling accepts; the ruling is final: it accepts the head with the
-   residual recorded, or moves the flagged correction to the next batch as **Test the reviewed batch
-   last** says, and the rest merges at the resulting head. That head is accepted once a read-back
-   confirms the revert removes only the correction's own commits and the review repairs made for it,
-   any kept line citing what it removes is repointed in the same revert, and the source check passes. **A guidance pull request always ends
-   merged, or closed because the user does not want it**; its next action is never a later batch,
-   round or session that may not come. A source pull request an edit rides keeps `review-pass`'s
-   full loop. Give it each entry's Scope Statement, with the user's words and evidence, as the
-   intent statement, the brief **Brief `review-pass`'s final acceptance** describes for its reviewer
-   and acceptance gate, and **Check prose duplication**'s checks for its simplification pass. A
-   batch in the set `review-pass`'s **Set and timing** defines merges at a head its **Combined
-   Review** accepted, a later round reading any repair this step or the next makes.
+   its delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows. **A guidance pull
+   request always ends merged, or closed because the user does not want it**; its next action is
+   never a later batch, round or session that may not come. Give `review-pass` each entry's Scope
+   Statement, with the user's words and evidence, as the intent statement, the brief **Brief
+   `review-pass`'s final acceptance** describes for its reviewer and acceptance gate, and **Check
+   prose duplication**'s checks for its simplification pass. A source pull request an edit rides
+   keeps `review-pass`'s full loop, and a batch in the set its **Set and timing** defines merges at
+   a head its **Combined Review** accepted, a later round reading any repair this step or the next
+   makes.
+   - **Every defect flag the second fresh gate raises**, a new one included, goes to one final
+     `council` in Ask mode, within the limit its **Ask** sets on what a ruling accepts; a style flag
+     keeps **Bounds**' author fix and re-check. The ruling is final: it accepts the head with the
+     residual recorded, or moves the flagged correction to the next batch as **Test the reviewed
+     batch last** says, and the rest merges at the resulting head.
+   - **That head is accepted** once a read-back confirms the revert removes only the correction's
+     own commits and the review repairs made for it, any kept line citing what it removes is
+     repointed in the same revert, and the source check passes.
 4. **Test the reviewed batch last.** Once that review accepts a head, run **Run one `test-skill`
    round** on it for the entries `test-skill`'s **When It Runs** tests in a guidance batch: it takes
    each such entry's reproduction scenario as an input, entries that share a failure class grouped
@@ -226,8 +227,7 @@ small it looks.** Each route below is the gate set its batch passes on the head 
      Anything else the round shows is wrong goes to the next batch, as `test-skill`'s **The
      repair** says.
    - **A repair that would add a new rule goes to the next batch**: a requirement no entry's Scope
-     Statement states, however the miss seems to call for it, is recorded the same way, never
-     written into the batch under test.
+     Statement states is recorded the same way, never written into the batch under test.
    - **A correction the council moves to the next batch** leaves this one: its commits are reverted
      on the batch's pull request, its edit is kept on a branch its entry names, and the entry stays
      `pending`, starting the next batch as `session-ledger`'s **Guidance Batches** says for an
@@ -235,13 +235,13 @@ small it looks.** Each route below is the gate set its batch passes on the head 
 
    Then **Hold each changed output to its concrete example** through **Read the merged text back
    before using it**.
-5. **Record each stage.** After each completed or failed stage, record its exact head, stage
-   result, first nonterminal next stage and any hold's concrete dependency in each entry, and resume from that stage without
-   repeating completed work; after the skill-test round, add the pull request, its head, the
-   skill-test results and the merge or hold. This route never sets an entry's terminal status.
-- Before the surrounding task ends or hands off, every `pending` entry is processed, or carries its
-  concrete blocking decision, failed gate or unavailable dependency with its evidence and saved next
-  action. Never lose a correction or treat a recorded one as delivered.
+5. **Record each stage** in each entry: its exact head, result, first nonterminal next stage and
+   any hold's concrete dependency, resuming there without repeating completed work, and after the
+   skill-test round the pull request, its head, the results and the merge or hold. This route never
+   sets an entry's terminal status.
+- Before the task ends or hands off, every `pending` entry is processed or carries its concrete
+  blocking decision, failed gate or unavailable dependency with evidence and a saved next action;
+  a correction is never lost or treated as delivered once recorded.
 - **Delivery is the agent's own work, never the user's errand.** It starts at its own trigger
   without the user asking, and its operational choices — a repair, accepting a residual miss,
   moving a correction to the next batch — are the agent's, the last two the final `council`'s
@@ -536,7 +536,7 @@ Checks
 - Source check: passed on <head> | failed: <report>
 - Simplification: <clean | findings applied>
 - Route: <short | full | source check only> — <why it qualifies>
-- Acceptance gate: <accepted on <head> | repaired and accepted on <head> | council ruled on <head>: accepted with residual recorded | moved <correction> to the next batch | blocked — <concrete unresolved decision or unavailable compliant remedy>>
+- Acceptance gate: <accepted on <head> | repaired and accepted on <head> | council accepted with residual recorded on <head> | council moved <correction> to the next batch, merged <head> | blocked — <concrete unresolved decision or unavailable compliant remedy>>
 - Skill test: <passing tables reported above | dropped — <reason> | not run: <reason>>
 - Example validation: <one line per skill: name — output matches concrete example after <n> round(s) | skipped, no response the user uses | skipped, response unchanged | rule-only change>
 - Merged text read back: <default branch head the touched skills and rules were re-read from | not merged>

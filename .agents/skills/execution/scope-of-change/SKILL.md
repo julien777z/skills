@@ -341,11 +341,13 @@ the issue should be ignored.
   or the product already has, how a value reads on one surface, such as a date on a dashboard, any
   recommendation for another surface showing the same value, asked for or not, recommends the same
   treatment there, proposed as the bullet above says when it reaches past the surface the user
-  named. A different treatment needs the user's own word on that surface, a concrete requirement
-  of it read at its source, such as an import format a partner's specification defines, or a
-  benefit to that surface's reader recommended on its merits, named as a departure from this
-  default and proposed as **Trade-Offs Are Surfaced, Never Enforced** says; a general convention or
-  habit named without a source showing it binds that surface is none of these.
+  named. A general convention or habit named without a source showing it binds that surface never
+  justifies a different one; only these do:
+  - the user's own word on that surface;
+  - a concrete requirement of that surface read at its source, such as an import format a partner's
+    specification defines;
+  - a benefit to that surface's reader, recommended on its merits, named as a departure from this
+    default and proposed as **Trade-Offs Are Surfaced, Never Enforced** says.
 - **Check the visible behavior in loading, failure, recovery, and success before choosing a repair.**
   Adding a second control for an existing action or replacing the intended content, duration, or
   behavior in any of those states is a product choice even when the change is called a preload,
