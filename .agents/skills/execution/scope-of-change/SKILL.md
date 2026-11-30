@@ -277,8 +277,8 @@ authorizes compatibility with an obsolete owned contract or revision.
   key, a bundler or compiler option, an alias or an exclusion that stops the tool from seeing the
   problem leaves the structure as it was and hides it from the next reader.
 - **Existing code earns its place by what it does, never by being there.** Before the change
-  relies on, keeps, builds around or offers as an option a flag, command, step, setting or helper,
-  one an agent added included, read what it does and what still depends on it. One that serves no
+  relies on, keeps, builds around or offers as an option a flag, command, step, setting or helper
+  the change relies on, one an agent added included, read what it does and what still depends on it. One that serves no
   requirement a user, the repository or a consumer still has is part of the change's own design:
   it is removed on the task's pull request with its callers and documentation, never kept or put
   to the user as a "keep as today" choice. Ask through the question tool only when that reading
