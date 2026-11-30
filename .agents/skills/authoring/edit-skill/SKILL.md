@@ -168,15 +168,15 @@ small it looks.** Each route below is the gate set its batch passes on the head 
   and the `code-simplify` pass itself, in process; one independent `acceptance-gate` reads the
   batch's delta, briefed as **Brief `review-pass`'s final acceptance** says with the Scope
   Statements as intent; and, started beside that gate, `test-skill` runs its single-scenario form
-  for each entry its **When It Runs** tests, entries that fail the same way sharing a scenario,
-  with no control run, since the observed miss already shows the original text failing. No
-  `review-pass` runs. It starts the gate and, for such an entry, the skill test's writer, who
-  also grades, and one reader per scenario: three agents for one tested correction, one for any
-  other. Once the gate accepts, the pull request merges as **Check the diff file list against the
-  default branch, then merge** says, the skill test running as **Test the batch beside review**
-  says. A repair goes to
-  one fresh gate over its delta within **Review the batch once**'s bounds. A batch a repair grows
-  past qualifying moves to the full route and keeps every verdict on what did not change.
+  for each entry its **When It Runs** tests, entries that fail the same way sharing a scenario, with
+  no control run, since the observed miss already shows the original text failing. No `review-pass`
+  runs. It starts the gate and, for such an entry, the skill test's writer, who also grades, and one
+  reader per scenario: three agents for one tested correction, one for any other. Once the gate
+  accepts, the pull request merges as **Check the diff file list against the default branch, then
+  merge** says, the skill test running as **Test the batch beside review** says. A repair of defect
+  flags goes to one fresh gate over its delta within **Review the batch once**'s bounds; a
+  style-only verdict closes as `acceptance-gate`'s **Bounds** says. A batch a repair grows past
+  qualifying moves to the full route and keeps every verdict on what did not change.
 - **Full route.** Every other batch, through **Check the sources** to **Test the batch beside
   review** below; one whose head its invoking workflow already reviewed and accepted skips **Review
   the batch once**, as the [edit criteria](references/edit-criteria.md)'s **Already Reviewed Batches** says.

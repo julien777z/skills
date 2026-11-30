@@ -246,13 +246,12 @@ These run in the order below, in process unless a pass says otherwise.
 One reviewer reads the change and the author answers each finding. Make the smallest changes
 that answer real findings, and push back on the rest.
 
-- **Budget:** three rounds. Round 1 reviews the pass's unreviewed delta, as **Range** sets it, with the
-  merge-base diff as context. Later rounds check the changed code, open findings, and work affected
-  by changed governing requirements, including files outside the latest delta. When the governing
-  requirements still match, stop early on a nit-only round. Declining a nit, or a commit that is
-  a style fix as `acceptance-gate`'s **Bounds** defines one, then needs no new round. These rounds
-  count the pull request's review loop; one finding's fix still follows the limit of 3 review
-  rounds per change, as **Bounds** counts them.
+- **Budget:** three rounds. Round 1 reviews the pass's unreviewed delta, as **Range** sets it, with
+  the merge-base diff as context. Later rounds check the changed code, open findings, and work
+  affected by changed governing requirements, including files outside the latest delta. When the
+  governing requirements still match, stop early on a nit-only round. Declining a nit then needs no
+  new round. These rounds count the pull request's review loop; one finding's fix still follows the
+  limit of 3 review rounds per change, as `acceptance-gate`'s **Bounds** counts them.
 - **Reviewer:** dispatch an independent reviewer on the running session's provider through
   `subagent-matrix` at medium effort: the cheap tier during implementation, and the standard tier
   for the final review of the whole pull request once its implementation is complete, such as the

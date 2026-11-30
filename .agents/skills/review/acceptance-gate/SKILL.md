@@ -272,10 +272,9 @@ An invocation that names several frozen diffs, each with its exact head and inte
 fresh gate that inspects them together and returns a distinct verdict for each head. Its prompt
 names every head and intent, and its evidence retains the per-head disposition. Retain an earlier
 per-head acceptance only while that head, its inputs, and its affected-repository map remain exact;
-rerun the changed head and its dependent gates without invalidating unrelated heads. If the
-governing requirements change, repeat the affected review and acceptance with the current
-sources. A repair question keeps its own scope. A shared
-question never lets an author judge their own work or collapse distinct verdicts.
+rerun the changed head and its dependent gates without invalidating unrelated heads. A repair
+question keeps its own scope. A shared question never lets an author judge their own work or
+collapse distinct verdicts.
 
 ## Questions
 
@@ -339,44 +338,42 @@ The gate is never advisory; the rubric says what each disposition binds the call
 
 A flag blocks the flagged proposal or diff, not an ordinary repair the task already authorizes.
 Before admitting a flag, check it against the task's recorded decisions and the commit that
-introduced the behavior it names. A flag that reopens a behavior choice the user's recorded words
-or an earlier acceptance settled, or that asks for work outside the scope the user set, is
-answered as settled or out of scope with that evidence; it is never repaired and never put to the
-user as a question. Only the user's words settle a product choice: one an earlier acceptance or an
+introduced the behavior it names. A flag that reopens a behavior choice the user's recorded words or
+an earlier acceptance settled, or that asks for work outside the scope the user set, is answered as
+settled or out of scope with that evidence; it is never repaired and never put to the user as a
+question. Only the user's words settle a product choice: one an earlier acceptance or an
 agent-written record holds without them is still open, and goes to the user. A confirmed defect or a
-security vulnerability is never settled this way, whatever an
-earlier acceptance said: it is repaired as below.
-Read every other objection and remedy against the intent and standing guidance and make the
-smallest coherent repair using the existing owner or mechanism.
+security vulnerability is never settled this way, whatever an earlier acceptance said: it is
+repaired as below. Read every other objection and remedy against the intent and standing guidance
+and make the smallest coherent repair using the existing owner or mechanism.
 
-**No flag is closed by the run that raised it or the agent that answered it.** The agent that made
-a repair re-reads the changed lines against the flag's objection and remedy and runs the checks
+**No flag is closed by the run that raised it or the agent that answered it.** The agent that made a
+repair re-reads the changed lines against the flag's objection and remedy and runs the checks
 covering that code. Then the repairs of every flag one verdict raised, and each settled,
 out-of-scope or council-dropped answer with its evidence, go together to one fresh gate under the
-Diff question, following `subagent-matrix`'s **Dispatch**; it answers each flag separately, and
-only its acceptance closes a flag. That gate is one of the change's re-reviews under the limit of 3
-review rounds per change, and one of the repair rounds below for each flag it reads a repair of.
-The exceptions are a style flag and a flag naming only missing evidence, each closed as its
-paragraph below says, the decision `council` makes once 3 review rounds have failed the change,
-which settles its flags as it rules, and a proposal whose calling workflow states how its repairs
-are judged.
+Diff question, following `subagent-matrix`'s **Dispatch**; it answers each flag separately, and only
+its acceptance closes a flag. That gate is one of the change's re-reviews under the limit of 3
+review rounds per change, and one of the repair rounds below for each flag it reads a repair of. The
+exceptions are the style and evidence-gap paragraphs below, a `council` ruling once 3 review rounds
+have failed the change, and a proposal whose calling workflow states how its repairs are judged.
 
-**A style fix never reopens a review or a gate.** The author fixes a style flag, or a finding a
-check or scan raises that meets the definition below, in a commit of its own holding only those
-changes, re-reads the changed lines and runs the checks covering them, and that closes it: no fresh
-gate, re-check of those lines, review round or `council` follows.
+**A style fix never reopens a review or a gate.** The author fixes a style flag, or a check or scan
+finding that meets the definition below, in its own commit holding only those changes, re-reads
+those lines and runs their covering checks, which closes it: no fresh gate, re-check of those lines,
+review round or `council` follows.
 
 - **Each flag carries its severity, `defect` or `style`.** A style flag concerns only the form of
   lines whose behavior, structure and contract stand: a docstring's or comment's length or wording
-  that misstates nothing, a missing blank line, a name's length, imports sorted, lines rewrapped.
-  Everything else is a defect, however small its fix: an unused import removed, other statements
-  reordered, and any rewording of an instruction a reader follows, such as guidance or a prompt.
+  that misstates nothing, a missing blank line, a name's length, imports sorted where their order
+  has no effect, lines rewrapped. Everything else is a defect, however small its fix: an unused
+  import removed, other statements reordered, and any rewording of an instruction a reader follows,
+  such as guidance or a prompt.
 - **The accepted head.** The commit's head becomes the accepted head when the head before it was
   accepted or style flags were that verdict's only flags, recorded as a `session-ledger` `review`
   entry for the new head with the verdict's scope; otherwise the verdict's open defect flags still
-  go to their one fresh gate, whose acceptance gives the accepted head. On a head no gate has
-  accepted yet, a style finding closes with its fix, and acceptance stays with whatever review or
-  gate is in progress.
+  go to their one fresh gate, whose acceptance gives the accepted head. A style finding a check,
+  scan or review round raises on a head no gate has judged closes with its fix, and acceptance stays
+  with the review or gate in progress.
 - **A commit someone else pushed** keeps the verdict as a style fix only once the agent applying
   this has read its whole diff against the definition above and run the checks covering it.
 - **A commit holding anything else** reopens review as any fix does, its style lines included.
