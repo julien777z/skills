@@ -81,8 +81,8 @@ accepted it under the current requirements.
 ## Report
 
 Send exactly this shape. A held target's "Merged at" cell reads `held: <gate and evidence>`, and the
-**Not merged** line names it; `none` otherwise. **Next** names the one thing the user may want to do,
-or says nothing is needed.
+**Not merged** line names it; `none` otherwise. **Next** names the one action still open for
+the reader, and is left out when nothing is.
 
 ```markdown
 **Merged <n> of <total>.** Review found <count> issue(s); <their fix PRs are merged too | clean>.
@@ -96,7 +96,7 @@ or says nothing is needed.
 
 **Not merged:** <none | <PR> — <gate>>
 
-**Next:** <one action, or nothing needed>
+**Next:** <the one action still open for the reader, such as a held target to look at; the line is left out when nothing is open>
 ```
 
 The check-gate column leaves out baseline failures and non-essential checks left red, as
