@@ -33,6 +33,19 @@ Build the clean target contract instead of preserving transitional behavior.
   holding the old one, and a value stored in a new canonical form is converted where it is already
   stored. What that migration may discard follows the disposable development records bullet under
   **Target Contract**.
+- **A migration converts every row it keeps, whatever that row's history.** A row whose stored state
+  looks inconsistent, such as a fingerprint that matches nothing, a checksum that no longer checks
+  out or an audit trail with a gap, is converted like the rest, and each value derived from the
+  converted content, a signature included, is recomputed over the new content: the stored value
+  describes content the migration replaces, so it stops matching by design, and only the recomputed
+  value is true of the new content. Looking inconsistent is not failing to convert: a row that
+  cannot reach the new shape at all still fails the revision rather than being skipped. The
+  migration never guards, skips, deletes, preserves or stops for such a row, and no recommendation,
+  option, gate flag or worker proposal offers to. This holds wherever no one relies on a stored
+  derived value as evidence, as in every product whose user or project guidance says it has no
+  users; which rows the migration keeps stays as the bullets above decide. Where a surviving
+  record's stored derived value is relied on as evidence, how it carries over is a retention
+  question for the user, asked before the design.
 - Keep owned cutover sequencing in the release procedure, and move affected users to the target
   contract. Do not add runtime behavior for mixed owned versions, half-applied transitions, or an
   in-flight state the work has established is absent. Ordinary recovery uses the current contract.
