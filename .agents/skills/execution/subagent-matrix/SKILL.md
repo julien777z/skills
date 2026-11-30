@@ -139,7 +139,9 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   finding validator, skill-test reader or grader that has answered about an item is never resumed
   or reused for a later round on it, including judging the repair of its own flag. A verdict
   waiting only on evidence it names is not yet an answer: the same run receives that evidence. A
-  review loop's reviewer kept across rounds is a reviewer, not one of these.
+  review loop's reviewer kept across rounds is a reviewer, not one of these, and neither is a
+  skill-test scenario writer resumed to grade the runs of the scenarios it wrote, in the first
+  round and the rerun.
 - **An early final does not finish the assignment.** Reconcile its retained results and live child
   jobs before replacing anything; the parent takes over unfinished coordination rather than
   launching another coordinator. Replace only an execution that actually stopped, with a fresh
