@@ -34,11 +34,13 @@ writing, keeping or removing, and how suites are laid out, configured and budget
   preserve behavioral evidence once the diff establishes that they cannot affect the tested
   behavior. Run the formatter, linter, type checker, or other focused check that owns the edit;
   do not rerun a behavioral suite solely because its head changed.
-- **A pull request's review runs no tests.** Its test suites run once before `review-pass` starts,
-  the end-of-changes run above, and once after it ends, on the accepted head. Between its rounds and
-  gates a repair runs only the fast checks the GitHub rule's **Pre-Push Gate** runs before a push,
-  never a test, a focused one included. A failure the after-review run finds is fixed and gated as
-  `review-pass`'s **Accept the result** says.
+- **No test runs between a pull request's review rounds and gates.** Its test suites run once at
+  `review-pass`'s start, the end-of-changes run above, and once on its accepted head, as its
+  **Checks** says. Between its rounds and gates a repair runs only the fast checks the GitHub rule's
+  **Pre-Push Gate** runs before a push, never a test, a focused one included: each round's fix
+  replaces the head a mid-review run would test, and the run on the accepted head tests the head
+  that merges. A failure that run finds is fixed and gated as `review-pass`'s **Accept the result**
+  says.
 - **A run whose result a known change will supersede is stopped, never awaited.** Once a result, a
   partial one included, shows a fix is needed, or another change to the same inputs is already
   planned, stop your own in-flight local run of those inputs, make and push the change, then run
@@ -49,12 +51,12 @@ writing, keeping or removing, and how suites are laid out, configured and budget
   diff. Reuse still-valid completed-feature results; run the full required checks where the final
   repository state or integration needs them. This cadence changes when verification runs, never
   its required coverage or the exact-head evidence a delivery gate requires.
-- Apply the same cadence to the parent and delegated workers. The worker brief's Push checks
-  field carries the fast checks, and its Suites field the test suites only for the assignment that
-  completes the task's changes. Cleanup follows the same completed-scope batch and affected-check
-  rerun rule; its presence does not add a test run per edit. Batch related guidance edits before
-  their source validation, review and skill tests; verify the final wording rather than
-  each intermediate revision.
+- Apply the same cadence to the parent and delegated workers. The worker brief's Push checks field
+  carries the fast checks, and its Suites field the test suites only for the assignment that
+  completes the task's changes, and `none` for a fix between review rounds or gates. Cleanup follows
+  the same completed-scope batch and affected-check rerun rule; its presence does not add a test run
+  per edit. Batch related guidance edits before their source validation, review and skill tests;
+  verify the final wording rather than each intermediate revision.
 
 ## Pre-Push Checks
 

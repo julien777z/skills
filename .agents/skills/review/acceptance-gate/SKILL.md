@@ -349,20 +349,19 @@ and make the smallest coherent repair using the existing owner or mechanism.
 
 **No flag is closed by the run that raised it or the agent that answered it.** The agent that made a
 repair re-reads the changed lines against the flag's objection and remedy and runs the fast checks
-covering that code, never a test. Then the repairs of every flag one verdict raised, and each
-settled, out-of-scope or council-dropped answer with its evidence, go together to one fresh gate under the
+covering that code. Then the repairs of every flag one verdict raised, and each settled,
+out-of-scope or council-dropped answer with its evidence, go together to one fresh gate under the
 Diff question, following `subagent-matrix`'s **Dispatch**; it answers each flag separately, and only
 its acceptance closes a flag. That gate is one of the change's re-reviews under the limit of 3
 review rounds per change, and one of the repair rounds below for each flag it reads a repair of. The
 exceptions are the style and evidence-gap paragraphs below, a `council` ruling once 3 review rounds
-have failed the change, a proposal whose calling workflow states how its repairs are judged, and
-the gate over a fix for a failure a pull request's after-review test run found, which its calling
-workflow bounds to one re-gate and then `council`.
+have failed the change, a proposal whose calling workflow states how its repairs are judged, and a
+gate whose calling workflow states its own re-gate bound.
 
 **A style fix never reopens a review or a gate.** The author fixes a style flag, or a check or scan
 finding that meets the definition below, in its own commit holding only those changes, re-reads
-those lines and runs their covering fast checks, which closes it: no fresh gate, re-check of those lines,
-review round or `council` follows.
+those lines and runs their covering fast checks, which closes it: no fresh gate, re-check of those
+lines, review round or `council` follows.
 
 - **Each flag carries its severity, `defect` or `style`.** A style flag concerns only the form of
   lines whose behavior, structure and contract stand: a docstring's or comment's length or wording
