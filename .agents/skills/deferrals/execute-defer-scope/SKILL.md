@@ -142,7 +142,9 @@ confined to deferral records, such as declined repository-ledger moves and retir
 GitHub rule's deferral-record permission: put its complete diff to `acceptance-gate`'s
 final-acceptance question, one gate per such pull request, then invoke `merge-gate` with that
 accepted head, no local test coverage, and the rule that a fix it makes goes back to final
-acceptance over its delta, one more gate per fix, within the limit of 3 review rounds per change.
+acceptance over its delta, one more gate per fix, within the limit of 3 review rounds per change,
+apart from a style fix, which closes with its author's re-read and checks as `acceptance-gate`'s
+**Bounds** says.
 
 When inventorying, read each active issue's recorded `Resolution PR`: one that has merged moves the
 issue to a completed-category state with that evidence, and one that closed without merging is
