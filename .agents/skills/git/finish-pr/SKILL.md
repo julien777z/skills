@@ -48,6 +48,12 @@ Review, fix, and merge the pull requests selected under **Targets**.
   mentioned earlier as awaiting merge, not the dependency a held unit waits on, and not one a bare
   "yes" beside the request might answer. Such a dependency stays a gate under **Dependent Pull
   Requests**.
+- **The session's other open pull requests are shown before the run starts.** With explicit
+  targets, ask `list-prs` for every open pull request created in the current session, across its
+  repositories, and when any is left out of the set, ask through the question tool whether to add
+  them: one question, the left-out pull requests listed first in a message, each as a link with one
+  plain sentence on what it changes, the options adding all of them or none. Only the user's answer
+  adds one; until then the explicit set alone stands, and the run starts on it without waiting.
 - With no explicit target, ask `list-prs` for all open pull requests created in the current
   session before starting any individual review. Reconcile creation receipts across the whole
   session through `session-ledger`, including earlier tasks and other repositories. A current
