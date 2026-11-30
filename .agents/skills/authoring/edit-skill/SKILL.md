@@ -85,8 +85,8 @@ follow **Recording During A Task** for the edit's timing.
 Honor the selected workflow's verification sequence and any delivery or installation hold when
 recording or delivering a batch.
 
-- A guidance fix for a flaw the agent found in its own work, during a task or at its completion,
-  goes on the session's held self-improvement pull request as the GitHub rule's **Merge
+- A guidance fix for a flaw the agent found in its own work and recorded before the user raised it,
+  during a task or at its completion, goes on the session's held self-improvement pull request as the GitHub rule's **Merge
   Authorization** says. It is recorded as the bullet below on recording says, backed up as every
   entry is, and marked for that pull request, which keeps it out of every batch as `session-ledger`'s
   **Guidance Batches** says; it then runs **Validate input** through **Branch and commit** there at
