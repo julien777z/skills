@@ -18,6 +18,7 @@ request checks, with no capture.
 - `proton-pass`
 - `test-fixture`
 - `subagent-matrix`
+- `session-ledger`
 
 ## Principles
 
@@ -132,6 +133,36 @@ preserve configured ports.
   application launcher invokes those commands, then verify the containers are running in OrbStack.
   If its engine is unavailable, diagnose startup and context selection without falling back to
   Docker Desktop. When OrbStack is absent, follow the host's configured container runtime.
+- **Stop what the session started before its work is reported done.** Each resource the session or
+  its workers start is stopped once the verification that needed it has passed, and before the
+  task's final report or a handoff.
+  - **Record** each container stack, Compose project, dev or preview server, tunnel, background
+    process and container engine in the task's private ledger, through `session-ledger`, with the
+    command that started it and each port it published, including one a command the session runs
+    brings up as a side effect, such as a test suite, scenario command or launcher. Before the
+    session's first command that can start one, record the containers already running in every
+    Docker context, so what it found is known.
+  - **Stop** it with the repository's own teardown command where its tooling names one, otherwise
+    `docker compose -p <project> down` or ending the process. A project the tooling keeps between
+    runs on purpose is stopped with `docker compose -p <project> stop`, which keeps its
+    containers for the next run. A container engine the session started, such as Docker Desktop
+    beside OrbStack, is quit.
+  - **Read the result** in every Docker context `docker context ls` lists and on every port the
+    ledger recorded: nothing the session started is still running. A running container missing
+    from that first read whose Compose `working_dir` or config-file labels resolve inside the
+    session's own checkout, or that carries a run label the session's command set, counts as
+    started by it whether or not the ledger names it. One the first read listed, one nothing ties
+    to the session, and one tied only by timing or a shared project name is one it found running
+    and does not own.
+  - **What stays running:** what the session found running and does not own; a host service
+    deployed to stay up, such as a stack a restart policy keeps for the machine; what an owning
+    skill keeps up, such as a game VM or a warm editor; and what the user's request asks to be left
+    running, with their words recorded as its evidence.
+  - **A resource another run is using when the session ends** is stopped once that run releases
+    it, the session that started it waiting for the release. It is handed off instead only to a run
+    of the session itself, its coordinator or one of its workers, named in that run's brief or
+    ledger record, which then stops it under this bullet.
+  - A worker reports each resource it started in its brief's `Resources` field.
 
 | Symptom | Likely cause | Fix at the owner |
 |---|---|---|

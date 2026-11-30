@@ -179,7 +179,7 @@ def check_completion(
     if uncovered_source:
         raise RuntimeError("Missing source pull requests: " + ", ".join(uncovered_source))
 
-    required = {"verification", "result", "delivery", "ledger", "self-improvement"}
+    required = {"verification", "result", "delivery", "ledger", "resources", "self-improvement"}
     required.update(f"delivery/{url}" for url in pull_requests)
     required.update(
         f"{step}/{target}"
