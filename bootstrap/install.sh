@@ -711,11 +711,28 @@ INSTALL_PROVIDERS=()
 INSTALL_ROOTS=()
 INSTALL_PROFILE_ROOTS=()
 
+# A root whose every present artifact entry links to the same entry of another root of the same
+# provider, such as a config dir symlinking skills, rules and agents into ~/.claude, is that root.
+aliases_install_root() {
+  local root="$1" other="$2" entry linked=0
+
+  for entry in skills rules agents hooks resources; do
+    [ -e "$root/$entry" ] || [ -L "$root/$entry" ] || continue
+    [ -L "$root/$entry" ] || return 1
+    [ "$(physical_path_key --relationship "$root/$entry" "$other/$entry")" = same ] || return 1
+    linked=1
+  done
+
+  [ "$linked" -eq 1 ]
+}
+
 add_install_root() {
   local provider="$1" root="$2" profile="${3:-0}" index
 
   for index in "${!INSTALL_ROOTS[@]}"; do
-    if [ "${INSTALL_PROVIDERS[$index]}" = "$provider" ] && [ "${INSTALL_ROOTS[$index]}" = "$root" ]; then
+    if [ "${INSTALL_PROVIDERS[$index]}" = "$provider" ] && {
+      [ "${INSTALL_ROOTS[$index]}" = "$root" ] || aliases_install_root "$root" "${INSTALL_ROOTS[$index]}"
+    }; then
       if [ "$profile" -eq 1 ]; then
         INSTALL_PROFILE_ROOTS[$index]=1
       fi
