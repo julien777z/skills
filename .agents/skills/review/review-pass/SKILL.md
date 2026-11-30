@@ -154,10 +154,11 @@ incoming behavior reconciled with the change's intent in the description.
 Resolve the governing requirements before selecting checks. Run the permitted CI checks with each
 job's own command and scope: the fast checks on the head put to final acceptance, and the test
 suites once before the pass and once on its accepted head, never between rounds or gates, not even
-a focused test. Before the review, a receipt for the same head and
-inputs, such as the one the GitHub rule's **Pre-Push Gate** left, stands for a run, and only what
-it does not cover runs; a fix made during the pass runs the fast checks covering the changed code. A result stays valid for code and inputs nothing later touched, so a head whose full batch
-passed is not run again. Fix what the change broke and push. A failure the user waived, an
+a focused test. Before the review, a receipt for the same head and inputs, such as the one the
+GitHub rule's **Pre-Push Gate** left, stands for a run, and only what it does not cover runs; a fix
+made during the pass runs the fast checks covering the changed code. A result stays valid for code
+and inputs nothing later touched, so a head whose full batch passed is not run again. Fix what the
+change broke and push. A failure the user waived, an
 established baseline failure excluded under `scope-of-change`, or a hosted interruption that qualifies for the GitHub rule's
 validation exclusion is recorded with its evidence and not repaired, rerun or waited on. Ask about a
 CI baseline failure as `scope-of-change`'s **Encountered Issues** requires.

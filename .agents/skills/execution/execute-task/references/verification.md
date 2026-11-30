@@ -12,10 +12,11 @@ writing, keeping or removing, and how suites are laid out, configured and budget
   including setup and every selected suite or tool. Use recent comparable runs to estimate it;
   an unknown duration or a total of one minute or more waits. Splitting a batch into individually
   quick commands does not qualify.
-- **Test suites run once, when the task's changes are complete**, never before a push, after a plan
-  step or worker task, or per feature; a failure that run finds reruns only the suites covering its
-  fix. Finish a feature, including its callers and necessary tests, before running its applicable
-  browser verification and review once. Select browser verification under
+- **Test suites run once, when the task's changes are complete**, and once more on the accepted
+  head of the pull request's review, as the bullet on review below says; never before a push, after
+  a plan step or worker task, or per feature. A failure the end-of-changes run finds reruns only the
+  suites covering its fix. Finish a feature, including its callers and necessary tests, before
+  running its applicable browser verification and review once. Select browser verification under
   **Environments** before planning its prerequisites. Where it applies to a UI feature, inspect its
   rendered screen and comparable existing interactions at this checkpoint, and fix design or copy
   defects before moving to unrelated work or the final combined checks. Take browser captures only
@@ -27,19 +28,17 @@ writing, keeping or removing, and how suites are laid out, configured and budget
   repair work. Fix a completed-feature batch's relevant failures together, then repeat only the
   checks the fixes affect; repairing a failure outside a review reruns only the suites covering the
   fix, never the full suites once per repair.
-- **A pull request's review runs no tests.** Its test suites run once before `review-pass` starts,
-  the end-of-changes run above, and once after it ends, on the accepted head. Between its rounds and
-  gates a repair runs only the fast checks the GitHub rule's **Pre-Push Gate** runs before a push,
-  never a test, a focused one included. A failure the after-review run finds is fixed, and the code
-  of that fix alone goes to one `acceptance-gate`; the repairs of its flags go to one re-gate, and
-  flags that re-gate still raises go to `council` in **Ask** mode, whose ruling decides the next
-  step.
   Reuse successful evidence for unchanged code and inputs. A new commit or reviewer is not itself
   a reason to repeat verification; a changed dependency, relevant input or unresolved concern is.
   Formatting, import ordering, comments, documentation, and an equivalent non-executable change
   preserve behavioral evidence once the diff establishes that they cannot affect the tested
   behavior. Run the formatter, linter, type checker, or other focused check that owns the edit;
   do not rerun a behavioral suite solely because its head changed.
+- **A pull request's review runs no tests.** Its test suites run once before `review-pass` starts,
+  the end-of-changes run above, and once after it ends, on the accepted head. Between its rounds and
+  gates a repair runs only the fast checks the GitHub rule's **Pre-Push Gate** runs before a push,
+  never a test, a focused one included. A failure the after-review run finds is fixed and gated as
+  `review-pass`'s **Accept the result** says.
 - **A run whose result a known change will supersede is stopped, never awaited.** Once a result, a
   partial one included, shows a fix is needed, or another change to the same inputs is already
   planned, stop your own in-flight local run of those inputs, make and push the change, then run
