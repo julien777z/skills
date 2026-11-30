@@ -207,7 +207,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
      author fix alone. That head is the accepted head `merge-gate` receives. **Once both gates have
      run, every later commit**, a correction **Hold each changed output to its concrete example**
      or **Check the diff file list against the default branch, then merge** makes included, gets
-     that same author fix, source check and recorded residual, never another gate.
+     that same author fix, source check and recorded residual, never another gate, and that rule
+     is the fix rule `merge-gate` receives.
 4. **Test the batch beside review.** For the entries `test-skill`'s **When It Runs** tests, start
    **Run one `test-skill` round** on the pushed head at the same time as **Review the batch once**:
    it takes each such entry's reproduction scenario as an input, entries that share a failure class
