@@ -11,6 +11,9 @@ Use this skill even for reading existing Roblox Luau so proposed changes follow 
 
 Use the required Core/Features architecture and typed server platform ports. Use Rokit, Wally, Rojo, Blink, and `just` as the required toolchain. Use React Luau with ReactRoblox for Roblox UI. Read [architecture and platform contracts](references/architecture.md) when changing ownership, composition, network contracts, environment detection, persistence, or security, and [lint and test tooling](references/tooling.md) for commands and checks.
 
+## Dependencies
+- `pre-production`
+
 ## Readable, focused implementation
 
 Follow [Roblox's style guide](https://roblox.github.io/lua-style-guide/) and the corroborating [DevForum discussion](https://devforum.roblox.com/t/roblox-lua-style-guide-keep-code-clean-and-consistent/415376). Prefer descriptive names, expanded statements, small cohesive functions, explicit dependencies, and one canonical implementation. Split startup, network dispatch, gameplay services, presentation, camera, and UI when they have independent responsibilities. Do not hide compressed or brittle code behind a framework.
@@ -35,7 +38,7 @@ Use ProfileStore through one typed server-side owner for structured player data.
 
 ## Data compatibility
 
-**A save refers to content by a fixed save key, never by its name or code identifier.** An item, spell, quest or any other content a profile stores a reference to carries a key written once into its own definition, never computed from its name or ID at runtime, and the profile reads and writes only that key through one lookup the content's module owns. A key is never changed or reused, and a spec holds every key against a frozen list, so renaming content's display name, code identifier or catalog ID changes no save. Every change to the saved shape ships a tested, append-only migration and a guard test catches one that does not, in every game from its first saved profile, even where a project rule says to reset instead, as [player data](references/player-data.md) says.
+**A save refers to content by a fixed save key, never by its name or code identifier.** An item, spell, quest or any other content a profile stores a reference to carries a key written once into its own definition, never computed from its name or ID at runtime, and the profile reads and writes only that key through one lookup the content's module owns. A key is never changed or reused, and a spec holds every key against a frozen list, so renaming content's display name, code identifier or catalog ID changes no save. Every change to the saved shape ships a tested, append-only migration and a guard test catches one that does not, in every game from its first saved profile, as [player data](references/player-data.md) says.
 
 ## Spatial ownership
 
