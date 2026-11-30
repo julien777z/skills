@@ -18,12 +18,19 @@ Build the clean target contract instead of preserving transitional behavior.
   instructions and repository facts to identify the affected users and records that must survive.
   A schema, an audit field, or generated test rows prove a supported shape, not that real users or
   valuable stored evidence exist. Apply an explicit statement that affected data is nonexistent or
-  disposable; ask only about a concrete conflicting fact or a genuinely unresolved retention choice.
+  disposable, which a statement of the product's state, such as having no real users, is not; ask
+  only about a concrete conflicting fact or a genuinely unresolved retention choice.
   Do not invent a production environment or require queries against one to confirm that statement.
-- Keep owned cutover sequencing in the release procedure. Move affected users to the target
-  contract and convert retained data in versioned migrations. Do not add runtime behavior for
-  mixed owned versions, half-applied transitions, or an in-flight state the work has established
-  is absent. Ordinary recovery uses the current contract.
+- **Pre-production permits breaking owned contracts, never skipping a migration.** The rows deployed
+  databases hold exist, test rows included, whatever the product's state. Every change to what those
+  databases hold ships its versioned migration converting the existing rows to the new contract, so
+  the migration process is exercised before launch: a renamed stored status value rewrites the rows
+  holding the old one, and a value stored in a new canonical form is converted where it is already
+  stored. What that migration may discard follows the disposable development records bullet under
+  **Target Contract**.
+- Keep owned cutover sequencing in the release procedure, and move affected users to the target
+  contract. Do not add runtime behavior for mixed owned versions, half-applied transitions, or an
+  in-flight state the work has established is absent. Ordinary recovery uses the current contract.
 
 ## Target Contract
 
