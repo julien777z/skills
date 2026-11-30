@@ -107,7 +107,9 @@ Use `use-browser` for browser control through its supported route. Apply `test-f
   - **Record** each container stack, Compose project, dev or preview server, tunnel, background
     process and container engine the session starts, with its command and published ports, in the
     task's private ledger through `session-ledger`, one a command brings up as a side effect
-    included.
+    included, as soon as the command that started it returns. A session with no ledger yet creates
+    one as `session-ledger`'s **Storage** says; a record kept only in the reply or the report is no
+    record.
   - **What counts as the session's:** what the ledger records, a container carrying a run label the
     session's command set, and, in a worktree the session created or alone uses, a container
     missing from the first read whose Compose `working_dir` or config-file labels resolve inside
@@ -119,8 +121,10 @@ Use `use-browser` for browser control through its supported route. Apply `test-f
     between runs on purpose is stopped with `docker compose -p <project> stop`. An engine the
     session started beside the selected one is quit only when the final read shows it hosts
     nothing but the session's own resources.
-  - **Final read** in every Docker context `docker context ls` lists and on every recorded port:
-    nothing the session started is still running.
+  - **Final read** in every Docker context `docker context ls` lists, and a probe of every port each
+    stopped stack or server published, read from the ledger or, where it holds none, from the
+    stack's compose file or `docker port`: nothing the session started is still running, and the
+    report states both reads.
   - **What stays running:** what the session found running or does not own; a host service the
     task's own outcome deploys to stay up for the machine, recorded as that outcome, since a restart
     policy in a compose file never makes a stack one; what an owning skill keeps warm, such as an
