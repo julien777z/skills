@@ -111,6 +111,11 @@ authorizes compatibility with an obsolete owned contract or revision.
   produces it. Repair every affected implementation and consumer of that mechanism, including
   necessary generated contracts and retained-data migrations. Sharing a directory, a naming
   convention, or a general quality rule does not make separate mechanisms the same defect.
+- Before choosing a repair or standardizing behavior at a shared boundary, identify the operations
+  and consumers the boundary promises to support and check which the change affects. Treat a named
+  example as evidence. Cover every affected case or trace its exclusion to an explicit user limit,
+  an intentional capability difference, or a separate mechanism. Carry that evidence into the
+  proposal and acceptance so both judge whether the change covers the boundary it claims to fix.
 - Useful local refactoring belongs with the repair when it simplifies the affected owner and its
   necessary consumers. Before applying it, trace the complete change it requires and judge the
   cumulative scope against its gain. An import update, a moved declaration, or a file opened for
