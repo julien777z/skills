@@ -130,9 +130,11 @@ A rate limit is waited out through the host's wait mechanism and retried on the 
 
 ## Readiness
 
-A pull request leaves draft only here, as the last step before its authorized merge, which is how
-this skill implements the draft bullet of the GitHub rule's **Branches and Pull Requests**: its
-test jobs run once, on the head about to merge.
+A pull request ordinarily leaves draft here, as the last step before its authorized merge, which is
+how this skill implements the draft bullet of the GitHub rule's **Branches and Pull Requests**.
+A dedicated CI baseline-fix pull request may already be ready to run its failing check, as
+`scope-of-change`'s **Encountered Issues** allows; bind its accepted head and inventory its checks
+the same way.
 
 - The caller's review has accepted the head in **Inputs** before this skill is invoked. No caller
   runs this step on its own, ahead of that acceptance, to start tests, or to hand the pull request

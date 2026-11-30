@@ -156,7 +156,7 @@ head and inputs, such as the one the GitHub rule's **Pre-Push Gate** left, stand
 only what it does not cover runs; a fix made during the pass runs the checks covering the changed
 code. A result stays valid for code and inputs nothing later touched, so a head whose full batch
 passed is not run again. Fix what the change broke and push. A failure the user waived, an
-established baseline failure the user declines to fix, or a hosted interruption that qualifies for the GitHub rule's
+established baseline failure excluded under `scope-of-change`, or a hosted interruption that qualifies for the GitHub rule's
 validation exclusion is recorded with its evidence and not repaired, rerun or waited on. Ask about a
 CI baseline failure as `scope-of-change`'s **Encountered Issues** requires.
 

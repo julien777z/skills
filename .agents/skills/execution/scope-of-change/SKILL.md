@@ -25,7 +25,8 @@ theirs.
   every later gate receives. **When CI reports that failure, ask the user through the question tool
   whether to fix it**, naming the failed check and the evidence that it also fails on the default
   branch. Continue independent work while the answer is pending. If the user chooses a fix, repair
-  it; if they decline, record that decision and pass the exclusion to later gates. A local-only test
+  it as the global rule's **CI Baseline Fixes** says.
+  If the user declines, record that decision and pass the exclusion to later gates. A local-only test
   already failing on the default branch is recorded this way and left. Continue the requested work
   and its relevant validation; do not repair, rerun, investigate further, ask a product question, or
   record a deferral for a local-only failure merely because validation encountered it. No report

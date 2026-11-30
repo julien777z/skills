@@ -17,6 +17,8 @@ alwaysApply: true
   draft is read whenever the pull request's state is reported, its own or a worker's push alike,
   and one that fails is fixed in that pull request at once like any defect, a failure in setup the
   change did not write included, never set aside because the draft's tests run only at the merge.
+  A dedicated fix for a CI failure established on the default branch may be made ready earlier when
+  that is needed to run the failing check, as `scope-of-change`'s **Encountered Issues** says.
 - **Each repository is an independent publishing context.** Pull-request titles, descriptions,
   comments, issue text, branch names and commit messages use the target repository's domain,
   contracts, changes and validation, and never reference another repository's pull request or
@@ -48,6 +50,8 @@ alwaysApply: true
   repository rule explicitly directs it; a matching topic, existing branch, open state or recorded
   touch does not. Other sessions' pull requests and branches stay untouched, apart from damaged
   local Git state a skill installing shared guidance backs up and repairs.
+- A CI baseline fix the user chooses goes on its own pull request under the global rule's
+  **CI Baseline Fixes**, independently of the session's task and side pull requests.
 - **Each session keeps at most one side pull request per repository**, agent configuration and
   source together, one commit per concern. It holds every guidance edit the session makes, a
   worker's repair included, apart from the self-improvement fixes the **Merge Authorization** hold

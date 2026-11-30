@@ -109,8 +109,7 @@ keeper of that classification and carry every unique assertion into it before re
 a test of another classification is never the keeper. Repair vacuous assertions and negative
 controls that pass for the wrong reason, and validate new or strengthened guarantees through the
 existing-check procedure in the owning entry point. A test already failing on the default branch
-is recorded and left as **Test Value And Retention** says: it is not reproduced, investigated or
-repaired, and is not removed as cleanup.
+is handled as **Test Value And Retention** says and is not removed merely for failing.
 
 ## Find The Canonical Test Data
 

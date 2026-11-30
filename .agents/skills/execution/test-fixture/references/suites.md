@@ -57,6 +57,14 @@ For Python suites; another language keeps test configuration where its runner re
 
 ## Time Budgets
 
+- **Examine the work before proposing more resources.** For a slow or timed-out CI job, measure its
+  setup, compilation and test phases with the available job and runner timings. Apply the rubric's
+  **Test Value And Retention** and **Test Cost** to the affected tests, remove or consolidate tests
+  that do not earn their place, and examine optimizations for retained tests and the other slow phases.
+  Preserve the contracts each check must verify. If more runner resources are still the recommended
+  remedy, put that concrete choice to the user through the question tool, with the measured results
+  and the viable alternatives, before making the increase. Do not infer approval from a timeout or
+  from a request to fix CI.
 - **Every job that runs a test suite declares `timeout-minutes` of at most 15**, so a hung suite
   fails instead of holding a runner until the platform's six-hour default. A job that calls a
   reusable workflow cannot carry the key, so it goes on the job inside the reusable workflow that

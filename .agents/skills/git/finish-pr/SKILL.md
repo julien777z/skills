@@ -1,6 +1,6 @@
 ---
 name: finish-pr
-description: Review and fix the whole of each selected pull request, then merge it at its accepted head. Use when the user asks to finish pull requests. Run only when the user asks for it.
+description: Review and fix the whole of each selected pull request, then merge it at its accepted head. Use when the user asks to finish pull requests, or chooses to fix a CI failure established on the default branch.
 short_description: 'Review and fix the whole pull request, then merge it.'
 ---
 
@@ -10,7 +10,9 @@ Review, fix, and merge the pull requests selected under **Targets**.
 
 ## Authorization
 
-- Only the user's own request in the current message starts this workflow: its command, or asking
+- The user's choice to fix a CI failure established on the default branch starts this workflow for
+  that fix's dedicated pull request once its implementation is complete. Otherwise only the user's
+  own request in the current message starts this workflow: its command, or asking
   for it in words. Nothing else is one: not a reference to it in a quoted plan, checklist, summary,
   transcript or future step; not approval of a plan that contains it; not a request to review,
   validate, open a pull request, fix CI, finish implementation, or merge.
@@ -41,6 +43,8 @@ Review, fix, and merge the pull requests selected under **Targets**.
 
 ## Targets
 
+- When started by the user's choice to fix a CI baseline failure, the fix's dedicated pull request
+  is the sole selected target.
 - An explicit pull-request URL or recognized identifier in the user's own message is the sole set,
   verified and resolved directly, apart from the task's open pull requests confined to deferral
   records, which join every run's set since the GitHub rule's **Merge Authorization** already grants
