@@ -287,20 +287,22 @@ authorizes compatibility with an obsolete owned contract or revision.
   structure it points at: split the module, remove the unused export, move the import. A manifest
   key, a bundler or compiler option, an alias or an exclusion that stops the tool from seeing the
   problem leaves the structure as it was and hides it from the next reader.
-- **Existing code earns its place by what it does, never by being there.** Each flag, command,
-  step, setting or helper the change edits, reroutes, carries through a rewrite or offers as an
-  option, one an agent added included, is checked before the edit is written: read what it does
-  and search the repository for what still uses it, its outputs and the values it sets included.
-  Carrying one through a rewrite unchanged is keeping it. One that serves no requirement a user,
-  the repository or a consumer still has is part of the change's own design: it is removed on the
-  task's pull request with its callers and documentation, never kept or put to the user as a "keep
-  as today" choice, and the report names what the check found and what was removed. Ask through
-  the question tool only when that reading leaves its purpose unclear, stating what it does and
-  what removing it would change. This covers repository tooling, setup, scripts and internal
-  helpers, such as a launcher's flag; an option the product's own users meet is a product choice
-  under **Product Choices**. Code the change does not reach stays dead-code cleanup under the
-  budget and side-work bullets above, and converting code that is not defective to another shape
-  stays a proposal, as **A better shape is proposed, never swept in** says.
+- **Existing code earns its place by what it does, never by being there.** Each flag, command, step,
+  setting or helper the change edits, reroutes, carries through a rewrite or offers as an option,
+  one an agent added included, is checked before the edit is written: read what it does and search
+  the repository for what still uses it, its outputs and the values it sets included. Carrying one
+  through a rewrite unchanged is keeping it. One that serves no requirement a user, the repository
+  or a consumer still has is part of the change's own design: it is removed on the task's pull
+  request with its callers and documentation, never kept or put to the user as a "keep as today"
+  choice, and the report names what the check found and what was removed. A use the search finds is
+  a consumer to update or a lead to the behavior's purpose, never by itself the requirement it
+  serves. Ask through the question tool only when that reading leaves its purpose unclear, stating
+  what it does and what removing it would change, with the recommendation argued from its usefulness
+  as **Product Choices** says. This covers repository tooling, setup, scripts and internal helpers,
+  such as a launcher's flag; an option the product's own users meet is a product choice under
+  **Product Choices**. Code the change does not reach stays dead-code cleanup under the budget and
+  side-work bullets above, and converting code that is not defective to another shape stays a
+  proposal, as **A better shape is proposed, never swept in** says.
 
 ## The Deployment's Size Is Not The Design
 
@@ -332,10 +334,12 @@ authorizes compatibility with an obsolete owned contract or revision.
 choice, identify the user's instruction or standing guidance that settles it. If neither does,
 explain the concrete issue, show the concrete alternatives with a recommendation, and ask before
 building one; a required outcome does not approve an unnamed layout, control, scope or timing chosen
-to achieve it. Do not silently reclassify a condition, reinterpret a rule, or conceal a conflict to
-make the implementation fit. Keep the valid issue open while its decision waits, with independent
-authorized work continuing as **Trade-Offs Are Surfaced, Never Enforced** says; never ask whether
-the issue should be ignored.
+to achieve it. The recommendation and each option argue from what the behavior does for the product
+and the people who use it, never from the fact that it exists or that someone relies on it today:
+whether to keep, change or drop a behavior turns on its usefulness. Do not silently reclassify a
+condition, reinterpret a rule, or conceal a conflict to make the implementation fit. Keep the valid
+issue open while its decision waits, with independent authorized work continuing as **Trade-Offs Are
+Surfaced, Never Enforced** says; never ask whether the issue should be ignored.
 
 - **Preserve established behavior outside a focused request.** Check the neighboring steps for
   visible effects the user did not request, including what loads on open, what an explicit action
