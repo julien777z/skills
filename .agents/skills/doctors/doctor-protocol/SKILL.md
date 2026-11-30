@@ -397,8 +397,9 @@ against the intent statement. A diff read in slices is put slice by slice, the s
 gate given its slice's diff as content with the intent statement and the list of files the other
 slices change, and every slice must be accepted. One more gate then reads the seams between
 slices, as `acceptance-gate`'s final-acceptance question allows: each place one slice's change
-calls, imports or shares a contract with a file another slice changes. Answer every flag under `acceptance-gate`'s **Bounds**, repairing every flag a verdict raises
-together as one increment pushed through the GitHub rule's **Pre-Push Gate**.
+calls, imports or shares a contract with a file another slice changes. Answer every flag under
+`acceptance-gate`'s **Bounds**, repairing every flag a verdict raises together as one increment
+pushed through the GitHub rule's **Pre-Push Gate**.
 
 Then run the test suites once on the accepted head, a failure there taking the route `review-pass`'s
 **Accept the result** sets; the head that route accepts is the accepted head.
