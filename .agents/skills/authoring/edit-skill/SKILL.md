@@ -171,8 +171,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
   Statements as intent; and once it accepts, `test-skill` runs its single-scenario form for each
   entry its **When It Runs** tests in a guidance batch, entries that fail the same way sharing a
   scenario, with no control run, since the observed miss already shows the original text failing. No
-  `review-pass` runs. It starts the gate and, for such an entry, the skill test's writer, grader and
-  one reader per scenario: four agents for one tested correction, one for any other. The pull
+  `review-pass` runs. It starts the gate and, for such an entry, the skill test's writer, who also grades, and
+  one reader per scenario: three agents for one tested correction, one for any other. The pull
   request then merges as **Check the diff file list against the default branch, then merge** says. A
   repair goes back to a fresh gate over its delta and reruns its scenario, within the limits and
   repair bounds **Test the reviewed batch last** sets. A batch a repair grows past qualifying moves
