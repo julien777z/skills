@@ -225,8 +225,12 @@ or fixes how agents run, is written, placed, served to harnesses and validated. 
   subjects overlap. Add a skill only for a subject no existing name can stretch to cover without
   going vague, and state its listing cost — one more name and description on every turn — in the
   change's description. This holds from the first proposal, before any file is written: a plan,
-  recommendation or question that places a capability weighs each of these routes for the closest
-  existing skills beside a new skill, and offers every route that could hold it. One skill holding
+  recommendation or question that places a capability names the closest existing skills and, for
+  each, weighs folding the capability into it under its current name, renaming or broadening it so
+  its name reads as both jobs, and merging it with another skill, beside a new skill. It offers
+  every route that could hold the capability as a choice, and gives the reason each other route was
+  set aside. A capability that widens what a skill does, such as from one named item to a sweep, is weighed
+  against whether the skill's name still reads as the wider job. One skill holding
   several domains as references, each loaded only when its domain comes up, is the pattern to
   reach for.
 - **A skill's name reads, as it appears in the skill listing, as what the skill does or holds.** A
