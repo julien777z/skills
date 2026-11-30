@@ -163,24 +163,23 @@ gates that incorporation affects. A held pull request waits for its release.
 **The batch takes one of two routes, chosen from its diff and its Scope Statements, never from how
 small it looks.** Each route below is the gate set its batch passes on the head that merges.
 
-- **Short route.** Every entry changes one requirement in one file, records `flow not affected`
-  and its Scope Statement lists nothing beyond what the user asked, and the batch adds or removes no
+- **Short route.** Every entry changes one requirement in one file, records `flow not affected` and
+  its Scope Statement lists nothing beyond what the user asked, and the batch adds or removes no
   skill, rule, dependency or script. The editing agent runs the source check, `skill-pass`'s pass
   and the `code-simplify` pass itself, in process; one independent `acceptance-gate` reads the
   batch's delta, briefed as **Brief `review-pass`'s final acceptance** says with the Scope
   Statements as intent; and once it accepts, `test-skill` runs its single-scenario form for each
   entry its **When It Runs** tests in a guidance batch, entries that fail the same way sharing a
-  scenario, with no control run, since the observed miss already shows the original text failing.
-  No `review-pass` runs. It starts the gate and, for such an entry, the skill test's writer, grader
-  and one reader per scenario: four agents for one tested correction, one for any other. The pull request
-  then merges as **Check the diff file list against the default branch, then merge** says. A
+  scenario, with no control run, since the observed miss already shows the original text failing. No
+  `review-pass` runs. It starts the gate and, for such an entry, the skill test's writer, grader and
+  one reader per scenario: four agents for one tested correction, one for any other. The pull
+  request then merges as **Check the diff file list against the default branch, then merge** says. A
   repair goes back to a fresh gate over its delta and reruns its scenario, within the limits and
-  repair bounds **Test the reviewed batch last** sets. A batch that stops
-  qualifying, when a repair grows it, moves to the full route and keeps
-  every verdict on what did not change.
-- **Full route.** Every other batch, through **Check the sources** to **Test the reviewed
-  batch last** below. One whose head its invoking workflow already reviewed and accepted skips **Review the
-  batch once**, as the [edit criteria](references/edit-criteria.md)'s **Already Reviewed Batches** says.
+  repair bounds **Test the reviewed batch last** sets. A batch a repair grows past qualifying moves
+  to the full route and keeps every verdict on what did not change.
+- **Full route.** Every other batch, through **Check the sources** to **Test the reviewed batch
+  last** below; one whose head its invoking workflow already reviewed and accepted skips **Review
+  the batch once**, as the [edit criteria](references/edit-criteria.md)'s **Already Reviewed Batches** says.
 - A batch that changes no instruction a reader follows, as `test-skill`'s **When It Runs**
   recognizes one, skips the skill test. It still passes the source check and one independent
   `acceptance-gate` read of its delta, briefed as **Brief `review-pass`'s final acceptance** says,
@@ -198,18 +197,19 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    never a later batch, round or session that may not come. Give `review-pass` each entry's Scope
    Statement, with the user's words and evidence, as the intent statement, the brief **Brief
    `review-pass`'s final acceptance** describes for its reviewer and acceptance gate, and **Check
-   prose duplication**'s checks for its simplification pass. A source pull request an edit rides
-   keeps `review-pass`'s full loop, and a batch in the set its **Set and timing** defines merges at
-   a head its **Combined Review** accepted, a later round reading any repair this step or the next
-   makes.
+   prose duplication**'s checks for its simplification pass.
+   - A source pull request an edit rides keeps `review-pass`'s full loop; a batch in the set
+     `review-pass`'s **Set and timing** defines merges at a head that **Combined Review** accepted,
+     a later round reading any repair this step or the next makes.
    - **Every defect flag the second fresh gate raises**, a new one included, goes to one final
-     `council` in Ask mode, within the limit its **Ask** sets on what a ruling accepts; a style flag
-     keeps **Bounds**' author fix and re-check. The ruling is final: it accepts the head with the
-     residual recorded, or moves the flagged correction to the next batch as **Test the reviewed
-     batch last** says, and the rest merges at the resulting head.
-   - **That head is accepted** once a read-back confirms the revert removes only the correction's
-     own commits and the review repairs made for it, any kept line citing what it removes is
-     repointed in the same revert, and the source check passes.
+     `council` in Ask mode within its **Ask** limit; a style flag keeps **Bounds**' author fix and
+     re-check. The ruling is final for each flag: it names a fix, put to one fresh gate over those
+     lines alone; accepts the head with the residual recorded; or moves the flagged correction to
+     the next batch as **Test the reviewed batch last** says, as does a named fix that gate still
+     flags. The rest merges at the resulting head.
+   - **That head is accepted** once that gate accepts a named fix, or, for a moved correction, once
+     a read-back confirms the revert removes only its own commits and the review repairs made for
+     it, a kept line citing what it removes is repointed in the same revert, and the source check passes.
 4. **Test the reviewed batch last.** Once that review accepts a head, run **Run one `test-skill`
    round** on it for the entries `test-skill`'s **When It Runs** tests in a guidance batch: it takes
    each such entry's reproduction scenario as an input, entries that share a failure class grouped
@@ -536,7 +536,7 @@ Checks
 - Source check: passed on <head> | failed: <report>
 - Simplification: <clean | findings applied>
 - Route: <short | full | source check only> — <why it qualifies>
-- Acceptance gate: <accepted on <head> | repaired and accepted on <head> | council accepted with residual recorded on <head> | council moved <correction> to the next batch, merged <head> | blocked — <concrete unresolved decision or unavailable compliant remedy>>
+- Acceptance gate: <accepted on <head> | repaired and accepted on <head> | council accepted with residual recorded on <head> | council moved <correction> to the next batch, accepted on <head> | blocked — <concrete unresolved decision or unavailable compliant remedy>>
 - Skill test: <passing tables reported above | dropped — <reason> | not run: <reason>>
 - Example validation: <one line per skill: name — output matches concrete example after <n> round(s) | skipped, no response the user uses | skipped, response unchanged | rule-only change>
 - Merged text read back: <default branch head the touched skills and rules were re-read from | not merged>
