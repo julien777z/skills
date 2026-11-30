@@ -65,12 +65,22 @@ Every addition gets one receipt line, written in the task record before the edit
 review against an independent search:
 
 ```text
-<what it does> · searched: <terms, by effect and key operation> · found: <owner and path, or none> · <reuse | extend: <the parameter or condition added> | new: <why no owner fits>>
+<what it does> · searched: <terms, by effect and key operation> · libraries: <those checked | not substantial: <why>> · found: <owner and path, or none> · <reuse | extend: <the parameter or condition added> | new: <why no owner fits>>
 ```
 
 - **Search** the repository and its shared packages by what the addition does and by its key
   operation, never by the name it would be given or by filename; a read of the sibling modules
   alone cannot find the owner another package holds.
+- **A library is an owner too, for non-trivial logic.** Where the authoring agent judges, in the
+  receipt's libraries field, that hand-writing the addition would take substantial logic — many lines, branches and edge cases, or a table of
+  known words or codes — in a domain such as parsing, formatting, casing or validation, it searches
+  the project's existing dependencies and the well-known, widely used, maintained libraries for that
+  domain, and builds on one that fits: parsing dates against a hand-written table of month names,
+  while the project already depends on a date library that parses them, is the miss. Logic a few
+  plain lines express stays hand-written, and so does logic only an obscure or unmaintained library
+  the project lacks would cover. A reviewer checks that the recorded judgment is reasonable rather
+  than making it again. A library the project lacks is added under the project's own dependency rules,
+  its release chosen as `engineering-conventions`' versions reference says.
 - **Reuse** calls the owner as it stands.
 - **Extend** adds the one parameter, condition or case an owner lacks to do the job; a second
   helper beside that owner is standard 4's finding.

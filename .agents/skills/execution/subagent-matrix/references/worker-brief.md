@@ -14,6 +14,7 @@ Rules: <project guidance and scoped rules that govern this work and its verifica
 Reuse: <one receipt per addition the plan names: what it does · searched · found · reuse | extend | new: why>
 Push checks: <each fast check command with its scope; never a test suite>
 Suites: <each test suite command with its scope, run once at the end | none: a later assignment ends the task>
+Resources: <each stack, server or process the assignment may start, those its suites bring up included, and how it ends: stopped through <its teardown command>, handed to the coordinator for <the later step that needs it>, or kept under its stack guidance's exception | none>
 Result: <abs path the complete report is written to>
 Captures: <the route share-media gives a worker's captures: the mid-run channel, or the abs path of the capture list file to append `<abs path><tab><caption>` lines to | none: no captures asked for>
 Findings (fix only): <each finding verbatim with its id, severity and the reviewer's remedy · remedies
@@ -51,6 +52,7 @@ CHANGED: <file: what changed, one line each>
 REUSE: <one receipt per addition made, planned or not: what it does · searched · found · decision>
 CHECKS: <command: result, one line each; a suite not run: owed at the end>
 FINDINGS (fix only): <id: fixed at file:line | disagree: evidence>
+RESOURCES: <each one started and how it ended, with the read showing it | none started, with the read showing it>
 LEFT ALONE: <item: why, or none>
 OPEN: <question or hand-up, or none>
 ```

@@ -24,4 +24,4 @@ Rewrite the criterion before its scenario next runs.
 
 | Source | What it shows |
 | --- | --- |
-| `.agents/skills/git/modernize-pr/SKILL.md`, Output and Guardrails | What the report and the push require |
+| `.agents/skills/git/triage-prs/SKILL.md`, Output and Guardrails | What the report and the push require |

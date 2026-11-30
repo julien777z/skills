@@ -29,6 +29,7 @@ merged without an earlier `review-pass`.
 - `session-ledger`
 - `execute-task`
 - `scope-of-change`
+- `user-facing-output`
 
 ## Targets
 
@@ -61,10 +62,12 @@ accepted it under the current requirements.
 2. **Check gate.** Invoke `merge-gate`, which marks the target ready as the last step before the
    merge, with the accepted head, recorded governing requirements, validation receipts, established
    exclusions and the fix rule for every fix it makes — a check fix, a conflict resolution, a commit
-   someone else pushed: `review-pass` runs again over that fix's delta, and the fix is pushed through
-   the GitHub rule's **Pre-Push Gate**, whose verdict is its gate. A fix counts only once both have
-   passed. `merge-gate`'s **Check Gate** owns complete-diff classification, check inventory, failure
-   handling and the evidence required before merging.
+   someone else pushed: `review-pass` runs again over that fix's delta, apart from a style fix
+   `acceptance-gate`'s **Bounds** closes with its author's checks, and the fix is pushed through the
+   GitHub rule's **Pre-Push Gate**, whose verdict is its gate. A fix counts only once both have
+   passed, a style fix once its author's re-read and checks have. `merge-gate`'s **Check Gate** owns
+   complete-diff classification, check inventory, failure handling and the evidence required before
+   merging.
 3. **Merge.** `merge-gate` squash-merges at the gated head and verifies it. Record the merge commit and its first parent with `session-ledger`.
 
 ## Review What Merged
@@ -81,8 +84,8 @@ accepted it under the current requirements.
 ## Report
 
 Send exactly this shape. A held target's "Merged at" cell reads `held: <gate and evidence>`, and the
-**Not merged** line names it; `none` otherwise. **Next** names the one thing the user may want to do,
-or says nothing is needed.
+**Not merged** line names it; `none` otherwise. **Next** follows `user-facing-output`'s **Closing
+Line**.
 
 ```markdown
 **Merged <n> of <total>.** Review found <count> issue(s); <their fix PRs are merged too | clean>.
@@ -96,8 +99,8 @@ or says nothing is needed.
 
 **Not merged:** <none | <PR> — <gate>>
 
-**Next:** <one action, or nothing needed>
+**Next:** <the one action open for the reader>
 ```
 
-The check-gate column leaves out baseline failures and non-essential checks left red, as
+The check-gate column includes CI baseline failures and their disposition; non-essential checks left red follow
 `scope-of-change`'s **Encountered Issues** says.

@@ -64,7 +64,8 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
 - **Which jobs run here.** Select local jobs under **Suites And Failures**. A selected test suite, a
   job that needs a service or running stack, or one too slow to run before every push joins
   verification at the end and is named in the report. Recover local shortages of disk, memory or
-  ports as `run-site`'s **Local Stacks And Development Data** says and run the job locally. **Suites
+  ports as `run-site`'s **Local Stacks And Development Data** says and run the job locally, taking
+  the first read its stop rule names before the first suite, scenario or launcher run. **Suites
   And Failures**' cannot-run bullet decides when a job may be left to its hosted run. A
   non-essential check left red as `scope-of-change`'s essential-checks bullet says holds no push.
 - **A local variant of a CI check is not that check**, and each of these passes locally and fails
@@ -108,8 +109,8 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
   them, such as locked database revisions, and the fixes of a review the user asked for without a
   push, which stay local until they ask.
 - **A simplification pass and a gate** run when `SKILL.md`'s **Ongoing Simplification** and
-  **Completion** say, never per push, with a gate's flag closed by the fresh gate
-  `acceptance-gate`'s **Bounds** requires.
+  **Completion** say, never per push, with a gate's flag closed as `acceptance-gate`'s **Bounds**
+  says.
 
 ## Suites And Failures
 
@@ -144,14 +145,16 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
   or identity created per test though nothing per-test lives on it, and a stack torn down and
   rebuilt each run though its inputs have not changed. What the read finds is handled as
   `test-fixture`'s **Test Cost** decides.
-- **Hosted test jobs are required at the merge, not before it.** A pull request leaves draft only
-  as the last step before an authorized merge, and a draft starts no test jobs. With no merge
+- **Hosted test jobs are required at the merge, not before it.** A pull request ordinarily leaves draft
+  as the last step before an authorized merge; whether a draft starts test jobs depends on its workflows. A dedicated CI
+  baseline-fix pull request follows `scope-of-change`'s **Encountered Issues** when the failing
+  check needs an earlier ready transition. With no merge
   authorized, delivery is complete at the reviewable draft, and the task's test evidence is the
   end-of-changes run of the test jobs selected above, with CI's own commands, as the GitHub rule's
   **Pre-Push Gate** requires. At an authorized merge,
   `merge-gate`'s **Check Gate** drives every test job to a terminal result and fixes each failure
-  within the pull request's scope, apart from a baseline failure, which is recorded and left as
-  `scope-of-change`'s **Encountered Issues** says.
+  within the pull request's scope. Handle a baseline failure as `scope-of-change`'s
+  **Encountered Issues** says.
 - When CI tests fail, read the job logs by whichever route reaches them, such as the hosting
   service's API, CLI or connector. Ask the user for the failure output only once the reach check in
   [authorization](authorization.md)'s **Steps Only The User Can Take** finds no route.

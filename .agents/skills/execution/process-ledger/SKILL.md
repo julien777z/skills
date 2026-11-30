@@ -1,6 +1,6 @@
 ---
 name: process-ledger
-description: Process a task's private ledger at each milestone of the work while guidance corrections are pending, at task completion, or when a user asks to process it. Reconcile verified records, route admitted guidance corrections, direct guidance requests included, into permanent guidance, and retain only entries with a concrete unresolved next action.
+description: Process a task's private ledger at each milestone of the work while guidance corrections are pending, at task completion, or when a user asks to process it; look back before a final response leaves work unfinished. Reconcile verified records, route admitted guidance corrections into permanent guidance, and retain only entries with a concrete unresolved next action.
 short_description: 'Process verified private-ledger records into durable outcomes.'
 ---
 
@@ -32,10 +32,9 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
   delivering it as its owner through `session-ledger`.
 - **Once the batch is frozen**, an entry admitted then waits and starts the next batch, as **Guidance
   Batches** says, frozen when this one is done and delivered with its normal checks; the batch in flight is never reopened.
-- A repair the batch's own review or gate requires, and one its skill-test round requires inside
-  the correction under test, is the batch's work under `acceptance-gate`'s **Bounds** and
-  `test-skill`, never a new entry; anything else the skill-test round exposes goes to the next
-  batch, as `edit-skill`'s **Test the reviewed batch last** says.
+- A repair the batch's own review or gate requires is the batch's work under `edit-skill`'s
+  **Review the batch once**, never a new entry; a miss the skill-test round exposes goes to the
+  next batch, as `edit-skill`'s **Test the batch beside review** says.
 - **A run that finds a batch in flight** freezes nothing. It leaves the batch to its owner while the
   owner's record shows it delivering and the owner is live; otherwise it takes ownership under
   `session-ledger`'s transfer rule and resumes the batch at its recorded first nonterminal stage.
@@ -44,9 +43,13 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
 
 ## Workflow
 
-1. At completion, first look the task's run over once, as `self-improvement-protocol`'s **End Of
+1. Before any final response that leaves an authorized task unfinished, also look the run over once
+   as `self-improvement-protocol`'s **End Of Task** says, and record and route its findings; a
+   reported obstacle does not turn unfinished work into completion or replace its recovery.
+   At completion, first look the task's run over once, as `self-improvement-protocol`'s **End Of
    Task** says: its process and anything it delivered for the user to read. Each guidance fix it
-   finds goes on the session's held self-improvement pull request, never into this batch. Record
+   finds goes where the GitHub rule's **Merge Authorization** places it: one for a flaw the user
+   had not raised on the session's held self-improvement pull request, never into this batch. Record
    that review's outcome and evidence in the task's completion record. On a retry, reuse the
    recorded outcome if it still covers the current work. If the user explicitly waives the review,
    record the waiver instead. A milestone run does not satisfy completion.

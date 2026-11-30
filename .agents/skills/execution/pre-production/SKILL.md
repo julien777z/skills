@@ -14,16 +14,33 @@ Build the clean target contract instead of preserving transitional behavior.
 - Apply this skill in every repository. Read its project guidance to determine which contracts have
   external users, which environments and records are disposable, and which surfaces are privileged;
   never infer those facts from an environment name.
+- **For the user's own repositories, assume the user is the only consumer.** Search for actual
+  affected callers and update the owned ones, including across repositories. A public repository or
+  a reusable interface alone does not establish outside consumers. Treat a consumer as outside the
+  user's control only when the user's instructions, project guidance, or concrete usage establish
+  it. Do not add an opt-in or preserve an old contract for hypothetical consumers.
 - **Establish retention obligations before proposing preservation work.** Use the user's explicit
   instructions and repository facts to identify the affected users and records that must survive.
   A schema, an audit field, or generated test rows prove a supported shape, not that real users or
   valuable stored evidence exist. Apply an explicit statement that affected data is nonexistent or
-  disposable; ask only about a concrete conflicting fact or a genuinely unresolved retention choice.
+  disposable, which a statement of the product's state, such as having no real users, is not; ask
+  only about a concrete conflicting fact or a genuinely unresolved retention choice.
   Do not invent a production environment or require queries against one to confirm that statement.
-- Keep owned cutover sequencing in the release procedure. Move affected users to the target
-  contract and convert retained data in versioned migrations. Do not add runtime behavior for
-  mixed owned versions, half-applied transitions, or an in-flight state the work has established
-  is absent. Ordinary recovery uses the current contract.
+- **Pre-production permits breaking owned contracts, never skipping a migration.** The rows deployed
+  databases hold exist, test rows included, whatever the product's state. Every change to what those
+  databases hold ships its versioned migration converting the existing rows to the new contract, so
+  the migration process is exercised before launch: a renamed stored status value rewrites the rows
+  holding the old one, and a value stored in a new canonical form is converted where it is already
+  stored. What that migration may discard follows the disposable development records bullet under
+  **Target Contract**.
+- Keep owned cutover sequencing in the release procedure, and move affected users to the target
+  contract. Do not add runtime behavior for mixed owned versions, half-applied transitions, or an
+  in-flight state the work has established is absent. Ordinary recovery uses the current contract.
+- **Release versioning is a separate reason to cut over cleanly.** A breaking change can ship in a
+  new version under the project's release policy. Consumers pinned to an earlier version can stay
+  on that release until upgraded. Identify mutable aliases and what they resolve to before deciding
+  rollout order. Versioning does not justify an opt-in, fallback, or old contract in the new code,
+  and an unversioned owned contract can still change with its owned consumers.
 
 ## Target Contract
 
@@ -56,12 +73,12 @@ Build the clean target contract instead of preserving transitional behavior.
   Third-party contracts remain governed by **Owned And Third-Party Contracts**.
 - Prefer a deliberate break to an owned API, wire, schema, payload, or stored shape when it
   materially simplifies the result. Update affected consumers and migrate retained data, then remove
-  the old shape; update every consumer and generated contract in the same change. A break the
+  the old shape; update every affected owned consumer and generated contract in the same change. A break the
   requested work or a defect requires is made without a question.
 - **An owned wire or schema contract is numbered in reading order.** When a field or value is
   added to, changed in or removed from an owned protobuf message or enum, API model or owned enum,
   the whole message, model or enum is renumbered or reordered so related entries sit together,
-  released or not, unless a consumer outside the user's control freezes it, as the next bullet
+  released or not, unless the release contract fixes it for an affected outside consumer, as the next bullet
   says: a `ship_to_postcode` added to a message whose `ship_to_city` is field 4 becomes field 5,
   never the next free number at the end, and no gap or reserved slot is kept for stable numbers. A
   renumbering needs no showing that it materially simplifies the result, as the bullet above asks
@@ -69,9 +86,9 @@ Build the clean target contract instead of preserving transitional behavior.
   **Retained Data**. A third-party contract's order and a table's physical column order stay as
   they are.
 - **An owned contract stays owned across repositories.** A consumer in a sibling repository the
-  user owns makes the break multi-repository work, never somebody else's decision; only a consumer
-  outside the user's control freezes a shape. The new shape reaches every site answering the same
-  question, as a defect's repair does, never only the one the work started from.
+  user owns makes the break multi-repository work, never somebody else's decision. An outside
+  consumer constrains only the release contract it receives. The new shape reaches every affected
+  owned site answering the same question, as a defect's repair does, never only the starting site.
 - Do not weaken a compatibility gate to hide an intentional break. Report the exact failure and the
   contract change it detected so a reviewer can distinguish intended from accidental breakage.
 - For disposable development records, follow the repository's stated policy: it decides which
@@ -80,8 +97,8 @@ Build the clean target contract instead of preserving transitional behavior.
 
 ## Owned And Third-Party Contracts
 
-- Everything above is about contracts the user owns and can change by migrating every consumer
-  of them. **A third-party provider's contract is not ours and cannot change at all.**
+- Everything above is about contracts the user owns. **A third-party provider's contract is not
+  ours and cannot change at all.**
 - So where the two must meet, only one side can move, and it is always ours. "The provider encodes it
   differently" is a statement about our model, not about theirs: our model is the one that accepts
   what the provider sends, in the shape the provider sends it.

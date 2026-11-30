@@ -161,8 +161,9 @@ or `~3h 10 min`.
   Keep to the boxes the explanation needs, a dozen at most.
 - **`table` "Ready to merge"**: one row per open or draft pull request, in merge order, with the
   columns Pull request, Checks, Conflicts, Open threads, Waits on and Ready. Checks is "Passing",
-  "Failing: <check>" or "Running", over the checks the change answers for, leaving out a baseline
-  failure as `scope-of-change`'s **Encountered Issues** says; Conflicts "None" or "With <base>"; Open threads the count of
+  "Failing: <check>" or "Running", over the checks the change answers for, including CI baseline
+  failures and their disposition while leaving out local-only baseline failures as
+  `scope-of-change`'s **Encountered Issues** says; Conflicts "None" or "With <base>"; Open threads the count of
   unresolved review threads; Waits on the pull requests or actions it needs first, or "Nothing".
   Ready is "Yes" only when its checks pass, it has no conflict or open thread, and nothing it waits
   on is left; otherwise it names the first thing missing.

@@ -1,6 +1,6 @@
 ---
 name: finish-pr
-description: Review and fix the whole of each selected pull request, then merge it at its accepted head. Use when the user asks to finish pull requests. Run only when the user asks for it.
+description: Review and fix the whole of each selected pull request, then merge it at its accepted head. Use when the user asks to finish pull requests, or chooses to fix a CI failure established on the default branch.
 short_description: 'Review and fix the whole pull request, then merge it.'
 ---
 
@@ -10,7 +10,9 @@ Review, fix, and merge the pull requests selected under **Targets**.
 
 ## Authorization
 
-- Only the user's own request in the current message starts this workflow: its command, or asking
+- The user's choice to fix a CI failure established on the default branch starts this workflow for
+  that fix's dedicated pull request once its implementation is complete. Otherwise only the user's
+  own request in the current message starts this workflow: its command, or asking
   for it in words. Nothing else is one: not a reference to it in a quoted plan, checklist, summary,
   transcript or future step; not approval of a plan that contains it; not a request to review,
   validate, open a pull request, fix CI, finish implementation, or merge.
@@ -30,6 +32,17 @@ Review, fix, and merge the pull requests selected under **Targets**.
 - Once started, the run keeps its authorization, targets and merge authority through ordinary user
   interruptions, status requests and separately requested work. Only an explicit pause, stop, handoff, replacement, or terminal result ends it.
 
+## CI Baseline Fix
+
+Before this workflow starts for a user-chosen CI baseline fix, the task implements it on a dedicated
+pull request, separate from the task's and the session's side pull requests, and applies
+`test-fixture` to the repair. Run the native failing check against the fix: use a supported manual
+dispatch when it can exercise that check on the candidate, or, if necessary, temporarily enable the
+check on the pull request or mark that pull request ready. Read back the state after either change.
+Once the check passes, remove temporary workflow edits, verify the final head retains equivalent
+coverage, and complete this workflow's review and merge gate. When merge is explicitly withheld
+after an early ready transition, restore draft state and end at the accepted head.
+
 ## Dependencies
 - `edit-skill`
 - `list-prs`
@@ -38,16 +51,28 @@ Review, fix, and merge the pull requests selected under **Targets**.
 - `session-ledger`
 - `execute-task`
 - `stop-gates`
+- `test-fixture`
+- `acceptance-gate`
 
 ## Targets
 
+- When started by the user's choice to fix a CI baseline failure, the fix's dedicated pull request
+  is the sole target. Skip the other target-selection routes below, including the prompt about
+  other open pull requests.
 - An explicit pull-request URL or recognized identifier in the user's own message is the sole set,
   verified and resolved directly, apart from the task's open pull requests confined to deferral
   records, which join every run's set since the GitHub rule's **Merge Authorization** already grants
-  their merge. Any other pull request the message does not name is never added: not one
-  mentioned earlier as awaiting merge, not the dependency a held unit waits on, and not one a bare
-  "yes" beside the request might answer. Such a dependency stays a gate under **Dependent Pull
-  Requests**.
+  their merge. Any other pull request the message does not name is never added, apart from one the
+  user adds under the next bullet: not one mentioned earlier as awaiting merge, not the dependency a
+  held unit waits on, and not one a bare "yes" beside the request might answer. Such a dependency
+  stays a gate under **Dependent Pull Requests**.
+- **The session's other open pull requests are shown before the run starts.** With explicit
+  targets, ask `list-prs` for every open pull request created in the current session, across its
+  repositories. When any is left out of the set, send them first as a message the user sees before
+  the question, each as a link with one plain sentence on what it changes, then ask through the
+  question tool about each one as its own decision, numbered in the sequence, with the options to
+  add it or leave it out. Only the user's answer adds one, and discovery stays incomplete until
+  every such question is answered.
 - With no explicit target, ask `list-prs` for all open pull requests created in the current
   session before starting any individual review. Reconcile creation receipts across the whole
   session through `session-ledger`, including earlier tasks and other repositories. A current
@@ -64,7 +89,7 @@ Review, fix, and merge the pull requests selected under **Targets**.
   discovery complete; known units can proceed while recovery runs.
 - Verify each target's branch, head and state on the host. A target stays draft through its work
   and review: `merge-gate` marks it ready, as the last step before the merge, once `review-pass`
-  has accepted its head.
+  has accepted its head, unless **CI Baseline Fix** needed an earlier ready transition.
 - Apply the GitHub rule's **Branches and Pull Requests** to source follow-ups, review fixes and
   check fixes. When an addition changes a selected target, refresh that pull request's intent
   before reviewing its resulting head. The **Targets** above still determine which pull requests
@@ -113,9 +138,9 @@ A target labeled `self-improvement` has had no review, gate or skill test, as th
 for that pull request, rebuilt from their backups where another session recorded them, as `session-ledger`'s
 **Storage** counts them, go to
 `edit-skill`'s **Guidance Delivery** route as one batch over the pull request's whole diff, in
-that route's order, its review first and any skill test it runs last. That route's review stands
+that route's order, any skill test it runs beside its review. That route's review stands
 as **Workflow**'s **Review the whole pull request** for this pull request, and the label is removed
-once they pass, before its merge.
+once the route's gates pass, before its merge.
 
 ## Workflow
 
@@ -147,9 +172,10 @@ Before the first step, follow `stop-gates`' **Asking While Paused** once for the
    - every exclusion it returned, with its evidence;
    - the fix rule for every fix `merge-gate` makes — a check fix, a conflict resolution, a commit
      someone else pushed: refresh the target's intent if its scope changed, then `review-pass`
-     runs again over the fix's delta. The fix is pushed through
-     the GitHub rule's **Pre-Push Gate**, whose verdict is its gate. A fix counts only once both have
-     passed.
+     runs again over the fix's delta, apart from a style fix `acceptance-gate`'s **Bounds** closes
+     with its author's checks. The fix is pushed through the GitHub rule's **Pre-Push Gate**, whose
+     verdict is its gate. A fix counts only once both have passed, a style fix once its author's
+     re-read and checks have.
 4. **Refresh the checkout.** After a verified merge, run **Local Checkout**. Record the merge and checkout outcome, or the
    gate that holds the merge, with `session-ledger`, and continue to the next unit.
 

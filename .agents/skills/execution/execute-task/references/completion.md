@@ -94,6 +94,7 @@ at their owners and cite those records in the completion input.
 | `delivery` | Every task | The requested result is available at its owner. For a repository task this includes the current draft, or the verified merge when authorized and required. |
 | `delivery/<pull-request URL>` | Each pull request in the requirements | Read back the pull request on the host and record the final task commit and matching draft head or verified merge. |
 | `ledger` | Every task | The completion invocation of `process-ledger` reconciled the task's entries and their dispositions. A milestone run does not satisfy this step. |
+| `resources` | Every task | The final read `run-site`'s **Stop what the session started before its work is reported done** requires, across every Docker context and recorded port, with how each resource the session owns ended under that bullet; required when the task started nothing too. |
 | `self-improvement` | Every task | The one-time end-of-task review in `process-ledger` ran and recorded its findings or recorded that it found none. |
 | `review/<target>`, `history/<target>` | Each source pull request | The review verdict and final commit evidence on that pull request. |
 | `skill-pass/<target>` | Each guidance target outside the self-improvement hold | Coverage verified under [Ready to Check](#ready-to-check). |
@@ -139,21 +140,23 @@ the run's evidence and `review-pass`'s **Output**. Side work never holds this re
 ## Merge When Authorized
 
 Keep the pull request draft when a merge is outside the authorized scope. For an authorized merge,
-show the review message as an
-in-progress update and invoke `merge-gate` with the accepted head, its recorded governing
-requirements, `review-pass`'s **Checks** commands and head, and each evidenced exclusion. For a fix,
-run `review-pass` over its delta and
-the GitHub rule's **Pre-Push Gate**. Fold the fix into its commit through `rewrite-git-history`'s
-fixup route. `merge-gate` inventories hosted coverage for the accepted head, obtains missing
-results, fixes relevant failures and merges. Reconcile the merge result or the gate that holds
-it before making a completion claim.
+show the review message as an in-progress update and invoke `merge-gate` with the accepted head, its
+recorded governing requirements, `review-pass`'s **Checks** commands and head, and each evidenced
+exclusion. Every fix passes the GitHub rule's **Pre-Push Gate**. Run `review-pass` over a fix's
+delta and fold the fix into its commit through `rewrite-git-history`'s fixup route, apart from a
+style fix, which `acceptance-gate`'s **Bounds** closes with its author's checks and which stays the
+commit of its own that **Bounds** requires, so the accepted head it records is the one that merges.
+`merge-gate` inventories hosted coverage for the accepted head, obtains missing results, fixes
+relevant failures and merges. Reconcile the merge result or the gate that holds it before making a
+completion claim.
 
 ## Handoff Format
 
 The body of the ready-for-review message takes exactly this shape, one message per pull request,
-in every report that hands a pull request to the reader for review, including a follow-up. Use it as
-an in-progress report once that pull request's own checks have passed, even while other task
-work continues.
+in every report that hands a pull request to the reader for review, including a follow-up. Send it,
+and the review request in the question tool, only once the agent owes that pull request nothing,
+as `user-facing-output`'s **Closing Line** says, apart from the authorized merge in flight that
+rule keeps, even while other task work continues.
 The final task handoff still requires an accepted completion check. Leave out review steps that
 did not run. Its line
 labels are these and no others: each requested outcome, each new behavior worded as new and each

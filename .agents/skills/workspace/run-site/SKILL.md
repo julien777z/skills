@@ -18,6 +18,7 @@ request checks, with no capture.
 - `proton-pass`
 - `test-fixture`
 - `subagent-matrix`
+- `session-ledger`
 
 ## Principles
 
@@ -91,10 +92,46 @@ Use `use-browser` for browser control through its supported route. Apply `test-f
     the stack's lock. Wait for it or use a separate resource. A route that limit rules out, such as
     restarting a daemon a running test still uses, leaves narrower ones, such as removing only the
     leases, records or processes the session's own work created; recovery is exhausted, and
-    reported as a gate, only once no route remains.
+    reported as a gate, only once no route remains. A resource the session started that another
+    run still uses when the session ends is stopped once that run releases it, the session waiting
+    for the release, or handed to the session's own coordinator or worker named in that run's brief
+    or ledger record, never to a run outside the session.
   - **Production data, and records real users or other people own, stay with the user.**
   - **Deployed and shared remote environments are otherwise not local**; `test-fixture`'s **Running
     Tests Safely** governs a verification or test write sent to one.
+- **Stop what the session started before its work is reported done.** Each resource the session or
+  its workers start is stopped once the verification that needed it has passed, and before the
+  task's final report or a handoff.
+  - **First read.** Before the session's first command that can start one, a test suite, scenario
+    command or launcher included, record the containers running in every Docker context.
+  - **Record** each container stack, Compose project, dev or preview server, tunnel, background
+    process and container engine the session starts, with its command and published ports, in the
+    task's private ledger through `session-ledger`, one a command brings up as a side effect
+    included, as soon as the command that started it returns. A session with no ledger yet creates
+    one as `session-ledger`'s **Storage** says; a record kept only in the reply or the report is no
+    record.
+  - **What counts as the session's:** what the ledger records, a container carrying a run label the
+    session's command set, and, in a worktree the session created or alone uses, a container
+    missing from the first read whose Compose `working_dir` or config-file labels resolve inside
+    it. Nothing else does, timing and a shared project name included; with no first read, only the
+    ledger and run labels count, and an unattributed container is reported, never stopped.
+  - **Stop** it with the repository's own teardown command where its tooling names one, otherwise
+    `docker compose -p <project> down` or ending the process, once every container of that project
+    is the session's; otherwise stop only the session's own containers. A project the tooling keeps
+    between runs on purpose is stopped with `docker compose -p <project> stop`. An engine the
+    session started beside the selected one is quit only when the final read shows it hosts
+    nothing but the session's own resources.
+  - **Final read** in every Docker context `docker context ls` lists, and a probe of every port each
+    stopped stack or server published, read from the ledger or, where it holds none, from the
+    stack's compose file or `docker port`: nothing the session started is still running, and the
+    report states both reads.
+  - **What stays running:** what the session found running or does not own; a host service the
+    task's own outcome deploys to stay up for the machine, recorded as that outcome, since a restart
+    policy in a compose file never makes a stack one; what an owning skill keeps warm, such as an
+    emulator or a language server; what the user's request asks to be left running, with their words
+    recorded as its evidence; and a resource another run still uses, under the active-use limit
+    above.
+  - A worker states each resource it started in its report's `RESOURCES` line.
 
 ## Work out which repositories are present
 

@@ -55,10 +55,11 @@ skill never readies, merges or deploys.
   an exclusion under **Checks**, and every thread is resolved, outdated or put to the user. It then
   runs `code-simplify` once over the pull request's whole diff, in process or by slice as **Local
   Passes** says; a fix that pass pushes is watched to the same end, and the watch then stops. The
-  report names each exclusion, leaving out baseline failures and non-essential checks left red as
-  `scope-of-change`'s **Encountered Issues** says, and each thread waiting on the user. A draft runs no test jobs, so
-  its watch reports `draft: watch ended, tests not run`; this mode never readies or merges a pull
-  request.
+  report names each exclusion, including CI baseline failures and their disposition, while local-only
+  baseline failures stay out and non-essential checks left red follow
+  `scope-of-change`'s **Encountered Issues** says, and each thread waiting on the user. For a draft,
+  report the actual hosted test results, or `draft: watch ended, tests not run` when none ran; this
+  mode never readies or merges a pull request.
 - **Combined** (the invocation names more than one open pull request, each with its accepted head
   and intent statement): run **Combined Review** over the set.
 
@@ -88,9 +89,10 @@ skill never readies, merges or deploys.
 
 Each pass reviews only what no earlier pass reviewed.
 
-- **The reviewed head.** When final acceptance passes, record a `review` entry with
-  `session-ledger`: repository, pull request (or `local` with the checkout), the accepted head, its
-  tree, and its scope, `whole` or `delta`.
+- **The reviewed head.** When final acceptance passes, or a style fix keeps its verdict under
+  `acceptance-gate`'s **Bounds**, record a `review` entry with `session-ledger`: repository, pull
+  request (or `local` with the checkout), the accepted head, its tree, and its scope, `whole` or
+  `delta`, a style fix's entry taking the scope of the verdict it keeps.
 - **The unreviewed delta is the change in the pull request's own patch**, never its tree: compare
   `merge-base..head` now with `merge-base..reviewed head` through `git range-diff` or a diff of the
   two patches. Commits a base incorporation brought in are excluded; `merge-conflict` judges them.
@@ -156,8 +158,9 @@ head and inputs, such as the one the GitHub rule's **Pre-Push Gate** left, stand
 only what it does not cover runs; a fix made during the pass runs the checks covering the changed
 code. A result stays valid for code and inputs nothing later touched, so a head whose full batch
 passed is not run again. Fix what the change broke and push. A failure the user waived, an
-established baseline failure, or a hosted interruption that qualifies for the GitHub rule's
-validation exclusion is recorded with its evidence and not repaired, rerun or waited on.
+established baseline failure excluded under `scope-of-change`, or a hosted interruption that qualifies for the GitHub rule's
+validation exclusion is recorded with its evidence and not repaired, rerun or waited on. Ask about a
+CI baseline failure as `scope-of-change`'s **Encountered Issues** requires.
 
 ## Workflow
 
@@ -199,13 +202,16 @@ validation exclusion is recorded with its evidence and not repaired, rerun or wa
    intent statement, the reviewed delta marked, the reuse receipts with the reviewer's reuse
    search, and the **Diff Review** result when it ran. Repair and answer every flag the verdict
    raises together, as one increment under `acceptance-gate`'s **Bounds**, whose one fresh gate's
-   acceptance makes that increment's head the accepted head.
-8. **Confirm the inputs.** Re-read the head, base and merge base where they live: the pull request's remote, or the local
-   checkout for a local target; a merged range does not move. Confirm the current requirements and
-   governing guidance still match the intent the reviewers and gate received. If they changed, return
-   to **Resolve the target** to review and gate the affected work under the current intent. A moved base returns the
-   pass to **Recheck the base**, and new commits return it to **Resolve the target**. When all inputs match, record the accepted
-   head under **Range** and return its **Output**.
+   acceptance makes that increment's head the accepted head; a verdict whose flags are all style
+   takes no fresh gate, its fix closing them as **Bounds** says.
+8. **Confirm the inputs.** Re-read the head, base and merge base where they live: the pull request's
+   remote, or the local checkout for a local target; a merged range does not move. Confirm the
+   current requirements and governing guidance still match the intent the reviewers and gate
+   received. If they changed, return to **Resolve the target** to review and gate the affected work
+   under the current intent. A moved base returns the pass to **Recheck the base**, and new commits,
+   apart from a style fix `acceptance-gate`'s **Bounds** lets keep the verdict, return it to
+   **Resolve the target**. When all inputs match, record the accepted head under **Range** and
+   return its **Output**.
 
 A finding is outside the change only when it lies outside the pull request's whole diff against its
 merge base, as `code-simplify`'s rubric defines the change, never merely outside the delta a round
@@ -240,12 +246,12 @@ These run in the order below, in process unless a pass says otherwise.
 One reviewer reads the change and the author answers each finding. Make the smallest changes
 that answer real findings, and push back on the rest.
 
-- **Budget:** three rounds. Round 1 reviews the pass's unreviewed delta, as **Range** sets it, with the
-  merge-base diff as context. Later rounds check the changed code, open findings, and work affected
-  by changed governing requirements, including files outside the latest delta. When the governing
-  requirements still match, stop early on a nit-only round. Declining a nit or changing only
-  wording or formatting then needs no new round. These rounds count the pull request's review loop; one finding's fix still
-  follows the limit of 3 review rounds per change, as `acceptance-gate`'s **Bounds** counts them.
+- **Budget:** three rounds. Round 1 reviews the pass's unreviewed delta, as **Range** sets it, with
+  the merge-base diff as context. Later rounds check the changed code, open findings, and work
+  affected by changed governing requirements, including files outside the latest delta. When the
+  governing requirements still match, stop early on a nit-only round. Declining a nit then needs no
+  new round. These rounds count the pull request's review loop; one finding's fix still follows the
+  limit of 3 review rounds per change, as `acceptance-gate`'s **Bounds** counts them.
 - **Reviewer:** dispatch an independent reviewer on the running session's provider through
   `subagent-matrix` at medium effort: the cheap tier during implementation, and the standard tier
   for the final review of the whole pull request once its implementation is complete, such as the
@@ -285,7 +291,8 @@ that answer real findings, and push back on the rest.
   - outside the change: fix every bug as `scope-of-change`'s **Scope Follows The Defect, Not The Request**
     requires. Use its size budget and `defer-scope` for cleanup.
 - **Next round** only while budget remains and a blocker or should is open, or the code, guidance
-  behavior, or governing requirements changed since the last approval. Resolve **Range** again
+  behavior, or governing requirements changed since the last approval, a style fix as
+  `acceptance-gate`'s **Bounds** defines one changing none of them. Resolve **Range** again
   when requirements change. Run the checks covering the fix and `git diff --shortstat <base>` first; if
   an addition belongs to the pull request under the GitHub rule's **Branches and Pull Requests**,
   refresh the intent before judging growth. Cut growth beyond the refreshed intent and honor the
@@ -357,7 +364,7 @@ review.
 - **Review loop:** <n> round(s) with <model> — <approved | waiting on the user for <ids> | review only> · panel <round 1 | ruled on <ids> | not used> · diff <shortstat before> → <shortstat after>
 - **Fixed:** <one line per fix, marking those review surfaced rather than the task required, or none>
 - **Threads:** <disposition per thread, or none>
-- **Checks:** <passed | exclusions with evidence, leaving out baseline failures and non-essential checks left red>
+- **Checks:** <passed | exclusions with evidence and CI baseline-failure dispositions>
 - **Security:** <security-audit result | no pattern matched>
 - **Acceptance:** <accept | flag and what it named>
 - **Combined review:** <heads read · accepted, or findings by pull request | not run: one pull request in the set>
