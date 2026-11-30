@@ -211,8 +211,9 @@ still running. The exceptions are commits an invoked skill states it holds local
 releases them, such as locked database revisions, and the fixes of a review the user asked for
 without a push, which stay local until they ask. A fix for a flag a review or gate raised is pushed
 once the agent that made it has re-read the changed lines against the flag and rerun the checks
-covering that code; that recorded check is the increment's **Pre-Push Gate** verdict, and it never
-closes the flag, which the review's next round or a fresh gate does.
+covering that code; that recorded check is the increment's **Pre-Push Gate** verdict, which closes
+the flag only when it is a style flag, one on form as the skill running acceptance gates defines it;
+the review's next round or a fresh gate closes any other.
 
 - **Required checks use CI’s commands and scope.** Read the workflows that trigger on a pull request.
   Apply `execute-task`'s **Suites And Failures** to select jobs for local execution. Run each

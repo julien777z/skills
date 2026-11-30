@@ -89,9 +89,10 @@ skill never readies, merges or deploys.
 
 Each pass reviews only what no earlier pass reviewed.
 
-- **The reviewed head.** When final acceptance passes, record a `review` entry with
-  `session-ledger`: repository, pull request (or `local` with the checkout), the accepted head, its
-  tree, and its scope, `whole` or `delta`.
+- **The reviewed head.** When final acceptance passes, or a style fix keeps its verdict under
+  `acceptance-gate`'s **Bounds**, record a `review` entry with `session-ledger`: repository, pull
+  request (or `local` with the checkout), the accepted head, its tree, and its scope, `whole` or
+  `delta`, a style fix's entry taking the scope of the verdict it keeps.
 - **The unreviewed delta is the change in the pull request's own patch**, never its tree: compare
   `merge-base..head` now with `merge-base..reviewed head` through `git range-diff` or a diff of the
   two patches. Commits a base incorporation brought in are excluded; `merge-conflict` judges them.
@@ -201,7 +202,8 @@ CI baseline failure as `scope-of-change`'s **Encountered Issues** requires.
    intent statement, the reviewed delta marked, the reuse receipts with the reviewer's reuse
    search, and the **Diff Review** result when it ran. Repair and answer every flag the verdict
    raises together, as one increment under `acceptance-gate`'s **Bounds**, whose one fresh gate's
-   acceptance makes that increment's head the accepted head.
+   acceptance makes that increment's head the accepted head; a verdict whose flags are all style
+   takes no fresh gate, its fix closing them as **Bounds** says.
 8. **Confirm the inputs.** Re-read the head, base and merge base where they live: the pull request's
    remote, or the local checkout for a local target; a merged range does not move. Confirm the
    current requirements and governing guidance still match the intent the reviewers and gate
@@ -247,9 +249,10 @@ that answer real findings, and push back on the rest.
 - **Budget:** three rounds. Round 1 reviews the pass's unreviewed delta, as **Range** sets it, with the
   merge-base diff as context. Later rounds check the changed code, open findings, and work affected
   by changed governing requirements, including files outside the latest delta. When the governing
-  requirements still match, stop early on a nit-only round. Declining a nit or changing only
-  wording or formatting then needs no new round. These rounds count the pull request's review loop; one finding's fix still
-  follows the limit of 3 review rounds per change, as `acceptance-gate`'s **Bounds** counts them.
+  requirements still match, stop early on a nit-only round. Declining a nit, or a commit that is
+  a style fix as `acceptance-gate`'s **Bounds** defines one, then needs no new round. These rounds
+  count the pull request's review loop; one finding's fix still follows the limit of 3 review
+  rounds per change, as **Bounds** counts them.
 - **Reviewer:** dispatch an independent reviewer on the running session's provider through
   `subagent-matrix` at medium effort: the cheap tier during implementation, and the standard tier
   for the final review of the whole pull request once its implementation is complete, such as the
@@ -289,7 +292,8 @@ that answer real findings, and push back on the rest.
   - outside the change: fix every bug as `scope-of-change`'s **Scope Follows The Defect, Not The Request**
     requires. Use its size budget and `defer-scope` for cleanup.
 - **Next round** only while budget remains and a blocker or should is open, or the code, guidance
-  behavior, or governing requirements changed since the last approval. Resolve **Range** again
+  behavior, or governing requirements changed since the last approval, a style fix as
+  `acceptance-gate`'s **Bounds** defines one changing none of them. Resolve **Range** again
   when requirements change. Run the checks covering the fix and `git diff --shortstat <base>` first; if
   an addition belongs to the pull request under the GitHub rule's **Branches and Pull Requests**,
   refresh the intent before judging growth. Cut growth beyond the refreshed intent and honor the

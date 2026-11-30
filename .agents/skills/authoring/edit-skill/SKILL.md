@@ -190,25 +190,25 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    source pull request. The steps below cover the agent-configuration pull request.
 2. **Check the sources** as **Run `validate_sources.py check`** says.
 3. **Review the batch once.** Run `review-pass` over the agent-configuration pull request at its
-   pushed head, naming every head it carries, with its **Review Loop** budget of up to three
-   rounds, then its final acceptance with at most one repair, read by one fresh gate over its
-   delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows: two gates in all. **A guidance pull
-   request always ends merged, or closed because the user does not want it**; its next action is
-   never a later batch, round or session that may not come. Give `review-pass` each entry's Scope
-   Statement, with the user's words and evidence, as the intent statement, the brief **Brief
-   `review-pass`'s final acceptance** describes for its reviewer and acceptance gate, and **Check
-   prose duplication**'s checks for its simplification pass.
+   pushed head, naming every head it carries, with its **Review Loop** budget of up to three rounds,
+   then its final acceptance with at most one repair of its defect flags, read by one fresh gate
+   over its delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows: two gates in
+   all; a first verdict whose flags are all style takes no fresh gate, its fix closing them as
+   **Bounds** says. **A guidance pull request always ends merged, or closed because the user does
+   not want it**; its next action is never a later batch, round or session that may not come. Give
+   `review-pass` each entry's Scope Statement, with the user's words and evidence, as the intent
+   statement, the brief **Brief `review-pass`'s final acceptance** describes for its reviewer and
+   acceptance gate, and **Check prose duplication**'s checks for its simplification pass.
    - A source pull request an edit rides keeps `review-pass`'s full loop; a batch in the set
      `review-pass`'s **Set and timing** defines merges at a head that **Combined Review** accepted,
      a later round reading any repair this step or the next makes.
    - **A defect flag the fresh gate still raises**, a new one included, is fixed by the author in
-     one push that passes the source check, with no further gate and no `council`, and recorded as
-     a residual in each affected entry and the pull request description; a style flag gets the
-     author fix alone. That head is the accepted head `merge-gate` receives. **Once both gates have
-     run, every later commit**, a correction **Hold each changed output to its concrete example**
-     or **Check the diff file list against the default branch, then merge** makes included, gets
-     that same author fix, source check and recorded residual, never another gate, and that rule
-     is the fix rule `merge-gate` receives.
+     one push that passes the source check, with no further gate and no `council`, and recorded as a
+     residual in each affected entry and the pull request description. That head is the accepted
+     head `merge-gate` receives. **Once both gates have run, every later commit**, a correction
+     **Hold each changed output to its concrete example** or **Check the diff file list against the
+     default branch, then merge** makes included, gets that same author fix, source check and
+     recorded residual, never another gate, and that rule is the fix rule `merge-gate` receives.
 4. **Test the batch beside review.** For the entries `test-skill`'s **When It Runs** tests, start
    **Run one `test-skill` round** on the pushed head at the same time as **Review the batch once**:
    it takes each such entry's reproduction scenario as an input, entries that share a failure class

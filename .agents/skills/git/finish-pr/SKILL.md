@@ -173,9 +173,9 @@ Before the first step, follow `stop-gates`' **Asking While Paused** once for the
    - the fix rule for every fix `merge-gate` makes — a check fix, a conflict resolution, a commit
      someone else pushed: refresh the target's intent if its scope changed, then `review-pass`
      runs again over the fix's delta, apart from a style fix `acceptance-gate`'s **Bounds** closes
-     with its author's checks. The fix is pushed through
-     the GitHub rule's **Pre-Push Gate**, whose verdict is its gate. A fix counts only once both have
-     passed.
+     with its author's checks. The fix is pushed through the GitHub rule's **Pre-Push Gate**, whose
+     verdict is its gate. A fix counts only once both have passed, a style fix once its author's
+     re-read and checks have.
 4. **Refresh the checkout.** After a verified merge, run **Local Checkout**. Record the merge and checkout outcome, or the
    gate that holds the merge, with `session-ledger`, and continue to the next unit.
 
