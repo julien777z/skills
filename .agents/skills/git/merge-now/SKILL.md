@@ -99,5 +99,5 @@ or says nothing is needed.
 **Next:** <one action, or nothing needed>
 ```
 
-The check-gate column leaves out baseline failures and non-essential checks left red, as
+The check-gate column includes baseline failures and their disposition; non-essential checks left red follow
 `scope-of-change`'s **Encountered Issues** says.

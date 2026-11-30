@@ -22,13 +22,14 @@ theirs.
   same check, hosted or local, and reproduce there only when no such run exists. When that evidence
   establishes the same failure under comparable inputs, and the change neither introduces nor
   worsens it, record the check and that evidence as a baseline failure in the task's record, which
-  every later gate receives. A test already
-  failing on the default branch is recorded this way and left. Continue the requested work
+  every later gate receives. **When CI reports that failure, ask the user through the question tool
+  whether to fix it**, naming the failed check and the evidence that it also fails on the default
+  branch. Continue independent work while the answer is pending. If the user chooses a fix, repair
+  it; if they decline, record that decision and pass the exclusion to later gates. A local-only test
+  already failing on the default branch is recorded this way and left. Continue the requested work
   and its relevant validation; do not repair, rerun, investigate further, ask a product question, or
-  record a deferral for that failure merely because validation encountered it. **Nothing the user
-  reads names a baseline failure or says one was left out**: no report, summary, status list, open
-  item or question, apart from a merge that branch protection rejects for it, whose rejection is
-  reported with its provider evidence. No report claims the excluded check passed either; it
+  record a deferral for a local-only failure merely because validation encountered it. No report
+  claims an excluded check passed; it
   covers the checks the change answers for. This exclusion does not cover a defect the user assigned, a suite past its
   runtime budget, deprecated usage or a printed warning, as the
   deprecated-usage bullet below says, a failure of the behavior the task must establish,
@@ -40,10 +41,8 @@ theirs.
   Missing comparison evidence is not a baseline exclusion; inspect the failure at its native owner
   before choosing its disposition. Pass established exclusions and their evidence to every later
   validation or merge gate.
-  A brief that hands a validation failure to a worker carries the classification's result, and
-  never asks the worker to fix a baseline failure. A baseline failure's cause, even one only the
-  user could remove such as a provider setting or credential, is never put to the user as a gate or
-  a request, apart from that rejection.
+  A brief that hands a validation failure to a worker carries the classification and the user's
+  decision, if any. A fix the user chose is never described as waived or silently left out.
 - **Only essential checks have to pass: the test suites, and only for what the change answers for,
   and every check the repository requires before a merge.** A check is required when the host
   refuses the merge without it, such as a branch-protection or ruleset required status or a
@@ -129,8 +128,7 @@ authorizes compatibility with an obsolete owned contract or revision.
   or notification, a crash, an exhausted budget, a test suite the change leaves failing in a fresh checkout, a
   fixture that builds data the code would never hold, and a setup step or documented command that
   errors are its familiar shapes, not its boundary. A test already failing on the default branch is
-  a baseline failure, recorded and left as **Encountered Issues** says, never a defect to
-  investigate or repair.
+  a baseline failure, handled as **Encountered Issues** says.
 - **Slow, unbounded or fragile work is a defect too.** Work the system cannot finish in useful time,
   a resource that grows with the data with nothing to bound it, a stored value nothing limits, work
   a restart throws away where a sibling phase keeps its place, and a job that only advances because

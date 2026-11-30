@@ -66,8 +66,7 @@ a credible failure mode. Source inspection can be the cheapest independent guard
 the user-facing key, byte, or path changes and survives an identifier-only refactor. Static is not
 a deletion reason, and neither is ordinary slowness; a disproportionate cost under question 5 is,
 as **Test Cost** sets out. A test already failing on the default branch is a baseline failure:
-record it as `scope-of-change`'s **Encountered Issues** says and move on, without reproducing,
-investigating or repairing it, and never delete its test for failing.
+handle it as `scope-of-change`'s **Encountered Issues** says, and never delete its test for failing.
 
 ### Test Deletion Evidence
 

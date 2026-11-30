@@ -150,8 +150,8 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
   end-of-changes run of the test jobs selected above, with CI's own commands, as the GitHub rule's
   **Pre-Push Gate** requires. At an authorized merge,
   `merge-gate`'s **Check Gate** drives every test job to a terminal result and fixes each failure
-  within the pull request's scope, apart from a baseline failure, which is recorded and left as
-  `scope-of-change`'s **Encountered Issues** says.
+  within the pull request's scope. Handle a baseline failure as `scope-of-change`'s
+  **Encountered Issues** says.
 - When CI tests fail, read the job logs by whichever route reaches them, such as the hosting
   service's API, CLI or connector. Ask the user for the failure output only once the reach check in
   [authorization](authorization.md)'s **Steps Only The User Can Take** finds no route.
