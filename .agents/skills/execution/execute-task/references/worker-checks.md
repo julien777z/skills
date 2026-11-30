@@ -14,9 +14,9 @@ This is the user's standing instruction and holds over a harness default against
   next: it confirms the timer is still scheduled and sets it again when it is gone. A session-only
   timer can lapse across a restart, compaction or handoff without firing, so the first turn after
   one confirms and re-arms it the same way while a worker runs. The scheduled check is removed
-  once no worker runs. One scheduled check covers every worker the session has running: it names
-  no single worker, and a worker launched while it is scheduled joins it, so a later worker is
-  never left without checks because the timer was set for an earlier one.
+  once no worker runs. One scheduled check covers every worker the session has running and names
+  none: each run reads every running worker, and the timer is set for the soonest check any worker
+  is due, a newly launched worker's 10-second, 30-second and 5-minute checks included.
 - **Reading:** each check reads the worker's latest activity from whatever the host exposes for
   it: its thread items, the files it writes, the processes or background tasks it runs. A worker
   whose host shows nothing until it finishes is judged by those other signals before it is
@@ -60,9 +60,10 @@ This is the user's standing instruction and holds over a harness default against
   waits on a hand-up the coordinator has not answered; waiting on anything else does not excuse
   it.
 - **Ended with work left:** a worker whose turn ended while its task still had work left, such as
-  one that said it will continue when a background job reports, is neither finished nor stalled:
-  nothing wakes a turn that has ended. As soon as a check sees it, it is resumed at once in its own
-  thread, so it keeps its context, with a note of what is left.
+  one that said it will continue when a background job reports, is neither finished nor stalled.
+  As soon as a check sees it, it is resumed as `subagent-matrix`'s **Dispatch** says for an
+  execution that stopped, unless it ended on a hand-up the coordinator has not answered, which
+  waits as **Finished** says.
 - **Response:** a stalled worker is cancelled and relaunched, through `subagent-matrix`'s
   **Dispatch**, with its brief plus what stalled it, such as a failed command it never
   recovered from, input it waits on that nobody sees, or a provider error it never reported. One
