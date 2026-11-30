@@ -49,6 +49,10 @@ documentation, and instructions. Require the change to remove obsolete paths, up
 consumers, migrate retained data, and handle cutover sequencing in the release procedure wherever
 those steps apply.
 
+Independently verify any claimed outside consumer or version constraint under `pre-production`'s
+**Product State**, even when the brief treats it as settled. Flag an opt-in or compatibility path
+whose only purpose is to preserve the old contract for assumed consumers or earlier releases.
+
 The owned-boundary receipt distinguishes the actor or execution owner from its destination and
 names the permitted resources and prohibited placements, disclosures or writes. Trace the actual
 selectors, configuration and lifecycle to the resolved identities and scopes, with evidence that
