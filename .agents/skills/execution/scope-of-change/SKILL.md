@@ -271,6 +271,13 @@ authorizes compatibility with an obsolete owned contract or revision.
   something is not a smaller change; it is the same change plus a new thing to delete later.** When the
   narrow option requires inventing structure the clean option would remove, the narrow option is the
   more expensive one.
+- **Existing code earns its place by what it does, never by being there.** Before the work relies
+  on, keeps, builds around or offers as an option a flag, command, step, setting or helper the
+  change reaches, one an agent added included, read what it does and what still depends on it. One
+  that serves no requirement a user, the repository or a consumer still has is removed in the
+  change that meets it, with its documentation and callers, never kept or put to the user as a
+  "keep as today" choice. Ask through the question tool only when that reading leaves its purpose
+  unclear, stating what it does and what removing it would change.
 - **A configuration directive is that narrow option too.** When a tool reports a problem in code the
   user owns — a bundler warning, a type error, a lint finding, a size limit — the fix is in the
   structure it points at: split the module, remove the unused export, move the import. A manifest
