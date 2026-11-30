@@ -31,11 +31,15 @@ the same gap, and the session that hit it is the only one holding the evidence. 
 flaw, how it is judged and where its fix goes follow `self-improvement-protocol`.
 
 The tell is a sentence you are about to write to the user about your own process — that you skipped
-a step, that a check did not apply, that you should have done something earlier — or one explaining
-that a rule, a bound or two rules in conflict left the work stuck, held, skipped or worse, a worker's
-report you relay included. Diagnose the route before the sentence; when it exposes a guidance gap,
-record and write the correction while the work is corrected, in the same turn as the sentence. A
-hold the user set, such as a trial or their merge authorization, is reported as it stands.
+a step, that a check did not apply, that you should have done something earlier — or one reporting
+work as unfinished, however it is worded: held, stuck, skipped, pending, waiting for something, or
+left to a later batch, round, session or event, a worker's report you relay included. The test is
+what the sentence reports, never its words: for each such item, name the step that finishes it and
+who takes it. Where no step of yours or decision the user owns finishes it, or a rule, a bound or
+two rules in conflict caused it, that is a guidance gap. Diagnose the route before the sentence;
+when it exposes a gap, record and write the correction while the work is corrected, in the same turn
+as the sentence. A hold the user set, such as a trial or their merge authorization, is reported as
+it stands.
 
 **The user pointing out how you work is the same trigger.** "Why did you do it that way", "you
 should have done X", "don't do Y again": each calls for correcting the thing in front of you and
