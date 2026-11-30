@@ -198,7 +198,8 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
 - **Every other brief carries that form's turn-end paragraph**, the one beginning "Your turn ends
   only with the Report", with "the Report" replaced by the brief's own name for its result and the
   Resources clause pointing at the brief's own resources line, or, where it has none, saying each
-  stack, server or process the worker starts is stopped through its teardown: a reviewing, gating,
+  stack, server or process the worker starts is stopped through its teardown or kept under its
+  stack guidance's exception: a reviewing, gating,
   merging, investigating or testing worker can end its turn on a background suite or job as an
   editing one can.
 - **A running worker is told when guidance it works under changes**: which file, each section that
