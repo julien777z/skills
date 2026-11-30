@@ -352,10 +352,13 @@ holds its procedure.
     the user's current pauses and exclusions;
   - a pull request confined to agent configuration and only ever based on the default branch, static
     metadata included, once its guidance-editing route's gates pass on the head that merges and its
-    complete file list is confirmed confined; a side pull request ever based on a task's, or one
-    carrying source, merges only on the user's word. One adding a doctor skill, or adding or changing
-    a hook, its registration, a permission setting or an external skill source, waits for the
-    user's authorization with its batch;
+    complete file list is confirmed confined. A file outside `.agents` that only records or
+    documents what the guidance change leaves in place, such as a deferral record or a README
+    repointed at a renamed skill, is judged by what it does and keeps the pull request confined;
+    one that changes how something runs — source, a workflow, an installer, a script — does not.
+    A side pull request ever based on a task's, or one carrying source, merges only on the user's
+    word. One adding a doctor skill, or adding or changing a hook, its registration, a permission
+    setting or an external skill source, waits for the user's authorization with its batch;
   - the focused revert of a pull request an agent merged by mistake, which may auto-merge.
 - **A pull request confined to deferral records, active or declined, merges without a separate
   request as soon as its records are written**, through the skill that runs a merge, with its required checks, once
