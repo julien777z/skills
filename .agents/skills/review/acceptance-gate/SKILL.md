@@ -367,10 +367,11 @@ and a proposal whose calling workflow states how its repairs are judged.
 **Each flag carries its severity, `defect` or `style`.** A style flag concerns only the form of
 lines whose behavior, structure and contract stand: a docstring's or comment's length, a missing
 blank line, a name's length, wording that misstates nothing. Everything else is a defect, however
-small its fix. The author fixes a style flag and runs the checks covering it, and final acceptance,
-which every change gets before it merges, confirms it; a style flag final acceptance raised is
-confirmed by a fresh re-check of those lines alone. A style flag costs no round, under the
-3-round limit or the repair rounds below, and never goes to `council`.
+small its fix. **A style fix never reopens a review or a gate.** The author fixes a style flag, or
+any formatting finding a check or scan raises, re-reads the changed lines and runs the checks
+covering them, and that closes it: no fresh gate, re-check, review round or `council` follows, and
+the verdict the head held before the fix carries to the head with it. A style flag costs no round,
+under the 3-round limit or the repair rounds below.
 
 **A gap in the evidence a gate was given is not a failed round.** A gate whose verdict waits only
 on evidence it names, such as a source excerpt or a run's output, receives that evidence in the same

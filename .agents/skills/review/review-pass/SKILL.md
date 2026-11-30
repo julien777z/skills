@@ -206,7 +206,7 @@ CI baseline failure as `scope-of-change`'s **Encountered Issues** requires.
    checkout for a local target; a merged range does not move. Confirm the current requirements and
    governing guidance still match the intent the reviewers and gate received. If they changed, return
    to **Resolve the target** to review and gate the affected work under the current intent. A moved base returns the
-   pass to **Recheck the base**, and new commits return it to **Resolve the target**. When all inputs match, record the accepted
+   pass to **Recheck the base**, and new commits, apart from a style fix `acceptance-gate`'s **Bounds** lets keep the verdict, return it to **Resolve the target**. When all inputs match, record the accepted
    head under **Range** and return its **Output**.
 
 A finding is outside the change only when it lies outside the pull request's whole diff against its

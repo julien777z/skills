@@ -76,6 +76,7 @@ for an agent-configuration change, Agent Sync handling before this skill finishe
 - `engineering-conventions`
 - `update-skills`
 - `test-fixture`
+- `acceptance-gate`
 
 ## Inputs
 
@@ -152,8 +153,9 @@ the same way.
 1. **Bind the accepted head before the gate.** Re-read the pull request and record its head and base
    SHA. Its head must equal the SHA that passed acceptance before dependency inventory, receipt
    reuse, exclusions, or hosted-result inventory. Compare the current governing requirements with
-   the accepted review's recorded sources. Send new commits or work affected by changed requirements
-   through the caller's review rule and restart this gate.
+   the accepted review's recorded sources. Send new commits, apart from a style fix `acceptance-gate`'s
+   **Bounds** lets keep the verdict, or work affected by changed requirements through the caller's
+   review rule and restart this gate.
 2. **Verify delivery dependencies before merge.** Inventory what the complete consumer head
    resolves for its build, validation, packaging and delivered behavior, following the
    [delivery dependency criteria](references/delivery-dependencies.md). Compare every consuming
