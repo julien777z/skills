@@ -93,8 +93,8 @@ fixes that clear the bar under **How To Judge**: it sweeps the run for flaws, su
 they were judged, sends no worker back to rework what the task delivered, and does not iterate.
 It runs when the task's work is handed back to the user, such as a pull request reported ready for
 their review, and again when a finishing run merges it, covering that run's own process. **Each fix
-it takes is written and pushed in that same turn** as **Delivery** says, the draft opened when
-none exists; recording a fix and reporting it as not yet written is the miss.
+it takes is written and pushed in that same turn** as **Delivery** says; recording a fix and
+reporting it as not yet written is the miss.
 
 ## Iterate
 
