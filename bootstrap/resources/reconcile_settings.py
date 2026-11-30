@@ -111,6 +111,16 @@ def relocated_command(
 ) -> str:
     """Resolve a generated command to its linked hook."""
 
+    adapter: list[str] = []
+    if isinstance(command, str) and command.startswith("python3 -I -c "):
+        try:
+            adapter = shlex.split(command)
+        except ValueError as error:
+            raise SettingsConflict(f"{path} has an invalid generated hook adapter") from error
+        if len(adapter) != 5:
+            raise SettingsConflict(f"{path} has an invalid generated hook adapter")
+        command = adapter.pop()
+
     match = SOURCE_COMMAND_PATTERN.fullmatch(command) if isinstance(command, str) else None
 
     if match is None:
@@ -123,7 +133,8 @@ def relocated_command(
         arguments = ["--installation-root", str(hooks_dir.parent)]
         hooks_dir = startup_hooks_dir(startup_installer)
 
-    return installer_command(hooks_dir, name, arguments)
+    relocated = installer_command(hooks_dir, name, arguments)
+    return shlex.join([*adapter, relocated]) if adapter else relocated
 
 
 def relocated_handler(

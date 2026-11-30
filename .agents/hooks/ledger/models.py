@@ -32,7 +32,7 @@ class HookInput(TypedDict):
     event: str
     transcript_path: str | None
     session_id: str | None
-    stop_response: str | None
+    first_stop_attempt: bool
 
 
 class BackupRecord(TypedDict):

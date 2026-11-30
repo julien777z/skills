@@ -75,9 +75,9 @@ or newer. The `ledger` hook needs PyYAML in the registered Python environment to
 with recorded entries. At session start or prompt submission it creates a private session
 ledger if needed. At turn end it checks for missing backups and creates the ledger if neither
 entry event did. Backup findings
-remain diagnostics. On a harness that supports Stop continuation,
-the hook asks the task owner to continue once if an owned task lacks a current completion receipt
-or checkpoint. At session end it removes only an empty ledger it created for that session.
+remain diagnostics. The Stop hook uses the shared Agent Sync protocol to ask the task owner to
+continue once if an owned task lacks a current completion receipt or checkpoint. At session end
+it removes only an empty ledger it created for that session.
 
 The installer also merges the settings in Claude's generated `settings.json` other than its hooks
 into the user-level `~/.claude/settings.json`, so they apply in every repository:

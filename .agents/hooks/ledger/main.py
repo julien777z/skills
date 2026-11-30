@@ -74,18 +74,11 @@ def read_hook_input() -> HookInput:
 
     transcript_path = payload.get("transcript_path")
     event = payload.get("hook_event_name")
-    stop_response = None
-    if payload.get("stop_hook_active") is False:
-        stop_response = "block"
-    elif payload.get("status") == "completed" and type(payload.get("loop_count")) is int:
-        if payload["loop_count"] == 0:
-            stop_response = "followup"
-
     return HookInput(
         event=event.casefold() if isinstance(event, str) else "",
         transcript_path=transcript_path if isinstance(transcript_path, str) else None,
         session_id=session_identity(payload),
-        stop_response=stop_response,
+        first_stop_attempt=payload.get("stop_hook_active") is False,
     )
 
 
@@ -195,7 +188,7 @@ def main() -> HookOutcome:
                 continue
 
             findings = ledger_findings(document)
-            if hook_input["stop_response"] and session_id is not None:
+            if hook_input["first_stop_attempt"] and session_id is not None:
                 needs_completion |= completion_pending(document, session_id)
         except (OSError, UnicodeDecodeError, *YAML_ERRORS, LedgerFormatError) as error:
             checked = True
@@ -218,12 +211,7 @@ def main() -> HookOutcome:
         logger.warning("%s", report)
 
     if needs_completion:
-        response = (
-            {"followup_message": COMPLETION_PROMPT}
-            if hook_input["stop_response"] == "followup"
-            else {"decision": "block", "reason": COMPLETION_PROMPT}
-        )
-        print(json.dumps(response))
+        print(json.dumps({"decision": "block", "reason": COMPLETION_PROMPT}))
         return HookOutcome.END_TURN
 
     return HookOutcome.FAILED if reports else HookOutcome.END_TURN
