@@ -148,9 +148,9 @@ authorizes compatibility with an obsolete owned contract or revision.
   enforcing is deprecated usage when left off, never a missing safeguard. The replacement changing
   behavior, such as a stricter check, a refused token or a different sign-in, is part of the fix,
   never a reason to keep the deprecated form, call it pre-existing, or put the move to the user;
-  released users move as `pre-production`'s **Product State** migration bullet says. Only a step
-  the move needs that the user alone can take, such as supplying an identifier the session cannot
-  read, goes to them, as that step.
+  released users move and their stored rows convert as `pre-production`'s **Product State** says.
+  Only a step the move needs that the user alone can take, such as supplying an identifier the
+  session cannot read, goes to them, as that step.
 - **A defect the work notices is always fixed.** The hop limit above does not bound it, and neither
   does its home: a shared component, an owned library or another owned repository. Use the GitHub
   rule's **Branches and Pull Requests** to place the fix in each affected repository. A defect the
@@ -351,6 +351,17 @@ the issue should be ignored.
   before-and-after captures of a few representative pages where the change shows, never every page,
   so the user decides where it applies. The user's word on how something looks under one condition,
   such as at one width, decides nothing about when it appears under another.
+- **A recommendation keeps one thing presented one way across the product.** Where the work sets,
+  or the product already has, how a value reads on one surface, such as a date on a dashboard, any
+  recommendation for another surface showing the same value, asked for or not, recommends the same
+  treatment there, proposed as the bullet above says when it reaches past the surface the user
+  named. A general convention or habit named without a source showing it binds that surface never
+  justifies a different one; only these do:
+  - the user's own word on that surface;
+  - a concrete requirement of that surface read at its source, such as an import format a partner's
+    specification defines;
+  - a benefit to that surface's reader, recommended on its merits, named as a departure from this
+    default and proposed as **Trade-Offs Are Surfaced, Never Enforced** says.
 - **Check the visible behavior in loading, failure, recovery, and success before choosing a repair.**
   Adding a second control for an existing action or replacing the intended content, duration, or
   behavior in any of those states is a product choice even when the change is called a preload,
