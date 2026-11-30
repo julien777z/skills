@@ -22,6 +22,14 @@ the coordinator's own context; do small work directly. Start independent tasks c
 their ownership, dependencies and resources permit. Delegation does not extend the user's
 authorization or relax safety and sequencing requirements.
 
+**Workers are sized by load, never one per item.** Each worker carries as much as it can do well,
+and the coordinator judges the split from the work's total size: several requests, related or not,
+go to one worker, and only a share too large for one worker to finish well, or items that would
+fight over the same files, editor or resource, are split across more. Grouping by what items share
+— the code, tools, or the checks that verify them — is a reason to put them together, never the only
+reason to keep them apart. A new item that arrives while workers run joins a running worker with
+room for it before a new one is launched.
+
 **A paused session launches nothing the pause covers; a launch the user asks for during it
 runs.** Before any launch, read the task ledger through `session-ledger` for an open `hold` entry,
 the user's pause on automated work; a review, gate, worker or check run in a scope it still covers,
