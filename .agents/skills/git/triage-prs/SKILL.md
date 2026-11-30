@@ -19,7 +19,6 @@ evidence that it is stale.
 - `subagent-matrix`
 - `use-dashboard`
 - `execute-task`
-- `finish-pr`
 
 ## Scope
 
@@ -117,7 +116,7 @@ Choose one per pull request, or per set, before pushing anything:
   the rest of it as below and say which group it joins once the hold ends.
 - **`FINISH`**: the goal is still wanted, the implementation is the right shape, and the base has
   not moved under it: it merges cleanly and nothing it relies on changed. It needs only the user's
-  own `finish-pr` run, which this skill never starts or asks for.
+  own `/finish-pr` run, which this skill never starts or asks for.
 - **`REVIVE`**: the goal is still wanted and the implementation is still the right shape, but the
   base moved under it. Bring the branch up to date as **Bring It Up To Date** says.
 - **`REWORK`**: the goal, or part of it, is still wanted, but bringing the branch up to date would
@@ -215,5 +214,6 @@ judgment says it is one.
   governs any post.
 - Never force-push without the lease pinned to the recorded head.
 - Never rebase an obsolete branch: a `CLOSE` stops before any update.
-- Never close a pull request before the user approves its batch, nor one the GitHub rules'
+- Never close a pull request before the user approves its close, in the `CLOSE` batch or by
+  picking its `REWORK`, nor one the GitHub rules'
   **Branches and Pull Requests** says a stack keeps open.
