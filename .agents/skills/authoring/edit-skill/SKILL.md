@@ -72,7 +72,6 @@ During A Task** sets the edit's timing.
 - `merge-gate`
 - `session-ledger`
 - `update-skills`
-- `council`
 - `merge-conflict`
 - `i-have-adhd`
 - `share-media`
@@ -168,18 +167,18 @@ small it looks.** Each route below is the gate set its batch passes on the head 
   skill, rule, dependency or script. The editing agent runs the source check, `skill-pass`'s pass
   and the `code-simplify` pass itself, in process; one independent `acceptance-gate` reads the
   batch's delta, briefed as **Brief `review-pass`'s final acceptance** says with the Scope
-  Statements as intent; and once it accepts, `test-skill` runs its single-scenario form for each
-  entry its **When It Runs** tests in a guidance batch, entries that fail the same way sharing a
-  scenario, with no control run, since the observed miss already shows the original text failing. No
+  Statements as intent; and, started beside that gate, `test-skill` runs its single-scenario form
+  for each entry its **When It Runs** tests, entries that fail the same way sharing a scenario,
+  with no control run, since the observed miss already shows the original text failing. No
   `review-pass` runs. It starts the gate and, for such an entry, the skill test's writer, who
   also grades, and one reader per scenario: three agents for one tested correction, one for any
-  other. The pull
-  request then merges as **Check the diff file list against the default branch, then merge** says. A
-  repair goes back to a fresh gate over its delta and reruns its scenario, within the limits and
-  repair bounds **Test the reviewed batch last** sets. A batch a repair grows past qualifying moves
-  to the full route and keeps every verdict on what did not change.
-- **Full route.** Every other batch, through **Check the sources** to **Test the reviewed batch
-  last** below; one whose head its invoking workflow already reviewed and accepted skips **Review
+  other. Once the gate accepts, the pull request merges as **Check the diff file list against the
+  default branch, then merge** says, the skill test running as **Test the batch beside review**
+  says. A repair goes to
+  one fresh gate over its delta within **Review the batch once**'s bounds. A batch a repair grows
+  past qualifying moves to the full route and keeps every verdict on what did not change.
+- **Full route.** Every other batch, through **Check the sources** to **Test the batch beside
+  review** below; one whose head its invoking workflow already reviewed and accepted skips **Review
   the batch once**, as the [edit criteria](references/edit-criteria.md)'s **Already Reviewed Batches** says.
 - A batch that changes no instruction a reader follows, as `test-skill`'s **When It Runs**
   recognizes one, skips the skill test. It still passes the source check and one independent
@@ -192,8 +191,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
 2. **Check the sources** as **Run `validate_sources.py check`** says.
 3. **Review the batch once.** Run `review-pass` over the agent-configuration pull request at its
    pushed head, naming every head it carries, with one **Review Loop** round in place of its budget
-   of three, then its final acceptance with at most two repairs, each read by one fresh gate over
-   its delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows. **A guidance pull
+   of three, then its final acceptance with at most one repair, read by one fresh gate over its
+   delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows: two gates in all. **A guidance pull
    request always ends merged, or closed because the user does not want it**; its next action is
    never a later batch, round or session that may not come. Give `review-pass` each entry's Scope
    Statement, with the user's words and evidence, as the intent statement, the brief **Brief
@@ -202,51 +201,40 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    - A source pull request an edit rides keeps `review-pass`'s full loop; a batch in the set
      `review-pass`'s **Set and timing** defines merges at a head that **Combined Review** accepted,
      a later round reading any repair this step or the next makes.
-   - **Every defect flag the second fresh gate raises**, a new one included, goes to one final
-     `council` in Ask mode within its **Ask** limit; a style flag keeps **Bounds**' author fix and
-     re-check. The ruling is final for each flag: it names a fix, put to one fresh gate over those
-     lines alone; accepts the head with the residual recorded; or moves the flagged correction to
-     the next batch as **Test the reviewed batch last** says, as does a named fix that gate still
-     flags. The rest merges at the resulting head.
-   - **That head is accepted** once that gate accepts a named fix, or, for a moved correction, once
-     a read-back confirms the revert removes only its own commits and the review repairs made for
-     it, a kept line citing what it removes is repointed in the same revert, and the source check passes.
-4. **Test the reviewed batch last.** Once that review accepts a head, run **Run one `test-skill`
-   round** on it for the entries `test-skill`'s **When It Runs** tests in a guidance batch: it takes
-   each such entry's reproduction scenario as an input, entries that share a failure class grouped
-   into one scenario, and any other entry runs no test, judged by the gate alone. The round, its one
-   repair, its one rerun and its one final council are bounded as `test-skill`'s **Repair once,
-   rerun once, then one final council** says. A guidance repair the round makes is pushed once the
-   **Pre-Push Gate** passes and the scenarios `test-skill` does not carry forward rerun on that head
-   at once. On the agent-configuration pull request the round's repairs then go together to one
-   fresh `acceptance-gate` over their delta, briefed as **Brief `review-pass`'s final acceptance**
-   says, with the same repairs, fresh gates and final `council` as the step above, and its acceptance gives the
-   head that merges; on a source pull request under **Resume the batch** they return to that pull
-   request's `review-pass` as a new delta.
-   - **A repair during testing fixes only the correction under test**: it rewords, moves or narrows
-     the instructions that correction's entry changes, in the files its Scope Statement lists.
-     Anything else the round shows is wrong goes to the next batch, as `test-skill`'s **The
-     repair** says.
-   - **A repair that would add a new rule goes to the next batch**: a requirement no entry's Scope
-     Statement states is recorded the same way, never written into the batch under test.
-   - **A correction the council moves to the next batch** leaves this one: its commits are reverted
-     on the batch's pull request, its edit is kept on a branch its entry names, and the entry stays
-     `pending`, starting the next batch as `session-ledger`'s **Guidance Batches** says for an
-     entry a delivery moves out of its batch.
+   - **A defect flag the fresh gate still raises**, a new one included, is fixed by the author in
+     one push that passes the source check, with no further gate and no `council`, and recorded as
+     a residual in each affected entry and the pull request description; a style flag gets the
+     author fix alone. That head is the accepted head `merge-gate` receives. **Once both gates have
+     run, every later commit**, a correction **Hold each changed output to its concrete example**
+     or **Check the diff file list against the default branch, then merge** makes included, gets
+     that same author fix, source check and recorded residual, never another gate, and that rule
+     is the fix rule `merge-gate` receives.
+4. **Test the batch beside review.** For the entries `test-skill`'s **When It Runs** tests, start
+   **Run one `test-skill` round** on the pushed head at the same time as **Review the batch once**:
+   it takes each such entry's reproduction scenario as an input, entries that share a failure class
+   grouped into one scenario, and any other entry runs no test, judged by the gate alone. The round
+   is advisory, as `test-skill` says: the merge waits for neither its readers nor its grade, and
+   its step 7 records each miss for the next batch. A defect it shows the correction itself
+   introduces reaches the gate in flight as a flag under **Review the batch once**'s bounds, or,
+   once that gate has accepted, starts the next batch. Its tables go in the delivery report when
+   they are in; a round still running at the merge is reported as running, and its result is
+   recorded in the entries when it finishes, as the bullet below on the task's end says.
 
    Then **Hold each changed output to its concrete example** through **Read the merged text back
    before using it**.
 5. **Record each stage** in each entry: its exact head, result, first nonterminal next stage and
-   any hold's concrete dependency, resuming there without repeating completed work, and after the
-   skill-test round the pull request, its head, the results and the merge or hold. This route never
+   any hold's concrete dependency, resuming there without repeating completed work, the pull
+   request, its head and the merge or hold, and the skill-test result when it arrives. This route never
    sets an entry's terminal status.
 - Before the task ends or hands off, every `pending` entry is processed or carries its concrete
   blocking decision, failed gate or unavailable dependency with evidence and a saved next action;
-  a correction is never lost or treated as delivered once recorded.
+  a correction is never lost or treated as delivered once recorded. A skill-test round still
+  running counts as pending work: its grade is awaited, or handed off with the round's location,
+  and its misses recorded before the task ends, while the merge waits for none of it.
 - **Delivery is the agent's own work, never the user's errand.** It starts at its own trigger
-  without the user asking, and its operational choices — a repair, accepting a residual miss,
-  moving a correction to the next batch — are the agent's, the last two the final `council`'s
-  that **Review the batch once** or **Test the reviewed batch last** bounds. No question, report,
+  without the user asking, and its operational choices — a repair, recording a residual flag,
+  recording a skill-test miss for the next batch — are the agent's, bounded as **Review the batch
+  once** and **Test the batch beside review** say. No question, report,
   pending-decision list or note puts such a choice to the user or describes a pending batch as
   waiting on them; one that does is corrected, never carried forward. A policy change **Identify the failure class** sends to the user, dropping it
   included, and a user-review hold stay theirs, the policy change asked through the question tool.
@@ -382,7 +370,7 @@ small it looks.** Each route below is the gate set its batch passes on the head 
      instruction and example, the edited skill's complete package and affected callers, and every
      file a folded or incorporated pull request brings in. Its source check runs at **Run
      `validate_sources.py check`**; every other step runs here, and again for a later wording
-     change before acceptance and skill tests. Move inline criteria to a named reference when its
+     change before acceptance. Move inline criteria to a named reference when its
      **Package And References** standards require it, and add the appropriate hard-coded output
      format or delivery report line when absent.
    - Update existing files in place and report any structural changes. Before delivery, follow the
@@ -438,11 +426,10 @@ small it looks.** Each route below is the gate set its batch passes on the head 
       with each entry's Scope Statement as its intent statement; this step starts no gate of its
       own, and on the short route the same brief goes to that route's one gate. The brief is
       `skill-pass`'s **Reviewer Brief**, carrying the incident's vocabulary and the real case
-      behind the request, which the gate walks through the resulting package. Resolve each flag through `acceptance-gate`'s **Bounds**: repair the
-      owning instruction, push the changed increment, and put it to the fresh gate those **Bounds**
-      require. Repeated flags do not permit dropping owed work or merging flagged guidance, apart
-      from the `council` decision that replaces another repair once 3 review rounds have failed the
-      change; acceptance, or that recorded round-limit decision, must cover the final wording before delivery.
+      behind the request, which the gate walks through the resulting package. Resolve each flag within
+      **Review the batch once**'s two-gate bound: repair the owning instruction, push the changed
+      increment, and put it to the one fresh gate; a flag still raised there is fixed and recorded as
+      that step says, so the final wording is either accepted or carries its recorded residual.
    5. **Run one `test-skill` round** over the batch, started and concluded as **Guidance Delivery**
       says for its route. Give it, for every entry that route tests, its reproduction scenario,
       observed miss, and Scope Statement, whose Stays as it is case is the nearest case and whose lines are the
@@ -451,7 +438,7 @@ small it looks.** Each route below is the gate set its batch passes on the head 
       A correction for a class of recurring failures also exercises a different task that
       reaches the same decision, as the [edit criteria](references/edit-criteria.md)'s
       **Scope Statement** describes. `test-skill` owns scenario writing, coverage, packaging,
-      controls, grading, and reruns.
+      controls and grading.
       Record an entry whose run `test-skill` does not require as `not run: <test-skill reason>`;
       the gate of its batch's route is its check.
 
@@ -459,25 +446,27 @@ small it looks.** Each route below is the gate set its batch passes on the head 
       [edit criteria](references/edit-criteria.md)'s **Relocations** says, then report `not run:
       relocation, guidance preserved` and name where each original's specifics went.
    6. **Hold each changed output to its concrete example.** For every skill whose output changed,
-      compare one run of your own on the branch in flight and every required skill-test run against that
-      example: headings, columns, order, file shape. A divergence is the skill's wording, fixed and
-      rerun as `test-skill`'s **A rerun after the test's end** says; review and the acceptance gate
-      validate the replacement shape before merge.
+      compare one run of your own on the branch in flight against that example before merge:
+      headings, columns, order, file shape. A divergence is the skill's wording, fixed within
+      **Review the batch once**'s two-gate bound: in its one repair while that remains, otherwise
+      as its rule for a commit after both gates says. A
+      skill-test run is compared when it arrives, and a divergence there is recorded for the next
+      batch.
    7. **Check the diff file list against the default branch, then merge.** The authorization covers
       a pull request confined to agent configuration as the GitHub rule's agent-configuration
       bullet judges it, and the file outside `.agents` that slips in is never announced. Read the
       changed paths, never your memory of what you edited, and judge each path outside `.agents` by
       what it does: a record or documentation file the guidance change leaves in place stays, and
       the permission still covers it. A path that changes how something runs is dropped when never
-      meant or moved to the task's pull request when it is the task's work, the new head going back
-      through **Brief `review-pass`'s final acceptance**; side work of that kind stays, and the
+      meant or moved to the task's pull request when it is the task's work, the new head following
+      **Review the batch once**'s two-gate bound; side work of that kind stays, and the
       permission no longer covers it. A
       line true only once a still-open source pull request merges is placed under the GitHub rule's
       **Branches and Pull Requests**. A pull request the permission covers then merges through
       `merge-gate` with the head `acceptance-gate` accepted, also the head `review-pass`'s
       **Combined Review** accepted for one in that set: a skill change once **Hold each changed
-      output to its concrete example** found every changed output matching, rules alone once **Run
-      `validate_sources.py check`** through **Run one `test-skill` round** pass. One it does not
+      output to its concrete example** found the agent's own run matching, rules alone once **Run
+      `validate_sources.py check`** through **Brief `review-pass`'s final acceptance** pass. One it does not
       cover, or that **Merge Authorization** holds, is reported for the user's review and never
       merged here.
    8. **Nothing is copied by hand.** The skills repository is the only copy of a shared skill;
@@ -540,8 +529,8 @@ Checks
 - Source check: passed on <head> | failed: <report>
 - Simplification: <clean | findings applied>
 - Route: <short | full | source check only> — <why it qualifies>
-- Acceptance gate: <accepted on <head> | repaired and accepted on <head> | council accepted with residual recorded on <head> | council moved <correction> to the next batch, accepted on <head> | blocked — <concrete unresolved decision or unavailable compliant remedy>>
-- Skill test: <passing tables reported above | dropped — <reason> | not run: <reason>>
+- Acceptance gate: <accepted on <head> | repaired and accepted on <head> | residual flag recorded after the fresh gate, on <head> | blocked — <concrete unresolved decision or unavailable compliant remedy>>
+- Skill test: <tables reported above, each miss recorded for the next batch | still running at the merge | not run: <reason>>
 - Example validation: <one line per skill: name — output matches concrete example after <n> round(s) | skipped, no response the user uses | skipped, response unchanged | rule-only change>
 - Merged text read back: <default branch head the touched skills and rules were re-read from | not merged>
 - Refresh: <installed source and commit | blocked: exact reason | not merged>

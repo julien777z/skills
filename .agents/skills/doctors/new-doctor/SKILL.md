@@ -62,8 +62,8 @@ does not start a doctor audit.
    confirm no heading restates a protocol section; run `get-doctors` and see the new doctor listed
    with the intended summary.
 7. **Prepare its skill test** as the section below states.
-8. **Deliver** through `edit-skill`, whose one skill-test round is the doctor's test, and rewrite
-   any lens a reader missed. The GitHub rule's **Merge Authorization** holds a pull request that
+8. **Deliver** through `edit-skill`, whose one advisory skill-test round is the doctor's test; a
+   lens a reader missed is recorded for the next batch. The GitHub rule's **Merge Authorization** holds a pull request that
    adds a doctor for the user's review; the report hands the user its link.
 
 ## Skill Test The Doctor

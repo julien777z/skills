@@ -381,8 +381,8 @@ it proposed itself.
   after repairs. A round fails a change only when it raised a finding or flag on that change's
   lines. A round a broken runner, fixture or provider cut short before judging the change is not
   counted, and neither are a style flag and an evidence gap, as the paragraphs above say. A
-  guidance skill test's rounds count none of these 3; they keep `test-skill`'s **Repair once,
-  rerun once, then one final council**.
+  guidance skill test counts none of these 3: its one round is advisory, as `test-skill` says, and
+  a guidance pull request's own gates keep the two-gate bound its delivery route sets.
 - **At the limit:** once 3 rounds have failed a change, whatever each raised, `council` in **Ask**
   mode decides between a simpler approach, reverting the change and accepting it with the remaining
   findings recorded, within the limit `council`'s **Ask** sets on what a ruling accepts. That
