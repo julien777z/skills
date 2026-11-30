@@ -95,8 +95,9 @@ Keep the closing line with the normal reply, before the local guidance list when
   change. A pull request whose authorized merge is in flight through `merge-gate` keeps the
   ready-for-review template's merge **Next:** line, and a fix that gate pushes goes on its **Still
   running** line.
-- **A closing next action exists only while something is open for the reader**: a draft to review,
-  a step only they can take, or work still under way that waits on them. Once the work is done,
+- **A closing next action exists only while something is open for the reader**: a draft to review
+  once the bullet above allows it, a step only they can take, or work still under way that waits on
+  them. Once the work is done,
   merged or closed, the reply ends without one; reading or re-checking finished work, such as
   "Next: look over the merged recipe page", hands the reader nothing to do.
 - **The closing line is never the agent's action.** Authorized work the agent has not finished is
