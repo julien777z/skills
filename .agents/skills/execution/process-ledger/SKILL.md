@@ -50,8 +50,8 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
    Task** says: its process and anything it delivered for the user to read. Each guidance fix it
    finds goes on the held self-improvement pull request as **End Of Task** says, never into this
    batch. Record that review's outcome and evidence in the task's completion record. On a retry,
-   reuse the recorded outcome if it still covers the current work. If the user explicitly waives the review,
-   record the waiver instead. A milestone run does not satisfy completion.
+   reuse the recorded outcome if it still covers the current work. If the user explicitly waives the
+   review, record the waiver instead. A milestone run does not satisfy completion.
 2. Resolve and read the active task's ledger through `session-ledger`. Honor active recovery priority before permanent guidance delivery; retain its saved next action. Before freezing or prioritizing a batch, reconcile every recorded hold
    with its current owner and authoritative dependency evidence. Discharge a completed dependency,
    and a hold waiting to verify work already merged, which the merge discharged, as `merge-gate`'s
