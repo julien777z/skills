@@ -121,11 +121,12 @@ Use `use-browser` for browser control through its supported route. Apply `test-f
     nothing but the session's own resources.
   - **Final read** in every Docker context `docker context ls` lists and on every recorded port:
     nothing the session started is still running.
-  - **What stays running:** what the session found running or does not own; a host service
-    deployed to stay up, such as a stack a restart policy keeps for the machine; what an owning
-    skill keeps warm, such as an emulator or a language server; what the user's request asks to be
-    left running, with their words recorded as its evidence; and a resource another run still
-    uses, under the active-use limit above.
+  - **What stays running:** what the session found running or does not own; a host service the
+    task's own outcome deploys to stay up for the machine, recorded as that outcome, since a restart
+    policy in a compose file never makes a stack one; what an owning skill keeps warm, such as an
+    emulator or a language server; what the user's request asks to be left running, with their words
+    recorded as its evidence; and a resource another run still uses, under the active-use limit
+    above.
   - A worker states each resource it started in its report's `RESOURCES` line.
 
 ## Work out which repositories are present
@@ -164,6 +165,7 @@ preserve configured ports.
   application launcher invokes those commands, then verify the containers are running in OrbStack.
   If its engine is unavailable, diagnose startup and context selection without falling back to
   Docker Desktop. When OrbStack is absent, follow the host's configured container runtime.
+
 | Symptom | Likely cause | Fix at the owner |
 |---|---|---|
 | Every authenticated request returns 401 | A checked-in placeholder shadowed the real value from the session environment | Make the environment win over the dotenv layers; read the running process's environment to confirm |
