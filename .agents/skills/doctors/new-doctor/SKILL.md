@@ -79,8 +79,8 @@ own.
   line, each naming the lens and the remedy. No plan, no gate, no edits, and never the expected
   findings.
 - **Who writes and judges.** The round's scenario writer, never the doctor's author, picks or
-  builds the targets and writes the sealed expectations below, and the round's grader judges each
-  reader's findings against them.
+  builds the targets, writes the sealed expectations below and grades each reader's findings
+  against them.
 - **Targets.** For each lens, first a real example: a place in the current repository where the
   shape exists today, handed to the reader as a bounded scope. Where the
   repository has no live example, or the class is one the user described that has not happened
@@ -98,7 +98,7 @@ own.
   reference sets; a lens that fails its third round gets that reference's disposition. Never fix
   a miss by hinting the reader, and never narrow the target to what the reader already found.
 - **Launches.** The round's own: its scenario writer, one reader per scenario, the control
-  readers it requires for a new skill, and its grader, so the count grows only with the lenses.
+  readers it requires for a new skill, so the count grows only with the lenses.
 - **Report** per doctor: the lenses exercised, real and invented targets, the model used, each miss
   and the rewrite it produced, and each false positive. A later edit to a lens re-runs its
   scenario.

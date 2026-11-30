@@ -171,8 +171,9 @@ small it looks.** Each route below is the gate set its batch passes on the head 
   Statements as intent; and once it accepts, `test-skill` runs its single-scenario form for each
   entry its **When It Runs** tests in a guidance batch, entries that fail the same way sharing a
   scenario, with no control run, since the observed miss already shows the original text failing. No
-  `review-pass` runs. It starts the gate and, for such an entry, the skill test's writer, grader and
-  one reader per scenario: four agents for one tested correction, one for any other. The pull
+  `review-pass` runs. It starts the gate and, for such an entry, the skill test's writer, who
+  also grades, and one reader per scenario: three agents for one tested correction, one for any
+  other. The pull
   request then merges as **Check the diff file list against the default branch, then merge** says. A
   repair goes back to a fresh gate over its delta and reruns its scenario, within the limits and
   repair bounds **Test the reviewed batch last** sets. A batch a repair grows past qualifying moves
@@ -463,11 +464,14 @@ small it looks.** Each route below is the gate set its batch passes on the head 
       rerun as `test-skill`'s **A rerun after the test's end** says; review and the acceptance gate
       validate the replacement shape before merge.
    7. **Check the diff file list against the default branch, then merge.** The authorization covers
-      a pull request carrying only `.agents` files, and the file outside them that slips in is never
-      announced. Read the changed paths, never your memory of what you edited. On a pull request
-      that permission covers, a path outside `.agents` is dropped when never meant or moved to the
-      task's pull request when it is the task's work, the new head going back through **Brief
-      `review-pass`'s final acceptance**; side work stays, and the permission no longer covers it. A
+      a pull request confined to agent configuration as the GitHub rule's agent-configuration
+      bullet judges it, and the file outside `.agents` that slips in is never announced. Read the
+      changed paths, never your memory of what you edited, and judge each path outside `.agents` by
+      what it does: a record or documentation file the guidance change leaves in place stays, and
+      the permission still covers it. A path that changes how something runs is dropped when never
+      meant or moved to the task's pull request when it is the task's work, the new head going back
+      through **Brief `review-pass`'s final acceptance**; side work of that kind stays, and the
+      permission no longer covers it. A
       line true only once a still-open source pull request merges is placed under the GitHub rule's
       **Branches and Pull Requests**. A pull request the permission covers then merges through
       `merge-gate` with the head `acceptance-gate` accepted, also the head `review-pass`'s

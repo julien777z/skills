@@ -42,8 +42,8 @@ confuse those conclusions.
 - **Each scenario gets its own reader for each variant it runs**, so its context holds that one
   task: one edited reader per scenario step 1 writes, plus its original control where the next
   bullet requires one. Add readers only for a distinct named risk. A round starts one scenario
-  writer, one reader per scenario, a second per scenario that runs a control, and one grader per
-  eight scenarios; the count grows only with the failure classes the batch holds.
+  writer, who also grades the round as step 5 says, one reader per scenario and a second per
+  scenario that runs a control; the count grows only with the failure classes the batch holds.
 - **An original control runs only where the comparison has nothing else to stand on.** It is
   required for a new skill, as the last bullet here says; where two instructions conflict and the
   comparison decides between them; and for an edit with no observed miss under the original text
@@ -54,8 +54,8 @@ confuse those conclusions.
   carry forward. The original control stays blind to the edited diff, criteria, and reports.
 - **The single-scenario form** serves an invocation that names one changed requirement in one file
   and asks for it: one scenario for that requirement, one edited reader and no control, with
-  step 1's writer and step 5's grader as in any round. Its comparison reports conformance, beside
-  the observed miss where the caller recorded one. Any other invocation runs the full round.
+  step 1's writer grading it as step 5 says, as in any round. Its comparison reports
+  conformance, beside the observed miss where the caller recorded one. Any other invocation runs the full round.
 - **A retained result carries to a new head only when everything its scenario depends on is
   unchanged there.** For each scenario, record each item's recorded value beside its current one,
   and carry it, with no rerun, when every pair matches:
@@ -161,13 +161,16 @@ Run where the caller's delivery route places the round.
    Queue readers when capacity is limited; never duplicate an active assignment. The coordinator
    retains responsibility for setup, repair, evidence and completion rather than asking the user to
    arrange the test.
-5. **Retain results unaltered and have an independent grader judge them.** Apply
+5. **Retain results unaltered and have the scenario writer grade them.** Apply
    `subagent-matrix`'s **Dispatch** result-handoff checks to each report and dispatch receipt, and
-   retain the report, its action record and the authoritative resulting state as they are. One
-   fresh grader per batch of up to eight scenarios, launched through `subagent-matrix` and never the
-   edit's author, a writer or a reader, judges every criterion of its batch from copies of the runs
-   labeled at random, the frozen criteria and those records, citing an artifact location or an exact
-   finding and its supporting source. Nobody rewrites, summarizes or corrects a reader's
+   retain the report, its action record and the authoritative resulting state as they are. Step
+   1's scenario writer, resumed with its own context through the host's message to a subagent the
+   coordinator already started, grades every criterion of the round, a rerun's replacement
+   criteria included, from copies of the runs labeled at random, the frozen criteria and those
+   records, citing an artifact location or an exact finding and its supporting source; a writer
+   launched to rewrite criteria under step 3 only writes. Where the host cannot resume the step-1
+   writer, one fresh agent given step 1's inputs and the frozen criteria grades in its place. The
+   grader is never the edit's author or a reader. Nobody rewrites, summarizes or corrects a reader's
    observation before grading or to match an expected answer. Every cell in **Output** is a verdict
    the grader stated for that criterion and run, copied as it is. A criterion the grader calls
    ambiguous, or leaves without a verdict, gets no cell from anyone else: it goes to step 3's rewrite
