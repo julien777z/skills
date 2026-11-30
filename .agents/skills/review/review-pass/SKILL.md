@@ -211,8 +211,9 @@ evidence and not repaired, rerun or waited on. Ask about a CI baseline failure a
    once on the accepted head. A failure they find is fixed and reruns only the suites covering the
    fix; the code of that fix alone goes to one `acceptance-gate` **Diff** question, the repairs of
    its flags, with fast checks only, to one re-gate, and flags that re-gate still raises to
-   `council` in **Ask** mode, whose ruling decides the next step; the head that route accepts is
-   the accepted head.
+   `council` in **Ask** mode, whose ruling decides the next step. The head that route accepts is
+   the accepted head, and no suite runs on it again: a flag repair or a ruling's remedy takes the
+   fast checks only, and the hosted tests at merge are its next test evidence.
 8. **Confirm the inputs.** Re-read the head, base and merge base where they live: the pull request's
    remote, or the local checkout for a local target; a merged range does not move. Confirm the
    current requirements and governing guidance still match the intent the reviewers and gate
