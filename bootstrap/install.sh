@@ -711,12 +711,15 @@ INSTALL_PROVIDERS=()
 INSTALL_ROOTS=()
 INSTALL_PROFILE_ROOTS=()
 
-# A root whose every present artifact entry links to the same entry of another root of the same
-# provider, such as a config dir symlinking skills, rules and agents into ~/.claude, is that root.
+# A root that is another root of the same provider, physically or by linking every entry the
+# installer writes into that root's same entry, such as a config dir symlinking skills, rules,
+# agents and settings into ~/.claude, is that root.
 aliases_install_root() {
   local root="$1" other="$2" entry linked=0
 
-  for entry in skills rules agents hooks resources; do
+  [ "$(physical_path_key --relationship "$root" "$other")" = same ] && return 0
+
+  for entry in skills rules agents hooks resources settings.json hooks.json AGENTS.md; do
     [ -e "$root/$entry" ] || [ -L "$root/$entry" ] || continue
     [ -L "$root/$entry" ] || return 1
     [ "$(physical_path_key --relationship "$root/$entry" "$other/$entry")" = same ] || return 1
@@ -730,9 +733,20 @@ add_install_root() {
   local provider="$1" root="$2" profile="${3:-0}" index
 
   for index in "${!INSTALL_ROOTS[@]}"; do
-    if [ "${INSTALL_PROVIDERS[$index]}" = "$provider" ] && {
-      [ "${INSTALL_ROOTS[$index]}" = "$root" ] || aliases_install_root "$root" "${INSTALL_ROOTS[$index]}"
-    }; then
+    [ "${INSTALL_PROVIDERS[$index]}" = "$provider" ] || continue
+
+    if [ "${INSTALL_ROOTS[$index]}" = "$root" ] || aliases_install_root "$root" "${INSTALL_ROOTS[$index]}"; then
+      if [ "$profile" -eq 1 ]; then
+        INSTALL_PROFILE_ROOTS[$index]=1
+      fi
+
+      return
+    fi
+
+    # A root added earlier that only links into this one gives its place to the real root.
+    if aliases_install_root "${INSTALL_ROOTS[$index]}" "$root"; then
+      INSTALL_ROOTS[$index]="$root"
+
       if [ "$profile" -eq 1 ]; then
         INSTALL_PROFILE_ROOTS[$index]=1
       fi
