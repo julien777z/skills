@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: julien777z/agent-sync-action@v0
+      # Agent Sync #67 supplies the generated hook adapter.
+      - uses: julien777z/agent-sync-action@a37347c40dcd98361d277dbfb6adbef7b9026109
         with:
           output-dir: .agents/.auto_generated

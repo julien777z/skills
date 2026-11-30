@@ -42,7 +42,6 @@ else:
 
 logger = logging.getLogger(__name__)
 
-SESSION_ID_FIELDS: Final[tuple[str, ...]] = ("session_id", "conversation_id")
 SESSION_ID_PATTERN: Final[re.Pattern[str]] = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 COMPLETION_PROMPT: Final[str] = (
     "The completion hook found an owned task without a current completion receipt or a recorded "
@@ -54,12 +53,9 @@ COMPLETION_PROMPT: Final[str] = (
 
 
 def session_identity(payload: dict[object, object]) -> str | None:
-    """Read the session's file-name-safe ID from the harness payload."""
+    """Read the session's file-name-safe ID from the hook payload."""
 
-    value = next(
-        (payload[field] for field in SESSION_ID_FIELDS if isinstance(payload.get(field), str)),
-        None,
-    )
+    value = payload.get("session_id")
 
     return value if isinstance(value, str) and SESSION_ID_PATTERN.fullmatch(value) else None
 
@@ -74,8 +70,9 @@ def read_hook_input() -> HookInput:
 
     transcript_path = payload.get("transcript_path")
     event = payload.get("hook_event_name")
+
     return HookInput(
-        event=event.casefold() if isinstance(event, str) else "",
+        event=event if isinstance(event, str) else "",
         transcript_path=transcript_path if isinstance(transcript_path, str) else None,
         session_id=session_identity(payload),
         first_stop_attempt=payload.get("stop_hook_active") is False,
@@ -148,14 +145,15 @@ def main() -> HookOutcome:
 
     hook_input = read_hook_input()
 
-    if hook_input["event"] == "sessionend":
+    if hook_input["event"] == "SessionEnd":
         return end_session(hook_input)
 
-    if hook_input["event"] in ("sessionstart", "userpromptsubmit", "beforesubmitprompt"):
+    if hook_input["event"] in ("SessionStart", "UserPromptSubmit"):
         named, mentioning = session_ledgers(hook_input)
+
         return HookOutcome.END_TURN if named or mentioning else create_ledger(hook_input)
 
-    if hook_input["event"] != "stop":
+    if hook_input["event"] != "Stop":
         return HookOutcome.END_TURN
 
     session_id = hook_input["session_id"]
@@ -206,16 +204,23 @@ def main() -> HookOutcome:
     if not checked:
         return create_ledger(hook_input)
 
-
     for report in reports:
         logger.warning("%s", report)
 
     if needs_completion:
-        print(json.dumps({"decision": "block", "reason": COMPLETION_PROMPT}))
-        return HookOutcome.END_TURN
+        return HookOutcome.CONTINUE_TURN
 
     return HookOutcome.FAILED if reports else HookOutcome.END_TURN
 
 
 if __name__ == "__main__":
-    sys.exit(main().value)
+    outcome = main()
+    response = (
+        {"decision": "block", "reason": COMPLETION_PROMPT}
+        if outcome is HookOutcome.CONTINUE_TURN
+        else {}
+    )
+
+    print(json.dumps(response))
+
+    sys.exit(int(outcome is HookOutcome.FAILED))

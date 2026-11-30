@@ -56,7 +56,7 @@ def main() -> int:
         if not isinstance(event, dict):
             return 0
 
-        if event.get("hook_event_name") not in ("SessionStart", "sessionStart"):
+        if event.get("hook_event_name") != "SessionStart":
             return 0
 
         if event.get("source") not in (None, "startup", "resume"):
@@ -93,4 +93,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    outcome = main()
+
+    if argv[1:2] != ["--reconcile"]:
+        print("{}")
+
+    raise SystemExit(outcome)

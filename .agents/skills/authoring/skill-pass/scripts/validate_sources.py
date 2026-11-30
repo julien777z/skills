@@ -167,6 +167,9 @@ def find_action_reference(root: Path) -> ActionReference:
 def resolve_commit(action: ActionReference) -> str:
     """Resolve the pinned reference to the commit the workflow runs today."""
 
+    if re.fullmatch(r"[0-9a-fA-F]{40}", action["reference"]):
+        return action["reference"].lower()
+
     url = REPOSITORY_URL_TEMPLATE.format(repository=action["repository"])
     listing = subprocess.run(
         ["git", "ls-remote", url, action["reference"], f"{action['reference']}^{{}}"],

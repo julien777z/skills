@@ -7,6 +7,7 @@ class HookInput(TypedDict):
     session: str | None
     event: str | None
     transcript_path: str | None
+    can_add_context: bool
 
 
 class SessionState(TypedDict):
