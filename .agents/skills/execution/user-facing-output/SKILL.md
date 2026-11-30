@@ -92,8 +92,9 @@ Keep the closing line with the normal reply, before the local guidance list when
   it is open, the closing line hands the reader no action on it, "Review it" included, and the reply
   says what is still running instead. "Next: review the checkout pull request" sent while a
   review-loop fix to its retry logic is still unpushed hands the reader a diff the agent will still
-  change. An authorized merge already in flight through `merge-gate` changes nothing the reader
-  reviews, so its pull request keeps the ready-for-review **Next:** line.
+  change. A pull request whose authorized merge is in flight through `merge-gate` keeps the
+  ready-for-review template's merge **Next:** line, and a fix that gate pushes goes on its **Still
+  running** line.
 - **The closing line is never the agent's action.** Authorized work the agent has not finished is
   done in this turn, never named as next. "Next: nothing needed from you. I'm moving on to the
   release notes." ends a turn on work never started: start the release notes instead.

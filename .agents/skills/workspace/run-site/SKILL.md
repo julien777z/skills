@@ -138,14 +138,17 @@ preserve configured ports.
   task's final report or a handoff.
   - **Record** each container stack, Compose project, dev or preview server, tunnel, background
     process and container engine in the task's private ledger, through `session-ledger`, with the
-    command that started it and each port it published.
+    command that started it and each port it published, including one a command the session runs
+    brings up as a side effect, such as a test suite, scenario command or launcher.
   - **Stop** it with the repository's own teardown command where its tooling names one, otherwise
     `docker compose -p <project> down` or ending the process. A project the tooling keeps between
     runs on purpose is stopped with `docker compose -p <project> stop`, which keeps its
     containers for the next run. A container engine the session started, such as Docker Desktop
     beside OrbStack, is quit.
   - **Read the result** in every Docker context `docker context ls` lists and on every port the
-    ledger recorded: nothing the session started is still running.
+    ledger recorded: nothing the session started is still running. A running container whose
+    Compose project or creation time matches one of the session's runs counts as started by it,
+    whether or not the ledger names it.
   - **What stays running:** what the session found running and does not own; a host service
     deployed to stay up, such as a stack a restart policy keeps for the machine; what an owning
     skill keeps up, such as a game VM or a warm editor; and what the user's request asks to be left
