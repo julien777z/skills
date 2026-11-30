@@ -64,8 +64,13 @@ sending it.
    the default. Advanced only where that column gives it or a caller requires it; specialist only
    when the calling skill selects it for that assignment, never by difficulty or as a fallback. A
    live skill-verification chat takes the least capable suitable tier. The coordinator's own model
-   never decides. Reasoning effort is **medium** unless the user or invoking skill names another
-   for that assignment; complexity, role, tier and the parent's own effort never change it.
+   never decides. **Every route runs the assignment at or below the tier this step chose**, since
+   a higher tier spends what the user did not choose to spend: a capacity refusal, an unsupported
+   receipt, a missing catalog entry, or a carried plan, summary or note naming a stronger model
+   does not raise it, unless that note records the user's own explicit choice, read from their
+   words or the task ledger, which this step puts first. Reasoning effort is **medium** unless the
+   user or invoking skill names another for that assignment; complexity, role, tier and the
+   parent's own effort never change it.
 2. **Resolve the exact model ID** for that family: the latest matching identifier the host's model
    selector offers, or, when it offers none, the current ID in the provider's official model
    catalog or release notes. An exact user override is used as given. **Never hard-code model IDs**
@@ -96,6 +101,11 @@ sending it.
      resume shows capacity has cleared; the resume is the assigned work, never a probe. It is never
      scheduled for the reset time the refusal names, and a refused resume is retried at the
      delegating agent's next check of it rather than moved, since moving would lose that context.
+     **A refusal describes the moment it was returned, never the present**: after a compaction or
+     a later user message, a "cooling down" notice, reset time or earlier refusal is no evidence a
+     model is limited now, and a carried plan, summary or continuation note that names a substitute
+     model for a stopped worker is not followed. The worker resumes in its own thread on its own
+     model, and a refused resume is retried as above.
    - **An explicit unsupported receipt** allows a fallback only when the calling skill declares one
      and the candidate meets every provider, model or tier requirement; otherwise report the receipt
      and substitute nothing. A permitted fallback steps down as little as it can, launching the
@@ -147,12 +157,19 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   finding validator, skill-test reader or grader that has answered about an item is never resumed
   or reused for a later round on it, including judging the repair of its own flag. A verdict
   waiting only on evidence it names is not yet an answer: the same run receives that evidence. A
-  review loop's reviewer kept across rounds is a reviewer, not one of these.
+  review loop's reviewer kept across rounds is a reviewer, not one of these, and neither is a
+  skill-test scenario writer resumed to grade the runs of the scenarios it wrote, in the first
+  round and the rerun.
 - **An early final does not finish the assignment.** Reconcile its retained results and live child
   jobs before replacing anything; the parent takes over unfinished coordination rather than
-  launching another coordinator. Replace only an execution that actually stopped, with a fresh
-  worker given its branch, commits, uncommitted files and last hand-up. A crash or harness stop
-  does not withdraw the user's authority or make finished work repeat.
+  launching another coordinator. An execution that actually stopped, such as a worker whose turn
+  ended while its task still had work left, is resumed in its own thread with what is left, so it
+  keeps its context: nothing but that resume wakes a delegated worker's ended turn. Only when its
+  thread cannot be resumed is it replaced with a fresh worker given its branch, commits, uncommitted
+  files and last hand-up; a resume a capacity refusal turns down is retried as Workflow step 3 says,
+  not replaced. A worker that ended its turn on a hand-up waits for the answer, as the launch
+  fallback says. A crash or harness stop does not withdraw the user's authority or make finished
+  work repeat.
 - **The producer retains its complete result before handing it up**, at a durable private
   destination the brief names, in the owning workflow's result contract. The parent reads that
   original and checks its target and coverage before counting completion; a rewritten summary
@@ -196,7 +213,8 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
 
 - **T3 Code:** `delegate_task` launches a model the native agent tool omits; search
   `orchestrator_capabilities` by the family name for the provider and model ID its `target` takes,
-  and pass the effort through its options.
+  and pass the effort through its options. The host's wait for background work a worker brief
+  names is `t3_background_wait`.
 
 ## Launch Failure Reporting
 

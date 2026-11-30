@@ -9,6 +9,9 @@ Apply all five criteria to the whole proposal. An emphasis assigns attention, no
    Separate measured cost from structural inference.
 3. **Ownership and completeness.** Prefer one owner and complete consumer migration. Find parallel
    mechanisms, obsolete representations, unfinished ownership moves and producer/consumer gaps.
+   Challenge proposed opt-ins and fallback paths before implementation. Require evidence for an
+   outside consumer or a release constraint under `pre-production`'s **Product State**; a brief
+   that assigns the compatibility design is not that evidence.
    Preserve the user's exclusions and apply the supplied target-contract guidance.
 4. **Verification value.** Check that verification establishes the requested outcome, resolves
    consequential uncertainty early, covers failure paths and retains useful evidence. Checks are

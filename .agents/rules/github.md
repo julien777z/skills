@@ -7,16 +7,15 @@ alwaysApply: true
 
 ## Branches and Pull Requests
 
-- **Open every pull request as a draft and keep it draft until its merge.** The user reviews it as
-  a draft. It leaves draft once, as the last step before an authorized merge, after its review has
-  passed, so its test jobs run once, on the head about to merge. Never mark one ready to start its
-  tests, to show it finished, or to hand it to the user. With no merge authorized, a pull request
-  is complete as a reviewable draft whose local checks under **Pre-Push Gate** and completion review
-  have passed, or, for a held self-improvement pull request, whose local checks have passed; its
-  hosted test jobs are required only at the merge. A check that does run on a
-  draft is read whenever the pull request's state is reported, its own or a worker's push alike,
-  and one that fails is fixed in that pull request at once like any defect, a failure in setup the
-  change did not write included, never set aside because the draft's tests run only at the merge.
+- **Open every pull request as a draft.** Keep it draft through review and mark it ready as the last
+  step before its authorized merge, so tests run on the accepted head. A dedicated CI baseline fix
+  may be ready earlier to run its failing check; restore draft if its merge is withheld. Never ready
+  another pull request for tests, completion or handoff. Without merge authorization, completion is
+  a reviewable draft whose **Pre-Push Gate** and completion review passed; a held self-improvement
+  pull request needs its local checks. Hosted tests are required at merge. Read a check that runs on
+  a draft whenever reporting its state, including after any push.
+  Fix a failure the change introduced or worsened on that pull request, setup included; a failure
+  already on the default branch follows the baseline decision route.
 - **Each repository is an independent publishing context.** Pull-request titles, descriptions,
   comments, issue text, branch names and commit messages use the target repository's domain,
   contracts, changes and validation, and never reference another repository's pull request or
@@ -48,6 +47,7 @@ alwaysApply: true
   repository rule explicitly directs it; a matching topic, existing branch, open state or recorded
   touch does not. Other sessions' pull requests and branches stay untouched, apart from damaged
   local Git state a skill installing shared guidance backs up and repairs.
+- A user-chosen CI baseline fix uses its own pull request, separate from task and side pull requests.
 - **Each session keeps at most one side pull request per repository**, agent configuration and
   source together, one commit per concern. It holds every guidance edit the session makes, a
   worker's repair included, apart from the self-improvement fixes the **Merge Authorization** hold
@@ -127,12 +127,12 @@ alwaysApply: true
   itself included, and the user's word on the capability decides all of it. Keeping it ends the
   hold and removes the label, and dropping it closes the pull request this session opened.
 - **A self-improvement pull request is held until the user runs `finish-pr` on it.** Open and
-  label it with the first guidance fix for a flaw the agent independently found in its own work
-  and recorded in the session ledger under `self-improvement-protocol`. Route a flaw first surfaced by the user under
-  **Branches and Pull Requests**, even when the agent later diagnoses its cause or finds
-  supporting evidence.
-  User follow-ups to an independently recorded finding join its self-improvement pull request
-  so they are reviewed and tested together. It is one draft per session and repository, labeled
+  label it with the first guidance fix for a flaw the agent found in its own work and recorded in
+  the session ledger under `self-improvement-protocol` before the user raised it. A flaw the user
+  raised first, one the agent had noticed or explained without recording its fix included, goes
+  under **Branches and Pull Requests** with no label, even when the agent later diagnoses its cause
+  or finds supporting evidence. User follow-ups to an independently recorded finding join its
+  self-improvement pull request so they are reviewed and tested together. It is one draft per session and repository, labeled
   `self-improvement`, apart from the task's, the side and the session's agent-configuration pull
   requests, selected as the side pull request is, by this session's creation receipt verified
   remotely, never by its label; every later self-improvement fix of the session joins it. Each push
@@ -152,10 +152,13 @@ alwaysApply: true
     the user's current pauses and exclusions;
   - a pull request confined to agent configuration and only ever based on the default branch, static
     metadata included, once its guidance-editing route's gates pass on the head that merges and its
-    complete file list is confirmed confined; a side pull request ever based on a task's, or one
-    carrying source, merges only on the user's word. One adding a doctor skill, or adding or changing
-    a hook, its registration, a permission setting or an external skill source, waits for the
-    user's authorization with its batch;
+    complete file list is confirmed confined. A file outside `.agents` that only records or
+    documents what the guidance change leaves in place, such as a deferral record or a README
+    repointed at a renamed skill, is judged by what it does and keeps the pull request confined;
+    one that changes how something runs — source, a workflow, an installer, a script — does not.
+    A side pull request ever based on a task's, or one carrying source, merges only on the user's
+    word. One adding a doctor skill, or adding or changing a hook, its registration, a permission
+    setting or an external skill source, waits for the user's authorization with its batch;
   - the focused revert of a pull request an agent merged by mistake, which may auto-merge.
 - **A pull request confined to deferral records, active or declined, merges without a separate
   request as soon as its records are written**, through the skill that runs a merge, with its required checks, once
@@ -177,8 +180,8 @@ alwaysApply: true
   validation, readiness and the merge its authorization allows. Never close one or leave it open
   merely because it is draft or conflicts with the base, only because it is superseded or unwanted.
 - **An authorized merge is not held for an excluded check**: one the current user explicitly waives,
-  an established baseline failure, a non-essential check left red under the cleanup size budget, or
-  a hosted attempt a runner or provider interrupted with no validation failure when equivalent local
+  a baseline excluded by its classification, a non-essential check left red under the cleanup budget,
+  or a hosted attempt interrupted by a runner or provider without an established CI baseline or validation failure when equivalent local
   validation passed on the merge head. Each is recorded with its evidence, and none is rerun or
   waited on to get a green result. Never bypass branch protection.
 
@@ -207,9 +210,10 @@ on it, an integration merge, a plan that orders one first, deferred feature veri
 still running. The exceptions are commits an invoked skill states it holds local until the user
 releases them, such as locked database revisions, and the fixes of a review the user asked for
 without a push, which stay local until they ask. A fix for a flag a review or gate raised is pushed
-once the agent that made it has re-read the changed lines against the flag and rerun the checks
-covering that code; that recorded check is the increment's **Pre-Push Gate** verdict, and it never
-closes the flag, which the review's next round or a fresh gate does.
+once its author has re-read the changed lines against the flag and rerun the fast checks covering
+them; that recorded check is the increment's **Pre-Push Gate** verdict, closing only a style flag,
+as the skill running acceptance gates defines it; the review's next round or a fresh gate closes any
+other.
 
 - **Required checks use CI’s commands and scope.** Read the workflows that trigger on a pull request.
   Apply `execute-task`'s **Suites And Failures** to select jobs for local execution. Run each

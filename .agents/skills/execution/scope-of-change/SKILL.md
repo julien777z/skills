@@ -19,18 +19,24 @@ theirs.
 
 - **Classify validation failures first, before the failure is diagnosed, handed to a worker, or
   mentioned to the user.** Read the default branch's latest run of the
-  same check, hosted or local, and reproduce there only when no such run exists. When that evidence
+  same check, hosted or local, and inspect comparable earlier runs when a passing latest run does
+  not rule out an intermittent failure. Reproduce there only when no comparable run exists. When that evidence
   establishes the same failure under comparable inputs, and the change neither introduces nor
   worsens it, record the check and that evidence as a baseline failure in the task's record, which
-  every later gate receives. A test already
-  failing on the default branch is recorded this way and left. Continue the requested work
+  every later gate receives. **When CI reports that failure, ask the user through the question tool
+  whether to fix it**, naming the failed check and the evidence that it also fails on the default
+  branch. A failure the user already assigned to be fixed needs no question. Use a nonblocking
+  question when the harness supports it, and start any independent work before waiting for the
+  answer. If the user chooses a fix, repair it through the dedicated
+  CI-fix workflow selected by the global rule. A repeated failure of that assigned check stays on
+  its dedicated fix; it never opens another question or another fix pull request.
+  If the user declines, record that decision and pass the exclusion to later gates. A local-only test
+  already failing on the default branch is recorded this way and left. Continue the requested work
   and its relevant validation; do not repair, rerun, investigate further, ask a product question, or
-  record a deferral for that failure merely because validation encountered it. **Nothing the user
-  reads names a baseline failure or says one was left out**: no report, summary, status list, open
-  item or question, apart from a merge that branch protection rejects for it, whose rejection is
-  reported with its provider evidence. No report claims the excluded check passed either; it
-  covers the checks the change answers for. This exclusion does not cover a defect the user assigned, a suite past its
-  runtime budget, deprecated usage or a printed warning, as the
+  record a deferral for a local-only failure merely because validation encountered it. Keep that
+  local-only failure out of user-facing reports; report a CI baseline failure and its disposition.
+  No report claims an excluded check passed. This exclusion does not cover a defect the user assigned,
+  a local-only suite past its runtime budget, deprecated usage or a printed warning, as the
   deprecated-usage bullet below says, a failure of the behavior the task must establish,
   a non-essential check's finding the next bullet has the change fix,
   or a confirmed finding independently established by a review or source inspection apart from
@@ -40,10 +46,8 @@ theirs.
   Missing comparison evidence is not a baseline exclusion; inspect the failure at its native owner
   before choosing its disposition. Pass established exclusions and their evidence to every later
   validation or merge gate.
-  A brief that hands a validation failure to a worker carries the classification's result, and
-  never asks the worker to fix a baseline failure. A baseline failure's cause, even one only the
-  user could remove such as a provider setting or credential, is never put to the user as a gate or
-  a request, apart from that rejection.
+  A brief that hands a validation failure to a worker carries the classification and the user's
+  decision, if any. A fix the user chose is never described as waived or silently left out.
 - **Only essential checks have to pass: the test suites, and only for what the change answers for,
   and every check the repository requires before a merge.** A check is required when the host
   refuses the merge without it, such as a branch-protection or ruleset required status or a
@@ -74,12 +78,15 @@ areas the evidence never reaches, and the section below governs how far it reach
 The repair must satisfy `pre-production`'s **Target Contract**; an encountered failure never
 authorizes compatibility with an obsolete owned contract or revision.
 
-- **A hosted check a runner or provider interrupted is an excluded attempt, never a pipeline
-  defect to fix.** A package index serving no candidates, a registry or network timeout, a runner
-  fault: where the logs establish the interruption without a validation failure, the attempt
+- **A hosted check a runner or provider interrupted is an excluded attempt, unless the same CI
+  failure is established on the default branch.** A CI job that exceeds its configured time budget is a failure, not proof of a
+  provider interruption; classify it against the default branch and apply the baseline decision above.
+  A package index serving no candidates, a registry or network timeout, a runner
+  fault: where the logs establish the interruption without a validation failure and the same
+  failure is not established on the default branch, the attempt
   supplies no validation result and is excluded as the GitHub rule's validation-exclusion bullet
   says, with the run, the interruption evidence and the matching local commands and results
-  recorded. The pipeline is not changed to survive it, and the job is not rerun or waited on merely
+  recorded. For that excluded attempt, the pipeline is not changed to survive it, and the job is not rerun or waited on merely
   to get a green hosted result. A recorded validation failure stays a failure, such as a test that
   passes only on a second try: it is classified as the first bullet above says, and re-running the
   job is never its fix.
@@ -104,6 +111,11 @@ authorizes compatibility with an obsolete owned contract or revision.
   produces it. Repair every affected implementation and consumer of that mechanism, including
   necessary generated contracts and retained-data migrations. Sharing a directory, a naming
   convention, or a general quality rule does not make separate mechanisms the same defect.
+- Before choosing a repair or standardizing behavior at a shared boundary, identify the operations
+  and consumers the boundary promises to support and check which the change affects. Treat a named
+  example as evidence. Cover every affected case or trace its exclusion to an explicit user limit,
+  an intentional capability difference, or a separate mechanism. Carry that evidence into the
+  proposal and acceptance so both judge whether the change covers the boundary it claims to fix.
 - Useful local refactoring belongs with the repair when it simplifies the affected owner and its
   necessary consumers. Before applying it, trace the complete change it requires and judge the
   cumulative scope against its gain. An import update, a moved declaration, or a file opened for
@@ -129,8 +141,7 @@ authorizes compatibility with an obsolete owned contract or revision.
   or notification, a crash, an exhausted budget, a test suite the change leaves failing in a fresh checkout, a
   fixture that builds data the code would never hold, and a setup step or documented command that
   errors are its familiar shapes, not its boundary. A test already failing on the default branch is
-  a baseline failure, recorded and left as **Encountered Issues** says, never a defect to
-  investigate or repair.
+  a baseline failure, handled as **Encountered Issues** says.
 - **Slow, unbounded or fragile work is a defect too.** Work the system cannot finish in useful time,
   a resource that grows with the data with nothing to bound it, a stored value nothing limits, work
   a restart throws away where a sibling phase keeps its place, and a job that only advances because
@@ -148,9 +159,9 @@ authorizes compatibility with an obsolete owned contract or revision.
   enforcing is deprecated usage when left off, never a missing safeguard. The replacement changing
   behavior, such as a stricter check, a refused token or a different sign-in, is part of the fix,
   never a reason to keep the deprecated form, call it pre-existing, or put the move to the user;
-  released users move as `pre-production`'s **Product State** migration bullet says. Only a step
-  the move needs that the user alone can take, such as supplying an identifier the session cannot
-  read, goes to them, as that step.
+  released users move and their stored rows convert as `pre-production`'s **Product State** says.
+  Only a step the move needs that the user alone can take, such as supplying an identifier the
+  session cannot read, goes to them, as that step.
 - **A defect the work notices is always fixed.** The hop limit above does not bound it, and neither
   does its home: a shared component, an owned library or another owned repository. Use the GitHub
   rule's **Branches and Pull Requests** to place the fix in each affected repository. A defect the
@@ -166,8 +177,8 @@ authorizes compatibility with an obsolete owned contract or revision.
   predates the change, and one another layer is said to stop before that layer is traced on every
   path the attack takes are all fixed now as the bullet above requires, with a test that reproduces the attack first where one can exist. A shape that may be exploitable is traced to an attacker or
   ruled out in the same run. It is always closed with the fix that enforces the access
-  the product already intends; only a change that widens access or changes who the feature serves
-  goes to the user, as **Product Choices** says. Every mitigation
+  the product already intends. **Product Choices** governs a remedy that needs the user's decision.
+  Every mitigation
   within reach is carried in that fix, and a remaining step only another party can take, such as
   rotating a credential they hold, is reported as a gate with its owner and saved next action. It is never put to the user as something to
   consider or an option, recorded as deferred, left as a hardening note, or answered with a
@@ -276,6 +287,22 @@ authorizes compatibility with an obsolete owned contract or revision.
   structure it points at: split the module, remove the unused export, move the import. A manifest
   key, a bundler or compiler option, an alias or an exclusion that stops the tool from seeing the
   problem leaves the structure as it was and hides it from the next reader.
+- **Existing code earns its place by what it does, never by being there.** Each flag, command, step,
+  setting or helper the change edits, reroutes, carries through a rewrite or offers as an option,
+  one an agent added included, is checked before the edit is written: read what it does and search
+  the repository for what still uses it, its outputs and the values it sets included. Carrying one
+  through a rewrite unchanged is keeping it. One that serves no requirement a user, the repository
+  or a consumer still has is part of the change's own design: it is removed on the task's pull
+  request with its callers and documentation, never kept or put to the user as a "keep as today"
+  choice, and the report names what the check found and what was removed. A use the search finds is
+  a consumer to update or a lead to the behavior's purpose, never by itself the requirement it
+  serves. Ask through the question tool only when that reading leaves its purpose unclear, stating
+  what it does and what removing it would change, with the recommendation argued from its usefulness
+  as **Product Choices** says. This covers repository tooling, setup, scripts and internal helpers,
+  such as a launcher's flag; an option the product's own users meet is a product choice under
+  **Product Choices**. Code the change does not reach stays dead-code cleanup under the budget and
+  side-work bullets above, and converting code that is not defective to another shape stays a
+  proposal, as **A better shape is proposed, never swept in** says.
 
 ## The Deployment's Size Is Not The Design
 
@@ -307,10 +334,12 @@ authorizes compatibility with an obsolete owned contract or revision.
 choice, identify the user's instruction or standing guidance that settles it. If neither does,
 explain the concrete issue, show the concrete alternatives with a recommendation, and ask before
 building one; a required outcome does not approve an unnamed layout, control, scope or timing chosen
-to achieve it. Do not silently reclassify a condition, reinterpret a rule, or conceal a conflict to
-make the implementation fit. Keep the valid issue open while its decision waits, with independent
-authorized work continuing as **Trade-Offs Are Surfaced, Never Enforced** says; never ask whether
-the issue should be ignored.
+to achieve it. The recommendation and each option argue from what the behavior does for the product
+and the people who use it, never from the fact that it exists or that someone relies on it today:
+whether to keep, change or drop a behavior turns on its usefulness. Do not silently reclassify a
+condition, reinterpret a rule, or conceal a conflict to make the implementation fit. Keep the valid
+issue open while its decision waits, with independent authorized work continuing as **Trade-Offs Are
+Surfaced, Never Enforced** says; never ask whether the issue should be ignored.
 
 - **Preserve established behavior outside a focused request.** Check the neighboring steps for
   visible effects the user did not request, including what loads on open, what an explicit action
@@ -321,11 +350,17 @@ the issue should be ignored.
   what information it shows, who a surface serves, the steps of a workflow or a quantity the reader
   meets, a new layout, control or surface, scope, a workaround for a constraint the user set, and
   anything touching security, disclosure or authorization.
-- **Fixes that are not one.** Closing a security vulnerability, so the product enforces the access
-  it already intends, is a fix and never waits on this question, and so is moving off a deprecated
-  API or setting onto its supported replacement, even when the replacement tightens access, as the
-  deprecated-usage bullet in **Scope Follows The Defect, Not The Request** says. A game's design is
-  never a product choice, as the global rules' game-design bullet says.
+- **Departure from an established product pattern is a choice.** Verify how equivalent surfaces
+  handle the work. Recommend and reuse their existing pattern when it can meet the request. When
+  the agent believes a departure is warranted, including for security or disclosure, show the
+  existing behavior, why it may be insufficient and the concrete trade-offs. Ask before changing
+  the pattern. Apply this to the first design and to review findings. Carry on with independent
+  repairs while the choice is open.
+- **Fixes that are not one.** Closing a vulnerability within the established pattern to enforce the
+  access the product already intends needs no question. Moving off a deprecated API or setting onto
+  its supported replacement follows the deprecated-usage bullet in **Scope Follows The Defect, Not
+  The Request**. A game's design is never a product choice, as the global rules' game-design bullet
+  says.
 - **A fix's remedy meets the same test, judged by its visible reach.** A remedy whose visible
   effect is large — one that changes the layout, controls or flow a reader meets on many pages or
   across several products, or that a returning user would notice, such as every photo gallery
@@ -337,6 +372,17 @@ the issue should be ignored.
   before-and-after captures of a few representative pages where the change shows, never every page,
   so the user decides where it applies. The user's word on how something looks under one condition,
   such as at one width, decides nothing about when it appears under another.
+- **A recommendation keeps one thing presented one way across the product.** Where the work sets,
+  or the product already has, how a value reads on one surface, such as a date on a dashboard, any
+  recommendation for another surface showing the same value, asked for or not, recommends the same
+  treatment there, proposed as the bullet above says when it reaches past the surface the user
+  named. A general convention or habit named without a source showing it binds that surface never
+  justifies a different one; only these do:
+  - the user's own word on that surface;
+  - a concrete requirement of that surface read at its source, such as an import format a partner's
+    specification defines;
+  - a benefit to that surface's reader, recommended on its merits, named as a departure from this
+    default and proposed as **Trade-Offs Are Surfaced, Never Enforced** says.
 - **Check the visible behavior in loading, failure, recovery, and success before choosing a repair.**
   Adding a second control for an existing action or replacing the intended content, duration, or
   behavior in any of those states is a product choice even when the change is called a preload,

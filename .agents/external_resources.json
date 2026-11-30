@@ -67,7 +67,7 @@
     },
     {
       "kind": "skill",
-      "name": "modernize-pr",
+      "name": "triage-prs",
       "repo": "t3dotgg/tstack",
       "skill": "modernize",
       "category": "git",

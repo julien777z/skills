@@ -86,8 +86,8 @@ standard.
 - **What adds launches beyond the table:** one verifier for a partition whose reviewer returned
   findings unverified; `review-proposal`'s rounds when a whole-route plan holds a remedy the run
   designed;
-  one Diff gate for a group later groups build on; a fresh gate for each flagged verdict, as
-  `acceptance-gate`'s **Bounds** says; and one fix worker per final-review round after the first.
+  one Diff gate for a group later groups build on; a fresh gate for each verdict with defect flags,
+  as `acceptance-gate`'s **Bounds** says; and one fix worker per final-review round after the first.
 
 ## Resolve The Scope
 
@@ -440,8 +440,8 @@ landed.
 The Result** and **Accept The Complete Diff** are that change's delivery review and acceptance,
 their reviewers and gate briefed as `edit-skill`'s **Guidance Delivery** asks of a guidance diff's
 readers. Hand that route the accepted head as already reviewed: it adds the source check and the
-skill-test round for the entries the skill test covers, whose repairs go to one fresh gate over their
-delta, and starts no second review or acceptance of the accepted head.
+advisory skill-test round for the entries the skill test covers, and starts no second review or
+acceptance of the accepted head.
 
 ## Report
 

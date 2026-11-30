@@ -9,7 +9,7 @@ exists to end wasted rounds, never to add questions, and the task stays active.
 
 - A change, its rounds and each flag's own repair rounds are counted as `acceptance-gate`'s
   **Bounds** sets. Any change counts, whether source, tests, tooling, configuration, guidance or
-  interface. A skill test's rounds keep `test-skill`'s own limit, as **Bounds** says.
+  interface. A skill test's one advisory round counts none, as **Bounds** says.
 - `review-proposal`'s attack rounds on a proposal keep their own count.
 
 ## Disposition At The Limit

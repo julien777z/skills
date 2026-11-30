@@ -12,10 +12,11 @@ writing, keeping or removing, and how suites are laid out, configured and budget
   including setup and every selected suite or tool. Use recent comparable runs to estimate it;
   an unknown duration or a total of one minute or more waits. Splitting a batch into individually
   quick commands does not qualify.
-- **Test suites run once, when the task's changes are complete**, never before a push, after a plan
-  step or worker task, or per feature; a failure that run finds reruns only the suites covering its
-  fix. Finish a feature, including its callers and necessary tests, before running its applicable
-  browser verification and review once. Select browser verification under
+- **Test suites run once, when the task's changes are complete**, and once more on the accepted
+  head of the pull request's review, as the bullet on review below says; never before a push, after
+  a plan step or worker task, or per feature. A failure the end-of-changes run finds reruns only the
+  suites covering its fix. Finish a feature, including its callers and necessary tests, before
+  running its applicable browser verification and review once. Select browser verification under
   **Environments** before planning its prerequisites. Where it applies to a UI feature, inspect its
   rendered screen and comparable existing interactions at this checkpoint, and fix design or copy
   defects before moving to unrelated work or the final combined checks. Take browser captures only
@@ -25,15 +26,21 @@ writing, keeping or removing, and how suites are laid out, configured and budget
   commit, push, handoff or plan step is not a feature boundary.
 - Classify validation failures under `scope-of-change`'s **Encountered Issues** before expanding
   repair work. Fix a completed-feature batch's relevant failures together, then repeat only the
-  checks the fixes affect. While repairing a failure or a review or gate finding, run only the tests
-  that cover the changed code; the full suites run only in the one end-of-changes run above, never
-  once per repair.
+  checks the fixes affect; repairing a failure outside a review reruns only the suites covering the
+  fix, never the full suites once per repair.
   Reuse successful evidence for unchanged code and inputs. A new commit or reviewer is not itself
   a reason to repeat verification; a changed dependency, relevant input or unresolved concern is.
   Formatting, import ordering, comments, documentation, and an equivalent non-executable change
   preserve behavioral evidence once the diff establishes that they cannot affect the tested
   behavior. Run the formatter, linter, type checker, or other focused check that owns the edit;
   do not rerun a behavioral suite solely because its head changed.
+- **No test runs between a pull request's review rounds and gates.** Its test suites run once at
+  `review-pass`'s start, the end-of-changes run above, and once on its accepted head, as its
+  **Checks** says. Between its rounds and gates a repair runs only the fast checks the GitHub rule's
+  **Pre-Push Gate** runs before a push, never a test, a focused one included: each round's fix
+  replaces the head a mid-review run would test, and the run on the accepted head tests the head
+  that merges. A failure that run finds is fixed and gated as `review-pass`'s **Accept the result**
+  says.
 - **A run whose result a known change will supersede is stopped, never awaited.** Once a result, a
   partial one included, shows a fix is needed, or another change to the same inputs is already
   planned, stop your own in-flight local run of those inputs, make and push the change, then run
@@ -44,12 +51,12 @@ writing, keeping or removing, and how suites are laid out, configured and budget
   diff. Reuse still-valid completed-feature results; run the full required checks where the final
   repository state or integration needs them. This cadence changes when verification runs, never
   its required coverage or the exact-head evidence a delivery gate requires.
-- Apply the same cadence to the parent and delegated workers. The worker brief's Push checks
-  field carries the fast checks, and its Suites field the test suites only for the assignment that
-  completes the task's changes. Cleanup follows the same completed-scope batch and affected-check
-  rerun rule; its presence does not add a test run per edit. Batch related guidance edits before
-  their source validation, review and skill tests; verify the final wording rather than
-  each intermediate revision.
+- Apply the same cadence to the parent and delegated workers. The worker brief's Push checks field
+  carries the fast checks, and its Suites field the test suites only for the assignment that
+  completes the task's changes, and `none` for a fix between review rounds or gates. Cleanup follows
+  the same completed-scope batch and affected-check rerun rule; its presence does not add a test run
+  per edit. Batch related guidance edits before their source validation, review and skill tests;
+  verify the final wording rather than each intermediate revision.
 
 ## Pre-Push Checks
 
@@ -64,7 +71,8 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
 - **Which jobs run here.** Select local jobs under **Suites And Failures**. A selected test suite, a
   job that needs a service or running stack, or one too slow to run before every push joins
   verification at the end and is named in the report. Recover local shortages of disk, memory or
-  ports as `run-site`'s **Local Stacks And Development Data** says and run the job locally. **Suites
+  ports as `run-site`'s **Local Stacks And Development Data** says and run the job locally, taking
+  the first read its stop rule names before the first suite, scenario or launcher run. **Suites
   And Failures**' cannot-run bullet decides when a job may be left to its hosted run. A
   non-essential check left red as `scope-of-change`'s essential-checks bullet says holds no push.
 - **A local variant of a CI check is not that check**, and each of these passes locally and fails
@@ -108,8 +116,8 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
   them, such as locked database revisions, and the fixes of a review the user asked for without a
   push, which stay local until they ask.
 - **A simplification pass and a gate** run when `SKILL.md`'s **Ongoing Simplification** and
-  **Completion** say, never per push, with a gate's flag closed by the fresh gate
-  `acceptance-gate`'s **Bounds** requires.
+  **Completion** say, never per push, with a gate's flag closed as `acceptance-gate`'s **Bounds**
+  says.
 
 ## Suites And Failures
 
@@ -144,14 +152,16 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
   or identity created per test though nothing per-test lives on it, and a stack torn down and
   rebuilt each run though its inputs have not changed. What the read finds is handled as
   `test-fixture`'s **Test Cost** decides.
-- **Hosted test jobs are required at the merge, not before it.** A pull request leaves draft only
-  as the last step before an authorized merge, and a draft starts no test jobs. With no merge
+- **Hosted test jobs are required at the merge, not before it.** A pull request ordinarily leaves draft
+  as the last step before an authorized merge; whether a draft starts test jobs depends on its workflows. A dedicated CI
+  baseline-fix pull request follows `scope-of-change`'s **Encountered Issues** when the failing
+  check needs an earlier ready transition. With no merge
   authorized, delivery is complete at the reviewable draft, and the task's test evidence is the
   end-of-changes run of the test jobs selected above, with CI's own commands, as the GitHub rule's
   **Pre-Push Gate** requires. At an authorized merge,
   `merge-gate`'s **Check Gate** drives every test job to a terminal result and fixes each failure
-  within the pull request's scope, apart from a baseline failure, which is recorded and left as
-  `scope-of-change`'s **Encountered Issues** says.
+  within the pull request's scope. Handle a baseline failure as `scope-of-change`'s
+  **Encountered Issues** says.
 - When CI tests fail, read the job logs by whichever route reaches them, such as the hosting
   service's API, CLI or connector. Ask the user for the failure output only once the reach check in
   [authorization](authorization.md)'s **Steps Only The User Can Take** finds no route.

@@ -120,7 +120,6 @@ These run only when you ask for them, by name, such as `/code-slop-doctor`, or i
 - [`defer-execution`](.agents/skills/deferrals/defer-execution/SKILL.md) — Schedule separate work on its own branch, either now or after the current pull request merges.
 - [`docs-doctor`](.agents/skills/doctors/docs-doctor/SKILL.md) — Find and fix documentation that no longer matches the code.
 - [`execute-defer-scope`](.agents/skills/deferrals/execute-defer-scope/SKILL.md) — Review and resolve recorded deferred work for a chosen issue, path, or pull request.
-- [`finish-pr`](.agents/skills/git/finish-pr/SKILL.md) — Review and fix the whole pull request, then merge it.
 - [`handoff`](.agents/skills/workspace/handoff/SKILL.md) — Move the current session's work to another session with nothing lost and nothing left for the user to do.
 - [`improve-dashboards`](.agents/skills/workspace/improve-dashboards/SKILL.md) — Render, use and improve every dashboard skill until satisfied.
 - [`interface-doctor`](.agents/skills/doctors/interface-doctor/SKILL.md) — Find and fix interface copy, form and layout defects across a product, and pages that draw one thing two ways.
@@ -158,6 +157,7 @@ An agent reaches for these on its own whenever the work calls for them.
 - [`edit-skill`](.agents/skills/authoring/edit-skill/SKILL.md) — Edit a skill, rule, or agent file and fix the guidance gap that prompted the change.
 - [`engineering-conventions`](.agents/skills/execution/engineering-conventions/SKILL.md) — Write code, configuration, manifests, documentation and repository text the way every change writes them.
 - [`execute-task`](.agents/skills/execution/execute-task/SKILL.md) — Plan source and product changes and show the plan; validate canonical guidance changes through their delivery gates.
+- [`finish-pr`](.agents/skills/git/finish-pr/SKILL.md) — Review and fix the whole pull request, then merge it.
 - [`frontend-design`](.agents/skills/web/frontend-design/SKILL.md) — Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one.
 - [`get-doctors`](.agents/skills/doctors/get-doctors/SKILL.md) — List every doctor skill with what it audits, and the order to run several in a row.
 - [`guidance-flow`](.agents/skills/workspace/guidance-flow/SKILL.md) — Show how the skills and rules run, or interrogate a flow to tune it.
@@ -167,12 +167,10 @@ An agent reaches for these on its own whenever the work calls for them.
 - [`interactive-skill`](.agents/skills/workspace/interactive-skill/SKILL.md) — Offer a skill’s choices as a menu, skipped when the request already says.
 - [`linear`](.agents/skills/workspace/linear/SKILL.md) — Create, find, and update Linear issues through the available Linear integration with dynamic team, workflow, project, and label discovery.
 - [`list-prs`](.agents/skills/workspace/list-prs/SKILL.md) — List the ongoing task’s open PRs.
-- [`list-rules`](.agents/skills/workspace/list-rules/SKILL.md) — List and reconcile canonical rules across a bounded collection of local repositories.
 - [`list-skills`](.agents/skills/workspace/list-skills/SKILL.md) — List shared and repository skills with who can invoke each and what it does.
 - [`luau`](.agents/skills/roblox/luau/SKILL.md) — Apply Roblox Luau conventions when reading or changing game code and tooling.
 - [`merge-conflict`](.agents/skills/git/merge-conflict/SKILL.md) — Bring the base branch into a work branch, resolve conflicts, and validate the result.
 - [`merge-gate`](.agents/skills/git/merge-gate/SKILL.md) — Take a reviewed pull request out of draft, gate its exact head, and merge it.
-- [`modernize-pr`](.agents/skills/git/modernize-pr/SKILL.md) — Bring an old pull request up to date with its base, or decide it should not be.
 - [`no-text-ai-slop`](.agents/skills/review/no-text-ai-slop/SKILL.md) — Edit drafts into sharper, more human writing while preserving the writer's personal voice, or detect AI-slop patterns without rewriting.
 - [`play-marble-simulator`](.agents/skills/roblox/play-marble-simulator/SKILL.md) — Play the public Roblox marble game Marble Elimination Ultimate (a marble race where the last marbles each level are eliminated) in the isolated Roblox runner, alone or in the same server as a Roblox player the user names, playing to win and collecting the game's coins, and sending screenshots as play goes on.
 - [`play-roblox-protocol`](.agents/skills/roblox/play-roblox-protocol/SKILL.md) — Set how an agent joins, plays and reports a published Roblox game.
@@ -205,8 +203,9 @@ An agent reaches for these on its own whenever the work calls for them.
 - [`tailscale-config`](.agents/skills/workspace/tailscale-config/SKILL.md) — Reconcile Tailscale authority and every affected execution consumer.
 - [`tailwind-design-system`](.agents/skills/web/tailwind-design-system/SKILL.md) — Build scalable design systems with Tailwind CSS v4, design tokens, component libraries, and responsive patterns.
 - [`test-fixture`](.agents/skills/execution/test-fixture/SKILL.md) — Check test data and fixtures before changing tests or running tests after a fixture change.
-- [`test-skill`](.agents/skills/authoring/test-skill/SKILL.md) — Exercise guidance safely, compare behavior, and repair failing tests.
+- [`test-skill`](.agents/skills/authoring/test-skill/SKILL.md) — Exercise new guidance processes safely in one advisory round and record what misses.
 - [`text-highlight`](.agents/skills/git/text-highlight/SKILL.md) — Show code changes in small diff-shaped excerpts that are easy to locate.
+- [`triage-prs`](.agents/skills/git/triage-prs/SKILL.md) — Decide what happens to open pull requests — finish, revive, rework, close or hold — judging each idea against the current base, and bring the revived ones up to date.
 - [`update-skills`](.agents/skills/workspace/update-skills/SKILL.md) — Refresh installed skills to the latest default branch, keeping pending skill changes in effect.
 - [`use-browser`](.agents/skills/workspace/use-browser/SKILL.md) — Operate a browser or show the user the page in its current browser.
 - [`use-dashboard`](.agents/skills/workspace/use-dashboard/SKILL.md) — Turn a dashboard spec into the shared HTML page and deliver it.

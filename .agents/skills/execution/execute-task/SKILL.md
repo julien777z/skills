@@ -88,10 +88,10 @@ renames no file skips it.
   selects verifies it, on the timing `edit-skill`'s **Recording During A Task** sets for an active task,
   whether the user asked for the correction directly or the run noticed it.
 - **A guidance change whose flow is affected is shown as a proposed flow.** Whenever a change's
-  statement of scope records `flow affected`, as `edit-skill`'s **Scope Statement** defines it,
+  ledger entry records `flow affected`, as `edit-skill`'s **Scope Statement** defines it,
   whatever kind of guidance change it is, build `guidance-flow`'s proposed-flow comparison of its
-  pushed branch against the default branch and show it to the user; delivery proceeds unless that
-  statement lists something waiting for them. `edit-skill`'s **Guidance Changes Proceed
+  pushed branch against the default branch and show it to the user; delivery proceeds unless its
+  Scope Statement lists something waiting for them. `edit-skill`'s **Guidance Changes Proceed
   Automatically** says when one reaches the user.
 - Work a plan in execution already covers takes no new plan: an encountered issue, a gate's or a
   review's flag, a failing check, or a guidance correction discovered during the run. `edit-skill`
@@ -291,7 +291,7 @@ guidance already answers.
   local checks and **Completion** review have passed; hosted test jobs are required only at the merge.
 - With the merge authorized, the pull request stays draft through the source stream's review;
   `merge-gate` marks it ready, as the last step before the merge, once `review-pass` has accepted
-  its head.
+  its head. A dedicated CI baseline fix may be ready earlier under the GitHub rule's exception.
 - A change that has failed 3 review rounds is not repaired again: put its disposition to `council`
   in **Ask** mode as [review rounds](references/review-rounds.md) says, and follow its ruling.
 
@@ -407,9 +407,12 @@ Apply [named work](references/named-work.md):
   with its next step before whatever displaced it starts, and resume it without waiting for
   "continue".
 - After a compaction or handoff, read each step's state from `session-ledger` and the repository,
-  never from the summary, and confirm each running worker's check timer.
+  never from the summary, and while any worker runs, confirm the session's one worker check is
+  still scheduled.
 - Before a report goes out, compare each outstanding item against the line the last report carried
   for it; an unchanged line means the item is finished in this turn when **Priority** permits it.
+- Before a final response leaves this task unfinished, run the unfinished-response look-back in
+  `process-ledger`'s **Workflow**; it does not close the task or stop recovery.
 - A wait blocks only the work that depends on what is awaited. Every wait applies that test to the
   whole plan record, and an awaited result is pending, never a blocker, until it is terminal.
 
@@ -422,7 +425,11 @@ When **Priority**'s broken-deployed-operation recovery applies, first reconcile 
 actual deployed operation. Its unmet branch checkpoint or failed default-source retry keeps this
 checkpoint paused; a completed diagnostic or implementation substep does not start either stream.
 
-Run this checkpoint before reporting a change complete. Verify that each changed repository has a
+Run this checkpoint before reporting a change complete. **A reply that hands the work back, such as
+one calling a pull request complete as a draft or naming the user's review as the next action, is a
+completion report**, sent only once the completion check below has accepted, its end-of-task
+look-over included; until then the reply names the completion steps still to run, and a summary or
+continuation note that lists the final reply as the next step never stands in for them. Verify that each changed repository has a
 pull request carrying the task's final commit. A local installation, configuration, or recovery
 can verify the change or restore service while its pull request is in flight. A failed local
 setup operation remains work under **Encountered Issues**. The independent gate receives the
@@ -457,8 +464,8 @@ Review** once each has its accepted head.
   delivered in the next batch once the batch in flight merges or leaves flight on a recorded hold,
   as **Guidance Batches** says, so the source stream then waits for that delivery too, and for
   nothing else before **Review the pull request**. The skill-test round of each entry it tests runs
-  on the head that review accepts, as **Guidance Delivery**'s **Test the reviewed batch last** says,
-  and the round's repairs, each rerun at once, return to that review together as a new delta. Even a
+  beside that review and holds nothing, as **Guidance Delivery**'s **Test the batch beside review**
+  says. Even a
   task with no guidance batch runs `process-ledger` at completion.
 - **Source stream**, in this order for each source pull request; an agent-configuration pull
   request belongs to the guidance stream, and a side pull request carrying both kinds to this one:

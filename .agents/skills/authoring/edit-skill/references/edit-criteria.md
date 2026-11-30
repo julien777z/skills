@@ -89,8 +89,9 @@ The statement is written before the edit, in the shape `SKILL.md`'s
   context and state what changes for that reader.
 - **Flow is affected** when any line names a changed step, launch, loop, invocation, borrow, read,
   count, scope or cap in how skills run, or a decision a neighboring skill or rule now makes
-  differently: who decides, act or ask, keep or remove, stop or continue. The statement's heading
-  records which, and a wording fix with no such effect records `flow not affected`.
+  differently: who decides, act or ask, keep or remove, stop or continue. The ledger entry records
+  `flow affected`, and a wording fix with no such effect records `flow not affected`; the statement
+  shown to the user carries neither.
 - **What the statement feeds.** It is the intent statement the review and the acceptance gate
   receive, and its *Stays as it is* line reaches the skill test as the case a scenario must leave
   unchanged.
@@ -109,9 +110,9 @@ The statement is written before the edit, in the shape `SKILL.md`'s
   requires, with a sanitized fixture when the skills session cannot read the originating
   repository. The skills session tests original and proposed wording against the same case and
   names the exact proposed pull-request head. For repository-dependent behavior, the originating
-  session then replays the case against that head before merge as `test-skill` runs a scenario,
-  its reader given that head's files, fetched or received as a scratch artifact, and carries the
-  result across heads only as `test-skill` carries one. Do not assume a pull request
+  session then replays the case against that head as `test-skill` runs a scenario,
+  its reader given that head's files, fetched or received as a scratch artifact; the result stands
+  on that head, as `test-skill`'s graded results do. Do not assume a pull request
   automatically installs its skill.
 
 ## Changed Output Examples
@@ -130,8 +131,8 @@ The statement is written before the edit, in the shape `SKILL.md`'s
   an invented scenario with invented names, first line `**EXAMPLE — fictional output; no skill
   test was run.**`. The example is task evidence: the skill text it leads to still keeps its own
   examples generic. Read it whole and send it as `share-media`'s **What reaches the user, and when** says, write the
-  skill to produce that shape, then validate it through the required skill-test run, review, and
-  acceptance gate. A guidance-output format is routine guidance design, not a user approval gate; a change to the product
+  skill to produce that shape, then validate it through review and the acceptance gate, the
+  skill-test run, where one runs, being advisory. A guidance-output format is routine guidance design, not a user approval gate; a change to the product
   a skill operates still follows `scope-of-change`'s **Product Choices**.
 
 ## Moved Text
@@ -188,8 +189,7 @@ the invocation supplies all of these for the batch's complete `.agents` diff at 
 
 The route then runs **Run `validate_sources.py check`** and
 **Run one `test-skill` round** for the entries it tests, started on that head, and no
-`review-pass`. The repairs the skill-test round makes are rerun at once and go to one fresh
-`acceptance-gate` over their delta, as **Guidance Delivery**'s **Test the reviewed batch last**
+`review-pass`. The round is advisory, as **Guidance Delivery**'s **Test the batch beside review**
 says, and a head that moved since the acceptance for any other reason
 is a batch like any other. The pull request then merges or holds as the handing workflow's
 delivery rule and the GitHub rule's **Merge Authorization** say.
@@ -226,10 +226,10 @@ against the base from the host, which override the entry's and the comment's rec
 and delivery stage; a merged or closed pull request resumes at verifying the merged text, never
 at review. An edit **Branch and commit** puts on a source pull request this session drives is pushed there and
 passes **Run `validate_sources.py check`**'s source check on the head carrying it before that pull request's source stream
-proceeds, and **Run one `test-skill` round**'s skill-test round on the head that pull request's
-review accepts, as **Test the reviewed batch last** says, before its delivery. It carries **Check prose duplication**'s checks into that
+proceeds, and **Run one `test-skill` round**'s advisory skill-test round beside that pull
+request's review, as **Test the batch beside review** says. It carries **Check prose duplication**'s checks into that
 pull request's simplification pass and **Brief `review-pass`'s final acceptance**'s incident vocabulary into its final acceptance. An edit **Branch and commit** selects on
 another session's source pull request runs **Run `validate_sources.py check`** through **Run one `test-skill` round** here on the head it pushed, and the
 delivery report says the push moved that pull request's head past its owner's acceptance. An
 edit on either source pull request is recorded as held for that pull request's merge once its
-source check and skill-test round pass, so its batch can be done.
+source check passes, so its batch can be done.
