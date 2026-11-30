@@ -31,9 +31,11 @@ the same gap, and the session that hit it is the only one holding the evidence. 
 flaw, how it is judged and where its fix goes follow `self-improvement-protocol`.
 
 The tell is a sentence you are about to write to the user about your own process — that you skipped
-a step, that a check did not apply, that you should have done something earlier. Diagnose the route
-before the sentence; when it exposes a guidance gap, record and write the correction while the work
-is corrected.
+a step, that a check did not apply, that you should have done something earlier — or one explaining
+that a rule, a bound or two rules in conflict left the work stuck, held, skipped or worse, a worker's
+report you relay included. Diagnose the route before the sentence; when it exposes a guidance gap,
+record and write the correction while the work is corrected, in the same turn as the sentence. A
+hold the user set, such as a trial or their merge authorization, is reported as it stands.
 
 **The user pointing out how you work is the same trigger.** "Why did you do it that way", "you
 should have done X", "don't do Y again": each calls for correcting the thing in front of you and
@@ -197,7 +199,10 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    pushed head, naming every head it carries, with one **Review Loop** round in place of its budget
    of three, then its final acceptance with at most one repair and one fresh gate in place of the
    repair rounds `acceptance-gate`'s **Bounds** allows; a defect that fresh gate still flags holds
-   the merge, recorded with its evidence, and starts no further round. A source pull request an edit
+   the merge, recorded with its evidence, and starts no further round in this batch: its repair is
+   written at once and carried as the next batch's first entry, whose review reads it, and the held
+   pull request merges once that review accepts the repaired head, so no hold is left without a
+   next action. A source pull request an edit
    rides keeps `review-pass`'s full loop. Give it each entry's Scope Statement, with the user's
    words and evidence, as the intent statement, the brief **Brief `review-pass`'s final acceptance**
    describes for its reviewer and acceptance gate, and **Check prose duplication**'s checks for its
