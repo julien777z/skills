@@ -12,10 +12,11 @@ writing, keeping or removing, and how suites are laid out, configured and budget
   including setup and every selected suite or tool. Use recent comparable runs to estimate it;
   an unknown duration or a total of one minute or more waits. Splitting a batch into individually
   quick commands does not qualify.
-- **Test suites run once, when the task's changes are complete**, never before a push, after a plan
-  step or worker task, or per feature; a failure that run finds reruns only the suites covering its
-  fix. Finish a feature, including its callers and necessary tests, before running its applicable
-  browser verification and review once. Select browser verification under
+- **Test suites run once, when the task's changes are complete**, and once more on the accepted
+  head of the pull request's review, as the bullet on review below says; never before a push, after
+  a plan step or worker task, or per feature. A failure the end-of-changes run finds reruns only the
+  suites covering its fix. Finish a feature, including its callers and necessary tests, before
+  running its applicable browser verification and review once. Select browser verification under
   **Environments** before planning its prerequisites. Where it applies to a UI feature, inspect its
   rendered screen and comparable existing interactions at this checkpoint, and fix design or copy
   defects before moving to unrelated work or the final combined checks. Take browser captures only
@@ -25,15 +26,21 @@ writing, keeping or removing, and how suites are laid out, configured and budget
   commit, push, handoff or plan step is not a feature boundary.
 - Classify validation failures under `scope-of-change`'s **Encountered Issues** before expanding
   repair work. Fix a completed-feature batch's relevant failures together, then repeat only the
-  checks the fixes affect. While repairing a failure or a review or gate finding, run only the tests
-  that cover the changed code; the full suites run only in the one end-of-changes run above, never
-  once per repair.
+  checks the fixes affect; repairing a failure outside a review reruns only the suites covering the
+  fix, never the full suites once per repair.
   Reuse successful evidence for unchanged code and inputs. A new commit or reviewer is not itself
   a reason to repeat verification; a changed dependency, relevant input or unresolved concern is.
   Formatting, import ordering, comments, documentation, and an equivalent non-executable change
   preserve behavioral evidence once the diff establishes that they cannot affect the tested
   behavior. Run the formatter, linter, type checker, or other focused check that owns the edit;
   do not rerun a behavioral suite solely because its head changed.
+- **No test runs between a pull request's review rounds and gates.** Its test suites run once at
+  `review-pass`'s start, the end-of-changes run above, and once on its accepted head, as its
+  **Checks** says. Between its rounds and gates a repair runs only the fast checks the GitHub rule's
+  **Pre-Push Gate** runs before a push, never a test, a focused one included: each round's fix
+  replaces the head a mid-review run would test, and the run on the accepted head tests the head
+  that merges. A failure that run finds is fixed and gated as `review-pass`'s **Accept the result**
+  says.
 - **A run whose result a known change will supersede is stopped, never awaited.** Once a result, a
   partial one included, shows a fix is needed, or another change to the same inputs is already
   planned, stop your own in-flight local run of those inputs, make and push the change, then run
@@ -44,12 +51,12 @@ writing, keeping or removing, and how suites are laid out, configured and budget
   diff. Reuse still-valid completed-feature results; run the full required checks where the final
   repository state or integration needs them. This cadence changes when verification runs, never
   its required coverage or the exact-head evidence a delivery gate requires.
-- Apply the same cadence to the parent and delegated workers. The worker brief's Push checks
-  field carries the fast checks, and its Suites field the test suites only for the assignment that
-  completes the task's changes. Cleanup follows the same completed-scope batch and affected-check
-  rerun rule; its presence does not add a test run per edit. Batch related guidance edits before
-  their source validation, review and skill tests; verify the final wording rather than
-  each intermediate revision.
+- Apply the same cadence to the parent and delegated workers. The worker brief's Push checks field
+  carries the fast checks, and its Suites field the test suites only for the assignment that
+  completes the task's changes, and `none` for a fix between review rounds or gates. Cleanup follows
+  the same completed-scope batch and affected-check rerun rule; its presence does not add a test run
+  per edit. Batch related guidance edits before their source validation, review and skill tests;
+  verify the final wording rather than each intermediate revision.
 
 ## Pre-Push Checks
 

@@ -210,9 +210,10 @@ on it, an integration merge, a plan that orders one first, deferred feature veri
 still running. The exceptions are commits an invoked skill states it holds local until the user
 releases them, such as locked database revisions, and the fixes of a review the user asked for
 without a push, which stay local until they ask. A fix for a flag a review or gate raised is pushed
-once its author has re-read the changed lines against the flag and rerun the checks covering them;
-that recorded check is the increment's **Pre-Push Gate** verdict, closing only a style flag, as the
-skill running acceptance gates defines it; the review's next round or a fresh gate closes any other.
+once its author has re-read the changed lines against the flag and rerun the fast checks covering
+them; that recorded check is the increment's **Pre-Push Gate** verdict, closing only a style flag,
+as the skill running acceptance gates defines it; the review's next round or a fresh gate closes any
+other.
 
 - **Required checks use CI’s commands and scope.** Read the workflows that trigger on a pull request.
   Apply `execute-task`'s **Suites And Failures** to select jobs for local execution. Run each

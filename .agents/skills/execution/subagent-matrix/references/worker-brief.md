@@ -13,7 +13,7 @@ Repo: <abs path> Worktree: <abs path> Branch: <the pull request's branch> Head: 
 Rules: <project guidance and scoped rules that govern this work and its verification, with sources; the repository's `.agents/tools/` folder>
 Reuse: <one receipt per addition the plan names: what it does · searched · found · reuse | extend | new: why>
 Push checks: <each fast check command with its scope; never a test suite>
-Suites: <each test suite command with its scope, run once at the end | none: a later assignment ends the task>
+Suites: <each test suite command with its scope, run once at the end | none: a later assignment ends the task | none: a fix between review rounds or gates>
 Resources: <each stack, server or process the assignment may start, those its suites bring up included, and how it ends: stopped through <its teardown command>, handed to the coordinator for <the later step that needs it>, or kept under its stack guidance's exception | none>
 Result: <abs path the complete report is written to>
 Captures: <the route share-media gives a worker's captures: the mid-run channel, or the abs path of the capture list file to append `<abs path><tab><caption>` lines to | none: no captures asked for>
