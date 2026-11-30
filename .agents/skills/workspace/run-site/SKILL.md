@@ -132,6 +132,18 @@ preserve configured ports.
   application launcher invokes those commands, then verify the containers are running in OrbStack.
   If its engine is unavailable, diagnose startup and context selection without falling back to
   Docker Desktop. When OrbStack is absent, follow the host's configured container runtime.
+- **Stop what the session started before its work is reported done.** Record each container
+  stack, Compose project, dev or preview server, tunnel and background process the session or its
+  workers start, with the command that started it. Once the verification that needed it has
+  passed, and before the task's final report or a handoff, stop it with the repository's own
+  release or teardown command where its tooling names one, otherwise `docker compose -p <project>
+  down` or ending the process; a project the tooling keeps between runs on purpose is stopped, not
+  removed, so its images and volumes serve the next run. Then read the result in every Docker
+  context `docker context ls` lists and on each port it used: nothing it started is still running.
+  Leave running what the session found running and does not own, a host service deployed to stay
+  up, such as a stack a restart policy keeps for the machine, and what an owning skill keeps
+  running, such as a game VM its skill keeps up between tasks. A worker's brief names what it
+  starts and must stop before it reports.
 
 | Symptom | Likely cause | Fix at the owner |
 |---|---|---|
