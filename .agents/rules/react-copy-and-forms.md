@@ -20,10 +20,11 @@ paths:
 - **Write labels, descriptions and hints for someone who already trusts the product.** Copy that
   warns the reader about their own ordinary action reads as suspicion. A person submitting a record on
   behalf of someone in their own workspace, who has already checked the box that says they may, does
-  not need to be told that the action is logged or attributed to them. An internal surface — an
-  admin, staff or operator tool — is read by the people who run the product and know its rules, so
-  it carries no warning, legal or authorization statement, attestation or policy reminder written
-  for the product's end users, such as that a customer authorized a charge.
+  not need to be told that the action is logged or attributed to them.
+- **An internal surface — an admin, staff or operator tool — carries no copy written for the
+  product's end users.** Its readers run the product and know its rules, so it shows no warning,
+  legal or authorization statement, attestation or policy reminder, such as that a member agreed to
+  the club's terms.
 - **Name a surface for what it holds, never for the reader's role in it.** A reader knows which role
   they hold, so "Organizer events", "Attendee tickets" or "Your speaker profile" labels them rather
   than the thing; the heading is "Events", "Tickets", "Profile", whatever the surface holds.
@@ -67,17 +68,19 @@ paths:
   **Layout And Spacing** allows for a flow's first question — saying what the reader does there, what the section holds, or why
   the dialog appeared, in terms of what the reader is trying to do: "Choose how you hear about new
   activity", "The people who can see and edit this project", "Sharing an album requires a verified
-  email address first." It is a short clause that fits about one line at the surface's width, never
-  clauses chained into a paragraph: it names the task and leaves out how the task unfolds — what
-  happens after submitting, what a provider or another party does, what becomes of a record being
-  replaced. A step the reader must know to act goes in the surface's body beside what it concerns;
-  the rest is left out. It never narrates the surface's own controls, such as "Pressing Next opens…"
+  email address first." It never narrates the surface's own controls, such as "Pressing Next opens…"
   or "Click below to…": the button's label already names its action. A heading alone, or a heading
   with only a badge beside it, is the defect, in every state the surface renders, a loading or
   failed one included. A shared dialog component makes its description a required prop, so a
   title-only dialog cannot be written. No sentence floats between the page's top bar and its first
   section: a page's name sits where the product puts page titles, and whatever a page-level sentence
   would say belongs to the section it describes.
+  - The description is a short clause that fits about one line at the surface's width, never
+    clauses chained into a paragraph.
+  - The description names the task and leaves out how the task unfolds: what happens after submitting, what a
+    provider or another party does, what becomes of a record being replaced.
+  - A step the reader must know to act goes in the surface's body, beside what it concerns; the
+    rest is left out.
 - **Spell out an abbreviation the reader may not know the first time a surface uses it**, with the
   short form after it, such as "Service Level Agreement (SLA)"; later mentions on that surface use
   the short form alone.
