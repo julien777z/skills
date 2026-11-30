@@ -18,11 +18,11 @@ A reader that applies both lines and still cannot tell whether a base change is 
 
 ## Pickup scope
 
-Clarify `modernize-pr`'s naming line only on such evidence.
+Clarify `triage-prs`' naming line only on such evidence.
 
 ## Supporting evidence
 
 | Source | What it shows |
 | --- | --- |
-| `.agents/skills/git/modernize-pr/SKILL.md`, dashboard | The naming requirement |
+| `.agents/skills/git/triage-prs/SKILL.md`, dashboard | The naming requirement |
 | `.agents/global.md`, User-Facing Output | Repository inside link text |

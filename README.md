@@ -172,7 +172,6 @@ An agent reaches for these on its own whenever the work calls for them.
 - [`luau`](.agents/skills/roblox/luau/SKILL.md) — Apply Roblox Luau conventions when reading or changing game code and tooling.
 - [`merge-conflict`](.agents/skills/git/merge-conflict/SKILL.md) — Bring the base branch into a work branch, resolve conflicts, and validate the result.
 - [`merge-gate`](.agents/skills/git/merge-gate/SKILL.md) — Take a reviewed pull request out of draft, gate its exact head, and merge it.
-- [`modernize-pr`](.agents/skills/git/modernize-pr/SKILL.md) — Bring an old pull request up to date with its base, or decide it should not be.
 - [`no-text-ai-slop`](.agents/skills/review/no-text-ai-slop/SKILL.md) — Edit drafts into sharper, more human writing while preserving the writer's personal voice, or detect AI-slop patterns without rewriting.
 - [`play-marble-simulator`](.agents/skills/roblox/play-marble-simulator/SKILL.md) — Play the public Roblox marble game Marble Elimination Ultimate (a marble race where the last marbles each level are eliminated) in the isolated Roblox runner, alone or in the same server as a Roblox player the user names, playing to win and collecting the game's coins, and sending screenshots as play goes on.
 - [`play-roblox-protocol`](.agents/skills/roblox/play-roblox-protocol/SKILL.md) — Set how an agent joins, plays and reports a published Roblox game.
@@ -207,6 +206,7 @@ An agent reaches for these on its own whenever the work calls for them.
 - [`test-fixture`](.agents/skills/execution/test-fixture/SKILL.md) — Check test data and fixtures before changing tests or running tests after a fixture change.
 - [`test-skill`](.agents/skills/authoring/test-skill/SKILL.md) — Exercise guidance safely, compare behavior, and repair failing tests.
 - [`text-highlight`](.agents/skills/git/text-highlight/SKILL.md) — Show code changes in small diff-shaped excerpts that are easy to locate.
+- [`triage-prs`](.agents/skills/git/triage-prs/SKILL.md) — Decide what happens to open pull requests — finish, revive, rework, close or hold — judging each idea against the current base, and bring the revived ones up to date.
 - [`update-skills`](.agents/skills/workspace/update-skills/SKILL.md) — Refresh installed skills to the latest default branch, keeping pending skill changes in effect.
 - [`use-browser`](.agents/skills/workspace/use-browser/SKILL.md) — Operate a browser or show the user the page in its current browser.
 - [`use-dashboard`](.agents/skills/workspace/use-dashboard/SKILL.md) — Turn a dashboard spec into the shared HTML page and deliver it.

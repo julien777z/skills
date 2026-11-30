@@ -44,10 +44,17 @@ Review, fix, and merge the pull requests selected under **Targets**.
 - An explicit pull-request URL or recognized identifier in the user's own message is the sole set,
   verified and resolved directly, apart from the task's open pull requests confined to deferral
   records, which join every run's set since the GitHub rule's **Merge Authorization** already grants
-  their merge. Any other pull request the message does not name is never added: not one
-  mentioned earlier as awaiting merge, not the dependency a held unit waits on, and not one a bare
-  "yes" beside the request might answer. Such a dependency stays a gate under **Dependent Pull
-  Requests**.
+  their merge. Any other pull request the message does not name is never added, apart from one the
+  user adds under the next bullet: not one mentioned earlier as awaiting merge, not the dependency a
+  held unit waits on, and not one a bare "yes" beside the request might answer. Such a dependency
+  stays a gate under **Dependent Pull Requests**.
+- **The session's other open pull requests are shown before the run starts.** With explicit
+  targets, ask `list-prs` for every open pull request created in the current session, across its
+  repositories. When any is left out of the set, send them first as a message the user sees before
+  the question, each as a link with one plain sentence on what it changes, then ask through the
+  question tool about each one as its own decision, numbered in the sequence, with the options to
+  add it or leave it out. Only the user's answer adds one, and discovery stays incomplete until
+  every such question is answered.
 - With no explicit target, ask `list-prs` for all open pull requests created in the current
   session before starting any individual review. Reconcile creation receipts across the whole
   session through `session-ledger`, including earlier tasks and other repositories. A current
