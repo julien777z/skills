@@ -157,12 +157,14 @@ suites once before the first round and once on the accepted head. Before the rev
 the same head and inputs, such as the one the GitHub rule's **Pre-Push Gate** left, stands for a
 run, and only what it does not cover runs. A fix made between review rounds or gates, a return to
 **Resolve the range** or **Resolve the target** included, runs the fast checks covering the changed
-code; a failure a test run or hosted check finds reruns only the suites covering its fix. A result
-stays valid for code and inputs nothing later touched, so a head whose full batch passed is not run
-again. Fix what the change broke and push. A failure the user waived, an established baseline
-failure excluded under `scope-of-change`, or a hosted interruption that qualifies for the GitHub
-rule's validation exclusion is recorded with its evidence and not repaired, rerun or waited on. Ask
-about a CI baseline failure as `scope-of-change`'s **Encountered Issues** requires.
+code, and so does a failure a hosted check finds then, its suites running on the accepted head; a
+failure the test suites, or a hosted check outside the rounds and gates, finds reruns only the
+suites covering its fix. A result stays valid for code and inputs nothing later touched, so a head
+whose full batch passed is not run again. Fix what the change broke and push. A failure the user
+waived, an established baseline failure excluded under `scope-of-change`, or a hosted interruption
+that qualifies for the GitHub rule's validation exclusion is recorded with its evidence and not
+repaired, rerun or waited on. Ask about a CI baseline failure as `scope-of-change`'s **Encountered
+Issues** requires.
 
 ## Workflow
 
