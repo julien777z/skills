@@ -291,7 +291,7 @@ guidance already answers.
   local checks and **Completion** review have passed; hosted test jobs are required only at the merge.
 - With the merge authorized, the pull request stays draft through the source stream's review;
   `merge-gate` marks it ready, as the last step before the merge, once `review-pass` has accepted
-  its head.
+  its head. A dedicated CI baseline fix may be ready earlier under the GitHub rule's exception.
 - A change that has failed 3 review rounds is not repaired again: put its disposition to `council`
   in **Ask** mode as [review rounds](references/review-rounds.md) says, and follow its ruling.
 

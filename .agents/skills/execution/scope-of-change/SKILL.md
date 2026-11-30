@@ -19,20 +19,23 @@ theirs.
 
 - **Classify validation failures first, before the failure is diagnosed, handed to a worker, or
   mentioned to the user.** Read the default branch's latest run of the
-  same check, hosted or local, and reproduce there only when no such run exists. When that evidence
+  same check, hosted or local, and inspect comparable earlier runs when a passing latest run does
+  not rule out an intermittent failure. Reproduce there only when no comparable run exists. When that evidence
   establishes the same failure under comparable inputs, and the change neither introduces nor
   worsens it, record the check and that evidence as a baseline failure in the task's record, which
   every later gate receives. **When CI reports that failure, ask the user through the question tool
   whether to fix it**, naming the failed check and the evidence that it also fails on the default
-  branch. Continue independent work while the answer is pending. If the user chooses a fix, repair
-  it as the global rule's **CI Baseline Fixes** says.
+  branch. A failure the user already assigned to be fixed needs no question. Continue independent
+  work while the answer is pending. If the user chooses a fix, repair it through the dedicated
+  CI-fix workflow selected by the global rule. A repeated failure of that assigned check stays on
+  its dedicated fix; it never opens another question or another fix pull request.
   If the user declines, record that decision and pass the exclusion to later gates. A local-only test
   already failing on the default branch is recorded this way and left. Continue the requested work
   and its relevant validation; do not repair, rerun, investigate further, ask a product question, or
-  record a deferral for a local-only failure merely because validation encountered it. No report
-  claims an excluded check passed; it
-  covers the checks the change answers for. This exclusion does not cover a defect the user assigned, a suite past its
-  runtime budget, deprecated usage or a printed warning, as the
+  record a deferral for a local-only failure merely because validation encountered it. Keep that
+  local-only failure out of user-facing reports; report a CI baseline failure and its disposition.
+  No report claims an excluded check passed. This exclusion does not cover a defect the user assigned,
+  a local-only suite past its runtime budget, deprecated usage or a printed warning, as the
   deprecated-usage bullet below says, a failure of the behavior the task must establish,
   a non-essential check's finding the next bullet has the change fix,
   or a confirmed finding independently established by a review or source inspection apart from
@@ -74,12 +77,15 @@ areas the evidence never reaches, and the section below governs how far it reach
 The repair must satisfy `pre-production`'s **Target Contract**; an encountered failure never
 authorizes compatibility with an obsolete owned contract or revision.
 
-- **A hosted check a runner or provider interrupted is an excluded attempt, never a pipeline
-  defect to fix.** A package index serving no candidates, a registry or network timeout, a runner
-  fault: where the logs establish the interruption without a validation failure, the attempt
+- **A hosted check a runner or provider interrupted is an excluded attempt, unless the same CI
+  failure is established on the default branch.** A CI job that exceeds its configured time budget is a failure, not proof of a
+  provider interruption; classify it against the default branch and apply the baseline decision above.
+  A package index serving no candidates, a registry or network timeout, a runner
+  fault: where the logs establish the interruption without a validation failure and the same
+  failure is not established on the default branch, the attempt
   supplies no validation result and is excluded as the GitHub rule's validation-exclusion bullet
   says, with the run, the interruption evidence and the matching local commands and results
-  recorded. The pipeline is not changed to survive it, and the job is not rerun or waited on merely
+  recorded. For that excluded attempt, the pipeline is not changed to survive it, and the job is not rerun or waited on merely
   to get a green hosted result. A recorded validation failure stays a failure, such as a test that
   passes only on a second try: it is classified as the first bullet above says, and re-running the
   job is never its fix.
@@ -275,6 +281,20 @@ authorizes compatibility with an obsolete owned contract or revision.
   structure it points at: split the module, remove the unused export, move the import. A manifest
   key, a bundler or compiler option, an alias or an exclusion that stops the tool from seeing the
   problem leaves the structure as it was and hides it from the next reader.
+- **Existing code earns its place by what it does, never by being there.** Each flag, command,
+  step, setting or helper the change edits, reroutes, carries through a rewrite or offers as an
+  option, one an agent added included, is checked before the edit is written: read what it does
+  and search the repository for what still uses it, its outputs and the values it sets included.
+  Carrying one through a rewrite unchanged is keeping it. One that serves no requirement a user,
+  the repository or a consumer still has is part of the change's own design: it is removed on the
+  task's pull request with its callers and documentation, never kept or put to the user as a "keep
+  as today" choice, and the report names what the check found and what was removed. Ask through
+  the question tool only when that reading leaves its purpose unclear, stating what it does and
+  what removing it would change. This covers repository tooling, setup, scripts and internal
+  helpers, such as a launcher's flag; an option the product's own users meet is a product choice
+  under **Product Choices**. Code the change does not reach stays dead-code cleanup under the
+  budget and side-work bullets above, and converting code that is not defective to another shape
+  stays a proposal, as **A better shape is proposed, never swept in** says.
 
 ## The Deployment's Size Is Not The Design
 

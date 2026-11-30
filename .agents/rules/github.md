@@ -7,18 +7,15 @@ alwaysApply: true
 
 ## Branches and Pull Requests
 
-- **Open every pull request as a draft and keep it draft until its merge.** The user reviews it as
-  a draft. It leaves draft once, as the last step before an authorized merge, after its review has
-  passed, so its test jobs run once, on the head about to merge. Never mark one ready to start its
-  tests, to show it finished, or to hand it to the user. With no merge authorized, a pull request
-  is complete as a reviewable draft whose local checks under **Pre-Push Gate** and completion review
-  have passed, or, for a held self-improvement pull request, whose local checks have passed; its
-  hosted test jobs are required only at the merge. A check that does run on a
-  draft is read whenever the pull request's state is reported, its own or a worker's push alike,
-  and one that fails is fixed in that pull request at once like any defect, a failure in setup the
-  change did not write included, never set aside because the draft's tests run only at the merge.
-  A dedicated fix for a CI failure established on the default branch may be made ready earlier when
-  that is needed to run the failing check, as `scope-of-change`'s **Encountered Issues** says.
+- **Open every pull request as a draft.** Keep it draft through review and mark it ready as the last
+  step before its authorized merge, so tests run on the accepted head. A dedicated CI baseline fix
+  may be ready earlier to run its failing check; restore draft if its merge is withheld. Never ready
+  another pull request for tests, completion or handoff. Without merge authorization, completion is
+  a reviewable draft whose **Pre-Push Gate** and completion review passed; a held self-improvement
+  pull request needs its local checks. Hosted tests are required at merge. Read a check that runs on
+  a draft whenever reporting its state, including after any push.
+  Fix a failure the change introduced or worsened on that pull request, setup included; a failure
+  already on the default branch follows the baseline decision route.
 - **Each repository is an independent publishing context.** Pull-request titles, descriptions,
   comments, issue text, branch names and commit messages use the target repository's domain,
   contracts, changes and validation, and never reference another repository's pull request or
@@ -50,8 +47,7 @@ alwaysApply: true
   repository rule explicitly directs it; a matching topic, existing branch, open state or recorded
   touch does not. Other sessions' pull requests and branches stay untouched, apart from damaged
   local Git state a skill installing shared guidance backs up and repairs.
-- A CI baseline fix the user chooses goes on its own pull request under the global rule's
-  **CI Baseline Fixes**, independently of the session's task and side pull requests.
+- A user-chosen CI baseline fix uses its own pull request, separate from task and side pull requests.
 - **Each session keeps at most one side pull request per repository**, agent configuration and
   source together, one commit per concern. It holds every guidance edit the session makes, a
   worker's repair included, apart from the self-improvement fixes the **Merge Authorization** hold
@@ -181,8 +177,8 @@ alwaysApply: true
   validation, readiness and the merge its authorization allows. Never close one or leave it open
   merely because it is draft or conflicts with the base, only because it is superseded or unwanted.
 - **An authorized merge is not held for an excluded check**: one the current user explicitly waives,
-  an established baseline failure excluded under `scope-of-change`, a non-essential check left red under the cleanup size budget, or
-  a hosted attempt a runner or provider interrupted with no validation failure when equivalent local
+  a baseline excluded by its classification, a non-essential check left red under the cleanup budget,
+  or a hosted attempt interrupted by a runner or provider without an established CI baseline or validation failure when equivalent local
   validation passed on the merge head. Each is recorded with its evidence, and none is rerun or
   waited on to get a green result. Never bypass branch protection.
 

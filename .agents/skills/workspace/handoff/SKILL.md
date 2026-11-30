@@ -116,7 +116,7 @@ skill ends with.
 ```markdown
 ## Hand-off
 
-Head `<sha>` on `<branch>` → `<base>`. Checks: <green, or red with failing names and baseline-failure dispositions> · Mergeable: <yes, or conflict> · Unresolved review threads: <n>
+Head `<sha>` on `<branch>` → `<base>`. Checks: <green, or red with failing names and CI baseline-failure dispositions> · Mergeable: <yes, or conflict> · Unresolved review threads: <n>
 
 Task: `<task token>`
 

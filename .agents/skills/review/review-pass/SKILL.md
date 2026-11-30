@@ -55,7 +55,8 @@ skill never readies, merges or deploys.
   an exclusion under **Checks**, and every thread is resolved, outdated or put to the user. It then
   runs `code-simplify` once over the pull request's whole diff, in process or by slice as **Local
   Passes** says; a fix that pass pushes is watched to the same end, and the watch then stops. The
-  report names each exclusion, including baseline failures and their disposition, while non-essential checks left red follow
+  report names each exclusion, including CI baseline failures and their disposition, while local-only
+  baseline failures stay out and non-essential checks left red follow
   `scope-of-change`'s **Encountered Issues** says, and each thread waiting on the user. A draft runs no test jobs, so
   its watch reports `draft: watch ended, tests not run`; this mode never readies or merges a pull
   request.
@@ -358,7 +359,7 @@ review.
 - **Review loop:** <n> round(s) with <model> — <approved | waiting on the user for <ids> | review only> · panel <round 1 | ruled on <ids> | not used> · diff <shortstat before> → <shortstat after>
 - **Fixed:** <one line per fix, marking those review surfaced rather than the task required, or none>
 - **Threads:** <disposition per thread, or none>
-- **Checks:** <passed | exclusions with evidence and baseline-failure dispositions>
+- **Checks:** <passed | exclusions with evidence and CI baseline-failure dispositions>
 - **Security:** <security-audit result | no pattern matched>
 - **Acceptance:** <accept | flag and what it named>
 - **Combined review:** <heads read · accepted, or findings by pull request | not run: one pull request in the set>

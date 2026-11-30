@@ -62,9 +62,16 @@ For Python suites; another language keeps test configuration where its runner re
   **Test Value And Retention** and **Test Cost** to the affected tests, remove or consolidate tests
   that do not earn their place, and examine optimizations for retained tests and the other slow phases.
   Preserve the contracts each check must verify. If more runner resources are still the recommended
-  remedy, put that concrete choice to the user through the question tool, with the measured results
-  and the viable alternatives, before making the increase. Do not infer approval from a timeout or
-  from a request to fix CI.
+  remedy and the user has not already chosen that increase, put the concrete choice to the question
+  tool with the measured results and viable alternatives before making it. Do not infer approval
+  from a timeout or from a request to fix CI. When optimization removes the need for more resources, implement it
+  without asking the user to choose between it and a resource increase.
+- **Validate a cached check against changed inputs.** Before introducing or changing reuse of a test
+  or compiler cache across revisions, verify in an isolated copy that the cached check fails on an
+  invalid change to an existing direct input and to an imported transitive input, and passes again after restoration.
+  Exercise cache miss and hit paths in the declared CI runtime. Keep the original check's full
+  contract and use its canonical entry point; a cache hit that silently skips a changed dependency
+  is not equivalent coverage.
 - **Every job that runs a test suite declares `timeout-minutes` of at most 15**, so a hung suite
   fails instead of holding a runner until the platform's six-hour default. A job that calls a
   reusable workflow cannot carry the key, so it goes on the job inside the reusable workflow that
@@ -78,9 +85,9 @@ For Python suites; another language keeps test configuration where its runner re
     until the suite fits. The rubric's **Test Cost** names the test, family or module to act on.
   - Splitting the suite across jobs only to stay under the budget, or giving any suite a timeout
     above 15 minutes, hides the same defect.
-  - A suite stopped by its time limit, or past its budget, is a defect even when the default branch
-    overruns too, so the baseline exclusion in `scope-of-change`'s **Encountered Issues** never
-    covers it. Where its fix goes follows who caused it, so the change stays reviewable as itself:
+  - A suite stopped by its time limit, or past its budget, is a defect. A CI overrun also present on
+    the default branch follows the user-decision route in `scope-of-change`'s **Encountered Issues**.
+    Other overruns follow who caused them, so the change stays reviewable as itself:
     - a suite the change made slower is fixed in the change, whatever the fix's size;
     - a suite the change did not slow is a defect the work noticed, placed as `scope-of-change`'s
       **Scope Follows The Defect, Not The Request** says.

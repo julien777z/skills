@@ -32,6 +32,17 @@ Review, fix, and merge the pull requests selected under **Targets**.
 - Once started, the run keeps its authorization, targets and merge authority through ordinary user
   interruptions, status requests and separately requested work. Only an explicit pause, stop, handoff, replacement, or terminal result ends it.
 
+## CI Baseline Fix
+
+Before this workflow starts for a user-chosen CI baseline fix, the task implements it on a dedicated
+pull request, separate from the task's and the session's side pull requests, and applies
+`test-fixture` to the repair. Run the native failing check against the fix: use a supported manual
+dispatch when it can exercise that check on the candidate, or, if necessary, temporarily enable the
+check on the pull request or mark that pull request ready. Read back the state after either change.
+Once the check passes, remove temporary workflow edits, verify the final head retains equivalent
+coverage, and complete this workflow's review and merge gate. When merge is explicitly withheld
+after an early ready transition, restore draft state and end at the accepted head.
+
 ## Dependencies
 - `edit-skill`
 - `list-prs`
@@ -40,6 +51,7 @@ Review, fix, and merge the pull requests selected under **Targets**.
 - `session-ledger`
 - `execute-task`
 - `stop-gates`
+- `test-fixture`
 
 ## Targets
 
@@ -68,7 +80,7 @@ Review, fix, and merge the pull requests selected under **Targets**.
   discovery complete; known units can proceed while recovery runs.
 - Verify each target's branch, head and state on the host. A target stays draft through its work
   and review: `merge-gate` marks it ready, as the last step before the merge, once `review-pass`
-  has accepted its head.
+  has accepted its head, unless **CI Baseline Fix** needed an earlier ready transition.
 - Apply the GitHub rule's **Branches and Pull Requests** to source follow-ups, review fixes and
   check fixes. When an addition changes a selected target, refresh that pull request's intent
   before reviewing its resulting head. The **Targets** above still determine which pull requests

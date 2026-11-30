@@ -1,6 +1,6 @@
 ---
 name: merge-gate
-description: Merge a pull request its caller is authorized to merge, once its review has accepted a head — verify its delivery dependencies, take it out of draft as the last step before the merge, gate that exact head, resolve conflicts, squash-merge, and include CI commits in the checkout refresh. Use when an authorized merge is reached; a pull request leaves draft only here. Holds what authorizes a merge, deployment, publication or release, which failing checks a merge excludes, what follows a merge, whether an already validated artifact is rebuilt or redeployed after its source head moves, the refresh after a merge of agent configuration, and when a pull request may be polled.
+description: Merge a pull request its caller is authorized to merge, once its review has accepted a head — verify its delivery dependencies, ready it when needed, gate that exact head, resolve conflicts, squash-merge, and include CI commits in the checkout refresh. Use when an authorized merge is reached. Holds what authorizes a merge, deployment, publication or release, which failing checks a merge excludes, what follows a merge, whether an already validated artifact is rebuilt or redeployed after its source head moves, the refresh after a merge of agent configuration, and when a pull request may be polled.
 short_description: 'Take a reviewed pull request out of draft, gate its exact head, and merge it.'
 ---
 
@@ -110,7 +110,8 @@ says, and exclusions are applied before any failure is repaired.
   work it did not complete. When the logs establish a runner or provider interruption without a
   validation failure, exclude the interrupted attempt if equivalent local validation passed for
   the proposed merge head. Record the run, the interruption evidence, and the matching local
-  commands and results; do not rerun or wait merely to get a green hosted result. A recorded
+  commands and results; do not rerun or wait merely to get a green hosted result. An interruption
+  established as the same default-branch CI failure follows the baseline decision instead. A recorded
   validation failure remains a failure even if the run was later canceled, and missing equivalent
   coverage is obtained before merging.
 - **A local failure is never excluded this way.** A locally run validation failure caused by setup,
@@ -133,7 +134,7 @@ A rate limit is waited out through the host's wait mechanism and retried on the 
 A pull request ordinarily leaves draft here, as the last step before its authorized merge, which is
 how this skill implements the draft bullet of the GitHub rule's **Branches and Pull Requests**.
 A dedicated CI baseline-fix pull request may already be ready to run its failing check, as
-`scope-of-change`'s **Encountered Issues** allows; bind its accepted head and inventory its checks
+the GitHub rule allows; bind its accepted head and inventory its checks
 the same way.
 
 - The caller's review has accepted the head in **Inputs** before this skill is invoked. No caller
@@ -226,10 +227,14 @@ the same way.
 8. **Classify every unsuccessful check before repair.** A caller-supplied exclusion, or a
    current-user waiver naming the test or check, is excluded. Preserve established baseline
    classifications; classify a newly encountered possible baseline under `scope-of-change`'s
-   **Encountered Issues**, without reentering that skill's active run. A non-essential check left
-   red as `scope-of-change`'s essential-checks bullet says is an exclusion too. Record an
+   **Encountered Issues**, without reentering that skill's active run. A CI baseline awaiting the
+   user's answer, or accepted for a dedicated fix on another pull request, is neither an
+   exclusion nor a fix to push onto this pull request: hold the affected validation while independent
+   work continues, and re-evaluate it after the chosen fix lands. A repeat on the dedicated fix is
+   repaired there under its existing decision. A non-essential check left red as
+   `scope-of-change`'s essential-checks bullet says is an exclusion too. Record an
    exclusion's evidence, remove it from required coverage, and do not repair, rerun, or wait for it.
-   Apply **Validation Exclusions**' interrupted-check exclusion automatically: record a qualified
+   After baseline classification, apply **Validation Exclusions**' interrupted-check exclusion: record a qualified
    check as skipped and do not rerun or wait for a green hosted result. For a canceled or otherwise
    interrupted attempt with no recorded validation failure and no exclusion, use an equivalent
    successful hosted attempt or follow a pending replacement through **Drive the complete inventory
@@ -394,7 +399,8 @@ concurrency group, so the superseded head reaches no terminal state and emits no
 Merged: [<owner>/<repo>#<number>](<url>) at <short sha> — checks: <local only | names of hosted checks and results> — consumers: <none pinned | repointed: <consumer PR> at <short sha> | owned elsewhere: <consumer PR> pins <reference>> — sync: <run result | not agent configuration>; refresh: <verified checkout tip and CI writer results, plus installed guidance source when applicable | blocked: exact reason>
 ```
 
-The checks field reports baseline failures and their disposition; non-essential checks left red
+The checks field reports CI baseline failures and their disposition; local-only baseline failures
+remain out of user-facing reports. Non-essential checks left red
 follow `scope-of-change`'s **Encountered Issues**.
 
 Or, when a gate holds: `Not merged: <link> — <gate>: <evidence>`. The evidence includes each

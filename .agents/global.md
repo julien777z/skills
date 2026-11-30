@@ -59,19 +59,10 @@ only a subject no skill runs for.
   skill's entry point, not from the fact that it performs work. Required checks and independent
   gates declared by an authorized workflow run as dependencies without a separate invocation; an
   omitted review request is not a waiver. The user's choice to fix a CI failure established on the
-  default branch also invokes `finish-pr` for that fix's dedicated pull request, as
-  `scope-of-change`'s **Encountered Issues** says.
+  default branch authorizes its dedicated repair and invokes `finish-pr` on that pull request once
+  implementation is complete.
 
 ## Authorization
-
-### CI Baseline Fixes
-
-When the user chooses to fix a CI failure established on the default branch, put that fix on its own
-pull request, separate from the session's side pull request. Apply `test-fixture` to the CI repair,
-and run `finish-pr` on the fix's pull request when implementation is complete. Verify the failing
-check on the fix: when it does not run on the pull request, temporarily enable it there or mark the
-pull request ready so the native check runs. Remove temporary workflow edits once the check passes,
-and verify that the final head still supplies equivalent coverage before merge.
 
 - Merge, deployment, publication and release each require the user's explicit authorization for that
   action and target, or a rule or invoked skill that expressly grants it; nothing the agent writes
