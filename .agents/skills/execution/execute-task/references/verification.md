@@ -145,7 +145,7 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
   rebuilt each run though its inputs have not changed. What the read finds is handled as
   `test-fixture`'s **Test Cost** decides.
 - **Hosted test jobs are required at the merge, not before it.** A pull request ordinarily leaves draft
-  as the last step before an authorized merge, and a draft starts no test jobs. A dedicated CI
+  as the last step before an authorized merge; whether a draft starts test jobs depends on its workflows. A dedicated CI
   baseline-fix pull request follows `scope-of-change`'s **Encountered Issues** when the failing
   check needs an earlier ready transition. With no merge
   authorized, delivery is complete at the reviewable draft, and the task's test evidence is the

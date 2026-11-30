@@ -57,9 +57,9 @@ skill never readies, merges or deploys.
   Passes** says; a fix that pass pushes is watched to the same end, and the watch then stops. The
   report names each exclusion, including CI baseline failures and their disposition, while local-only
   baseline failures stay out and non-essential checks left red follow
-  `scope-of-change`'s **Encountered Issues** says, and each thread waiting on the user. A draft runs no test jobs, so
-  its watch reports `draft: watch ended, tests not run`; this mode never readies or merges a pull
-  request.
+  `scope-of-change`'s **Encountered Issues** says, and each thread waiting on the user. For a draft,
+  report the actual hosted test results, or `draft: watch ended, tests not run` when none ran; this
+  mode never readies or merges a pull request.
 - **Combined** (the invocation names more than one open pull request, each with its accepted head
   and intent statement): run **Combined Review** over the set.
 
