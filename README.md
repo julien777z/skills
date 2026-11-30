@@ -167,7 +167,6 @@ An agent reaches for these on its own whenever the work calls for them.
 - [`interactive-skill`](.agents/skills/workspace/interactive-skill/SKILL.md) — Offer a skill’s choices as a menu, skipped when the request already says.
 - [`linear`](.agents/skills/workspace/linear/SKILL.md) — Create, find, and update Linear issues through the available Linear integration with dynamic team, workflow, project, and label discovery.
 - [`list-prs`](.agents/skills/workspace/list-prs/SKILL.md) — List the ongoing task’s open PRs.
-- [`list-rules`](.agents/skills/workspace/list-rules/SKILL.md) — List and reconcile canonical rules across a bounded collection of local repositories.
 - [`list-skills`](.agents/skills/workspace/list-skills/SKILL.md) — List shared and repository skills with who can invoke each and what it does.
 - [`luau`](.agents/skills/roblox/luau/SKILL.md) — Apply Roblox Luau conventions when reading or changing game code and tooling.
 - [`merge-conflict`](.agents/skills/git/merge-conflict/SKILL.md) — Bring the base branch into a work branch, resolve conflicts, and validate the result.
