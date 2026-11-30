@@ -50,9 +50,10 @@ Record each pull request with `session-ledger` before reading it, as a `referenc
    they belong to where they can push, archived ones left out.
 2. Mark the ones the current repository depends on, read from its manifests and lockfiles, git
    dependencies, submodules and workflow checkouts, and the ones those depend on in turn.
-3. Show the list, each repository a link with its open pull-request count and, for a dependency,
-   what depends on it; then ask through the question tool which are in scope, the current
-   repository with its dependencies the recommended option.
+3. Send the list as a message the user sees before the question, each repository a link with its
+   open pull-request count and, for a dependency, what depends on it; then ask through the
+   question tool which are in scope, the current repository with its dependencies the recommended
+   option.
 4. List every open pull request in the chosen repositories, drafts included, with its base and
    head. Read the stacks as the GitHub rules' **Branches and Pull Requests** defines them: which
    pull request is based on, or carries the commits of, which other.
@@ -143,13 +144,12 @@ says, after the dashboard **Output** describes:
   approving option closes every pull request in it, each listed on the dashboard with the base
   change that replaced each of its parts. The user never picks them one by one. Close them without
   a comment.
-- **The `REVIVE` and `REWORK` pull requests are offered for starting now, never for closing**: a
-  question choosing which to start, each option one pull request, or one cross-repository set as a
-  whole, named by its title. A picked `REVIVE` is brought up to date; a picked `REWORK` starts its
-  rewrite on new branches, and its old pull request closes once the new one merges. One left
-  unpicked stays open as it is. Options are never the ones to keep, which makes the reader's picks
-  undo what they read as choosing. In a named run, `REVIVE` pull requests are brought up to date
-  without the question.
+- **The `REVIVE` and `REWORK` pull requests are offered for starting now, never for closing**: one
+  question per pull request, or per cross-repository set as a whole, named by its title, with the
+  options to start it now or leave it open as it is. A started `REVIVE` is brought up to date; a
+  started `REWORK` starts its rewrite on new branches, and its old pull request closes once the
+  new one merges. One left open stays as it is. In a named run, `REVIVE` pull requests are brought
+  up to date without the question.
 - `FINISH` and `HELD` pull requests take no question.
 
 ## Bring It Up To Date
@@ -174,7 +174,8 @@ Every run delivers its result as a dashboard through `use-dashboard`, titled `PR
 Dashboard`, as session work, one page per run updated in place as the run's answers arrive. Each
 pull request is named `repository#number` wherever the page names it:
 
-- **Overview**: a metric per group with its count, then a table with one row per pull request set,
+- **Overview**: the group counts in `use-dashboard`'s metrics, `HELD` in a metric's `detail` when
+  five groups have pull requests, then a table with one row per pull request set,
   grouped by group in the order `CLOSE`, `REWORK`, `REVIVE`, `FINISH`, `HELD`, its columns `Pull
   requests`, `What it does`, `Group` and `Why`. `What it does` is one plain sentence; `Why` is two
   or three sentences giving the recommendation and the evidence it rests on, and for `HELD` the
