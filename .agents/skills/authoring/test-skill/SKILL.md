@@ -169,8 +169,8 @@ Run where the caller's delivery route places the round.
    recorded as step 7 says, whatever the original's result.
    When both pass, decide whether the guidance still earns its place: an explicit policy, a
    documented failure outside these samples, a clarified boundary or a useful consistency guarantee
-   can justify retaining it without demonstrated improvement in this run. Remove or reshape wording
-   that adds no useful instruction. Judge the complete change, not the control result alone, and
+   can justify retaining it without demonstrated improvement in this run. Wording that adds no
+   useful instruction is recorded for removal or reshaping as step 7 records a miss. Judge the complete change, not the control result alone, and
    record the evidence for retaining or removing each independently meaningful edit. When independent
    edits deserve different outcomes, separate them through the repository's pull-request workflow
    where authorized; keep coupled instructions and their required repairs together. This assessment
@@ -193,7 +193,6 @@ Run where the caller's delivery route places the round.
      replaced on the same assignment once its runner cause is repaired; if the replacement also
      returns none, its scenario reads `not run: <cause>`. Never reconstruct a result from a summary.
      Every completed run is graded and kept.
-   - A fix that review or a gate makes after the round reruns no scenario: that gate judges it.
 8. **Report the verified result.** Send the tables and one evidence file in the **Output** shape.
    Describe the behavior verified in the pull request; claim improved behavior only where the
    comparison demonstrates it. Scenario packages and raw evidence remain private, never committed.
@@ -245,7 +244,7 @@ Comparison: improvement demonstrated | both meet the behavior; no improvement de
 
 Disposition: retain | reshape | remove | separate independent changes — <value judgment and evidence>
 
-Recommendation: merge | reshape before merge | remove | separate independent changes — <whole-PR value judgment and evidence>
+Recommendation: retain | reshape in the next batch | remove in the next batch | separate independent changes — <whole-PR value judgment and evidence>
 
 Diagnoses: <one line per miss: scenario, criterion, run label, owner, and where step 7 recorded it> | None
 

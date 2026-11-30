@@ -110,7 +110,7 @@ The statement is written before the edit, in the shape `SKILL.md`'s
   requires, with a sanitized fixture when the skills session cannot read the originating
   repository. The skills session tests original and proposed wording against the same case and
   names the exact proposed pull-request head. For repository-dependent behavior, the originating
-  session then replays the case against that head before merge as `test-skill` runs a scenario,
+  session then replays the case against that head as `test-skill` runs a scenario,
   its reader given that head's files, fetched or received as a scratch artifact; the result stands
   on that head, as `test-skill`'s graded results do. Do not assume a pull request
   automatically installs its skill.
@@ -131,8 +131,8 @@ The statement is written before the edit, in the shape `SKILL.md`'s
   an invented scenario with invented names, first line `**EXAMPLE — fictional output; no skill
   test was run.**`. The example is task evidence: the skill text it leads to still keeps its own
   examples generic. Read it whole and send it as `share-media`'s **What reaches the user, and when** says, write the
-  skill to produce that shape, then validate it through the required skill-test run, review, and
-  acceptance gate. A guidance-output format is routine guidance design, not a user approval gate; a change to the product
+  skill to produce that shape, then validate it through review and the acceptance gate, the
+  skill-test run, where one runs, being advisory. A guidance-output format is routine guidance design, not a user approval gate; a change to the product
   a skill operates still follows `scope-of-change`'s **Product Choices**.
 
 ## Moved Text
