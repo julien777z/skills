@@ -80,7 +80,7 @@ paths:
   - The description names the task and leaves out how the task unfolds: the steps along the way,
     what a provider or another party does, and procedure the reader already follows. One short
     clause on what the action results in stays when the reader needs it to recall what the action
-    does, such as "This sends the report to the approver's queue."; a next step that is only
+    does, such as "This hides the playlist from everyone it was shared with."; a next step that is only
     procedure is cut.
   - A step the reader must know to act goes in the surface's body, beside what it concerns; the
     rest is left out.
