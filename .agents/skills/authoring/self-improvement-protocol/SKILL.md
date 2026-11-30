@@ -57,6 +57,10 @@ an audit of a product's repository is a doctor skill's work.
   hunting is a finding.
 - **Trace before stating a cause**, as the global rules require: a finding that blames guidance
   reads when that guidance took effect.
+- **A guidance flaw the agent found on its own is fixed only when it is worth its text.** Fix it
+  when the miss broke what the user asked for, cost real work, or would recur at a cost above what
+  the added text costs every later reader; otherwise drop it and record nothing, such as an
+  occasional stray blank line in a generated report. A flaw the user raises is always fixed.
 
 ## Where A Fix Goes
 
