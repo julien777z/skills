@@ -410,6 +410,8 @@ Apply [named work](references/named-work.md):
   never from the summary, and confirm each running worker's check timer.
 - Before a report goes out, compare each outstanding item against the line the last report carried
   for it; an unchanged line means the item is finished in this turn when **Priority** permits it.
+- Before a final response leaves this task unfinished, run the unfinished-response look-back in
+  `process-ledger`'s **Workflow**; it does not close the task or stop recovery.
 - A wait blocks only the work that depends on what is awaited. Every wait applies that test to the
   whole plan record, and an awaited result is pending, never a blocker, until it is terminal.
 
