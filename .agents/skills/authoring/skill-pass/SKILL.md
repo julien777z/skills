@@ -176,6 +176,8 @@ point of use under the authoring reference's **Writing** criteria. Check for the
   table;
 - a vocabulary, record format or field list one skill defines spelled out again in its callers,
   which name the owner's term for it instead;
+- an output template's slot or placeholder that restates a rule another skill owns, such as when a
+  line appears, instead of naming that owner;
 - a single bullet added to a file that does not own its subject, the duplication least likely to be
   looked at twice.
 
