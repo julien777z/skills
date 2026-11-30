@@ -71,14 +71,15 @@ review against an independent search:
 - **Search** the repository and its shared packages by what the addition does and by its key
   operation, never by the name it would be given or by filename; a read of the sibling modules
   alone cannot find the owner another package holds.
-- **A library is an owner too.** Before hand-writing domain logic a library plausibly covers —
-  parsing, formatting, casing, validation, or a table of known words or codes — search the
-  project's existing dependencies and the established maintained libraries for that domain, and
-  build on one that fits: parsing dates against a hand-written table of month names, while the
-  project already depends on a date library that parses them, is the miss. Only what no fitting
-  library covers is hand-written. Trivial logic no domain library owns stays hand-written, and a
-  library the project lacks is added under the project's own dependency rules, its release chosen
-  as `engineering-conventions`' versions reference says.
+- **A library is an owner too, for non-trivial logic.** Where the agent judges that hand-writing
+  the addition would take substantial logic — many lines, branches and edge cases, or a table of
+  known words or codes — in a domain such as parsing, formatting, casing or validation, it searches
+  the project's existing dependencies and the well-known, widely used, maintained libraries for that
+  domain, and builds on one that fits: parsing dates against a hand-written table of month names,
+  while the project already depends on a date library that parses them, is the miss. Logic a few
+  plain lines express stays hand-written, and so does logic only an obscure or unmaintained
+  library covers. A library the project lacks is added under the project's own dependency rules,
+  its release chosen as `engineering-conventions`' versions reference says.
 - **Reuse** calls the owner as it stands.
 - **Extend** adds the one parameter, condition or case an owner lacks to do the job; a second
   helper beside that owner is standard 4's finding.
