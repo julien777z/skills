@@ -18,7 +18,8 @@ handling of user input (paths, patterns, queries, markup). Apply the global rule
 requirements before delegation and approval” and flag each concrete violation as a blocker. Cite
 the controlling source and the decisive file or behavior.
 When the delta replaces or bypasses an existing component or mechanism, read its implementation
-and callers, then compare the replacement against its supported settings, states and interactions.
+and callers, then verify that the replacement preserves the prior mechanism's supported settings,
+states and interactions.
 Flag a lost behavior or duplicated responsibility unless an accepted requirement changes it. Apply
 this comparison to review fixes too, even when the brief describes the original finding as resolved.
 For every function, component, hook, type, constant set, fixture, configuration entry or block of
