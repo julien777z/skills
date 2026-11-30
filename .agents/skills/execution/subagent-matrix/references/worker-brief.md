@@ -40,6 +40,10 @@ suites covering each fix. Fetch and rebase unpushed commits onto the remote bran
 push; never amend or rebase a pushed commit. End with nothing uncommitted and nothing unpushed.
 A review, gate or further worker your step needs and you cannot launch is handed up to the agent
 that briefed you, never done in process.
+Your turn ends only with the Report. A build, test run, recording or other job you started in the
+background is waited on before the turn ends, with the host's wait for background work (on T3
+Code `t3_background_wait`) or by working on until it finishes. Nothing wakes a turn that has
+ended, so a final message saying you will continue when a job reports leaves the work stopped.
 
 Report, written to Result and returned:
 BRANCH: <branch> HEAD: <sha>
