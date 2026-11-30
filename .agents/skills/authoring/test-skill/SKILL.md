@@ -205,10 +205,10 @@ Run where the caller's delivery route places the round.
      correction it either accepts the result, with the residual miss recorded in **Output**'s Diagnoses, or
      moves that correction to the next batch, which the caller's delivery route carries out; a
      residual miss is not a failing required check under `council`'s **Ask**, and a defect the
-     correction itself introduces is moved, never accepted. No further repair, round, criteria
-     rewrite or council follows that ruling, for that correction or any other in the round: a
-     revert the ruling makes reruns nothing, and the batch's review and final gate judge the
-     resulting head.
+     correction itself introduces is moved, never accepted. No further skill-test repair, round,
+     criteria rewrite or test council follows that ruling, for that correction or any other in the
+     round: a revert the ruling makes reruns nothing, and the batch's review and final gate judge the
+     resulting head within their own bounds.
    - **A rerun after the test's end** is only the carry-forward check of a fix that review, its gate
      or the caller's output-example check made, or of a base incorporation: a miss there, or a
      criterion its grade calls ambiguous or leaves without a verdict, goes to the one council when

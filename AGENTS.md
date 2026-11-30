@@ -23,10 +23,9 @@ only a subject no skill runs for.
   repaired in the canonical guidance that owns it.
 - Read the other shared rules relevant to the current repository and task. If a harness does not
   load them automatically, open the applicable files from its user-level rules directory.
-- A skill catalog is one discovery surface, not proof that a directly requested skill is absent.
-  Before reporting a named skill unavailable, inspect the active harness's installed user-level
-  skill roots and the current repository's local skills, then read the resolved `SKILL.md` from its
-  canonical source. Report it missing only when those sources do not contain it; never substitute a
+- A named skill's routes are the active harness's installed user-level skill roots and the current
+  repository's local skills, read through the resolved `SKILL.md` at its canonical source, under
+  the unreachable-target bullet in **Outcomes, irreversible steps and waits**; never substitute a
   manual approximation for an installed action skill.
 
 ## Skills that always run
@@ -181,6 +180,14 @@ only a subject no skill runs for.
 These hold in every task, a read-only one included; the skill whose description covers each subject
 holds its procedure.
 
+- **Nothing is reported unavailable or unreachable on one discovery surface.** Before saying a
+  skill, session, thread, tool, file or other target the work needs cannot be found or reached,
+  try every route the environment offers to find or reach it. A listing that omits it, such as
+  one that shows only what is loaded or running, is one surface, never proof, while another route,
+  such as a search of what is stored or a request that starts it, can still reach it. A route
+  that sends a message, starts work or changes state is taken only under the authorization that
+  action needs; without it, the target is reported unconfirmed, naming the route not taken. Report
+  it missing only once every route has been tried, naming the routes.
 - **A cause stated to the user is traced first**, whether or not they asked for it: follow the
   operation to the component that produced the outcome and verify the cause against evidence.
 - **After an action that changes shared state, read the resulting state before reporting it or
@@ -318,12 +325,12 @@ holds its procedure.
   itself included, and the user's word on the capability decides all of it. Keeping it ends the
   hold and removes the label, and dropping it closes the pull request this session opened.
 - **A self-improvement pull request is held until the user runs `finish-pr` on it.** Open and
-  label it with the first guidance fix for a flaw the agent independently found in its own work
-  and recorded in the session ledger under `self-improvement-protocol`. Route a flaw first surfaced by the user under
-  **Branches and Pull Requests**, even when the agent later diagnoses its cause or finds
-  supporting evidence.
-  User follow-ups to an independently recorded finding join its self-improvement pull request
-  so they are reviewed and tested together. It is one draft per session and repository, labeled
+  label it with the first guidance fix for a flaw the agent found in its own work and recorded in
+  the session ledger under `self-improvement-protocol` before the user raised it. A flaw the user
+  raised first, one the agent had noticed or explained without recording its fix included, goes
+  under **Branches and Pull Requests** with no label, even when the agent later diagnoses its cause
+  or finds supporting evidence. User follow-ups to an independently recorded finding join its
+  self-improvement pull request so they are reviewed and tested together. It is one draft per session and repository, labeled
   `self-improvement`, apart from the task's, the side and the session's agent-configuration pull
   requests, selected as the side pull request is, by this session's creation receipt verified
   remotely, never by its label; every later self-improvement fix of the session joins it. Each push
