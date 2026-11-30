@@ -198,11 +198,13 @@ small it looks.** Each route below is the gate set its batch passes on the head 
 3. **Review the batch once.** Run `review-pass` over the agent-configuration pull request at its
    pushed head, naming every head it carries, with one **Review Loop** round in place of its budget
    of three, then its final acceptance with at most one repair and one fresh gate in place of the
-   repair rounds `acceptance-gate`'s **Bounds** allows; a defect that fresh gate still flags holds
-   the merge, recorded with its evidence, and starts no further round in this batch: its repair is
-   written at once and carried as the next batch's first entry, whose review reads it, and the held
-   pull request merges once that review accepts the repaired head, so no hold is left without a
-   next action. A source pull request an edit
+   repair rounds `acceptance-gate`'s **Bounds** allows; a defect that fresh gate still flags is
+   repaired at once and its repair alone goes to one more fresh gate over that delta. A flag that
+   gate still raises goes to one final `council` in Ask mode, whose ruling is final: it accepts the
+   head with the residual recorded, or reverts the flagged correction from the pull request, its
+   entry kept `pending` with its edit on a branch the entry names, and the rest merges. **A guidance
+   pull request always ends merged, or closed because the user does not want it**; its next action
+   is never a later batch, round or session that may not come. A source pull request an edit
    rides keeps `review-pass`'s full loop. Give it each entry's Scope Statement, with the user's
    words and evidence, as the intent statement, the brief **Brief `review-pass`'s final acceptance**
    describes for its reviewer and acceptance gate, and **Check prose duplication**'s checks for its

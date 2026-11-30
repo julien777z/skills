@@ -39,7 +39,9 @@ an audit of a product's repository is a doctor skill's work.
     work;
   - work redone, traced to the decision that caused it, such as a reviewer's suggestion followed
     literally or a step run in the wrong environment;
-  - waits and stalls, such as a run lost to a rate limit, and what would have avoided them.
+  - waits and stalls, such as a run lost to a rate limit, and what would have avoided them;
+  - a pull request the agent left open with no step of its own that brings it to a merge or a
+    close, such as one waiting on a later batch, round or session that nothing starts.
 - **Captures of what the agent built**, such as screenshots and recordings of a game, a page or an
   app: each flaw judged in one is also checked against the skills governing that product, and a
   flaw those skills would not have prevented is recorded as a guidance fix for its class.
