@@ -422,7 +422,11 @@ When **Priority**'s broken-deployed-operation recovery applies, first reconcile 
 actual deployed operation. Its unmet branch checkpoint or failed default-source retry keeps this
 checkpoint paused; a completed diagnostic or implementation substep does not start either stream.
 
-Run this checkpoint before reporting a change complete. Verify that each changed repository has a
+Run this checkpoint before reporting a change complete. **A reply that hands the work back, such as
+one calling a pull request complete as a draft or naming the user's review as the next action, is a
+completion report**, sent only once the completion check below has accepted, its end-of-task
+look-over included; until then the reply names the completion steps still to run, and a summary or
+continuation note that lists the final reply as the next step never stands in for them. Verify that each changed repository has a
 pull request carrying the task's final commit. A local installation, configuration, or recovery
 can verify the change or restore service while its pull request is in flight. A failed local
 setup operation remains work under **Encountered Issues**. The independent gate receives the
