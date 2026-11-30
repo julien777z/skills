@@ -88,7 +88,8 @@ standard.
   findings unverified; `review-proposal`'s rounds when a whole-route plan holds a remedy the run
   designed;
   one Diff gate for a group later groups build on; a fresh gate for each verdict with defect flags,
-  as `acceptance-gate`'s **Bounds** says; and one fix worker per final-review round after the first.
+  as `acceptance-gate`'s **Bounds** says; one fix worker per final-review round after the first; and
+  the gates and council a suite failure on the accepted head takes.
 
 ## Resolve The Scope
 
@@ -170,7 +171,8 @@ folder. Every reviewer reads the same results and repeats none of them.
 - **Baseline checks.** The checks the repository's CI runs on a pull request, as the GitHub rule's
   **Pre-Push Gate** finds them, its push checks and test suites alike, run once on the base, so a
   failure that predates the run is known. They run once more on the final head under **Run
-  Repository-Native Checks**, and in between only where a group's own files need one.
+  Repository-Native Checks**, in between only where a group's own files need one, and the test
+  suites once more on the accepted head under **Accept The Complete Diff**.
 - **Mechanical pre-pass.** Each command the doctor declares runs in its read-only mode over the
   scope, and its output is saved as the candidate list for the lens it serves. A reviewer judges
   each candidate in its partition, confirming or rejecting it with a reason, and reads for what no
@@ -395,8 +397,8 @@ against the intent statement. A diff read in slices is put slice by slice, the s
 gate given its slice's diff as content with the intent statement and the list of files the other
 slices change, and every slice must be accepted. One more gate then reads the seams between
 slices, as `acceptance-gate`'s final-acceptance question allows: each place one slice's change
-calls, imports or shares a contract with a file another slice changes. Answer every flag under `acceptance-gate`'s **Bounds**, pushing each fix as its own
-increment through the GitHub rule's **Pre-Push Gate**.
+calls, imports or shares a contract with a file another slice changes. Answer every flag under `acceptance-gate`'s **Bounds**, repairing every flag a verdict raises
+together as one increment pushed through the GitHub rule's **Pre-Push Gate**.
 
 Then run the test suites once on the accepted head, a failure there taking the route `review-pass`'s
 **Accept the result** sets; the head that route accepts is the accepted head.
@@ -461,7 +463,7 @@ The final report names:
 - each recorded deferral and each declined record that skipped a finding, by its record;
 - the launches the run made against the counts in **Launches**, final-review results, and every
   gate verdict with what it named;
-- the baseline and final check results and any category not configured;
+- the baseline, final and accepted-head check results and any category not configured;
 - every decision the run made, each council ruling, and each reserved decision with the user's
   answer or as still open;
 - each source entry carried with a rule change on a side pull request, or held there on one in

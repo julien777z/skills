@@ -196,9 +196,11 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
 - **Every implementation and fix worker gets the [worker brief](references/worker-brief.md) with
   every field filled.** A skill that delegates edits fills that form rather than writing its own.
 - **Every other brief carries that form's turn-end paragraph**, the one beginning "Your turn ends
-  only with the Report", word for word, its Report read as the result the brief asks for: a
-  reviewing, gating, merging, investigating or testing worker can end its turn on a background
-  suite or job as an editing one can, and nothing wakes it when that job finishes.
+  only with the Report", with "the Report" replaced by the brief's own name for its result and the
+  Resources clause pointing at the brief's own resources line, or, where it has none, saying each
+  stack, server or process the worker starts is stopped through its teardown: a reviewing, gating,
+  merging, investigating or testing worker can end its turn on a background suite or job as an
+  editing one can.
 - **A running worker is told when guidance it works under changes**: which file, each section that
   changed, and what it says.
 - **An editing worker's own worktree** is the host's worktree isolation where it offers one,
