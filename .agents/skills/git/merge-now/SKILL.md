@@ -97,7 +97,7 @@ Line**.
 
 **Not merged:** <none | <PR> — <gate>>
 
-**Next:** <only when something is open for the reader>
+**Next:** <the one action open for the reader>
 ```
 
 The check-gate column leaves out baseline failures and non-essential checks left red, as
