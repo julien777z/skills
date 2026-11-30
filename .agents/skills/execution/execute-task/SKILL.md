@@ -407,7 +407,8 @@ Apply [named work](references/named-work.md):
   with its next step before whatever displaced it starts, and resume it without waiting for
   "continue".
 - After a compaction or handoff, read each step's state from `session-ledger` and the repository,
-  never from the summary, and confirm each running worker's check timer.
+  never from the summary, and while any worker runs, confirm the session's one worker check is
+  still scheduled.
 - Before a report goes out, compare each outstanding item against the line the last report carried
   for it; an unchanged line means the item is finished in this turn when **Priority** permits it.
 - Before a final response leaves this task unfinished, run the unfinished-response look-back in
