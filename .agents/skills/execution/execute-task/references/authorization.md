@@ -71,6 +71,13 @@ step is a new approval boundary, and how a step or choice reaches the user.
   parallel copies — which `scope-of-change` and `code-simplify` settle; and what configuration exists
   or how it is scoped, which is read where it lives. A permission denial leaves the decision where
   it was, as [working environment](environment.md)'s **Environment Refusals** says.
+- **Verify the impact of removing a resource before acting or asking.** Read the authoritative
+  state of the exact target and identify what each available action would retain, delete or
+  interrupt. Check for associated records, including archived records, and active sessions
+  where the system has them. An empty view alone is insufficient evidence. Carry out the
+  requested action when the verified impact is within existing authorization. If the intended
+  outcome is still unclear, such as archive versus permanent deletion, ask through the
+  question tool before changing state and include the verified consequences of each choice.
 - **An encountered issue's remedy passes the product-choice test before it is chosen**, as
   `scope-of-change`'s **Product Choices** sets, including one proposed by a worker or reviewer. An
   ambiguous instruction has no approved interpretation: name both concrete outcomes and build on
