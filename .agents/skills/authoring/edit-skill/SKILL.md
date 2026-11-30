@@ -190,8 +190,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    source pull request. The steps below cover the agent-configuration pull request.
 2. **Check the sources** as **Run `validate_sources.py check`** says.
 3. **Review the batch once.** Run `review-pass` over the agent-configuration pull request at its
-   pushed head, naming every head it carries, with one **Review Loop** round in place of its budget
-   of three, then its final acceptance with at most one repair, read by one fresh gate over its
+   pushed head, naming every head it carries, with its **Review Loop** budget of up to three
+   rounds, then its final acceptance with at most one repair, read by one fresh gate over its
    delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows: two gates in all. **A guidance pull
    request always ends merged, or closed because the user does not want it**; its next action is
    never a later batch, round or session that may not come. Give `review-pass` each entry's Scope
