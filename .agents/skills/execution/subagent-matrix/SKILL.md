@@ -195,6 +195,10 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   are reviewed and gated once as a set.
 - **Every implementation and fix worker gets the [worker brief](references/worker-brief.md) with
   every field filled.** A skill that delegates edits fills that form rather than writing its own.
+- **Every other brief carries that form's turn-end paragraph**, the one beginning "Your turn ends
+  only with the Report", word for word, its Report read as the result the brief asks for: a
+  reviewing, gating, merging, investigating or testing worker can end its turn on a background
+  suite or job as an editing one can, and nothing wakes it when that job finishes.
 - **A running worker is told when guidance it works under changes**: which file, each section that
   changed, and what it says.
 - **An editing worker's own worktree** is the host's worktree isolation where it offers one,
