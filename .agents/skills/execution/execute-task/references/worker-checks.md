@@ -58,9 +58,11 @@ This is the user's standing instruction and holds over a harness default against
   failed and nothing followed. At a later check, one with no activity for 30 minutes, counted
   from its last activity and not before, unless a long command of its own is in progress or it
   waits on a hand-up the coordinator has not answered; waiting on anything else does not excuse
-  it. A worker whose turn ended while its task still had work left, such as one that said it will
-  continue when a background job reports, is stalled as soon as a check sees it: nothing wakes a
-  turn that has ended, so it is resumed in its own thread at once.
+  it.
+- **Ended with work left:** a worker whose turn ended while its task still had work left, such as
+  one that said it will continue when a background job reports, is neither finished nor stalled:
+  nothing wakes a turn that has ended. As soon as a check sees it, it is resumed at once in its own
+  thread, so it keeps its context, with a note of what is left.
 - **Response:** a stalled worker is cancelled and relaunched, through `subagent-matrix`'s
   **Dispatch**, with its brief plus what stalled it, such as a failed command it never
   recovered from, input it waits on that nobody sees, or a provider error it never reported. One

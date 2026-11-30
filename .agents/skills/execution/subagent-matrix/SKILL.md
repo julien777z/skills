@@ -59,8 +59,9 @@ sending it.
    never decides. **No route ever runs an assignment above the tier this step chose**: a capacity
    refusal, an unsupported receipt, a missing catalog entry, a specialist fallback meant for another
    seat, or a carried plan, summary or note naming a stronger model never raises it, since a higher
-   tier spends what the user did not choose to spend. Reasoning effort is **medium** unless the user or invoking skill names another
-   for that assignment; complexity, role, tier and the parent's own effort never change it.
+   tier spends what the user did not choose to spend. Reasoning effort is **medium** unless the
+   user or invoking skill names another for that assignment; complexity, role, tier and the
+   parent's own effort never change it.
 2. **Resolve the exact model ID** for that family: the latest matching identifier the host's model
    selector offers, or, when it offers none, the current ID in the provider's official model
    catalog or release notes. An exact user override is used as given. **Never hard-code model IDs**
