@@ -119,9 +119,14 @@ Run where the caller's delivery route places the round.
    the variant never goes in one, in a folder one points at, or in any folder searched by default.
    A subagent of the running session stands in only when its loaded guidance lists no copy of a
    skill or rule under test, with the variant in its brief. Record the route, the command, the
-   scratch root's file list with digests, and the harness's record of the guidance it loaded. With
-   neither route, the round is a concrete gate, surfaced with its evidence and saved next action;
-   it never passes with a reader that saw another variant.
+   scratch root's file list with digests, and the harness's record of the guidance it loaded. If
+   neither route starts, repair the runner and retry the unstarted assignment. Separate inference
+   authentication from the reader's guidance roots and tools, using a trusted launcher or an
+   inference-only broker where needed. Verify a real model turn and that the reader cannot reach
+   real credentials, user resources, live targets or another variant. An unauthenticated scratch
+   home is evidence about that configuration, not every route. If a genuine obstacle remains, give
+   `council` the attempts and ask for a compliant recovery, then carry it out. Keep delivery active:
+   a setup ruling never passes the round, nor does a reader that saw another variant.
    Before freezing the reader package, exercise its required fixture interfaces in a disposable
    copy: discovery must expose the identifiers the task needs, operations must be available, and
    state changes and failures must reach the intended records. This checks the fixture contract,
