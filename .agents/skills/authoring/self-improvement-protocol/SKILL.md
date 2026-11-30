@@ -39,7 +39,9 @@ an audit of a product's repository is a doctor skill's work.
     work;
   - work redone, traced to the decision that caused it, such as a reviewer's suggestion followed
     literally or a step run in the wrong environment;
-  - waits and stalls, such as a run lost to a rate limit, and what would have avoided them.
+  - waits and stalls, such as a run lost to a rate limit, and what would have avoided them;
+  - a pull request the agent left open with no step of its own, or decision the user owns, that
+    brings it to a merge or a close, such as one waiting on a follow-up or event nothing starts.
 - **Captures of what the agent built**, such as screenshots and recordings of a game, a page or an
   app: each flaw judged in one is also checked against the skills governing that product, and a
   flaw those skills would not have prevented is recorded as a guidance fix for its class when it
@@ -60,10 +62,11 @@ an audit of a product's repository is a doctor skill's work.
   reads when that guidance took effect.
 - **A guidance flaw the agent found on its own is fixed only when it is worth its text.** Fix it
   when the miss broke what the user asked for, cost real work, or would recur at a cost above what
-  the added text costs every later reader; otherwise drop it and record nothing. A slip against a
-  stated preference that is cosmetic, rare and cheap to undo, such as an occasional stray blank
-  line in a generated report, does not count as breaking the request. A flaw the user raises is
-  always fixed.
+  the added text costs every later reader; otherwise drop it and record nothing. Work left with no
+  step of the agent's or decision of the user's to finish it, such as a pull request with no route
+  to a merge or a close, always breaks what the user asked for. A slip against a stated preference
+  that is cosmetic, rare and cheap to undo, such as an occasional stray blank line in a generated
+  report, does not count as breaking the request. A flaw the user raises is always fixed.
 
 ## Where A Fix Goes
 

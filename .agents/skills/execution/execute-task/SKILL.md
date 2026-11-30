@@ -88,10 +88,10 @@ renames no file skips it.
   selects verifies it, on the timing `edit-skill`'s **Recording During A Task** sets for an active task,
   whether the user asked for the correction directly or the run noticed it.
 - **A guidance change whose flow is affected is shown as a proposed flow.** Whenever a change's
-  statement of scope records `flow affected`, as `edit-skill`'s **Scope Statement** defines it,
+  ledger entry records `flow affected`, as `edit-skill`'s **Scope Statement** defines it,
   whatever kind of guidance change it is, build `guidance-flow`'s proposed-flow comparison of its
-  pushed branch against the default branch and show it to the user; delivery proceeds unless that
-  statement lists something waiting for them. `edit-skill`'s **Guidance Changes Proceed
+  pushed branch against the default branch and show it to the user; delivery proceeds unless its
+  Scope Statement lists something waiting for them. `edit-skill`'s **Guidance Changes Proceed
   Automatically** says when one reaches the user.
 - Work a plan in execution already covers takes no new plan: an encountered issue, a gate's or a
   review's flag, a failing check, or a guidance correction discovered during the run. `edit-skill`
@@ -422,7 +422,11 @@ When **Priority**'s broken-deployed-operation recovery applies, first reconcile 
 actual deployed operation. Its unmet branch checkpoint or failed default-source retry keeps this
 checkpoint paused; a completed diagnostic or implementation substep does not start either stream.
 
-Run this checkpoint before reporting a change complete. Verify that each changed repository has a
+Run this checkpoint before reporting a change complete. **A reply that hands the work back, such as
+one calling a pull request complete as a draft or naming the user's review as the next action, is a
+completion report**, sent only once the completion check below has accepted, its end-of-task
+look-over included; until then the reply names the completion steps still to run, and a summary or
+continuation note that lists the final reply as the next step never stands in for them. Verify that each changed repository has a
 pull request carrying the task's final commit. A local installation, configuration, or recovery
 can verify the change or restore service while its pull request is in flight. A failed local
 setup operation remains work under **Encountered Issues**. The independent gate receives the
