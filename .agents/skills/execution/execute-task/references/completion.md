@@ -151,9 +151,10 @@ it before making a completion claim.
 ## Handoff Format
 
 The body of the ready-for-review message takes exactly this shape, one message per pull request,
-in every report that hands a pull request to the reader for review, including a follow-up. Use it as
-an in-progress report once that pull request's own checks have passed, even while other task
-work continues.
+in every report that hands a pull request to the reader for review, including a follow-up. Send it,
+and the review request in the question tool, only once the agent owes that pull request nothing,
+as `user-facing-output`'s **Closing Line** says, apart from the authorized merge in flight that
+rule keeps, even while other task work continues.
 The final task handoff still requires an accepted completion check. Leave out review steps that
 did not run. Its line
 labels are these and no others: each requested outcome, each new behavior worded as new and each
