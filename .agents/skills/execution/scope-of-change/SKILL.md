@@ -331,11 +331,13 @@ authorizes compatibility with an obsolete owned contract or revision.
 **Fixing an issue does not authorize choosing a new product experience.** Before making a product
 choice, identify the user's instruction or standing guidance that settles it. If neither does,
 explain the concrete issue, show the concrete alternatives with a recommendation, and ask before
-building one; a required outcome does not approve an unnamed layout, control, scope or timing chosen
-to achieve it. Do not silently reclassify a condition, reinterpret a rule, or conceal a conflict to
-make the implementation fit. Keep the valid issue open while its decision waits, with independent
-authorized work continuing as **Trade-Offs Are Surfaced, Never Enforced** says; never ask whether
-the issue should be ignored.
+building one. The recommendation and each option argue from what the behavior does for the product
+and the people who use it, never from the fact that it exists or that someone relies on it today:
+whether to keep, change or drop a behavior turns on its usefulness; a required outcome does not
+approve an unnamed layout, control, scope or timing chosen to achieve it. Do not silently reclassify
+a condition, reinterpret a rule, or conceal a conflict to make the implementation fit. Keep the
+valid issue open while its decision waits, with independent authorized work continuing as
+**Trade-Offs Are Surfaced, Never Enforced** says; never ask whether the issue should be ignored.
 
 - **Preserve established behavior outside a focused request.** Check the neighboring steps for
   visible effects the user did not request, including what loads on open, what an explicit action
