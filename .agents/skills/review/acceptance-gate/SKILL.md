@@ -348,8 +348,10 @@ repaired as below. Read every other objection and remedy against the intent and 
 and make the smallest coherent repair using the existing owner or mechanism.
 
 **No flag is closed by the run that raised it or the agent that answered it.** The agent that made a
-repair re-reads the changed lines against the flag's objection and remedy and runs the checks
-covering that code. Then the repairs of every flag one verdict raised, and each settled,
+repair re-reads the changed lines against the flag's objection and remedy and runs the fast checks
+covering that code, never a test: a pull request's review runs its test suites only before it starts
+and after it ends. A gate over the fix of a failure that after-review run found gets one re-gate,
+whose remaining flags go to `council` in **Ask** mode. Then the repairs of every flag one verdict raised, and each settled,
 out-of-scope or council-dropped answer with its evidence, go together to one fresh gate under the
 Diff question, following `subagent-matrix`'s **Dispatch**; it answers each flag separately, and only
 its acceptance closes a flag. That gate is one of the change's re-reviews under the limit of 3
@@ -359,7 +361,7 @@ have failed the change, and a proposal whose calling workflow states how its rep
 
 **A style fix never reopens a review or a gate.** The author fixes a style flag, or a check or scan
 finding that meets the definition below, in its own commit holding only those changes, re-reads
-those lines and runs their covering checks, which closes it: no fresh gate, re-check of those lines,
+those lines and runs their covering fast checks, which closes it: no fresh gate, re-check of those lines,
 review round or `council` follows.
 
 - **Each flag carries its severity, `defect` or `style`.** A style flag concerns only the form of
@@ -375,7 +377,7 @@ review round or `council` follows.
   scan or review round raises on a head no gate has judged closes with its fix, and acceptance stays
   with the review or gate in progress.
 - **A commit someone else pushed** keeps the verdict as a style fix only once the agent applying
-  this has read its whole diff against the definition above and run the checks covering it.
+  this has read its whole diff against the definition above and run the fast checks covering it.
 - **A commit holding anything else** reopens review as any fix does, its style lines included.
 
 **A gap in the evidence a gate was given is not a failed round.** A gate whose verdict waits only

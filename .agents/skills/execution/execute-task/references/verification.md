@@ -25,9 +25,15 @@ writing, keeping or removing, and how suites are laid out, configured and budget
   commit, push, handoff or plan step is not a feature boundary.
 - Classify validation failures under `scope-of-change`'s **Encountered Issues** before expanding
   repair work. Fix a completed-feature batch's relevant failures together, then repeat only the
-  checks the fixes affect. While repairing a failure or a review or gate finding, run only the tests
-  that cover the changed code; the full suites run only in the one end-of-changes run above, never
-  once per repair.
+  checks the fixes affect; repairing a failure outside a review reruns only the suites covering the
+  fix, never the full suites once per repair.
+- **A pull request's review runs no tests.** Its test suites run once before `review-pass` starts,
+  the end-of-changes run above, and once after it ends, on the accepted head. Between its rounds and
+  gates a repair runs only the fast checks the GitHub rule's **Pre-Push Gate** runs before a push,
+  never a test, a focused one included. A failure the after-review run finds is fixed, and the code
+  of that fix alone goes to one `acceptance-gate`; the repairs of its flags go to one re-gate, and
+  flags that re-gate still raises go to `council` in **Ask** mode, whose ruling decides the next
+  step.
   Reuse successful evidence for unchanged code and inputs. A new commit or reviewer is not itself
   a reason to repeat verification; a changed dependency, relevant input or unresolved concern is.
   Formatting, import ordering, comments, documentation, and an equivalent non-executable change

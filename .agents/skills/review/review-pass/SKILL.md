@@ -151,12 +151,12 @@ incoming behavior reconciled with the change's intent in the description.
 
 ## Checks
 
-Resolve the governing requirements before selecting checks. Run the permitted CI checks in full
-once per pull request, with each job's own
-command and scope, on the head put to final acceptance. Before the review, a receipt for the same
-head and inputs, such as the one the GitHub rule's **Pre-Push Gate** left, stands for a run, and
-only what it does not cover runs; a fix made during the pass runs the checks covering the changed
-code. A result stays valid for code and inputs nothing later touched, so a head whose full batch
+Resolve the governing requirements before selecting checks. Run the permitted CI checks with each
+job's own command and scope: the fast checks on the head put to final acceptance, and the test
+suites once before the pass and once on its accepted head, never between rounds or gates, not even
+a focused test. Before the review, a receipt for the same head and
+inputs, such as the one the GitHub rule's **Pre-Push Gate** left, stands for a run, and only what
+it does not cover runs; a fix made during the pass runs the fast checks covering the changed code. A result stays valid for code and inputs nothing later touched, so a head whose full batch
 passed is not run again. Fix what the change broke and push. A failure the user waived, an
 established baseline failure excluded under `scope-of-change`, or a hosted interruption that qualifies for the GitHub rule's
 validation exclusion is recorded with its evidence and not repaired, rerun or waited on. Ask about a
@@ -197,13 +197,17 @@ CI baseline failure as `scope-of-change`'s **Encountered Issues** requires.
 6. **Recheck the base.** When the base moved again, run **Base** and recompute **Range**. If the incorporation introduced
    a delta or changed governing guidance, return to **Resolve the range** for the affected review and checks.
 7. **Accept the result.** With a working pull request, run **Description Refresh** once more, and complete **Checks**'
-   full batch on this head. Put the complete target diff, the merge-base diff or the merged range,
+   fast checks on this head. Put the complete target diff, the merge-base diff or the merged range,
    and any refreshed prose to `acceptance-gate`'s **Final acceptance** question once, with the
    intent statement, the reviewed delta marked, the reuse receipts with the reviewer's reuse
    search, and the **Diff Review** result when it ran. Repair and answer every flag the verdict
    raises together, as one increment under `acceptance-gate`'s **Bounds**, whose one fresh gate's
    acceptance makes that increment's head the accepted head; a verdict whose flags are all style
-   takes no fresh gate, its fix closing them as **Bounds** says.
+   takes no fresh gate, its fix closing them as **Bounds** says. Then run **Checks**' test suites
+   once on the accepted head. A failure they find is fixed, and the code of that fix alone goes to
+   one `acceptance-gate`, the repairs of its flags to one re-gate, and flags that re-gate still
+   raises to `council` in **Ask** mode, whose ruling decides the next step; the head that route
+   accepts is the accepted head.
 8. **Confirm the inputs.** Re-read the head, base and merge base where they live: the pull request's
    remote, or the local checkout for a local target; a merged range does not move. Confirm the
    current requirements and governing guidance still match the intent the reviewers and gate
@@ -293,7 +297,7 @@ that answer real findings, and push back on the rest.
 - **Next round** only while budget remains and a blocker or should is open, or the code, guidance
   behavior, or governing requirements changed since the last approval, a style fix as
   `acceptance-gate`'s **Bounds** defines one changing none of them. Resolve **Range** again
-  when requirements change. Run the checks covering the fix and `git diff --shortstat <base>` first; if
+  when requirements change. Run the fast checks covering the fix and `git diff --shortstat <base>` first; if
   an addition belongs to the pull request under the GitHub rule's **Branches and Pull Requests**,
   refresh the intent before judging growth. Cut growth beyond the refreshed intent and honor the
   user's explicit scope limits. Never agree just to end the loop.
