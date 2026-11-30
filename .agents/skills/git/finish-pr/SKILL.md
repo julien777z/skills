@@ -50,10 +50,11 @@ Review, fix, and merge the pull requests selected under **Targets**.
   stays a gate under **Dependent Pull Requests**.
 - **The session's other open pull requests are shown before the run starts.** With explicit
   targets, ask `list-prs` for every open pull request created in the current session, across its
-  repositories. When any is left out of the set, list them first in a message, each as a link with
-  one plain sentence on what it changes, then ask through the question tool about each one as its
-  own decision, numbered in the sequence, with the options to add it or leave it out. Only the
-  user's answer adds one, and discovery stays incomplete until every such question is answered.
+  repositories. When any is left out of the set, send them first as a message the user sees before
+  the question, each as a link with one plain sentence on what it changes, then ask through the
+  question tool about each one as its own decision, numbered in the sequence, with the options to
+  add it or leave it out. Only the user's answer adds one, and discovery stays incomplete until
+  every such question is answered.
 - With no explicit target, ask `list-prs` for all open pull requests created in the current
   session before starting any individual review. Reconcile creation receipts across the whole
   session through `session-ledger`, including earlier tasks and other repositories. A current
