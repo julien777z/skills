@@ -67,11 +67,11 @@ For Python suites; another language keeps test configuration where its runner re
   from a timeout or from a request to fix CI. When optimization removes the need for more resources, implement it
   without asking the user to choose between it and a resource increase.
 - **Validate a cached check against changed inputs.** Before introducing or changing reuse of a test
-  or compiler cache across revisions, verify in an isolated copy that the cached check fails on an
-  invalid change to an existing direct input and to an imported transitive input, and passes again after restoration.
-  Exercise cache miss and hit paths in the declared CI runtime. Keep the original check's full
-  contract and use its canonical entry point; a cache hit that silently skips a changed dependency
-  is not equivalent coverage.
+  or compiler cache across revisions, test independent invalid changes in an isolated copy: first
+  in an existing file the check selects directly, then in a transitive import. For each, confirm
+  the warm cached check reports the expected failure at the changed input, matching the uncached
+  check. Restore the inputs and require a pass. Exercise cache miss and hit paths in the declared
+  CI runtime. Keep the original check's full contract and use its canonical entry point.
 - **Every job that runs a test suite declares `timeout-minutes` of at most 15**, so a hung suite
   fails instead of holding a runner until the platform's six-hour default. A job that calls a
   reusable workflow cannot carry the key, so it goes on the job inside the reusable workflow that

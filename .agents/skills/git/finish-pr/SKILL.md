@@ -56,7 +56,8 @@ after an early ready transition, restore draft state and end at the accepted hea
 ## Targets
 
 - When started by the user's choice to fix a CI baseline failure, the fix's dedicated pull request
-  is the sole selected target.
+  is the sole target. Skip the other target-selection routes below, including the prompt about
+  other open pull requests.
 - An explicit pull-request URL or recognized identifier in the user's own message is the sole set,
   verified and resolved directly, apart from the task's open pull requests confined to deferral
   records, which join every run's set since the GitHub rule's **Merge Authorization** already grants
