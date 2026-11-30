@@ -147,8 +147,10 @@ preserve configured ports.
     beside OrbStack, is quit.
   - **Read the result** in every Docker context `docker context ls` lists and on every port the
     ledger recorded: nothing the session started is still running. A running container whose
-    Compose project or creation time matches one of the session's runs counts as started by it,
-    whether or not the ledger names it.
+    Compose `working_dir` or config-file labels resolve inside the session's own checkout, or that
+    carries a run label the session's command set, counts as started by it whether or not the
+    ledger names it; timing or a shared project name never does, and a container nothing ties to
+    the session is one it found running and does not own.
   - **What stays running:** what the session found running and does not own; a host service
     deployed to stay up, such as a stack a restart policy keeps for the machine; what an owning
     skill keeps up, such as a game VM or a warm editor; and what the user's request asks to be left
