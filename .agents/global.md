@@ -57,7 +57,9 @@ only a subject no skill runs for.
   repaired together, on the timing that skill sets. Determine a user-only restriction from the
   skill's entry point, not from the fact that it performs work. Required checks and independent
   gates declared by an authorized workflow run as dependencies without a separate invocation; an
-  omitted review request is not a waiver.
+  omitted review request is not a waiver. The user's choice to fix a CI failure established on the
+  default branch authorizes its dedicated repair and invokes `finish-pr` on that pull request once
+  implementation is complete.
 
 ## Authorization
 

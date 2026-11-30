@@ -19,18 +19,24 @@ theirs.
 
 - **Classify validation failures first, before the failure is diagnosed, handed to a worker, or
   mentioned to the user.** Read the default branch's latest run of the
-  same check, hosted or local, and reproduce there only when no such run exists. When that evidence
+  same check, hosted or local, and inspect comparable earlier runs when a passing latest run does
+  not rule out an intermittent failure. Reproduce there only when no comparable run exists. When that evidence
   establishes the same failure under comparable inputs, and the change neither introduces nor
   worsens it, record the check and that evidence as a baseline failure in the task's record, which
-  every later gate receives. A test already
-  failing on the default branch is recorded this way and left. Continue the requested work
+  every later gate receives. **When CI reports that failure, ask the user through the question tool
+  whether to fix it**, naming the failed check and the evidence that it also fails on the default
+  branch. A failure the user already assigned to be fixed needs no question. Use a nonblocking
+  question when the harness supports it, and start any independent work before waiting for the
+  answer. If the user chooses a fix, repair it through the dedicated
+  CI-fix workflow selected by the global rule. A repeated failure of that assigned check stays on
+  its dedicated fix; it never opens another question or another fix pull request.
+  If the user declines, record that decision and pass the exclusion to later gates. A local-only test
+  already failing on the default branch is recorded this way and left. Continue the requested work
   and its relevant validation; do not repair, rerun, investigate further, ask a product question, or
-  record a deferral for that failure merely because validation encountered it. **Nothing the user
-  reads names a baseline failure or says one was left out**: no report, summary, status list, open
-  item or question, apart from a merge that branch protection rejects for it, whose rejection is
-  reported with its provider evidence. No report claims the excluded check passed either; it
-  covers the checks the change answers for. This exclusion does not cover a defect the user assigned, a suite past its
-  runtime budget, deprecated usage or a printed warning, as the
+  record a deferral for a local-only failure merely because validation encountered it. Keep that
+  local-only failure out of user-facing reports; report a CI baseline failure and its disposition.
+  No report claims an excluded check passed. This exclusion does not cover a defect the user assigned,
+  a local-only suite past its runtime budget, deprecated usage or a printed warning, as the
   deprecated-usage bullet below says, a failure of the behavior the task must establish,
   a non-essential check's finding the next bullet has the change fix,
   or a confirmed finding independently established by a review or source inspection apart from
@@ -40,10 +46,8 @@ theirs.
   Missing comparison evidence is not a baseline exclusion; inspect the failure at its native owner
   before choosing its disposition. Pass established exclusions and their evidence to every later
   validation or merge gate.
-  A brief that hands a validation failure to a worker carries the classification's result, and
-  never asks the worker to fix a baseline failure. A baseline failure's cause, even one only the
-  user could remove such as a provider setting or credential, is never put to the user as a gate or
-  a request, apart from that rejection.
+  A brief that hands a validation failure to a worker carries the classification and the user's
+  decision, if any. A fix the user chose is never described as waived or silently left out.
 - **Only essential checks have to pass: the test suites, and only for what the change answers for,
   and every check the repository requires before a merge.** A check is required when the host
   refuses the merge without it, such as a branch-protection or ruleset required status or a
@@ -74,12 +78,15 @@ areas the evidence never reaches, and the section below governs how far it reach
 The repair must satisfy `pre-production`'s **Target Contract**; an encountered failure never
 authorizes compatibility with an obsolete owned contract or revision.
 
-- **A hosted check a runner or provider interrupted is an excluded attempt, never a pipeline
-  defect to fix.** A package index serving no candidates, a registry or network timeout, a runner
-  fault: where the logs establish the interruption without a validation failure, the attempt
+- **A hosted check a runner or provider interrupted is an excluded attempt, unless the same CI
+  failure is established on the default branch.** A CI job that exceeds its configured time budget is a failure, not proof of a
+  provider interruption; classify it against the default branch and apply the baseline decision above.
+  A package index serving no candidates, a registry or network timeout, a runner
+  fault: where the logs establish the interruption without a validation failure and the same
+  failure is not established on the default branch, the attempt
   supplies no validation result and is excluded as the GitHub rule's validation-exclusion bullet
   says, with the run, the interruption evidence and the matching local commands and results
-  recorded. The pipeline is not changed to survive it, and the job is not rerun or waited on merely
+  recorded. For that excluded attempt, the pipeline is not changed to survive it, and the job is not rerun or waited on merely
   to get a green hosted result. A recorded validation failure stays a failure, such as a test that
   passes only on a second try: it is classified as the first bullet above says, and re-running the
   job is never its fix.
@@ -129,8 +136,7 @@ authorizes compatibility with an obsolete owned contract or revision.
   or notification, a crash, an exhausted budget, a test suite the change leaves failing in a fresh checkout, a
   fixture that builds data the code would never hold, and a setup step or documented command that
   errors are its familiar shapes, not its boundary. A test already failing on the default branch is
-  a baseline failure, recorded and left as **Encountered Issues** says, never a defect to
-  investigate or repair.
+  a baseline failure, handled as **Encountered Issues** says.
 - **Slow, unbounded or fragile work is a defect too.** Work the system cannot finish in useful time,
   a resource that grows with the data with nothing to bound it, a stored value nothing limits, work
   a restart throws away where a sibling phase keeps its place, and a job that only advances because

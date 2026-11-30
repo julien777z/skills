@@ -100,5 +100,5 @@ Line**.
 **Next:** <the one action open for the reader>
 ```
 
-The check-gate column leaves out baseline failures and non-essential checks left red, as
+The check-gate column includes CI baseline failures and their disposition; non-essential checks left red follow
 `scope-of-change`'s **Encountered Issues** says.

@@ -81,7 +81,7 @@ After setup, before the first question, return:
 ```markdown
 Continuing
 
-- https://github.com/owner/repository/pull/123 — `<branch>` at `<sha>` · <draft or ready> → `<base>` · Checks: <state, baseline failures left out> · Mergeable: <yes, or conflict> · Threads: <n> · Queue: <n items>
+- https://github.com/owner/repository/pull/123 — `<branch>` at `<sha>` · <draft or ready> → `<base>` · Checks: <state and CI baseline-failure dispositions> · Mergeable: <yes, or conflict> · Threads: <n> · Queue: <n items>
 - Skipped: <merged or closed pull requests, or None>
 - Decided by the agent: <each call, with its answer, or None>
 ```

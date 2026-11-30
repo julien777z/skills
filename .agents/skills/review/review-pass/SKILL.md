@@ -55,10 +55,11 @@ skill never readies, merges or deploys.
   an exclusion under **Checks**, and every thread is resolved, outdated or put to the user. It then
   runs `code-simplify` once over the pull request's whole diff, in process or by slice as **Local
   Passes** says; a fix that pass pushes is watched to the same end, and the watch then stops. The
-  report names each exclusion, leaving out baseline failures and non-essential checks left red as
-  `scope-of-change`'s **Encountered Issues** says, and each thread waiting on the user. A draft runs no test jobs, so
-  its watch reports `draft: watch ended, tests not run`; this mode never readies or merges a pull
-  request.
+  report names each exclusion, including CI baseline failures and their disposition, while local-only
+  baseline failures stay out and non-essential checks left red follow
+  `scope-of-change`'s **Encountered Issues** says, and each thread waiting on the user. For a draft,
+  report the actual hosted test results, or `draft: watch ended, tests not run` when none ran; this
+  mode never readies or merges a pull request.
 - **Combined** (the invocation names more than one open pull request, each with its accepted head
   and intent statement): run **Combined Review** over the set.
 
@@ -156,8 +157,9 @@ head and inputs, such as the one the GitHub rule's **Pre-Push Gate** left, stand
 only what it does not cover runs; a fix made during the pass runs the checks covering the changed
 code. A result stays valid for code and inputs nothing later touched, so a head whose full batch
 passed is not run again. Fix what the change broke and push. A failure the user waived, an
-established baseline failure, or a hosted interruption that qualifies for the GitHub rule's
-validation exclusion is recorded with its evidence and not repaired, rerun or waited on.
+established baseline failure excluded under `scope-of-change`, or a hosted interruption that qualifies for the GitHub rule's
+validation exclusion is recorded with its evidence and not repaired, rerun or waited on. Ask about a
+CI baseline failure as `scope-of-change`'s **Encountered Issues** requires.
 
 ## Workflow
 
@@ -357,7 +359,7 @@ review.
 - **Review loop:** <n> round(s) with <model> — <approved | waiting on the user for <ids> | review only> · panel <round 1 | ruled on <ids> | not used> · diff <shortstat before> → <shortstat after>
 - **Fixed:** <one line per fix, marking those review surfaced rather than the task required, or none>
 - **Threads:** <disposition per thread, or none>
-- **Checks:** <passed | exclusions with evidence, leaving out baseline failures and non-essential checks left red>
+- **Checks:** <passed | exclusions with evidence and CI baseline-failure dispositions>
 - **Security:** <security-audit result | no pattern matched>
 - **Acceptance:** <accept | flag and what it named>
 - **Combined review:** <heads read · accepted, or findings by pull request | not run: one pull request in the set>

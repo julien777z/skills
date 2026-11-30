@@ -1,6 +1,6 @@
 ---
 name: process-ledger
-description: Process a task's private ledger at each milestone of the work while guidance corrections are pending, at task completion, or when a user asks to process it. Reconcile verified records, route admitted guidance corrections, direct guidance requests included, into permanent guidance, and retain only entries with a concrete unresolved next action.
+description: Process a task's private ledger at each milestone of the work while guidance corrections are pending, at task completion, or when a user asks to process it; look back before a final response leaves work unfinished. Reconcile verified records, route admitted guidance corrections into permanent guidance, and retain only entries with a concrete unresolved next action.
 short_description: 'Process verified private-ledger records into durable outcomes.'
 ---
 
@@ -44,7 +44,10 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
 
 ## Workflow
 
-1. At completion, first look the task's run over once, as `self-improvement-protocol`'s **End Of
+1. Before any final response that leaves an authorized task unfinished, also look the run over once
+   as `self-improvement-protocol`'s **End Of Task** says, and record and route its findings; a
+   reported obstacle does not turn unfinished work into completion or replace its recovery.
+   At completion, first look the task's run over once, as `self-improvement-protocol`'s **End Of
    Task** says: its process and anything it delivered for the user to read. Each guidance fix it
    finds goes where the GitHub rule's **Merge Authorization** places it: one for a flaw the user
    had not raised on the session's held self-improvement pull request, never into this batch. Record

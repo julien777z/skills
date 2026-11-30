@@ -291,7 +291,7 @@ guidance already answers.
   local checks and **Completion** review have passed; hosted test jobs are required only at the merge.
 - With the merge authorized, the pull request stays draft through the source stream's review;
   `merge-gate` marks it ready, as the last step before the merge, once `review-pass` has accepted
-  its head.
+  its head. A dedicated CI baseline fix may be ready earlier under the GitHub rule's exception.
 - A change that has failed 3 review rounds is not repaired again: put its disposition to `council`
   in **Ask** mode as [review rounds](references/review-rounds.md) says, and follow its ruling.
 
@@ -410,6 +410,8 @@ Apply [named work](references/named-work.md):
   never from the summary, and confirm each running worker's check timer.
 - Before a report goes out, compare each outstanding item against the line the last report carried
   for it; an unchanged line means the item is finished in this turn when **Priority** permits it.
+- Before a final response leaves this task unfinished, run the unfinished-response look-back in
+  `process-ledger`'s **Workflow**; it does not close the task or stop recovery.
 - A wait blocks only the work that depends on what is awaited. Every wait applies that test to the
   whole plan record, and an awaited result is pending, never a blocker, until it is terminal.
 
