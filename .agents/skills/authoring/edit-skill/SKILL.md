@@ -99,7 +99,9 @@ recording or delivering a batch.
 - Record the correction as a `guidance_correction` entry with `session-ledger`: the user's words, if
   any, quoted as `engineering-conventions`' **Examples And Paths** says, the evidence of the gap, and for a
   process its verified run, a reproduction scenario, the Scope Statement **Identify the failure class** writes,
-  whose From now on line is the entry's intended behavior, the canonical files it will change, and
+  whose From now on line is the entry's intended behavior, whether its flow is affected as the
+  [edit criteria](references/edit-criteria.md)'s **Scope Statement** defines it, the canonical
+  files it will change, and
   `pending` as its `status`. **Validate input** through **Resolve which repository owns the target** run at once, while the evidence
   is fresh, to fill the entry; the edit itself (**Write the edit**, **Split a multi-item request**
   and **Branch and commit**) is written as the bullet
@@ -165,21 +167,21 @@ its release.
 **The batch takes one of two routes, chosen from its diff and its Scope Statements, never from how
 small it looks.** Each route below is the gate set its batch passes on the head that merges.
 
-- **Short route.** Every entry changes one requirement in one file, its Scope Statement records
-  `flow not affected` and lists nothing beyond what the user asked, and the batch adds or removes no
-  skill, rule, dependency or script. The editing agent runs the source check, `skill-pass`'s pass
-  and the `code-simplify` pass itself, in process; one independent `acceptance-gate` reads the
-  batch's delta, briefed as **Brief `review-pass`'s final acceptance** says with the Scope
-  Statements as intent; and once it accepts, `test-skill` runs its single-scenario form for each
-  entry its **When It Runs** tests in a guidance batch, entries that fail the same way sharing a
-  scenario, with no control run, since the observed miss already shows the original text failing.
-  No `review-pass` runs. It starts the gate and, for such an entry, the skill test's writer, grader
-  and one reader per scenario: four agents for one tested correction, one for any other. The pull request
-  then merges as **Check the diff file list against the default branch, then merge** says. A
-  repair goes back to a fresh gate over its delta and reruns its scenario, within the limits and
-  repair bounds **Test the reviewed batch last** sets. A batch that stops
-  qualifying, when a repair grows it, moves to the full route and keeps
-  every verdict on what did not change.
+- **Short route.** Every entry changes one requirement in one file, its ledger entry records
+  `flow not affected`, its Scope Statement lists nothing beyond what the user asked, and the batch adds or
+  removes no skill, rule, dependency or script. The editing agent runs the source check,
+  `skill-pass`'s pass and the `code-simplify` pass itself, in process; one independent
+  `acceptance-gate` reads the batch's delta, briefed as **Brief `review-pass`'s final acceptance**
+  says with the Scope Statements as intent; and once it accepts, `test-skill` runs its
+  single-scenario form for each entry its **When It Runs** tests in a guidance batch, entries that
+  fail the same way sharing a scenario, with no control run, since the observed miss already shows
+  the original text failing. No `review-pass` runs. It starts the gate and, for such an entry, the
+  skill test's writer, grader and one reader per scenario: four agents for one tested correction,
+  one for any other. The pull request then merges as **Check the diff file list against the default
+  branch, then merge** says. A repair goes back to a fresh gate over its delta and reruns its
+  scenario, within the limits and repair bounds **Test the reviewed batch last** sets. A batch that
+  stops qualifying, when a repair grows it, moves to the full route and keeps every verdict on what
+  did not change.
 - **Full route.** Every other batch, through **Check the sources** to **Test the reviewed
   batch last** below. One whose head its invoking workflow already reviewed and accepted skips **Review the
   batch once**, as the [edit criteria](references/edit-criteria.md)'s **Already Reviewed Batches** says.
@@ -333,7 +335,7 @@ small it looks.** Each route below is the gate set its batch passes on the head 
        own words. It is asked through the question tool with the standing text it would change,
        and written only once the user's own words, or an invoked skill's explicit instruction for
        that change, approve it, while the rest of the edit proceeds.
-     - **When the statement records `flow affected`**, the user is also shown the proposed-flow
+     - **When the entry records `flow affected`**, the user is also shown the proposed-flow
        comparison of the edit's branch against the default branch once the edit is pushed, built
        through the skill the listing describes as mapping guidance flows. This holds for every
        guidance change: a correction, a gap the agent noticed, a rule or global-rules edit, a
@@ -505,7 +507,7 @@ and recorded, and the Claude Desktop and Codex cloud procedures.
 The Scope Statement, shown in the message that acknowledges a correction, one per entry:
 
 ```markdown
-Guidance change — flow affected | flow not affected
+Guidance change
 
 - Noticed: <the gap> (only for a gap the agent noticed itself)
 - From now on: when <situation>, agents <do this> instead of <that>.
