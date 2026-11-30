@@ -62,8 +62,8 @@ step naming the section it reads, the
    counted with its whole package, and of each file an audit covers, never to the changed lines
    alone. For each skill whose instructions the change adds to or alters, read the skill listing
    for a skill whose subject overlaps it, and apply that reference's **A new skill is the last
-   resort** to the pair: merge them, or rename one so its name covers both, in the same change.
-   A partner `external_resources.json` refreshes from upstream is renamed only through that
+   resort** to the pair: merge them, or rename one so its name covers both, in the same change. A
+   partner `external_resources.json` refreshes from upstream is renamed only through that
    registry's `skill_name_override` and never merged; name that overlap in the report instead. A
    file touched only mechanically — a citation or dependency repointed at a moved or
    renamed target, a link fix, or wording that changes no instruction — and a file that only

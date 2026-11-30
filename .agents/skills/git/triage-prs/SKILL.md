@@ -214,6 +214,5 @@ judgment says it is one.
   governs any post.
 - Never force-push without the lease pinned to the recorded head.
 - Never rebase an obsolete branch: a `CLOSE` stops before any update.
-- Never close a pull request before the user approves its close, in the `CLOSE` batch or by
-  picking its `REWORK`, nor one the GitHub rules'
-  **Branches and Pull Requests** says a stack keeps open.
+- Never close a pull request before the user approves its close, in the `CLOSE` batch or by picking
+  its `REWORK`, nor one the GitHub rules' **Branches and Pull Requests** says a stack keeps open.
