@@ -41,11 +41,11 @@ Build the clean target contract instead of preserving transitional behavior.
   value is true of the new content. Looking inconsistent is not failing to convert: a row that
   cannot reach the new shape at all still fails the revision rather than being skipped. The
   migration never guards, skips, deletes, preserves or stops for such a row, and no recommendation,
-  option, gate flag or worker proposal offers to. This holds for every record the **Establish
-  retention obligations** bullet does not establish must survive. A product whose user or project
-  guidance says it has no users has no record that must survive, since no one relies on its stored
-  state as evidence, even though its rows are not disposable. Where a record must survive, how its
-  derived values carry over is a retention question for the user, asked before the design.
+  option, gate flag or worker proposal offers to. This holds wherever no one relies on a stored
+  derived value as evidence, as in every product whose user or project guidance says it has no
+  users; which rows the migration keeps stays as the bullets above decide. Where a surviving
+  record's stored derived value is relied on as evidence, how it carries over is a retention
+  question for the user, asked before the design.
 - Keep owned cutover sequencing in the release procedure, and move affected users to the target
   contract. Do not add runtime behavior for mixed owned versions, half-applied transitions, or an
   in-flight state the work has established is absent. Ordinary recovery uses the current contract.
