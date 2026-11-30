@@ -111,8 +111,8 @@ The statement is written before the edit, in the shape `SKILL.md`'s
   repository. The skills session tests original and proposed wording against the same case and
   names the exact proposed pull-request head. For repository-dependent behavior, the originating
   session then replays the case against that head before merge as `test-skill` runs a scenario,
-  its reader given that head's files, fetched or received as a scratch artifact, and carries the
-  result across heads only as `test-skill` carries one. Do not assume a pull request
+  its reader given that head's files, fetched or received as a scratch artifact; the result stands
+  on that head, as `test-skill`'s graded results do. Do not assume a pull request
   automatically installs its skill.
 
 ## Changed Output Examples
@@ -189,8 +189,7 @@ the invocation supplies all of these for the batch's complete `.agents` diff at 
 
 The route then runs **Run `validate_sources.py check`** and
 **Run one `test-skill` round** for the entries it tests, started on that head, and no
-`review-pass`. The repairs the skill-test round makes are rerun at once and go to one fresh
-`acceptance-gate` over their delta, as **Guidance Delivery**'s **Test the reviewed batch last**
+`review-pass`. The round is advisory, as **Guidance Delivery**'s **Test the batch beside review**
 says, and a head that moved since the acceptance for any other reason
 is a batch like any other. The pull request then merges or holds as the handing workflow's
 delivery rule and the GitHub rule's **Merge Authorization** say.
@@ -227,10 +226,10 @@ against the base from the host, which override the entry's and the comment's rec
 and delivery stage; a merged or closed pull request resumes at verifying the merged text, never
 at review. An edit **Branch and commit** puts on a source pull request this session drives is pushed there and
 passes **Run `validate_sources.py check`**'s source check on the head carrying it before that pull request's source stream
-proceeds, and **Run one `test-skill` round**'s skill-test round on the head that pull request's
-review accepts, as **Test the reviewed batch last** says, before its delivery. It carries **Check prose duplication**'s checks into that
+proceeds, and **Run one `test-skill` round**'s advisory skill-test round beside that pull
+request's review, as **Test the batch beside review** says. It carries **Check prose duplication**'s checks into that
 pull request's simplification pass and **Brief `review-pass`'s final acceptance**'s incident vocabulary into its final acceptance. An edit **Branch and commit** selects on
 another session's source pull request runs **Run `validate_sources.py check`** through **Run one `test-skill` round** here on the head it pushed, and the
 delivery report says the push moved that pull request's head past its owner's acceptance. An
 edit on either source pull request is recorded as held for that pull request's merge once its
-source check and skill-test round pass, so its batch can be done.
+source check passes, so its batch can be done.
