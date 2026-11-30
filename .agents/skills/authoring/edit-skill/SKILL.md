@@ -25,20 +25,20 @@ corrected beside it; a problem the current work meets never holds or drops such 
 
 **A gap you notice yourself starts this skill, exactly as a request does.** Guidance that let a miss
 through, a skill whose trigger did not fire when it should have, one that says nothing about the case
-in hand, a step you found yourself doing that no skill describes: each is this skill's input, and
-noticing it is the whole trigger. Waiting to be told is what leaves the next session to rediscover
-the same gap, and the session that hit it is the only one holding the evidence. What counts as a
-flaw, how it is judged and where its fix goes follow `self-improvement-protocol`.
+in hand, a step you found yourself doing that no skill describes: noticing one starts judging it
+against `self-improvement-protocol`'s worth-its-text bar, and one that clears it is this skill's
+input, while the session that hit it still holds the evidence. What counts as a flaw, how it is
+judged and where its fix goes follow `self-improvement-protocol`.
 
 The tell is a sentence you are about to write to the user about your own process — a step skipped,
 a check that did not apply, something you should have done earlier — or one reporting work as
 unfinished in any words: held, stuck, pending, or left to a later batch, round, session or event, a
 relayed worker report included. Diagnose the route before each such sentence, naming for each item
 the step that finishes it and who takes it; where no step of yours or decision the user owns
-finishes it, as when a rule, a bound or a rule conflict leaves it none, it is a guidance gap: record
-and write the correction in the same turn while the work is corrected. A hold the user or a standing
-rule sets that a decision the user owns ends, such as a trial, their merge authorization or a held
-self-improvement pull request, is reported as it stands.
+finishes it, as when a rule, a bound or a rule conflict leaves it none, it is a guidance gap, and
+one that clears that bar is recorded and written in the same turn while the work is corrected. A
+hold the user or a standing rule sets that a decision the user owns ends, such as a trial, their
+merge authorization or a held self-improvement pull request, is reported as it stands.
 
 **The user pointing out how you work is the same trigger.** "Why did you do it that way", "you
 should have done X", "don't do Y again": each calls for correcting the thing in front of you and

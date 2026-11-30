@@ -44,7 +44,8 @@ an audit of a product's repository is a doctor skill's work.
     brings it to a merge or a close, such as one waiting on a follow-up or event nothing starts.
 - **Captures of what the agent built**, such as screenshots and recordings of a game, a page or an
   app: each flaw judged in one is also checked against the skills governing that product, and a
-  flaw those skills would not have prevented is recorded as a guidance fix for its class.
+  flaw those skills would not have prevented is recorded as a guidance fix for its class when it
+  clears the bar under **How To Judge**.
 - **Guidance**: a rule restated in several skills, a rule that let a miss through, a trigger that
   did not fire, a step the agent performed that no skill describes.
 
@@ -59,6 +60,12 @@ an audit of a product's repository is a doctor skill's work.
   hunting is a finding.
 - **Trace before stating a cause**, as the global rules require: a finding that blames guidance
   reads when that guidance took effect.
+- **A guidance flaw the agent found on its own is fixed only when it is worth its text.** Fix it
+  when the miss broke what the user asked for, cost real work, or would recur at a cost above what
+  the added text costs every later reader; otherwise drop it and record nothing. A slip against a
+  stated preference that is cosmetic, rare and cheap to undo, such as an occasional stray blank
+  line in a generated report, does not count as breaking the request. A flaw the user raises is
+  always fixed.
 
 ## Where A Fix Goes
 
@@ -80,8 +87,8 @@ there, and record its creation receipt through `session-ledger`.
 
 ## End Of Task
 
-The look-over a task's ledger processing runs at its completion is one pass that records guidance fixes
-only: it sweeps the run for flaws, such as those in captures, that no guidance fix recorded when
+The look-over a task's ledger processing runs at its completion is one pass that records only guidance
+fixes that clear the bar under **How To Judge**: it sweeps the run for flaws, such as those in captures, that no guidance fix recorded when
 they were judged, sends no worker back to rework what the task delivered, and does not iterate.
 
 ## Iterate
