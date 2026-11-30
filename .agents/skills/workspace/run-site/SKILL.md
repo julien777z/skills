@@ -18,6 +18,7 @@ request checks, with no capture.
 - `proton-pass`
 - `test-fixture`
 - `subagent-matrix`
+- `session-ledger`
 
 ## Principles
 
@@ -132,6 +133,23 @@ preserve configured ports.
   application launcher invokes those commands, then verify the containers are running in OrbStack.
   If its engine is unavailable, diagnose startup and context selection without falling back to
   Docker Desktop. When OrbStack is absent, follow the host's configured container runtime.
+- **Stop what the session started before its work is reported done.** Record in the task's private
+  ledger, through `session-ledger`, each container stack, Compose project, dev or preview server,
+  tunnel, background process and container engine the session or its workers start, with the command
+  that started it. Once the verification that needed it has passed, and before the task's final
+  report or a handoff, stop it with the repository's own teardown command where its tooling names
+  one, otherwise `docker compose -p <project> down` or ending the process; a project the tooling
+  keeps between runs on purpose is stopped, not removed, so its images and volumes serve the next
+  run. A container engine the session started, such as Docker Desktop beside OrbStack, is quit too
+  unless an exception below keeps it. Then read the result in every Docker context `docker context
+  ls` lists and on every port each stopped stack or server published: nothing it started is still
+  running. Only four things stay running: what the session found running and does not own; a host
+  service deployed to stay up, such as a stack a restart policy keeps for the machine; what an
+  owning skill keeps running, such as a game VM or a warm editor its skill keeps up between tasks;
+  and what the user's request asks to be left running, such as a local stack they asked to have
+  repaired and up, with their words recorded as its evidence. A worker's brief lists what it may
+  start in its `Resources` field, and its report states each one stopped or the exception that keeps
+  it.
 
 | Symptom | Likely cause | Fix at the owner |
 |---|---|---|
