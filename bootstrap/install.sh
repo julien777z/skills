@@ -720,7 +720,16 @@ aliases_install_root() {
   [ "$(physical_path_key --relationship "$root" "$other")" = same ] && return 0
 
   for entry in skills rules agents hooks resources settings.json hooks.json AGENTS.md; do
-    [ -e "$root/$entry" ] || [ -L "$root/$entry" ] || continue
+    if [ ! -e "$root/$entry" ] && [ ! -L "$root/$entry" ]; then
+      # The provider reads every entry but hooks and resources from its own config dir.
+      case "$entry" in
+        hooks|resources) continue ;;
+      esac
+
+      [ -e "$other/$entry" ] && return 1
+      continue
+    fi
+
     [ -L "$root/$entry" ] || return 1
     [ "$(physical_path_key --relationship "$root/$entry" "$other/$entry")" = same ] || return 1
     linked=1
