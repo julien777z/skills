@@ -92,6 +92,17 @@ small habit that implies loss beats a line explaining it. Where the story has an
 briefly and in its own register, before the climax and more than once; a villain known only from
 other characters' reports has no presence. Its first appearance is staged as a scene the player can follow, such as a crisis visibly starting, a character turning to the player, then the antagonist acting on screen and speaking in its own voice.
 
+**Every reference in a line points at one character or thing a player can name.** A pronoun refers to the
+nearest one named before it in the conversation, so a line that means someone or something further back
+names it again: after a newcomer speaks, "stop it" reads as the newcomer, where "stop that machine" does
+not. A person is never "it". Read each conversation in order as a player hears it, line by line, and
+check what each "he", "she", "they" and "it" points at.
+
+**A hand-off sends the player on in the line before they leave.** The last character before a move to
+a new place or person names who to find, where, and why that person can help, and the next quest's
+text continues from that line. A detail the player has not met yet, such as a landmark or a threat, is
+introduced by a character where the player can see it, never first in quest text.
+
 ## Progression and reward cadence
 
 Story beats and progression are one design. State the progression the arc covers in the game's own
