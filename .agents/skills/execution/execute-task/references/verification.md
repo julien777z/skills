@@ -64,7 +64,8 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
 - **Which jobs run here.** Select local jobs under **Suites And Failures**. A selected test suite, a
   job that needs a service or running stack, or one too slow to run before every push joins
   verification at the end and is named in the report. Recover local shortages of disk, memory or
-  ports as `run-site`'s **Local Stacks And Development Data** says and run the job locally. **Suites
+  ports as `run-site`'s **Local Stacks And Development Data** says and run the job locally, taking
+  the first read its stop rule names before the first suite, scenario or launcher run. **Suites
   And Failures**' cannot-run bullet decides when a job may be left to its hosted run. A
   non-essential check left red as `scope-of-change`'s essential-checks bullet says holds no push.
 - **A local variant of a CI check is not that check**, and each of these passes locally and fails
