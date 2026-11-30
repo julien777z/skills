@@ -143,7 +143,7 @@ The checker requires a pull request in `source_pull_requests` or `agent_change_t
 changed repository. It derives mandatory steps and per-target obligations from the pinned
 requirements.
 A missing, skipped, stale, failed, or unsupported outcome blocks completion. Exit 0 returns a
-JSON receipt with the task, revision, requirements digest, and satisfied steps. Record that
+JSON receipt with the task, revision, requirements digest, satisfied steps, and receipt digest. Record that
 successful result verbatim as `data.receipt` on the completion entry before marking the run
 complete or sending the final handoff. Exit 1 lists unsatisfied
 steps or a mismatch that blocks completion. Resolve it and rerun the check. Exit 2 means the input

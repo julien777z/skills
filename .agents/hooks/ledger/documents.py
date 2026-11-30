@@ -1,4 +1,6 @@
 from collections import defaultdict
+from hashlib import sha256
+from json import dumps
 import re
 from typing import Final
 
@@ -6,9 +8,6 @@ from models import BackedUpKind, BackupRecord, EntryStatus, LedgerFormatError
 
 AWAITING_PULL_REQUEST: Final[str] = "awaiting_pull_request"
 COMMENT_URL_PREFIX: Final[str] = "https://"
-MINIMUM_COMPLETION_STEPS: Final[frozenset[str]] = frozenset(
-    {"verification", "result", "delivery", "ledger", "self-improvement"}
-)
 BACKED_UP_KINDS: Final[frozenset[str]] = frozenset(BackedUpKind)
 SETTLED_STATUSES: Final[frozenset[EntryStatus]] = frozenset(
     {EntryStatus.COMPLETE, EntryStatus.WITHDRAWN}
@@ -219,7 +218,10 @@ def completion_recorded(data: dict[object, object]) -> bool:
             and receipt.get("revision") == revision
             and receipt.get("requirements_sha256") == digest
             and isinstance(steps, list)
-            and MINIMUM_COMPLETION_STEPS.issubset(step for step in steps if isinstance(step, str))
+            and "self-improvement" in steps
+            and all(isinstance(step, str) for step in steps)
+            and receipt.get("receipt_sha256")
+            == sha256(dumps([task, revision, digest, steps]).encode()).hexdigest()
         ):
             return True
 

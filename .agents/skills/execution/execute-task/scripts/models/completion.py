@@ -46,3 +46,4 @@ class CompletionReceipt(TypedDict):
     revision: str
     steps: list[str]
     requirements_sha256: str
+    receipt_sha256: str
