@@ -72,8 +72,9 @@ Other artifact types retain their owned-link pruning and conflict checks.
 
 The installer needs `python3` to validate installation roots. Hook registration needs Python 3.11
 or newer. The `ledger` hook needs PyYAML in the registered Python environment to check a ledger
-with recorded entries. At session start it creates a private session ledger if needed. At turn
-end it checks for missing backups and creates the ledger if startup did not. Backup findings
+with recorded entries. At session start or prompt submission it creates a private session
+ledger if needed. At turn end it checks for missing backups and creates the ledger if neither
+entry event did. Backup findings
 remain diagnostics. On a harness that supports Stop continuation,
 the hook asks the task owner to continue once if an owned task lacks a current completion receipt
 or checkpoint. At session end it removes only an empty ledger it created for that session.

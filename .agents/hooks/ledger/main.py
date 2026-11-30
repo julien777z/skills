@@ -158,8 +158,9 @@ def main() -> HookOutcome:
     if hook_input["event"] == "sessionend":
         return end_session(hook_input)
 
-    if hook_input["event"] == "sessionstart":
-        return create_ledger(hook_input)
+    if hook_input["event"] in ("sessionstart", "userpromptsubmit", "beforesubmitprompt"):
+        named, mentioning = session_ledgers(hook_input)
+        return HookOutcome.END_TURN if named or mentioning else create_ledger(hook_input)
 
     if hook_input["event"] != "stop":
         return HookOutcome.END_TURN
