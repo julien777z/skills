@@ -53,6 +53,7 @@ after an early ready transition, restore draft state and end at the accepted hea
 - `stop-gates`
 - `test-fixture`
 - `acceptance-gate`
+- `self-improvement-protocol`
 
 ## Targets
 
@@ -188,6 +189,9 @@ returned, ended at its accepted head with merge withheld, or held by a gate that
 draft where the gate held it before `merge-gate` marked it ready. A failed readiness transition is
 itself a host gate with its evidence. GitHub
 head lag and a retryable rate limit are nonterminal.
+
+Once its merges are verified, and before the **Report**, run the end-of-task look-over over the
+task and this run's own process, as `self-improvement-protocol`'s **End Of Task** says.
 
 ## Local Checkout
 

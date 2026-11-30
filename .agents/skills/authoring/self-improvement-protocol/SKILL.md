@@ -88,9 +88,13 @@ there, and record its creation receipt through `session-ledger`.
 
 ## End Of Task
 
-The look-over a task's ledger processing runs at its completion is one pass that records only guidance
+The look-over a task's ledger processing runs at its completion is one pass that takes only guidance
 fixes that clear the bar under **How To Judge**: it sweeps the run for flaws, such as those in captures, that no guidance fix recorded when
 they were judged, sends no worker back to rework what the task delivered, and does not iterate.
+It runs when the task's work is handed back to the user, such as a pull request reported ready for
+their review, and again when a finishing run merges it, covering that run's own process. **Each fix
+it takes is written and pushed in that same turn** as **Delivery** says, the draft opened when
+none exists; recording a fix and reporting it as not yet written is the miss.
 
 ## Iterate
 
