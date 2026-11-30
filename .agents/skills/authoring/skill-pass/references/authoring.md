@@ -224,12 +224,11 @@ or fixes how agents run, is written, placed, served to harnesses and validated. 
   failing that, broaden or rename a close skill so its name covers both; and merge skills whose
   subjects overlap. Add a skill only for a subject no existing name can stretch to cover without
   going vague, and state its listing cost — one more name and description on every turn — in the
-  change's description. This holds from the moment a new skill is first proposed, before any file
-  is written: a plan, recommendation or question that places a capability weighs each of these
-  routes for the closest existing skills — folding it in, broadening or renaming one so its name
-  covers both jobs, merging two — beside a new skill, and offers every route that could hold it,
-  never only a new skill against a mode of the old name. One skill holding several domains as references, each loaded only when its
-  domain comes up, is the pattern to reach for.
+  change's description. This holds from the first proposal, before any file is written: a plan,
+  recommendation or question that places a capability weighs each of these routes for the closest
+  existing skills beside a new skill, and offers every route that could hold it. One skill holding
+  several domains as references, each loaded only when its domain comes up, is the pattern to
+  reach for.
 - **A skill's name reads, as it appears in the skill listing, as what the skill does or holds.** A
   skill holding rules a run applies takes a noun phrase, such as `naming-rules`; a verb-first name,
   such as `publish-build`, is for a skill that performs that action, whoever starts it. Read a

@@ -1,6 +1,6 @@
 ---
 name: skill-pass
-description: 'How agent guidance under `.agents`, and code outside it that sets up, configures or fixes how agents run, is written, placed and checked — the criteria and source check for any guidance file. Read when writing, editing, reviewing or auditing guidance, for where a requirement lives among the global rules, a rule file and a skill; frontmatter descriptions; proposing or adding a skill against folding it in, a rename or a merge, and finding overlapping skills to merge or rename; hiding a skill from the menu; skill dependencies and their declaration; conflicting instructions; citations that must resolve; size budgets by how a file loads; the vendor rubric for prohibitions, absolutes, emphasis and what a model needs no telling, and the evidence a cut needs; counting that wording per file; harness support; subagent counts and what a flow costs; output sections; routers; prose duplication; validating guidance; listing which skills and rules read a skill, a rule or one of its sections; and how a reviewer or gate of a guidance diff is briefed. It starts no subagents.'
+description: 'How agent guidance under `.agents`, and code outside it that sets up, configures or fixes how agents run, is written, placed and checked — the criteria and source check for any guidance file. Read when writing, editing, reviewing or auditing guidance, for where a requirement lives among the global rules, a rule file and a skill; frontmatter descriptions; proposing a skill against a reference, rename or merge; hiding a skill from the menu; skill dependencies and their declaration; conflicting instructions; citations that must resolve; size budgets by how a file loads; the vendor rubric for prohibitions, absolutes, emphasis and what a model needs no telling, and the evidence a cut needs; counting that wording per file; harness support; subagent counts and what a flow costs; output sections; routers; prose duplication; validating guidance; listing which skills and rules read a skill, a rule or one of its sections; and how a reviewer or gate of a guidance diff is briefed. It starts no subagents.'
 short_description: 'Apply the writing, placement, conflict and source checks to agent guidance.'
 ---
 
@@ -62,7 +62,9 @@ step naming the section it reads, the
    counted with its whole package, and of each file an audit covers, never to the changed lines
    alone. For each skill whose instructions the change adds to or alters, read the skill listing
    for a skill whose subject overlaps it, and apply that reference's **A new skill is the last
-   resort** to the pair: merge them, or rename one so its name covers both, in the same change. A
+   resort** to the pair: merge them, or rename one so its name covers both, in the same change.
+   A partner `external_resources.json` refreshes from upstream is renamed only through that
+   registry's `skill_name_override` and never merged; name that overlap in the report instead. A
    file touched only mechanically — a citation or dependency repointed at a moved or
    renamed target, a link fix, or wording that changes no instruction — and a file that only
    receives moved text keep the test of the lines they change and start no whole-file sweep; a file
