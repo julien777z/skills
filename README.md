@@ -120,7 +120,6 @@ These run only when you ask for them, by name, such as `/code-slop-doctor`, or i
 - [`defer-execution`](.agents/skills/deferrals/defer-execution/SKILL.md) — Schedule separate work on its own branch, either now or after the current pull request merges.
 - [`docs-doctor`](.agents/skills/doctors/docs-doctor/SKILL.md) — Find and fix documentation that no longer matches the code.
 - [`execute-defer-scope`](.agents/skills/deferrals/execute-defer-scope/SKILL.md) — Review and resolve recorded deferred work for a chosen issue, path, or pull request.
-- [`finish-pr`](.agents/skills/git/finish-pr/SKILL.md) — Review and fix the whole pull request, then merge it.
 - [`handoff`](.agents/skills/workspace/handoff/SKILL.md) — Move the current session's work to another session with nothing lost and nothing left for the user to do.
 - [`improve-dashboards`](.agents/skills/workspace/improve-dashboards/SKILL.md) — Render, use and improve every dashboard skill until satisfied.
 - [`interface-doctor`](.agents/skills/doctors/interface-doctor/SKILL.md) — Find and fix interface copy, form and layout defects across a product, and pages that draw one thing two ways.
@@ -158,6 +157,7 @@ An agent reaches for these on its own whenever the work calls for them.
 - [`edit-skill`](.agents/skills/authoring/edit-skill/SKILL.md) — Edit a skill, rule, or agent file and fix the guidance gap that prompted the change.
 - [`engineering-conventions`](.agents/skills/execution/engineering-conventions/SKILL.md) — Write code, configuration, manifests, documentation and repository text the way every change writes them.
 - [`execute-task`](.agents/skills/execution/execute-task/SKILL.md) — Plan source and product changes and show the plan; validate canonical guidance changes through their delivery gates.
+- [`finish-pr`](.agents/skills/git/finish-pr/SKILL.md) — Review and fix the whole pull request, then merge it.
 - [`frontend-design`](.agents/skills/web/frontend-design/SKILL.md) — Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one.
 - [`get-doctors`](.agents/skills/doctors/get-doctors/SKILL.md) — List every doctor skill with what it audits, and the order to run several in a row.
 - [`guidance-flow`](.agents/skills/workspace/guidance-flow/SKILL.md) — Show how the skills and rules run, or interrogate a flow to tune it.
