@@ -371,8 +371,10 @@ blank line, a name's length, wording that misstates nothing. Everything else is 
 small its fix. **A style fix never reopens a review or a gate.** The author fixes a style flag, or a
 finding a check or scan raises that meets the same definition, in a commit of its own holding only
 those changes, re-reads the changed lines and runs the checks covering them, and that closes it: no
-fresh gate, re-check, review round or `council` follows, and the head with that commit becomes the
-accepted head, recorded as such, keeping the verdict the head before it held. A commit holding
+fresh gate, re-check, review round or `council` follows. The commit closes its style flags, and its
+head becomes the accepted head, recorded as such, when the head before it was accepted or style
+flags were that verdict's only flags; otherwise the verdict's open defect flags still go to their
+one fresh gate, whose acceptance gives the accepted head. A commit holding
 anything else, an unused import removed or statements reordered included, reopens review as any
 fix does. A style flag costs no round, under the 3-round limit or the repair rounds below.
 

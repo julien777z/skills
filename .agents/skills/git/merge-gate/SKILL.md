@@ -83,8 +83,9 @@ for an agent-configuration change, Agent Sync handling before this skill finishe
 The caller supplies the repository, the pull request, the head SHA its final acceptance passed,
 its recorded governing requirements, the affected behaviors its local tests already cover, and
 its fix rule, which specifies the review a fix made here gets.
-Such a fix lands after final acceptance, so its delta since the accepted head is reviewed and
-accepted under that rule before the merge. For every local result this gate relies on, obtain a receipt from the
+Such a fix, apart from the style fix **Send every fix through the caller's rule** names, lands
+after final acceptance, so its delta since the accepted head is reviewed and accepted under that
+rule before the merge. For every local result this gate relies on, obtain a receipt from the
 caller or native validation evidence identifying its command and covered behavior, source head,
 resolved dependencies, configuration, toolchain and runner inputs, successful result, and durable
 output. Missing evidence prevents reusing that result or admitting a local-coverage exclusion; it
@@ -92,8 +93,8 @@ never waives hosted coverage. The caller also supplies each validation exclusion
 direction to leave a named test or check alone, a baseline exclusion established by `scope-of-change`'s
 **Encountered Issues** classification with its default-branch evidence, or evidence that a hosted
 runner or provider interruption meets **Validation Exclusions**' interruption and local-coverage
-conditions. A caller with no fix rule has each fix's delta judged the way it judged the accepted
-head before the gate repeats.
+conditions. A caller with no fix rule has each fix's delta, apart from that style fix, judged the
+way it judged the accepted head before the gate repeats.
 
 ## Validation Exclusions
 
@@ -278,12 +279,13 @@ When GitHub reports a conflict, or the merge is rejected for one:
 ## Merge
 
 Recheck delivery dependency state, resolved revisions and the recorded default-branch comparison,
-then re-read the pull request after the check gate and require its head to equal the head that passed
-acceptance. Recheck the governing requirements against the accepted review's sources as in
+then re-read the pull request after the check gate and require its head to equal the head that
+passed acceptance. Recheck the governing requirements against the accepted review's sources as in
 **Bind the accepted head before the gate**. On a head or requirements mismatch, apart from a style
-fix that head carries, put the affected work through the caller's rule and repeat the check gate. On a base mismatch, apply the execution-input comparison of **For a runtime diff, inventory every check** and, when equivalence is not
-evidenced, incorporate it through `merge-conflict`, run the caller's rule, and repeat the gate. Then
-squash-merge
+fix that head carries, put the affected work through the caller's rule and repeat the check gate. On
+a base mismatch, apply the execution-input comparison of **For a runtime diff, inventory every
+check** and, when equivalence is not evidenced, incorporate it through `merge-conflict`, run the
+caller's rule, and repeat the gate. Then squash-merge
 with the accepted head SHA in the request —
 `PUT /repos/{owner}/{repo}/pulls/{number}/merge` with `merge_method=squash` and `sha` — so GitHub
 refuses a concurrent head change. After the merge, re-read the pull request and require it to report
