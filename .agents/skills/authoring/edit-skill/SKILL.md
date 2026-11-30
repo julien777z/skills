@@ -35,9 +35,10 @@ a check that did not apply, something you should have done earlier — or one re
 unfinished in any words: held, stuck, pending, or left to a later batch, round, session or event, a
 relayed worker report included. Diagnose the route before each such sentence, naming for each item
 the step that finishes it and who takes it; where no step of yours or decision the user owns
-finishes it, or a rule, a bound or a rule conflict caused it, it is a guidance gap: record and write
-the correction in the same turn while the work is corrected. A hold the user set, such as a trial or
-their merge authorization, is reported as it stands.
+finishes it, as when a rule, a bound or a rule conflict leaves it none, it is a guidance gap: record
+and write the correction in the same turn while the work is corrected. A hold the user or a standing
+rule sets that a decision the user owns ends, such as a trial, their merge authorization or a held
+self-improvement pull request, is reported as it stands.
 
 **The user pointing out how you work is the same trigger.** "Why did you do it that way", "you
 should have done X", "don't do Y again": each calls for correcting the thing in front of you and
@@ -54,11 +55,9 @@ of a guidance-output example, of a proposed flow or of the pull request. **Apart
 change and a product choice, which reach the user as above, a guidance change reaches the user
 only when the agent is unsure whether it does what they meant**, asked through the question tool;
 otherwise its gates run and it merges. A hold the invoking workflow or a rule sets, such as the
-GitHub rule's hold on a pull request that adds a doctor skill, still applies. A guidance edit that
-intentionally changes the product still follows `scope-of-change`'s **Product Choices**. The gate
-set of the edit's route validates the correction.
-When a separate source task is active, or a guidance batch is in flight, preserve its execution and
-follow **Recording During A Task** for the edit's timing.
+GitHub rule's hold on a pull request that adds a doctor skill, still applies. The gate set of the
+edit's route validates the correction; while a source task runs or a batch is in flight, **Recording
+During A Task** sets the edit's timing.
 
 ## Dependencies
 - `self-improvement-protocol`
@@ -196,11 +195,13 @@ small it looks.** Each route below is the gate set its batch passes on the head 
 3. **Review the batch once.** Run `review-pass` over the agent-configuration pull request at its
    pushed head, naming every head it carries, with one **Review Loop** round in place of its budget
    of three, then its final acceptance with at most two repairs, each read by one fresh gate over
-   its delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows. A flag the second
-   fresh gate still raises goes to one final `council` in Ask mode, whose ruling is final: it accepts
-   the head with the residual recorded, or moves the flagged correction to the next batch as **Test
-   the reviewed batch last** says, and the rest merges at the ruling's resulting head, which is the
-   accepted head once a read-back confirms the revert removes only that correction's commits. **A guidance pull request always ends
+   its delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows. Every flag the
+   second fresh gate raises, a new one included, goes to one final `council` in Ask mode, within the
+   limit its **Ask** sets on what a ruling accepts; the ruling is final: it accepts the head with the
+   residual recorded, or moves the flagged correction to the next batch as **Test the reviewed batch
+   last** says, and the rest merges at the resulting head. That head is accepted once a read-back
+   confirms the revert removes only the correction's own commits and the review repairs made for it,
+   any kept line citing what it removes is repointed in the same revert, and the source check passes. **A guidance pull request always ends
    merged, or closed because the user does not want it**; its next action is never a later batch,
    round or session that may not come. A source pull request an edit rides keeps `review-pass`'s
    full loop. Give it each entry's Scope Statement, with the user's words and evidence, as the
@@ -230,7 +231,7 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    - **A correction the council moves to the next batch** leaves this one: its commits are reverted
      on the batch's pull request, its edit is kept on a branch its entry names, and the entry stays
      `pending`, starting the next batch as `session-ledger`'s **Guidance Batches** says for an
-     entry recorded after the freeze.
+     entry a delivery moves out of its batch.
 
    Then **Hold each changed output to its concrete example** through **Read the merged text back
    before using it**.
@@ -242,11 +243,11 @@ small it looks.** Each route below is the gate set its batch passes on the head 
   concrete blocking decision, failed gate or unavailable dependency with its evidence and saved next
   action. Never lose a correction or treat a recorded one as delivered.
 - **Delivery is the agent's own work, never the user's errand.** It starts at its own trigger
-  without the user asking, and its operational choices — the round's one repair, accepting a
-  residual miss, moving a correction to the next batch — are the agent's, the last two going to the
-  final `council` **Review the batch once** or **Test the reviewed batch last** bounds. No question, report, pending-decision list or note puts such a
-  choice to the user or describes a pending batch as waiting on them; one that does is corrected,
-  never carried forward. A policy change **Identify the failure class** sends to the user, dropping it
+  without the user asking, and its operational choices — a repair, accepting a residual miss,
+  moving a correction to the next batch — are the agent's, the last two the final `council`'s
+  that **Review the batch once** or **Test the reviewed batch last** bounds. No question, report,
+  pending-decision list or note puts such a choice to the user or describes a pending batch as
+  waiting on them; one that does is corrected, never carried forward. A policy change **Identify the failure class** sends to the user, dropping it
   included, and a user-review hold stay theirs, the policy change asked through the question tool.
 - **A draft agent-configuration pull request is an intermediate delivery state, never this skill's
   result or a turn boundary.** At a checkpoint and before reporting its state, read the complete
@@ -399,15 +400,14 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    it, creating one only when none governs the item's subject, under **Guidance Changes Proceed
    Automatically**. Ambiguous scope is settled by the Scope Statement, shown and never asked.
 
-7. **Deliver the batch.** **Guidance Delivery** sets the order the batch is delivered in, and the
-   steps below are the ones it names, on the full route with `review-pass` carrying **Check prose
-   duplication** and **Brief `review-pass`'s final acceptance**. Ordinary repairs and verification remain authorized throughout: resolve flagged
-   gates under `acceptance-gate`'s **Bounds** and failing skill-test runs under `test-skill`. A pull
-   request the GitHub rule's agent-configuration permission covers has merge authorization once its
-   route's gate set has passed, a skill's changed scripts' own checks included, unless its **Merge
-   Authorization** holds it. Never ask to repeat that authorization or to continue an ordinary
-   repair. It settles no genuine unresolved product, scope or authorization choice, which goes to
-   the user under **Bounds** while independent work continues, and authorizes no release.
+7. **Deliver the batch.** **Guidance Delivery** sets the order and bounds, and the steps below are
+   the ones it names, `review-pass` carrying **Check prose duplication** and **Brief `review-pass`'s
+   final acceptance** on the full route. Ordinary repairs and verification stay authorized
+   throughout, and a pull request the GitHub rule's agent-configuration permission covers has merge
+   authorization once its route's gate set, a skill's changed scripts' own checks included, has
+   passed, unless its **Merge Authorization** holds it; never ask to repeat either. That settles no
+   genuine product, scope or authorization choice, which goes to the user while independent work
+   continues, and authorizes no release.
    1. **Branch and commit.** Select the edit's pull request under the GitHub rule's **Branches and
       Pull Requests**: the session's one side pull request in its repository, never the task's, the
       branch checked out included, apart from what that rule's side pull request bullet places on
@@ -536,7 +536,7 @@ Checks
 - Source check: passed on <head> | failed: <report>
 - Simplification: <clean | findings applied>
 - Route: <short | full | source check only> — <why it qualifies>
-- Acceptance gate: <accepted on <head> | repaired and accepted on <head> | blocked — <concrete unresolved decision or unavailable compliant remedy>>
+- Acceptance gate: <accepted on <head> | repaired and accepted on <head> | council ruled on <head>: accepted with residual recorded | moved <correction> to the next batch | blocked — <concrete unresolved decision or unavailable compliant remedy>>
 - Skill test: <passing tables reported above | dropped — <reason> | not run: <reason>>
 - Example validation: <one line per skill: name — output matches concrete example after <n> round(s) | skipped, no response the user uses | skipped, response unchanged | rule-only change>
 - Merged text read back: <default branch head the touched skills and rules were re-read from | not merged>
