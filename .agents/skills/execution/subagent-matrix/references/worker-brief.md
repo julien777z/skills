@@ -44,9 +44,9 @@ that briefed you, never done in process.
 Your turn ends only with the Report, or with a hand-up the agent that briefed you answers by
 resuming you. A background job whose result your task needs, such as a build, test run or
 recording, is waited on first, with the host's wait for background work or by working on until it
-finishes; a stack, server or process the Resources line names ends as that line says. Nothing
-wakes a delegated worker's ended turn, so a final message saying you will continue when a job
-reports leaves the work stopped.
+finishes; a stack, server or process the Resources line names ends as that line says. No job's
+completion wakes an ended turn; only the briefing agent's resume does, so a final message saying
+you will continue when a job reports leaves the work stopped.
 
 Report, written to Result and returned:
 BRANCH: <branch> HEAD: <sha>

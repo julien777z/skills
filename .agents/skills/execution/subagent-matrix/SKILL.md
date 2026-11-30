@@ -156,10 +156,10 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   jobs before replacing anything; the parent takes over unfinished coordination rather than
   launching another coordinator. An execution that actually stopped, such as a worker whose turn
   ended while its task still had work left, is resumed in its own thread with what is left, so it
-  keeps its context: nothing wakes a delegated worker's ended turn. Only when its thread cannot be
-  resumed is it replaced with a fresh worker given its branch, commits, uncommitted files and last
-  hand-up; a resume a capacity refusal turns down is retried as Workflow step 3 says, not replaced.
-  A worker that ended its turn on a hand-up waits for the answer, as the launch
+  keeps its context: nothing but that resume wakes a delegated worker's ended turn. Only when its
+  thread cannot be resumed is it replaced with a fresh worker given its branch, commits, uncommitted
+  files and last hand-up; a resume a capacity refusal turns down is retried as Workflow step 3 says,
+  not replaced. A worker that ended its turn on a hand-up waits for the answer, as the launch
   fallback says. A crash or harness stop does not withdraw the user's authority or make finished
   work repeat.
 - **The producer retains its complete result before handing it up**, at a durable private
