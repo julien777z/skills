@@ -148,9 +148,9 @@ authorizes compatibility with an obsolete owned contract or revision.
   enforcing is deprecated usage when left off, never a missing safeguard. The replacement changing
   behavior, such as a stricter check, a refused token or a different sign-in, is part of the fix,
   never a reason to keep the deprecated form, call it pre-existing, or put the move to the user;
-  released users move as `pre-production`'s **Product State** migration bullet says. Only a step
-  the move needs that the user alone can take, such as supplying an identifier the session cannot
-  read, goes to them, as that step.
+  released users move and their stored rows convert as `pre-production`'s **Product State** says.
+  Only a step the move needs that the user alone can take, such as supplying an identifier the
+  session cannot read, goes to them, as that step.
 - **A defect the work notices is always fixed.** The hop limit above does not bound it, and neither
   does its home: a shared component, an owned library or another owned repository. Use the GitHub
   rule's **Branches and Pull Requests** to place the fix in each affected repository. A defect the
