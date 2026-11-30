@@ -92,10 +92,41 @@ Use `use-browser` for browser control through its supported route. Apply `test-f
     the stack's lock. Wait for it or use a separate resource. A route that limit rules out, such as
     restarting a daemon a running test still uses, leaves narrower ones, such as removing only the
     leases, records or processes the session's own work created; recovery is exhausted, and
-    reported as a gate, only once no route remains.
+    reported as a gate, only once no route remains. A resource the session started that another
+    run still uses when the session ends is stopped once that run releases it, the session waiting
+    for the release, or handed to the session's own coordinator or worker named in that run's brief
+    or ledger record, never to a run outside the session.
   - **Production data, and records real users or other people own, stay with the user.**
   - **Deployed and shared remote environments are otherwise not local**; `test-fixture`'s **Running
     Tests Safely** governs a verification or test write sent to one.
+- **Stop what the session started before its work is reported done.** Each resource the session or
+  its workers start is stopped once the verification that needed it has passed, and before the
+  task's final report or a handoff.
+  - **First read.** Before the session's first command that can start one, a test suite, scenario
+    command or launcher included, record the containers running in every Docker context.
+  - **Record** each container stack, Compose project, dev or preview server, tunnel, background
+    process and container engine the session starts, with its command and published ports, in the
+    task's private ledger through `session-ledger`, one a command brings up as a side effect
+    included.
+  - **What counts as the session's:** what the ledger records, a container carrying a run label the
+    session's command set, and, in a worktree the session created or alone uses, a container
+    missing from the first read whose Compose `working_dir` or config-file labels resolve inside
+    it. Nothing else does, timing and a shared project name included; with no first read, only the
+    ledger and run labels count, and an unattributed container is reported, never stopped.
+  - **Stop** it with the repository's own teardown command where its tooling names one, otherwise
+    `docker compose -p <project> down` or ending the process, once every container of that project
+    is the session's; otherwise stop only the session's own containers. A project the tooling keeps
+    between runs on purpose is stopped with `docker compose -p <project> stop`. An engine the
+    session started beside the selected one is quit only when the final read shows it hosts
+    nothing but the session's own resources.
+  - **Final read** in every Docker context `docker context ls` lists and on every recorded port:
+    nothing the session started is still running.
+  - **What stays running:** what the session found running or does not own; a host service
+    deployed to stay up, such as a stack a restart policy keeps for the machine; what an owning
+    skill keeps warm, such as an emulator or a language server; what the user's request asks to be
+    left running, with their words recorded as its evidence; and a resource another run still
+    uses, under the active-use limit above.
+  - A worker states each resource it started in its report's `RESOURCES` line.
 
 ## Work out which repositories are present
 
@@ -133,37 +164,6 @@ preserve configured ports.
   application launcher invokes those commands, then verify the containers are running in OrbStack.
   If its engine is unavailable, diagnose startup and context selection without falling back to
   Docker Desktop. When OrbStack is absent, follow the host's configured container runtime.
-- **Stop what the session started before its work is reported done.** Each resource the session or
-  its workers start is stopped once the verification that needed it has passed, and before the
-  task's final report or a handoff.
-  - **Record** each container stack, Compose project, dev or preview server, tunnel, background
-    process and container engine in the task's private ledger, through `session-ledger`, with the
-    command that started it and each port it published, including one a command the session runs
-    brings up as a side effect, such as a test suite, scenario command or launcher. Before the
-    session's first command that can start one, record the containers already running in every
-    Docker context, so what it found is known.
-  - **Stop** it with the repository's own teardown command where its tooling names one, otherwise
-    `docker compose -p <project> down` or ending the process. A project the tooling keeps between
-    runs on purpose is stopped with `docker compose -p <project> stop`, which keeps its
-    containers for the next run. A container engine the session started, such as Docker Desktop
-    beside OrbStack, is quit.
-  - **Read the result** in every Docker context `docker context ls` lists and on every port the
-    ledger recorded: nothing the session started is still running. A running container missing
-    from that first read whose Compose `working_dir` or config-file labels resolve inside the
-    session's own checkout, or that carries a run label the session's command set, counts as
-    started by it whether or not the ledger names it. One the first read listed, one nothing ties
-    to the session, and one tied only by timing or a shared project name is one it found running
-    and does not own.
-  - **What stays running:** what the session found running and does not own; a host service
-    deployed to stay up, such as a stack a restart policy keeps for the machine; what an owning
-    skill keeps up, such as a game VM or a warm editor; and what the user's request asks to be left
-    running, with their words recorded as its evidence.
-  - **A resource another run is using when the session ends** is stopped once that run releases
-    it, the session that started it waiting for the release. It is handed off instead only to a run
-    of the session itself, its coordinator or one of its workers, named in that run's brief or
-    ledger record, which then stops it under this bullet.
-  - A worker reports each resource it started in its brief's `Resources` field.
-
 | Symptom | Likely cause | Fix at the owner |
 |---|---|---|
 | Every authenticated request returns 401 | A checked-in placeholder shadowed the real value from the session environment | Make the environment win over the dotenv layers; read the running process's environment to confirm |
