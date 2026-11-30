@@ -337,12 +337,13 @@ the issue should be ignored.
   before-and-after captures of a few representative pages where the change shows, never every page,
   so the user decides where it applies. The user's word on how something looks under one condition,
   such as at one width, decides nothing about when it appears under another.
-- **A recommendation keeps one thing presented one way across the product.** Where the work sets
-  how a value reads on one surface, such as how an address prints on an invoice, a question about
-  other surfaces showing the same value recommends the same treatment there. Recommending a
-  different one needs a concrete requirement of that surface, read at its source, such as a form
-  whose issuer specifies the casing; a general convention or habit named without a source showing it
-  binds that surface is no such requirement.
+- **A recommendation keeps one thing presented one way across the product.** Where the work sets,
+  or the product already has, how a value reads on one surface, such as a date on a dashboard, any
+  recommendation for another surface showing the same value, asked for or not, recommends the same
+  treatment there, proposed as the bullet above says when it reaches past the surface the user
+  named. A different treatment needs the user's own word on that surface, or a concrete requirement
+  of it read at its source, such as an import format a partner's specification defines; a general
+  convention or habit named without a source showing it binds that surface is no such requirement.
 - **Check the visible behavior in loading, failure, recovery, and success before choosing a repair.**
   Adding a second control for an existing action or replacing the intended content, duration, or
   behavior in any of those states is a product choice even when the change is called a preload,

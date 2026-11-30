@@ -33,10 +33,10 @@ flaw, how it is judged and where its fix goes follow `self-improvement-protocol`
 The tell is a sentence you are about to write to the user about your own process — a step skipped,
 a check that did not apply, something you should have done earlier — or one reporting work as
 unfinished in any words: held, stuck, pending, or left to a later batch, round, session or event, a
-relayed worker report included. For each such item name the step that finishes it and who takes it;
-where no step of yours or decision the user owns finishes it, or a rule, a bound or a rule conflict
-caused it, it is a guidance gap: diagnose the route before the sentence, and record and write the
-correction in the same turn while the work is corrected. A hold the user set, such as a trial or
+relayed worker report included. Diagnose the route before each such sentence, naming for each item
+the step that finishes it and who takes it; where no step of yours or decision the user owns
+finishes it, or a rule, a bound or a rule conflict caused it, it is a guidance gap: record and write
+the correction in the same turn while the work is corrected. A hold the user set, such as a trial or
 their merge authorization, is reported as it stands.
 
 **The user pointing out how you work is the same trigger.** "Why did you do it that way", "you
@@ -199,7 +199,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    its delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows. A flag the second
    fresh gate still raises goes to one final `council` in Ask mode, whose ruling is final: it accepts
    the head with the residual recorded, or moves the flagged correction to the next batch as **Test
-   the reviewed batch last** says, and the rest merges. **A guidance pull request always ends
+   the reviewed batch last** says, and the rest merges at the ruling's resulting head, which is the
+   accepted head once a read-back confirms the revert removes only that correction's commits. **A guidance pull request always ends
    merged, or closed because the user does not want it**; its next action is never a later batch,
    round or session that may not come. A source pull request an edit rides keeps `review-pass`'s
    full loop. Give it each entry's Scope Statement, with the user's words and evidence, as the
@@ -216,7 +217,7 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    **Pre-Push Gate** passes and the scenarios `test-skill` does not carry forward rerun on that head
    at once. On the agent-configuration pull request the round's repairs then go together to one
    fresh `acceptance-gate` over their delta, briefed as **Brief `review-pass`'s final acceptance**
-   says, with the same one repair and one fresh gate as the step above, and its acceptance gives the
+   says, with the same repairs, fresh gates and final `council` as the step above, and its acceptance gives the
    head that merges; on a source pull request under **Resume the batch** they return to that pull
    request's `review-pass` as a new delta.
    - **A repair during testing fixes only the correction under test**: it rewords, moves or narrows
@@ -234,7 +235,7 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    Then **Hold each changed output to its concrete example** through **Read the merged text back
    before using it**.
 5. **Record each stage.** After each completed or failed stage, record its exact head, stage
-   result and first nonterminal next stage in each entry, and resume from that stage without
+   result, first nonterminal next stage and any hold's concrete dependency in each entry, and resume from that stage without
    repeating completed work; after the skill-test round, add the pull request, its head, the
    skill-test results and the merge or hold. This route never sets an entry's terminal status.
 - Before the surrounding task ends or hands off, every `pending` entry is processed, or carries its

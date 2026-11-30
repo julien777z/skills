@@ -46,7 +46,8 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
 
 1. At completion, first look the task's run over once, as `self-improvement-protocol`'s **End Of
    Task** says: its process and anything it delivered for the user to read. Each guidance fix it
-   finds goes on the session's held self-improvement pull request, never into this batch. Record
+   finds goes where the GitHub rule's **Merge Authorization** places it: one for a flaw the user
+   had not raised on the session's held self-improvement pull request, never into this batch. Record
    that review's outcome and evidence in the task's completion record. On a retry, reuse the
    recorded outcome if it still covers the current work. If the user explicitly waives the review,
    record the waiver instead. A milestone run does not satisfy completion.
