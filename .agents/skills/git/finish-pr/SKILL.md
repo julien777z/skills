@@ -191,8 +191,8 @@ itself a host gate with its evidence. GitHub
 head lag and a retryable rate limit are nonterminal.
 
 Once every unit has its disposition, merged or not, and before the **Report**, run the end-of-task
-look-over over the task and this run's own process, as `self-improvement-protocol`'s **End Of
-Task** says.
+look-over, as `self-improvement-protocol`'s **End Of Task** says, over this run's own process and
+any of the task's work no recorded end-of-task outcome already covers, reusing that outcome.
 
 ## Local Checkout
 
