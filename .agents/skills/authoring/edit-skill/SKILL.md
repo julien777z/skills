@@ -30,25 +30,19 @@ noticing it is the whole trigger. Waiting to be told is what leaves the next ses
 the same gap, and the session that hit it is the only one holding the evidence. What counts as a
 flaw, how it is judged and where its fix goes follow `self-improvement-protocol`.
 
-The tell is a sentence you are about to write to the user about your own process — that you skipped
-a step, that a check did not apply, that you should have done something earlier — or one reporting
-work as unfinished, however it is worded: held, stuck, skipped, pending, waiting for something, or
-left to a later batch, round, session or event, a worker's report you relay included. The test is
-what the sentence reports, never its words: for each such item, name the step that finishes it and
-who takes it. Where no step of yours or decision the user owns finishes it, or a rule, a bound or
-two rules in conflict caused it, that is a guidance gap. Diagnose the route before the sentence;
-when it exposes a gap, record and write the correction while the work is corrected, in the same turn
-as the sentence. A hold the user set, such as a trial or their merge authorization, is reported as
-it stands.
+The tell is a sentence you are about to write to the user about your own process — a step skipped,
+a check that did not apply, something you should have done earlier — or one reporting work as
+unfinished in any words: held, stuck, pending, or left to a later batch, round, session or event, a
+relayed worker report included. For each such item name the step that finishes it and who takes it;
+where no step of yours or decision the user owns finishes it, or a rule, a bound or a rule conflict
+caused it, it is a guidance gap: diagnose the route before the sentence, and record and write the
+correction in the same turn while the work is corrected. A hold the user set, such as a trial or
+their merge authorization, is reported as it stands.
 
 **The user pointing out how you work is the same trigger.** "Why did you do it that way", "you
 should have done X", "don't do Y again": each calls for correcting the thing in front of you and
 checking whether guidance allowed the miss. Record the owning file's correction in the same turn,
 beside correcting the work, so the next session does not repeat it.
-
-A correct instruction does not close a reported failure to follow it: the causal diagnosis under
-**Identify the failure class** traces, repairs and verifies the application step that admitted the rejected decision, and where no guidance governs
-the subject, creates its new owner under **Guidance Changes Proceed Automatically**.
 
 ## Guidance Changes Proceed Automatically
 
@@ -201,20 +195,18 @@ small it looks.** Each route below is the gate set its batch passes on the head 
 2. **Check the sources** as **Run `validate_sources.py check`** says.
 3. **Review the batch once.** Run `review-pass` over the agent-configuration pull request at its
    pushed head, naming every head it carries, with one **Review Loop** round in place of its budget
-   of three, then its final acceptance with at most one repair and one fresh gate in place of the
-   repair rounds `acceptance-gate`'s **Bounds** allows; a defect that fresh gate still flags is
-   repaired at once and its repair alone goes to one more fresh gate over that delta. A flag that
-   gate still raises goes to one final `council` in Ask mode, whose ruling is final: it accepts the
-   head with the residual recorded, or reverts the flagged correction from the pull request, its
-   entry kept `pending` with its edit on a branch the entry names, and the rest merges. **A guidance
-   pull request always ends merged, or closed because the user does not want it**; its next action
-   is never a later batch, round or session that may not come. A source pull request an edit
-   rides keeps `review-pass`'s full loop. Give it each entry's Scope Statement, with the user's
-   words and evidence, as the intent statement, the brief **Brief `review-pass`'s final acceptance**
-   describes for its reviewer and acceptance gate, and **Check prose duplication**'s checks for its
-   simplification pass. A batch in the set `review-pass`'s **Set and timing** defines merges at a
-   head its **Combined Review** accepted, a later round reading any repair this step or the next
-   makes.
+   of three, then its final acceptance with at most two repairs, each read by one fresh gate over
+   its delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows. A flag the second
+   fresh gate still raises goes to one final `council` in Ask mode, whose ruling is final: it accepts
+   the head with the residual recorded, or moves the flagged correction to the next batch as **Test
+   the reviewed batch last** says, and the rest merges. **A guidance pull request always ends
+   merged, or closed because the user does not want it**; its next action is never a later batch,
+   round or session that may not come. A source pull request an edit rides keeps `review-pass`'s
+   full loop. Give it each entry's Scope Statement, with the user's words and evidence, as the
+   intent statement, the brief **Brief `review-pass`'s final acceptance** describes for its reviewer
+   and acceptance gate, and **Check prose duplication**'s checks for its simplification pass. A
+   batch in the set `review-pass`'s **Set and timing** defines merges at a head its **Combined
+   Review** accepted, a later round reading any repair this step or the next makes.
 4. **Test the reviewed batch last.** Once that review accepts a head, run **Run one `test-skill`
    round** on it for the entries `test-skill`'s **When It Runs** tests in a guidance batch: it takes
    each such entry's reproduction scenario as an input, entries that share a failure class grouped
@@ -241,20 +233,17 @@ small it looks.** Each route below is the gate set its batch passes on the head 
 
    Then **Hold each changed output to its concrete example** through **Read the merged text back
    before using it**.
-5. **Record each stage.** After each completed or failed stage, record its exact head, stage result, and first
-   nonterminal next stage in each entry. Resume from that stage without repeating completed work.
-   After the skill-test round, record the pull request, its head, the skill-test results and the merge or
-   hold. Keep its `status` `pending` while a hold remains, with its concrete dependency and saved next
-   action. This route never sets an entry's terminal status.
+5. **Record each stage.** After each completed or failed stage, record its exact head, stage
+   result and first nonterminal next stage in each entry, and resume from that stage without
+   repeating completed work; after the skill-test round, add the pull request, its head, the
+   skill-test results and the merge or hold. This route never sets an entry's terminal status.
 - Before the surrounding task ends or hands off, every `pending` entry is processed, or carries its
-  concrete blocking decision, failed gate or unavailable dependency, with its evidence and saved next
-  action. Never lose a correction, treat a recorded one as
-  delivered, or hold the source pull request for it beyond the checks its ridden edits need and the
-  delivery of the batch carrying them.
+  concrete blocking decision, failed gate or unavailable dependency with its evidence and saved next
+  action. Never lose a correction or treat a recorded one as delivered.
 - **Delivery is the agent's own work, never the user's errand.** It starts at its own trigger
   without the user asking, and its operational choices — the round's one repair, accepting a
   residual miss, moving a correction to the next batch — are the agent's, the last two going to the
-  one final `council` **Test the reviewed batch last** bounds. No question, report, pending-decision list or note puts such a
+  final `council` **Review the batch once** or **Test the reviewed batch last** bounds. No question, report, pending-decision list or note puts such a
   choice to the user or describes a pending batch as waiting on them; one that does is corrected,
   never carried forward. A policy change **Identify the failure class** sends to the user, dropping it
   included, and a user-review hold stay theirs, the policy change asked through the question tool.
