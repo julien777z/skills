@@ -172,8 +172,8 @@ Run where the caller's delivery route places the round.
    can justify retaining it without demonstrated improvement in this run. Wording that adds no
    useful instruction is recorded for removal or reshaping as step 7 records a miss. Judge the complete change, not the control result alone, and
    record the evidence for retaining or removing each independently meaningful edit. When independent
-   edits deserve different outcomes, separate them through the repository's pull-request workflow
-   where authorized; keep coupled instructions and their required repairs together. This assessment
+   edits deserve different outcomes, record the separation for the next batch as step 7 records a
+   miss; keep coupled instructions together. This assessment
    recommends which changes should merge and decides no merge itself. A passing skill test alone
    never decides that a pull request should merge.
 7. **Record each miss; repair, rerun and council never follow within the round.** The round
@@ -242,9 +242,9 @@ A reads the edited text. B reads the original only when the recorded comparison 
 
 Comparison: improvement demonstrated | both meet the behavior; no improvement demonstrated | conformance; miss observed under the original text on the real case, not rerun | conformance only; control not run: <reason under When It Runs>
 
-Disposition: retain | reshape | remove | separate independent changes — <value judgment and evidence>
+Disposition: retain | reshape in the next batch | remove in the next batch | separate in the next batch — <value judgment and evidence>
 
-Recommendation: retain | reshape in the next batch | remove in the next batch | separate independent changes — <whole-PR value judgment and evidence>
+Recommendation: retain | reshape in the next batch | remove in the next batch | separate in the next batch — <whole-PR value judgment and evidence>
 
 Diagnoses: <one line per miss: scenario, criterion, run label, owner, and where step 7 recorded it> | None
 
@@ -303,7 +303,9 @@ in the same evidence file; per-scenario conclusions do not replace that decision
 
 - Readers never see the expected answer, the criteria, or one another's reports.
 - Follow the shared capability selection. Run or omit a control only as **When It Runs** says.
-- Never edit any file under test between launching its required readers and grading them.
+- Never change the frozen reader package step 3 saved between launching its required readers and
+  grading them. The branch itself, review and gate repairs included, moves on while they run,
+  since readers see only that frozen copy.
 - Keep the scenario and raw evidence while the branch is open; the next batch's round reuses
   valid inputs.
 - A miss never holds the merge and is never answered with a repair, rerun or council inside the

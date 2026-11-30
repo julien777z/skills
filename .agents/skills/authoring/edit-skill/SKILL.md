@@ -204,8 +204,10 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    - **A defect flag the fresh gate still raises**, a new one included, is fixed by the author in
      one push that passes the source check, with no further gate and no `council`, and recorded as
      a residual in each affected entry and the pull request description; a style flag gets the
-     author fix alone. That head is the accepted head `merge-gate` receives, and its fix rule for
-     a later commit is the same source check, never another gate.
+     author fix alone. That head is the accepted head `merge-gate` receives. **Once both gates have
+     run, every later commit**, a correction **Hold each changed output to its concrete example**
+     or **Check the diff file list against the default branch, then merge** makes included, gets
+     that same author fix, source check and recorded residual, never another gate.
 4. **Test the batch beside review.** For the entries `test-skill`'s **When It Runs** tests, start
    **Run one `test-skill` round** on the pushed head at the same time as **Review the batch once**:
    it takes each such entry's reproduction scenario as an input, entries that share a failure class
@@ -444,8 +446,9 @@ small it looks.** Each route below is the gate set its batch passes on the head 
       relocation, guidance preserved` and name where each original's specifics went.
    6. **Hold each changed output to its concrete example.** For every skill whose output changed,
       compare one run of your own on the branch in flight against that example before merge:
-      headings, columns, order, file shape. A divergence is the skill's wording, fixed in the one
-      repair **Review the batch once** allows, whose fresh gate validates the replacement shape. A
+      headings, columns, order, file shape. A divergence is the skill's wording, fixed within
+      **Review the batch once**'s two-gate bound: in its one repair while that remains, otherwise
+      as its rule for a commit after both gates says. A
       skill-test run is compared when it arrives, and a divergence there is recorded for the next
       batch.
    7. **Check the diff file list against the default branch, then merge.** The authorization covers
@@ -454,8 +457,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
       changed paths, never your memory of what you edited, and judge each path outside `.agents` by
       what it does: a record or documentation file the guidance change leaves in place stays, and
       the permission still covers it. A path that changes how something runs is dropped when never
-      meant or moved to the task's pull request when it is the task's work, the new head going back
-      through **Brief `review-pass`'s final acceptance**; side work of that kind stays, and the
+      meant or moved to the task's pull request when it is the task's work, the new head following
+      **Review the batch once**'s two-gate bound; side work of that kind stays, and the
       permission no longer covers it. A
       line true only once a still-open source pull request merges is placed under the GitHub rule's
       **Branches and Pull Requests**. A pull request the permission covers then merges through
