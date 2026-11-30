@@ -172,8 +172,8 @@ authorizes compatibility with an obsolete owned contract or revision.
   predates the change, and one another layer is said to stop before that layer is traced on every
   path the attack takes are all fixed now as the bullet above requires, with a test that reproduces the attack first where one can exist. A shape that may be exploitable is traced to an attacker or
   ruled out in the same run. It is always closed with the fix that enforces the access
-  the product already intends; only a change that widens access or changes who the feature serves
-  goes to the user, as **Product Choices** says. Every mitigation
+  the product already intends. **Product Choices** governs a remedy that needs the user's decision.
+  Every mitigation
   within reach is carried in that fix, and a remaining step only another party can take, such as
   rotating a credential they hold, is reported as a gate with its owner and saved next action. It is never put to the user as something to
   consider or an option, recorded as deferred, left as a hardening note, or answered with a
@@ -341,11 +341,17 @@ the issue should be ignored.
   what information it shows, who a surface serves, the steps of a workflow or a quantity the reader
   meets, a new layout, control or surface, scope, a workaround for a constraint the user set, and
   anything touching security, disclosure or authorization.
-- **Fixes that are not one.** Closing a security vulnerability, so the product enforces the access
-  it already intends, is a fix and never waits on this question, and so is moving off a deprecated
-  API or setting onto its supported replacement, even when the replacement tightens access, as the
-  deprecated-usage bullet in **Scope Follows The Defect, Not The Request** says. A game's design is
-  never a product choice, as the global rules' game-design bullet says.
+- **Departure from an established product pattern is a choice.** Verify how equivalent surfaces
+  handle the work. Recommend and reuse their existing pattern when it can meet the request. When
+  the agent believes a departure is warranted, including for security or disclosure, show the
+  existing behavior, why it may be insufficient and the concrete trade-offs. Ask before changing
+  the pattern. Apply this to the first design and to review findings. Carry on with independent
+  repairs while the choice is open.
+- **Fixes that are not one.** Closing a vulnerability within the established pattern to enforce the
+  access the product already intends needs no question. Moving off a deprecated API or setting onto
+  its supported replacement follows the deprecated-usage bullet in **Scope Follows The Defect, Not
+  The Request**. A game's design is never a product choice, as the global rules' game-design bullet
+  says.
 - **A fix's remedy meets the same test, judged by its visible reach.** A remedy whose visible
   effect is large — one that changes the layout, controls or flow a reader meets on many pages or
   across several products, or that a returning user would notice, such as every photo gallery
