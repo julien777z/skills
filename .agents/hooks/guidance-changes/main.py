@@ -19,9 +19,6 @@ STATE_DIRECTORY: Final[Path] = (
 PROMPT_PATH: Final[Path] = Path(__file__).resolve().parent / "prompts" / "guidance-changed.md"
 GUIDANCE_ROOT: Final[str] = ".agents"
 GENERATED_ROOT: Final[str] = ".agents/.auto_generated"
-SESSION_START_EVENTS: Final[frozenset[str]] = frozenset({"SessionStart", "sessionStart"})
-SESSION_END_EVENTS: Final[frozenset[str]] = frozenset({"SessionEnd", "sessionEnd"})
-SILENT_PROMPT_EVENT: Final[str] = "beforeSubmitPrompt"
 MAX_NAMES_PER_KIND: Final[int] = 12
 GIT_TIMEOUT_SECONDS: Final[int] = 5
 
@@ -54,17 +51,20 @@ def text_field(payload: dict[object, object], key: str) -> str | None:
 
 
 def read_hook_input() -> HookInput | None:
-    """Read the payload the harness writes to standard input, or None when it is not an object."""
+    """Read the canonical hook payload from standard input."""
 
     payload: object = json.load(sys.stdin)
 
     if not isinstance(payload, dict):
         return None
 
+    capabilities = payload.get("hook_capabilities")
+
     return HookInput(
-        session=text_field(payload, "session_id") or text_field(payload, "conversation_id"),
+        session=text_field(payload, "session_id"),
         event=text_field(payload, "hook_event_name"),
         transcript_path=text_field(payload, "transcript_path"),
+        can_add_context=isinstance(capabilities, list) and "additional_context" in capabilities,
     )
 
 
@@ -157,32 +157,34 @@ def change_notice(changes: dict[str, list[str]] | None) -> str:
     return PROMPT_PATH.read_text(encoding="utf-8").format(changes=listing)
 
 
-def main() -> int:
-    """Record the install a session starts on, and note any later install on its next prompt."""
+def main() -> str | None:
+    """Record the install a session starts on and return any guidance notice."""
+
+    context = None
 
     try:
         hook_input = read_hook_input()
 
         if hook_input is None or hook_input["session"] is None:
-            return 0
+            return None
 
         state_path = session_state_path(hook_input["session"])
         saved = read_state(state_path)
         event = hook_input["event"]
 
-        if event in SESSION_END_EVENTS:
+        if event == "SessionEnd":
             if saved is not None and saved["transcript_path"] is None:
                 state_path.unlink(missing_ok=True)
 
-            return 0
+            return None
 
-        if event in SESSION_START_EVENTS:
+        if event == "SessionStart":
             prune_ended_sessions()
 
         installed = git_output(["rev-parse", "HEAD"])
 
         if installed is None:
-            return 0
+            return None
 
         written = hook_input["transcript_path"]
         transcript_path = (
@@ -191,17 +193,21 @@ def main() -> int:
 
         if saved is None:
             commit = installed
-        elif saved["commit"] != installed and event not in SESSION_START_EVENTS | {SILENT_PROMPT_EVENT}:
+        elif (
+            saved["commit"] != installed
+            and event == "UserPromptSubmit"
+            and hook_input["can_add_context"]
+        ):
             changes = changed_guidance(saved["commit"], installed)
 
             if changes != {}:
-                sys.stdout.write(change_notice(changes))
+                context = change_notice(changes)
 
             commit = installed
         elif transcript_path != saved["transcript_path"]:
             commit = saved["commit"]
         else:
-            return 0
+            return None
 
         STATE_DIRECTORY.mkdir(parents=True, exist_ok=True)
         state_path.write_text(
@@ -211,8 +217,10 @@ def main() -> int:
     except Exception:
         logger.exception("The guidance-change check could not run")
 
-    return 0
+    return context
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    context = main()
+
+    print(json.dumps({"additional_context": context} if context is not None else {}))

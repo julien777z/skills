@@ -47,6 +47,9 @@ agent-configuration pull request.
 Follow the explicitly selected workflow’s own declared sequence, checks and delivery holds throughout
 the task. Where it owns a stage, return its result to this run rather than starting a parallel stage.
 
+Record [completion tracking](references/completion.md#track-the-task-before-work) at task entry
+and on resume.
+
 - A report of broken behavior starts a repair unless the user asks for diagnosis only. Invoke this
   skill once at the start of each authorized change, before recommending, delegating or editing.
   Carry defect reports through diagnosis, repair and verification within **Task Authorization**.
@@ -412,7 +415,8 @@ Apply [named work](references/named-work.md):
 - Before a report goes out, compare each outstanding item against the line the last report carried
   for it; an unchanged line means the item is finished in this turn when **Priority** permits it.
 - Before a final response leaves this task unfinished, run the unfinished-response look-back in
-  `process-ledger`'s **Workflow**; it does not close the task or stop recovery.
+  `process-ledger`'s **Workflow** and [record the checkpoint](references/completion.md#track-the-task-before-work).
+  This does not close the task or stop recovery.
 - A wait blocks only the work that depends on what is awaited. Every wait applies that test to the
   whole plan record, and an awaited result is pending, never a blocker, until it is terminal.
 

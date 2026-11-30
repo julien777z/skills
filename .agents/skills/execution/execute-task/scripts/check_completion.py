@@ -207,8 +207,13 @@ def check_completion(
     if missing:
         raise RuntimeError("Missing current completion outcomes: " + ", ".join(missing))
 
+    steps = sorted(required)
     return CompletionReceipt(
-        task=task, revision=revision, steps=sorted(required), requirements_sha256=requirements_digest
+        task=task,
+        revision=revision,
+        steps=steps,
+        requirements_sha256=requirements_digest,
+        receipt_sha256=sha256(dumps([task, revision, requirements_digest, steps]).encode()).hexdigest(),
     )
 
 

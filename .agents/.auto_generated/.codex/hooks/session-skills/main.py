@@ -17,7 +17,6 @@ SKILL_NAME_PATTERN: Final[re.Pattern[str]] = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+
 FRONTMATTER_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"\A---[^\S\r\n]*\r?\n.*?\r?\n---[^\S\r\n]*(?:\r?\n|\Z)", re.DOTALL
 )
-CONTEXT_JSON_EVENT_NAME: Final[str] = "sessionStart"
 PROMPTS_DIRECTORY_NAME: Final[str] = "prompts"
 LOADED_SKILL_PROMPT_FILENAME: Final[str] = "skill-loaded.md"
 SKILL_TO_READ_PROMPT_FILENAME: Final[str] = "skill-to-read.md"
@@ -57,21 +56,7 @@ def session_context(name: str) -> str | None:
     return context
 
 
-def expects_context_json() -> bool:
-    """Tell whether the harness reads the session context from a JSON object."""
-
-    if sys.stdin.isatty():
-        return False
-
-    try:
-        payload: object = json.load(sys.stdin)
-    except (OSError, ValueError):
-        return False
-
-    return isinstance(payload, dict) and payload.get("hook_event_name") == CONTEXT_JSON_EVENT_NAME
-
-
-def main() -> int:
+def main() -> str | None:
     """Start the session with the named skill loaded, never holding the session up."""
 
     try:
@@ -80,22 +65,16 @@ def main() -> int:
         if len(names) != 1 or SKILL_NAME_PATTERN.fullmatch(names[0]) is None:
             logger.error("Expected one skill name, got %s", names)
 
-            return 0
+            return None
 
-        context = session_context(names[0])
-
-        if context is None:
-            return 0
-
-        if expects_context_json():
-            context = json.dumps({"additional_context": context})
-
-        sys.stdout.write(context)
+        return session_context(names[0])
     except Exception:
         logger.exception("The session-start skill could not be loaded")
 
-    return 0
+    return None
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    context = main()
+
+    print(json.dumps({"additional_context": context} if context is not None else {}))

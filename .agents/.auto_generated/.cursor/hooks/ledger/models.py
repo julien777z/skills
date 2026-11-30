@@ -1,4 +1,4 @@
-from enum import Enum, StrEnum
+from enum import Enum, StrEnum, auto
 from typing import TypedDict
 
 
@@ -20,10 +20,11 @@ class EntryStatus(StrEnum):
 
 
 class HookOutcome(Enum):
-    """How the hook leaves the turn, valued as its process exit code."""
+    """How the ledger hook leaves the turn."""
 
-    END_TURN = 0
-    FAILED = 1
+    END_TURN = auto()
+    CONTINUE_TURN = auto()
+    FAILED = auto()
 
 
 class HookInput(TypedDict):
@@ -32,6 +33,7 @@ class HookInput(TypedDict):
     event: str
     transcript_path: str | None
     session_id: str | None
+    first_stop_attempt: bool
 
 
 class BackupRecord(TypedDict):
