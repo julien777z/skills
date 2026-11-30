@@ -22,6 +22,10 @@ and callers, then verify that the replacement preserves the prior mechanism's su
 states and interactions.
 Flag a lost behavior or duplicated responsibility unless an accepted requirement changes it. Apply
 this comparison to review fixes too, even when the brief describes the original finding as resolved.
+For each changed user-facing field label, find the same field in the nearest existing workflow and
+compare its wording and rendered treatment. Cite both surfaces and flag an inconsistency in the
+changed lines unless a concrete context requires the difference; if none exists, report the search
+and that no equivalent was found. Do not expand an ordinary review into an app-wide audit.
 For every function, component, hook, type, constant set, fixture, configuration entry or block of
 logic the diff adds, search the repository and its shared packages yourself, by what it does and by
 its key operation, whether or not a receipt is supplied. A receipt is checked against your search,
