@@ -119,8 +119,9 @@ Treat visible intersections as map defects to repair during the affected visual 
   unintended intersection across the world, built piece against built piece and terrain against a
   piece included, terrain sampled over the piece's whole surface, top and sides, never only under
   its lowest point, a hanging or floating piece checked as well, and each is fixed where it was
-  placed: moved, reshaped or removed. A piece meant to sit inside another, such as a torch in its
-  sconce or a candle in its holder, is checked to sit inside it.
+  placed: moved, reshaped or removed.
+- **A piece meant to sit inside another sits inside it**, such as a torch in its sconce or a candle
+  in its holder, and the audit checks it.
 - **A built space shows no gap into unbuilt space.** Walls meet each other, the floor and the
   roof or ceiling, so sky, terrain or empty space shows only through an opening designed as one,
   such as a window or a doorway. An opening a player can see into, such as a stair down to a

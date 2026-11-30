@@ -93,8 +93,8 @@ briefly and in its own register, before the climax and more than once; a villain
 other characters' reports has no presence. Its first appearance is staged as a scene the player can follow, such as a crisis visibly starting, a character turning to the player, then the antagonist acting on screen and speaking in its own voice.
 
 **References and hand-offs.** Every pronoun in a conversation points at one character or thing the
-player can name, and a line sending the player on names who, where and why, as `roblox-gameplay`'s
-**Text players read** says.
+player can name: read each conversation in order and check what each pronoun points at. A line sending
+the player on names who, where and why. `roblox-gameplay`'s **Text players read** holds the rule.
 
 ## Progression and reward cadence
 

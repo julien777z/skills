@@ -18,7 +18,7 @@ Apply this skill to every character a player sees: NPCs, enemies and other creat
 
 **Every character the game authors looks finished, and none looks plain.** This covers an NPC, a creature, a character staged for key art or a preview, and an outfit the game puts on the player; Roblox's default bald head, default smile and mismatched plain limb colors read as a placeholder.
 
-- **Hair:** hair, or headwear that leaves no bare scalp in view. Hair or a beard under a hat is shaped to sit inside it, never passing through its crown or brim.
+- **Hair:** hair, or headwear that leaves no bare scalp in view. Hair or a beard under headwear is shaped to sit inside it, never passing through its crown or brim.
 - **Face:** a face suited to the character; a face the game chooses for a humanoid it authors is one per head, in the classic Roblox style by default: solid dark eyes, a simple mouth, brows only where the character needs them, and no shine highlights, blush, or oversized or anime-style eyes, centered and sized on the head as the classic face sits. A game whose art direction sets another face style follows it, and a player in an outfit the game gives keeps their own face, as the rigs reference's **Avatar overrides** says. Judge the face from the texture loaded on the head in Play, as the rigs reference says of face assets.
 - **Skin:** a skin tone chosen for each character the game authors, never the default left in place; a player in an outfit the game gives keeps their own skin tone, as the rigs reference's **Avatar overrides** says.
 - **Colors and clothing:** clothing colors chosen for the character, and no character in one flat placeholder tone. A clothed humanoid wears clothing for its role in layers of contrasting tones, such as a coat against its trim, sleeves or cuffs, and headwear in a shade of its own, with the item its role carries held as **Placement and idle** says.
@@ -27,7 +27,7 @@ Apply this skill to every character a player sees: NPCs, enemies and other creat
 - **Build:** a creature's or pet's limbs join its body with no gap, its eyes are in proportion to its head and sit on or bulge from the face, and shaped parts such as ears, beaks and feet are modeled, never flat triangle wedges.
 - **Cast:** characters a player meets together have silhouettes distinct enough to tell apart at a glance.
 - **Detail by role:** a character's detail follows its weight in the story. A main antagonist, a mentor or a companion the player meets again and again is built to be studied close up: layered clothing in real materials with fastenings and trim, a face with expression, accessories modeled as the real objects, a silhouette players remember from a distance, and an idle that shows who they are. Background residents can stay simpler; a character with story weight never wears a flat texture standing in for its layered clothes.
-- **Highlighted characters:** a character whose face must read under a Highlight, such as one shown as a reflection or projection, gets an outline-only highlight, since the fill washes over face textures; a transparent prop such a character carries is made opaque, since nothing see-through draws behind a Glass-material part.
+- **Highlighted characters:** a character whose face must read under a Highlight, such as one shown as a reflection or projection, gets an outline-only highlight, since the fill washes over face textures.
 
 Judge an outfit the game gives the player on an avatar with hair and a face as well as on Studio's default test body, which has neither.
 
