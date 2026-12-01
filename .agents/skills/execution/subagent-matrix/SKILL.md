@@ -1,6 +1,6 @@
 ---
 name: subagent-matrix
-description: Apply when deciding whether to delegate work to a subagent at all, and before every subagent launch, including a workflow coordinator or nested reviewer, when selecting a live skill-verification model, and when resuming workers stopped by a rate limit or quota. Default reasoning effort to medium unless the user or invoking skill explicitly specifies another effort. Resolve the assignment role and verify the actual model, reasoning and history arguments before dispatch, including a fresh independent or read-only gate, reviewer, validator, or skill-test reader. Resolve cheap, standard, advanced, and specialist capability levels from the host catalog and current official provider sources. Attempt the assigned work with a catalog-hidden candidate before reporting unavailability or proposing a substitution, select the model explicitly, route independent steps through a subagent of the running session, and give the user complete direct-dispatch diagnostics when the launch cannot start.
+description: Apply when deciding whether to delegate work to a subagent at all, and before every subagent launch, including a workflow coordinator or nested reviewer, when selecting a live skill-verification model, when resuming workers stopped by a rate limit or quota, and when a launch on another provider's model is refused, never starts or stalls. Default reasoning effort to medium unless the user or invoking skill explicitly specifies another effort. Resolve the assignment role and verify the actual model, reasoning and history arguments before dispatch, including a fresh gate, reviewer, validator or skill-test reader. Resolve the capability levels from the host catalog and official provider sources. Attempt the assigned work with a catalog-hidden candidate before reporting unavailability or proposing a substitution, select the model explicitly, route independent steps through a subagent of the running session, and give the user complete direct-dispatch diagnostics when the launch cannot start.
 short_description: 'Select a model capability level for live verification chats or subagent delegation.'
 user-invocable: false
 ---
@@ -98,6 +98,19 @@ sending it.
      model is limited now, and a carried plan, summary or continuation note that names a substitute
      model for a stopped worker is not followed. The worker resumes in its own thread on its own
      model, and a refused resume is retried as above.
+   - **A launch on another provider's model that is refused for a reason the bullets above do not
+     repair, never starts, or shows no activity after its brief moves to the session's own
+     provider** at the same capability level, with the same brief and effort, and both launches are
+     recorded. The other provider buys independence; it never blocks the step.
+     - The coordinator reads the launch once, after a bounded wait that ends at most 15 minutes
+       after its brief; a wait that ends then with no activity is that read, and no second read
+       follows it.
+     - The replacement launches first. The stalled launch is cancelled once the replacement is
+       accepted; if the replacement is refused, the stalled launch keeps running.
+     - A provider or exact model the user or calling skill requires is honored: its launch is
+       repaired or rerun within that requirement, never moved.
+     - A capacity relaunch that stalls on the other provider returns to the session's own provider
+       only once that provider has cleared, as the capacity bullet above reads it.
    - **An explicit unsupported receipt** allows a fallback only when the calling skill declares one
      and the candidate meets every provider, model or tier requirement; otherwise report the receipt
      and substitute nothing. A permitted fallback steps down as little as it can, launching the
@@ -230,8 +243,8 @@ was not. Keep every argument name and value, omitting only secret values.
 - **Selected dispatch:** `<model>` / `<reasoning effort>` / `<history mode>`
 - **Arguments:** `<complete argument names and safe values>`
 - **Host receipt:** <verbatim receipt, or `none — <why no invocation was possible>`>
-- **Classification:** <native tool not exposed | no resolved model ID | unsupported-model receipt | denied receipt | rejected dispatch | capacity refusal | accepted worker later failed>
-- **Fallback:** <assignment held, handed up to the delegating agent, or top-level in-process work and its loss of independence>
+- **Classification:** <native tool not exposed | no resolved model ID | unsupported-model receipt | denied receipt | rejected dispatch | capacity refusal | other-provider launch never started or stalled | accepted worker later failed>
+- **Fallback:** <assignment held, moved to the session's own provider, handed up to the delegating agent, or top-level in-process work and its loss of independence>
 ```
 
 ## Output

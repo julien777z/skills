@@ -33,8 +33,12 @@ and Fable, each at its latest host version. A seat is a model family, not a prov
 may share one. Resolve each launch through `subagent-matrix` at high effort. Start the three in parallel, read-only, with no subagents
 of their own.
 
+- **Default seats on another provider.** A default seat whose launch on another provider's model is
+  refused, never starts or shows no activity moves to the session's own provider at the seat's
+  level, as `subagent-matrix`'s **Workflow** says of such a launch, and the result names the
+  substitution; the seat is never left empty or waited on for that provider.
 - **Missing members.** Resolve an unavailable default seat through `subagent-matrix` down to
-  the `standard` tier. Report a missing named or caller-constrained member and use only launches
+  the `standard` tier; a seat on another provider's model moves first as the bullet above says. Report a missing named or caller-constrained member and use only launches
   that meet the original requirement. With two members available, name the empty seat and report
   that the ruling came from two members. Two who agree decide. On a split, use the option the
   asker lists first, as for a three-way split. With fewer than two available, report the panel as
