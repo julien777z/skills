@@ -277,6 +277,7 @@ def claim_or_queue(
                 acquired_at=now,
                 expires_at=now + LEASE,
             )
+
             receipt = Receipt(lock_file=str(path), key=key, token=ownership["token"])
 
             write_queue(path, tickets[1:])
