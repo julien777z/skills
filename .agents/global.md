@@ -160,13 +160,11 @@ only a subject no skill runs for.
   message that states no choice in words — a related correction, a complaint about the subject, a
   new request — invoke it again with the same question, choices and supporting content, in the
   reply to that message when there is one, with no retry limit, until the user answers, withdraws
-  the question, or explicitly stops or supersedes the task. If the user says the question,
-  confirmation or request for their action did not appear, resend it through the question tool
-  even if the original is still pending. A tool receipt confirms submission, while the user's
-  report determines whether to resend. Otherwise a pending request keeps its wait. Handle the
-  rest of the user's message wherever it does not depend on the answer. Use chat for status and
-  wait for the user's answer through the tool. Preserve a platform's separate action-time
-  confirmation safeguards.
+  the question, or explicitly stops or supersedes the task. If the user reports that an unresolved
+  question, confirmation or request for their action did not appear, resend it through the
+  question tool even if the original is still pending. A receipt confirms submission. Otherwise
+  a pending request keeps its wait. Handle the rest of the user's message wherever it does not
+  depend on the answer. Preserve a platform's separate action-time confirmation safeguards.
 - **A mark on an image the user sends is part of the request.** An arrow, circle, underline or box
   shows what to change or where something goes, and is read together with the words before any
   work starts or any brief is written. Where the mark and the words point different ways, such as
