@@ -303,6 +303,18 @@ authorizes compatibility with an obsolete owned contract or revision.
   **Product Choices**. Code the change does not reach stays dead-code cleanup under the budget and
   side-work bullets above, and converting code that is not defective to another shape stays a
   proposal, as **A better shape is proposed, never swept in** says.
+- **A stored setting the change leaves unread goes with it.** When the change removes or renames a
+  read of a value kept outside the repository — a CI or repository variable, a secret, an
+  environment's variable, a hosted app's environment variable — list each store the change's reads
+  resolve from, and once the change has merged to the default branch, delete each value there whose
+  last reader the change removed: the one the removed read named, and one it meant under a
+  near-miss name. Until that merge, the default branch's reads still count as readers. This is the
+  change's own work, not cleanup under the budget, and the report names each deletion.
+  Search for readers as far as the store reaches: a repository's value against that repository, an
+  organization's or other shared store's value against every repository and workflow it serves. A
+  value with a reader, or one the search cannot clear, stays and is reported; a removal that would
+  need a deployment or release waits for the user's word as the global rules' **Authorization**
+  says.
 
 ## The Deployment's Size Is Not The Design
 
