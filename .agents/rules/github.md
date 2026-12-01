@@ -119,8 +119,10 @@ alwaysApply: true
   `self-improvement-protocol` before the user raised it, label the session's side pull request
   `self-improvement`. Select its branch and verify its receipt under **Branches and Pull
   Requests**. A correction or additional change the user asks for goes on the main pull request.
-  Keep any independently recorded fix under its existing hold, including when requested work
-  depends on it. Each push passes **Pre-Push Gate**'s local checks. Review,
+  When later requested work needs a held fix, move only the required change onto the main pull
+  request and remove its duplicate from the side pull request after preserving and verifying it.
+  The main pull request keeps its own merge authorization; unrelated side work remains held.
+  Each push passes **Pre-Push Gate**'s local checks. Review,
   gates, skill tests and merge on the held pull request wait until the user runs `finish-pr` on it.
 - **Classify the complete actual diff against the standing permissions** before reporting a pull
   request whose merge no instruction authorizes, by what it changes, never by a filename,
