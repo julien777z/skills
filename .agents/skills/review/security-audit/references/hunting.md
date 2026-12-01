@@ -1,11 +1,11 @@
 # Vulnerability Hunting
 
-Contents: **How the surface is split**, **Hunting methodology** (the prompt every hunter gets, with
-its angles and validation rules).
+Contents: **How the surface is split**, **Hunting methodology** (the protocol every hunter reads,
+with its angles and validation rules).
 
 A hunter is the agent, or the in-process pass, that reads a scope as an attacker would. The skill
-that launches hunters says how many; this reference says how they divide the surface and what each
-is told.
+that launches hunters says how many; this reference says how they divide the surface, what each
+hunter's brief carries, and the protocol each hunter reads whole.
 
 ### How the surface is split
 
@@ -15,16 +15,19 @@ pipeline and a comment engine, each is its own partition before any class is dou
 there are fewer hunters than partitions, cover the riskiest partitions first and say in the result
 which were not reached.
 
-Every hunter prompt includes:
-1. The map of the target — its architecture, trust model and input surfaces — copied in verbatim
-2. The specific attack class and scope to investigate
-3. Relevant file paths from the map as starting points
-4. The hunting methodology (below)
-5. The validation rules (below)
+Every hunter's brief carries the facts of its hunt and names this reference as its protocol:
+1. The line naming the protocol: `security-audit`'s hunting reference at its installed path, read
+   whole before hunting, with the skill's rubric reference it cites
+2. The map of the target — its architecture, trust model and input surfaces — copied in verbatim
+3. The specific attack class and scope to investigate
+4. Relevant file paths from the map as starting points
 
-### Hunting methodology — include in every hunter prompt
+The methodology and validation rules below are the hunter's to read; a brief never copies or
+trims them.
 
-Tell each agent to think like an attacker, not a code reviewer:
+### Hunting methodology — the hunter's protocol
+
+Think like an attacker, not a code reviewer:
 
 ```
 ## How to hunt
