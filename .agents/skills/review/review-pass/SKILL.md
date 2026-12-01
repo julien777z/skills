@@ -115,7 +115,7 @@ Each pass reviews only what no earlier pass reviewed.
   Loop** and the final acceptance read every file of each skill and rule it touches whole at the
   head, each making the checks `skill-pass`'s **Reviewer Brief** assigns that reader and no
   other's, judged as `acceptance-gate`'s **Guidance Intent** rubric requires. Give both readers
-  that brief, the base guidance and the user's explicit requirements and later corrections in
+  the facts that section's brief carries, the base guidance and the user's explicit requirements and later corrections in
   their words, and the gate the real case the invocation supplies. An earlier approval cannot stand for that comparison.
 
 ## Description Refresh
@@ -283,12 +283,14 @@ that answer real findings, and push back on the rest.
   group goes to `council` and the other groups share the remaining two of the five reviewers.
   **Workflow**'s **Diff Review** is a separate check that neither replaces the panel nor is
   replaced by it: it runs beside round 1, whoever reads that round, on a line-pattern match.
-- **Brief:** send [the reviewer brief](references/reviewer-brief.md), this skill's reference holding
-  the round text and severity scale, with the repository, base, intent, out-of-scope note, check
-  results, and the Governing requirements, Whole, and Guidance intent fields filled in.
-  Fill its reuse field with the receipts `code-simplify`'s **Before Choosing A Design** check
-  left, or `none written`; the reviewer makes its own search either way, and its `Reuse search`
-  reply is kept for final acceptance. Refresh the brief and diff command when the review scope changes.
+- **Protocol and brief:** the reviewer reads [the reviewer protocol](references/reviewer-protocol.md)
+  whole as its protocol: the checks the final gate makes on code, by reference to their owners'
+  rubrics, the severity scale and the reply shape. Send it [the reviewer
+  brief](references/reviewer-brief.md) with every field filled with the round's facts and nothing
+  else, as `subagent-matrix`'s **Dispatch** says of a role's brief. Fill its reuse field with the
+  receipts `code-simplify`'s **Before Choosing A Design** check left, or `none written`; the
+  reviewer makes its own search either way, and its `Reuse search` reply is kept for final
+  acceptance. Refresh the brief and diff command when the review scope changes.
 - **Answer each finding** after checking it and its severity against the code yourself:
   - agree: make the smallest fix, preferring to delete or narrow code over a new lock, cache, helper
     or option. Add a focused test that fails without the fix when the repository has a test setup,
@@ -338,13 +340,14 @@ review.
   whose own review ends with its change reverted or the pull request closed, under the ruling the
   round limit calls for, leaves the set, and the round runs over the rest. A set of one does not run.
 - **Reviewer:** one per round, however many pull requests the set holds, resolved and launched as
-  **Review Loop**'s **Reviewer** bullet says, read-only and starting no subagents. Send the
-  **Combined review** form of [the reviewer brief](references/reviewer-brief.md) with each pull
-  request's checkout, base, accepted head, intent statement, governing requirements and description.
+  **Review Loop**'s **Reviewer** bullet says, read-only and starting no subagents. It reads the
+  reviewer protocol's **Combined Review** section; send the **Combined review** form of [the
+  reviewer brief](references/reviewer-brief.md) with each pull request's checkout, base, accepted
+  head, intent statement, governing requirements and description.
   The reviewer reads every complete merge-base diff together. A stacked pull request's diff is its
   own patch against the branch it builds on.
-- **What it looks for:** the flaws of the combination the **Combined review** form of the
-  reviewer brief lists.
+- **What it looks for:** the flaws of the combination the reviewer protocol's **Combined Review**
+  lists.
 - **Findings:** check each against the code as **Answer each finding** says. A confirmed finding
   goes to the pull request that owns the fix, or to both when both must change. It is repaired
   there and reviewed as that pull request's new delta under **Workflow**, and it counts within that
