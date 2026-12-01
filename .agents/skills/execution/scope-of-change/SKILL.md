@@ -303,6 +303,14 @@ authorizes compatibility with an obsolete owned contract or revision.
   **Product Choices**. Code the change does not reach stays dead-code cleanup under the budget and
   side-work bullets above, and converting code that is not defective to another shape stays a
   proposal, as **A better shape is proposed, never swept in** says.
+- **A setting the change stops reading goes with it, wherever its value is stored.** When the
+  change removes the last read of a value kept outside the repository — a CI or repository
+  variable, a secret, an environment's variable, a hosted app's environment variable — check every
+  store a reader could resolve it from, and delete it from each where nothing still reads it, in
+  the same work, through that store's own interface; the report names what was deleted. Leaving it
+  as harmless state outside the diff keeps dead configuration a later reader must trace. A value
+  another consumer still reads stays, and a removal that would need a deployment or release waits
+  for the user's word as the global rules' **Authorization** says.
 
 ## The Deployment's Size Is Not The Design
 
