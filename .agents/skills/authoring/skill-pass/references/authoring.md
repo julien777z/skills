@@ -413,10 +413,11 @@ and **Decisions**.
   change passes branches on the size or kind of change, so a one-sentence correction does not pay
   what a new workflow pays, and no change takes far longer to deliver than it warrants.
 - **Nothing is read or run twice for one answer.** Each of these is a finding in the text that
-  causes it: one diff or document read by several agents for criteria that overlap, in one skill
-  or across a caller and the skills it runs, apart from a review loop applying its final gate's
-  checks so the gate's one independent read finds nothing new; a gate, review or round that reruns everything where
-  only a delta changed; a step repeated on a head, diff or input unchanged since it last ran.
+  causes it: one diff or document read by several agents for criteria that overlap, in one skill or
+  across a caller and the skills it runs, apart from a review loop applying its final gate's checks
+  so the gate's one independent read finds nothing new; a gate, review or round that reruns
+  everything where only a delta changed; a step repeated on a head, diff or input unchanged since it
+  last ran.
 - **A flow that writes code or guidance searches for an existing owner or implementation before
   it writes**, and records what it searched and found, so a reviewer checks the search instead of
   trusting that one happened.

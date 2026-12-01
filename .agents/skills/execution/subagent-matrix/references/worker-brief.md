@@ -1,7 +1,8 @@
 # Worker Brief
 
 The brief for a worker that implements a scope or fixes findings, launched under `SKILL.md`'s
-**Dispatch**, and the protocol that worker reads. The brief carries the assignment's facts, since
+**Dispatch**, and the protocol that worker reads, with the **Turn End** section every subagent that
+can run commands reads, whatever its role. The brief carries the assignment's facts, since
 the worker gets no history; fill every `<…>` field. A fix brief adds the `Findings` block and keeps
 the rest. The worker's instructions live in **Worker Protocol** below, which the worker reads
 whole; the brief never copies or trims them.
