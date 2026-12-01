@@ -392,6 +392,16 @@ rule-type.
   same task returns no better answer than the first. An edit that
   raises a workflow's usual subagent count says so, with its reason, in its pull request
   description, and a review of the edit judges that count as part of the change.
+- **A subagent doing a role the guidance defines is pointed at that role's owner, never handed its
+  instructions.** Text that launches a reviewer, gate, hunter, refuter, critic, writer or worker
+  names the skill, reference or agent definition the subagent reads whole as its protocol, as
+  `subagent-matrix`'s **Dispatch** says, and lists only the facts its brief carries. A finding, in
+  a skill's body or a brief template it keeps: role instructions the launcher is told to include,
+  copy, paste, paraphrase or select into a prompt, such as a methodology "included in every
+  prompt", a rubric "given" to the reader, or a template mixing fields with checks the reader
+  makes. The remedy moves those instructions into the protocol, addressed to the reader, leaves
+  the template its fact fields, and adds the line naming the protocol. A template holding only
+  facts and a reply shape stays.
 
 ### Flows
 
