@@ -7,7 +7,7 @@ round; fill every `<…>` field. What the reviewer checks and how it replies is 
 never copies, selects or adds to its instructions.
 
 ```text
-Protocol: read <installed path of review-pass's references/reviewer-protocol.md> whole before the material, and reply in its shape.
+Protocol: read <installed path of review-pass's references/reviewer-protocol.md> whole before the material, and reply in its shape; read <installed path of subagent-matrix's references/worker-brief.md>'s Turn End section too.
 Repo: <abs path> Base: <sha> Round: <n> of 3
 Intent: <intent> Out of scope: <scope> Checks: <results>
 Governing requirements: <user requirements, project guidance and scoped rules for the complete change, with sources>
@@ -26,7 +26,7 @@ this whole brief again with the ledger, the same base diff and the change since 
 ## Combined review
 
 ```text
-Protocol: read <installed path of review-pass's references/reviewer-protocol.md> whole, its Combined Review section for this round, and reply in that section's shape.
+Protocol: read <installed path of review-pass's references/reviewer-protocol.md> whole, its Combined Review section for this round, and reply in that section's shape; read <installed path of subagent-matrix's references/worker-brief.md>'s Turn End section too.
 Set: for each pull request: <repo abs path> Base: <sha> Head: <accepted sha> Intent: <intent>
 Governing requirements: <for each head, the current user, project and scoped rule sources that govern the combination>
 Description: <title and body> See: git diff <base>...<head>

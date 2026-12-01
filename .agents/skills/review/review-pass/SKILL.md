@@ -287,8 +287,8 @@ that answer real findings, and push back on the rest.
 - **Protocol and brief:** the reviewer reads [the reviewer protocol](references/reviewer-protocol.md)
   whole as its protocol: the checks the final gate makes on code, by reference to their owners'
   rubrics, the severity scale and the reply shape. Send it [the reviewer
-  brief](references/reviewer-brief.md) with every field filled with the round's facts, as
-  `subagent-matrix`'s **Dispatch** says of a role's brief. Fill its reuse field with the
+  brief](references/reviewer-brief.md) with every field filled with the round's facts and nothing
+  else, as `subagent-matrix`'s **Dispatch** says of a role's brief. Fill its reuse field with the
   receipts `code-simplify`'s **Before Choosing A Design** check left, or `none written`; the
   reviewer makes its own search either way, and its `Reuse search` reply is kept for final
   acceptance. Refresh the brief and diff command when the review scope changes.

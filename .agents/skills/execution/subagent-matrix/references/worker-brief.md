@@ -7,7 +7,7 @@ the rest. The worker's instructions live in **Worker Protocol** below, which the
 whole; the brief never copies or trims them.
 
 ```text
-Protocol: read <installed path of subagent-matrix's references/worker-brief.md> whole, its Worker Protocol section first, before starting; report in its Report shape.
+Protocol: read <installed path of subagent-matrix's references/worker-brief.md> whole, its Worker Protocol and Turn End sections first, before starting; report in its Report shape.
 Task: <implement | fix> <one line naming the outcome>
 Intent: <the user's words for this work, each decision recorded on it, and what is out of scope>
 Scope: <the plan step, or the coupled steps in order, with the invariant the work keeps>
@@ -55,14 +55,8 @@ suites covering each fix. Fetch and rebase unpushed commits onto the remote bran
 push; never amend or rebase a pushed commit. End with nothing uncommitted and nothing unpushed.
 
 A review, gate or further worker your step needs and you cannot launch is handed up to the agent
-that briefed you, never done in process.
-
-Your turn ends only with the Report, or with a hand-up the agent that briefed you answers by
-resuming you. A background job whose result your task needs, such as a build, test run or
-recording, is waited on first, with the host's wait for background work or by working on until it
-finishes; a stack, server or process the Resources line names ends as that line says. No job's
-completion wakes an ended turn; only the briefing agent's resume does, so a final message saying
-you will continue when a job reports leaves the work stopped.
+that briefed you, never done in process. Your turn ends as **Turn End** says, the Report being your
+result.
 
 Report, written to Result and returned:
 
@@ -76,3 +70,16 @@ RESOURCES: <each one started and how it ended, with the read showing it | none s
 LEFT ALONE: <item: why, or none>
 OPEN: <question or hand-up, or none>
 ```
+
+## Turn End
+
+Every worker that can run commands reads this section as part of its protocol, whatever role its
+brief gives it.
+
+Your turn ends only with the result your brief or protocol names, or with a hand-up the agent that
+briefed you answers by resuming you. A background job whose result your task needs, such as a
+build, test run or recording, is waited on first, with the host's wait for background work or by
+working on until it finishes. A stack, server or process you start ends as your brief's resources
+line says, or, where it has none, is stopped through its teardown or kept under its stack
+guidance's exception. No job's completion wakes an ended turn; only the briefing agent's resume
+does, so a final message saying you will continue when a job reports leaves the work stopped.
