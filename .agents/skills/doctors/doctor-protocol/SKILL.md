@@ -1,6 +1,6 @@
 ---
 name: doctor-protocol
-description: The audit-and-fix protocol every doctor skill runs on — scope resolution, a repository index doctors share, a mechanical pre-pass, a partitioned read-only audit under a reviewer cap, a resumable run ledger, a remediation plan shown and started at once, fixes by area on one pull request, one final review, deferral of leftovers, and the report skeleton. Read from a doctor skill that declares it; never invoked on its own.
+description: The audit-and-fix protocol every doctor skill runs on — scope resolution, a repository index doctors share, a mechanical pre-pass, a partitioned read-only audit under a reviewer cap, a resumable run ledger, a remediation plan shown and started at once, fixes by area on one pull request, a plan that changes mid-run so the run leaves open only user decisions and external blockers, one final review, and the report skeleton, which opens with what changed. Read from a doctor skill that declares it; never invoked on its own.
 short_description: 'Set the audit, fix, review, and reporting process used by every doctor skill.'
 user-invocable: false
 ---
@@ -138,7 +138,7 @@ stage.
 - **The ledger holds one entry per verified finding and per item retained with a reason**, in the
   reference's shape, with its disposition: fix, keep with the reason, a council ruling, a reserved
   user decision, declined by
-  an earlier record, deferred with its record, or unresolved with the missing evidence. Each
+  an earlier record, deferred with its record, or unresolved with the external blocker or missing evidence and what removes it. Each
   partition's check results, an empty result included, stay in its receipt.
 - Do not infer an invariant from one observation: one passing run, one fixture, one file that
   happens to follow a convention. Enumerate the items before deciding what the convention is.
@@ -246,7 +246,7 @@ Otherwise write a decision-complete remediation plan from the ledger.
   files, what it waits on and the wave it runs in, as **Implement In Waves** sets out.
 - **Each entry is checked against the doctor's change boundary.** An entry whose required exception
   evidence is absent leaves the plan, stays in the ledger as unresolved naming that evidence, and
-  follows **Defer Leftovers**; a shown plan cannot supply that evidence.
+  follows **Record What Stays Open**; a shown plan cannot supply that evidence.
 - **The plan takes one gate.** When every entry's fix is the remedy its lens states, put the plan
   to `acceptance-gate`'s Proposal question directly, and no attacker starts. When some entries
   carry a remedy the run designed, or alternatives the run chose between, invoke `review-proposal`
@@ -337,8 +337,17 @@ resource.
   after the entries it waits on are pushed. Its reviewers count toward the run's cap, and its
   findings join the same ledger and plan under the same gate, shown as an amendment.
 
-A decision discovered during implementation is settled as **Gate And Show The Plan** settles one and
-added to the plan as an amendment; do not silently narrow the correction.
+**A run leaves nothing open that it can fix, so the plan changes mid-run when work turns up.** A
+finding the plan missed, more instances than it holds, a remedy the work shows to be wrong and a
+decision discovered during implementation are settled as **Gate And Show The Plan** settles one,
+added as an amendment and assigned to the group that owns their files; "not in the plan" is never a
+reason to leave an item open, and the correction is never silently narrowed. The plan in force is
+the latest amendment.
+
+**A repeated miss on one item means the approach is wrong.** When an entry's fix misses its check
+or measure a second time, stop editing it, restate what the entry needs and why the approach
+failed, and choose a different approach, asking `council` in **Ask** mode what should happen next
+when the run's own checks cannot settle it; never answer a second miss with more small edits.
 
 The plan is implemented to its last entry in one continuous run, into the branch in flight.
 A finished wave is not a finished plan, and neither is a pushed commit or a green suite; start the
@@ -410,18 +419,21 @@ requirements checked and the base revision of the governing guidance where the d
 configuration. A later review asked for the whole pull request then measures only what changed
 after that head.
 
-## Defer Leftovers
+## Record What Stays Open
 
-Nothing the run leaves unfixed lives only in chat, the plan or the report.
+Only two kinds of item stay open: a decision reserved to the user, and a genuine external blocker
+the run cannot remove, such as evidence or access it cannot obtain. Nothing it leaves lives only in
+chat, the plan or the report.
 
 - **A confirmed defect or vulnerability is fixed in this run**, whatever its size or area, as
   **Resolve The Scope** says, and is never deferred.
-- **Cleanup the run cannot finish is recorded through `defer-scope`** at the moment that is
-  decided: an entry left unresolved for missing evidence or an external blocker, a decision the
-  user has not answered when the run ends, and cleanup that fixes no defect found outside the
-  doctor's boundary, subject to its reporting disposition. A refused admission means in-boundary
-  work is done in this run, unless the refusal names close, which is recorded canceled with its
-  reason and reconsideration criterion.
+- **Cleanup inside the doctor's boundary is finished in this run**, never deferred.
+- **Each item that stays open is recorded through `defer-scope`** once it is known to stay: an
+  external blocker with what removes it, and a reserved decision the user has not answered when
+  the run ends. Cleanup that fixes no defect found outside the doctor's boundary is recorded the
+  same way, subject to its reporting disposition. A refused admission means in-boundary work is
+  done in this run, unless the refusal names close, which is recorded canceled with its reason and
+  reconsideration criterion.
 - **A decision the user declined is recorded the same way**, so a later run reads it under
   **Resolve The Scope** and skips the finding.
 - **A path no reviewer read is not a finding.** It stays marked unread in the manifest and is
@@ -453,7 +465,17 @@ acceptance of the accepted head.
 
 ## Report
 
-The final report names:
+**The report opens with What changed**, written so the user can review it without opening the
+diff, a part with nothing to list saying none:
+
+- **Skills affected:** each skill, rule or file the run changed, and in each what logic changed,
+  stated as what a reader or the code now does or decides and what it did before, never as a count
+  of edits.
+- **Between skills:** each dependency added or removed, each owner a requirement moved to and
+  each citation route changed, or, for a source run, the same between the components it changed.
+- **Flow:** each change to the order of steps, the launches or the rounds a workflow runs.
+
+Then the final report names:
 
 - the resolved scope, the route taken, and the inventory counts;
 - each draft pull request the run opened and what it carries;
