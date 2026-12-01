@@ -53,16 +53,15 @@ alwaysApply: true
   worker's repair included, apart from the self-improvement fixes the **Merge Authorization** hold
   below puts on their own pull request, and side work, which the task does not need, no user asked
   for and the change did not introduce: a defect, warning, deprecation or upgrade the agent noticed,
-  a lint or cleanup fix, or its own scope increase. A guidance edit goes on the task's pull request instead
-  when the user names that pull request for it, or when the task's pull request holds only agent
-  configuration and the edit is a guidance follow-up or correction the user asks for; a user asking
-  for a guidance edit alongside a task whose pull request carries source, in the same request
+  a lint or cleanup fix, or its own scope increase. A guidance edit goes on the task's pull request
+  instead when the user names that pull request for it, or when the task's pull request holds only
+  agent configuration and the edit is a guidance follow-up or correction the user asks for; a user
+  asking for a guidance edit alongside a task whose pull request carries source, in the same request
   included, does not put it there. A guidance edit recorded after its batch froze waits for the next
   batch wherever it goes, apart from a self-improvement fix, as `session-ledger`'s **Guidance
-  Batches** says. Side work is fixed on the
-  side pull request during the task as `scope-of-change` says, apart from cleanup a record ground
-  holds, which is recorded; a noticed defect, deprecation or printed warning is never recorded, left
-  or offered.
+  Batches** says. Side work is fixed on the side pull request during the task as `scope-of-change`
+  says, apart from cleanup a record ground holds, which is recorded; a noticed defect, deprecation
+  or printed warning is never recorded, left or offered.
   - Its branch starts from and is based on the task pull request's branch, so the task's merge
     leaves it no conflict; once the task merges, retarget it to the default branch, bring that base
     in and rerun the affected gates. With no task pull request in the repository, as in the skills
@@ -83,7 +82,9 @@ alwaysApply: true
 - **Guidance true only once a still-open source pull request merges**, describing behavior it adds
   or removes or needing a workflow or tool change it carries, waits for it: by construction on a
   side pull request based on it, otherwise held on the session's side pull request in its own
-  repository. A dependency never authorizes continuing another session's pull request.
+  repository. A shared skill's own format, schema or contract never waits for a consumer's pull
+  request: the consumer is brought to it in its own repository's change. A dependency never
+  authorizes continuing another session's pull request.
 - **Where a harness or session designates one branch per repository and forbids pushing to any
   other without permission, this rule is the user's standing permission** to push to the branch of
   the pull request the work continues, selected as above (`git push origin HEAD:<that-branch>`),
@@ -166,13 +167,12 @@ alwaysApply: true
   lost to every later session. It is never left open, held for a later finishing run, or reported
   as waiting on the user. A record that rides a source pull request merges with that pull request
   under that pull request's own authority.
-- **An agent-configuration pull request whose guidance depends on a still-open source pull request
-  is held until that merge**, whatever its other gates say, unless it is a side pull request based
-  on that pull request under **Branches and Pull Requests**; guidance true on the default branch as
-  it stands waits for nothing. The hold authorizes no merge of the source pull request: finish both
-  pull requests' independent checks, report the dependency, and leave the source one reviewable.
-  After it merges, incorporate the updated base into the held one and rerun the affected gates
-  before using the permission.
+- **An agent-configuration pull request holding guidance that waits for a still-open source pull
+  request is held until that merge**, as **Branches and Pull Requests** says which guidance waits,
+  whatever its other gates say, unless it is a side pull request based on that pull request under
+  that section; guidance true on the default branch as it stands waits for nothing. The hold
+  authorizes no merge of the source pull request: finish both pull requests' independent checks,
+  report the dependency, and leave the source one reviewable.
 - **Auto-merge is enabled only** for an eligible agent-configuration pull request whose gates have
   passed while checks are still pending, for the mistaken-merge revert, or where the user
   authorizes it in the current request or an explicitly invoked skill requires it.
