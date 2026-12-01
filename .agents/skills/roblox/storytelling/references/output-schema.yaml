@@ -1,4 +1,3 @@
-schema_version: 4
 mode: audit # create | audit | extend
 premise: ""
 player_role: ""
