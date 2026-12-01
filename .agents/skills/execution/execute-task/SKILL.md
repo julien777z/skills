@@ -326,7 +326,7 @@ Before an edit that crosses a trust boundary `security-audit` names, invoke it a
 Apply `scope-of-change`'s **Encountered Issues** while making the change, as [encountered
 issues](references/encountered-issues.md) says; a deprecation or warning a run prints is fixed
 during the task, as `scope-of-change`'s deprecated-usage bullet places it, on the side pull request
-when the change neither introduced nor needs it, never left or offered. Its **Disposition** says
+when it lies outside the requested work and the change neither introduced nor needs it. Its **Disposition** says
 what is fixed in the change in flight and what is recorded with `defer-scope`, how an instruction
 one agent passes another is checked against the standing guidance before it is sent and before it is
 acted on, and when a correction is asked about, offering a fix to the user being no disposition; its
@@ -461,8 +461,7 @@ Review** once each has its accepted head.
   one once `session-ledger`'s **Guidance Batches** lets its edit be written, is pushed to it and
   passes its source check, as **Guidance Delivery**'s **Resume the batch** says, so its review pass,
   history and ready message cover them. An entry recorded after the batch in flight froze is
-  delivered in the next batch once the batch in flight merges or leaves flight on a recorded hold,
-  as **Guidance Batches** says, so the source stream then waits for that delivery too, and for
+  delivered in the next batch on the selected pull request as **Guidance Batches** says, so the source stream then waits for that delivery too, and for
   nothing else before **Review the pull request**. The skill-test round of each entry it tests runs
   beside that review and holds nothing, as **Guidance Delivery**'s **Test the batch beside review**
   says. Even a

@@ -397,10 +397,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    passed, unless its **Merge Authorization** holds it; never ask to repeat either. That settles no
    genuine product, scope or authorization choice, which goes to the user while independent work
    continues, and authorizes no release.
-   1. **Branch and commit.** Select the edit's pull request under the GitHub rule's **Branches and
-      Pull Requests**: the session's one side pull request in its repository, never the task's, the
-      branch checked out included, apart from what that rule's side pull request bullet places on
-      the task's pull request. Commit the `.agents` files, never a provider mirror, and push each
+   1. **Branch and commit.** Use the GitHub rule's **Branches and Pull Requests** to select the pull
+      request in the repository that owns the guidance. Commit the `.agents` files, never a provider mirror, and push each
       step once the checks the GitHub rule's **Pre-Push Gate** defines pass. Open the pull request
       as a draft; it stays draft until `merge-gate` marks it ready as the last step before its
       merge. An open pull request leaves the current guidance in use. A source fix **Include the

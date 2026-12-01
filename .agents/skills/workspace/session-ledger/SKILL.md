@@ -178,9 +178,9 @@ whose batch id is cleared. A batch is in flight from its freeze until every
 entry has a verified delivery or a recorded hold; a held entry does not keep it in flight. The next
 batch's edits are written once the frozen batch merges or leaves flight on a recorded hold, each on
 the pull request the GitHub rule's **Branches and Pull Requests** selects for it, a held side or
-agent-configuration pull request included; a new guidance pull request opens only when none this
-session owns can receive the edit. A user's request during
-a frozen batch, on its task pull request as anywhere, waits the same way.
+agent-configuration pull request included. A requested edit recorded while the main task pull
+request is open stays on that pull request. When a frozen batch there completes its checks, record
+its hold for the task merge and write the waiting batch there before that merge.
 
 A `guidance_correction` marked for the session's held self-improvement pull request belongs to no
 batch: it is written on that pull request as soon as it is recorded, whatever batch is in flight,

@@ -58,8 +58,8 @@ only a subject no skill runs for.
   skill's entry point, not from the fact that it performs work. Required checks and independent
   gates declared by an authorized workflow run as dependencies without a separate invocation; an
   omitted review request is not a waiver. The user's choice to fix a CI failure established on the
-  default branch authorizes its dedicated repair and invokes `finish-pr` on that pull request once
-  implementation is complete.
+  default branch authorizes its repair on the task's pull request. That choice invokes `finish-pr`
+  when the repair is the whole pull request. A mixed pull request retains its own merge authority.
 
 ## Authorization
 
