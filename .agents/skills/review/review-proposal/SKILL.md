@@ -39,7 +39,8 @@ Follow the dependency's fallback procedure without inventing a compliant launch 
    accepted decisions and verified repository facts. Distinguish facts, proposed changes and choices
    the user must make. Freeze the proposal, intent, full `pre-production` and `scope-of-change`
    text, relevant project guidance and referenced contract or retained-data facts, with their exact content identities. Every attacker
-   receives the same material and the [attack criteria](references/attack-criteria.md). Record a verified
+   receives the same material and reads the [attack criteria](references/attack-criteria.md) whole
+   as its protocol, named in its brief by its installed path rather than copied into it. Record a verified
    absence or a non-repository scope explicitly; missing required evidence returns `needs-evidence`
    with its source and next action. Do not load unrelated rules or invent facts. Explicit alternatives
    can be reviewed without choosing for the user; incomplete evidence cannot be treated as a choice.
