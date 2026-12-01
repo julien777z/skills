@@ -186,6 +186,12 @@ to every line the change writes. Read each reference before a change reaches its
   record of what changed. Never describe what a symbol used to do, what was removed, renamed, or
   deprecated, and never write migration tables, upgrade notes, or "formerly", "replaces", or "kept
   for backwards compatibility" notes.
+- **A convention for the owner's own one-off use is explained only in its pull request.** A change
+  made for a convention no official or general format the project supports defines, such as a
+  folder layout only the owner's repositories follow, is never documented in the README, reference
+  documentation, a docstring or a comment; a docstring or comment on its code names what the code
+  does. Behavior anyone using the project gets, and support for an official format, are documented
+  as usual.
 - **Behavior another party owns is explained once**, beside the value or line where the code first
   handles it. Every other place that reuses that value or works around the same behavior restates
   nothing: a second comment, a docstring, or a comment in another file. A comment above a timeout
