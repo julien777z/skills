@@ -82,9 +82,8 @@ an audit of a product's repository is a doctor skill's work.
 ## Delivery
 
 The guidance fixes a pass makes go on the session's self-improvement pull request, which the GitHub
-rule's **Merge Authorization** holds and says what joins: open it with the first fix, based on the
-freshly fetched default branch, or on the task pull request's branch when a fixed file is changed
-there, and record its creation receipt through `session-ledger`.
+rule's **Branches and Pull Requests** selects and its **Merge Authorization** holds. Record the
+verified pull request through `session-ledger`.
 
 ## End Of Task
 
