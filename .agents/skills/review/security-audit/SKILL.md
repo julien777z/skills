@@ -56,9 +56,9 @@ codebase security audit the skill listing describes.
   hunter may start at most two research agents of its own, as that reference allows, so a review
   starts at most twelve hunting agents.
 - **Every finding a hunter returns faces a refuter before it is reported.** Merge findings that
-  share a root cause, then give each remaining finding one fresh read-only refuter, which reads
-  the validation reference's refuting protocol whole, all in parallel: a hunter is biased toward keeping what it
-  found. At most ten refuters run; past ten findings, each refuter takes the findings of one
+  share a root cause, then give each remaining finding one fresh read-only refuter, which reads the
+  validation reference's refuting protocol whole, all in parallel: a hunter is biased toward keeping
+  what it found. At most ten refuters run; past ten findings, each refuter takes the findings of one
   subsystem.
 - **Launch each agent through `subagent-matrix`** at its specialist capability level with
   `advanced` as its fallback for authorized defensive work, including a research agent a hunter

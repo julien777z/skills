@@ -425,11 +425,12 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    4. **Brief `review-pass`'s final acceptance**, which judges the batch's complete `.agents` diff
       with each entry's Scope Statement as its intent statement; this step starts no gate of its
       own, and on the short route the same brief goes to that route's one gate. Its protocol is
-      `skill-pass`'s **Reviewer Brief**, and it carries the facts that section lists, the real
-      case behind the request included, which the gate walks through the resulting package. Resolve each flag within
-      **Review the batch once**'s two-gate bound: repair the owning instruction, push the changed
-      increment, and put it to the one fresh gate; a flag still raised there is fixed and recorded as
-      that step says, so the final wording is either accepted or carries its recorded residual.
+      `skill-pass`'s **Reviewer Brief**, and it carries the facts that section lists, the real case
+      behind the request included, which the gate walks through the resulting package. Resolve each
+      flag within **Review the batch once**'s two-gate bound: repair the owning instruction, push
+      the changed increment, and put it to the one fresh gate; a flag still raised there is fixed
+      and recorded as that step says, so the final wording is either accepted or carries its
+      recorded residual.
    5. **Run one `test-skill` round** over the batch, started and concluded as **Guidance Delivery**
       says for its route. Give it, for every entry that route tests, its reproduction scenario,
       observed miss, and Scope Statement, whose Stays as it is case is the nearest case and whose lines are the

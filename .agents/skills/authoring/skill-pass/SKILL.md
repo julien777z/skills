@@ -77,11 +77,11 @@ step naming the section it reads, the
    says. An index of owners kept in a rule file, `.agents/global.md` or a table is a finding.
 8. **Budgets and flows.** Count the lines of every `SKILL.md` and rule file covered against the
    budget **Writing** sets for how that file loads, a file loaded in every session included. Judge
-   each launch of subagents against **Subagents** — a stated usual count, what it grows with, a
-   cap, and a protocol the subagent reads rather than instructions its brief carries — and each workflow the text defines against **Flows** and **Decisions**: a delivery sized
-   to its change, nothing read or run twice for one answer, a search for an existing owner before
-   writing, an independent review on every route to done, and no stop for the user that guidance
-   could settle.
+   each launch of subagents against **Subagents** — a stated usual count, what it grows with, a cap,
+   and a protocol the subagent reads rather than instructions its brief carries — and each workflow
+   the text defines against **Flows** and **Decisions**: a delivery sized to its change, nothing
+   read or run twice for one answer, a search for an existing owner before writing, an independent
+   review on every route to done, and no stop for the user that guidance could settle.
 9. **Dependencies.** Apply **Dependency Audit**.
 
 A skill-test round is not part of the pass. Exercising guidance against tasks belongs to the
