@@ -80,18 +80,18 @@ after an early ready transition, restore draft state and end at the accepted hea
   link with one plain sentence on what it changes, then ask through the question tool about each one
   as its own decision, numbered in the sequence, with the options to add it or leave it out. Only
   the user's answer adds one, and discovery stays incomplete until every such question is answered.
-- With no explicit target, ask `list-prs` for all open pull requests created in the current
-  session before starting any individual review, and select the done ones. Reconcile creation receipts across the whole
-  session through `session-ledger`, including earlier tasks and other repositories. A current
-  checkout, recently discussed pull request, or singular wording does not narrow the set.
-  A pre-existing pull request the session only touched needs an explicit target unless it
-  qualifies under the deferral exception above.
-- When `list-prs` returns no open pull request, inspect every repository carrying reviewable task-local changes, commit
-  each one's task changes to a branch under the GitHub rules' branch rules, create one draft pull
-  request per repository, and record every returned canonical URL with `session-ledger`. An empty
-  list ends the run only after that inspection finds no reviewable task work. When every open pull
-  request is still in progress, the run selects none and ends with its report; the deferral-record
-  pull requests join the set either way.
+- With no explicit target, ask `list-prs` for all open pull requests created in the current session
+  before starting any individual review, and select the done ones. Reconcile creation receipts
+  across the whole session through `session-ledger`, including earlier tasks and other repositories.
+  A current checkout, recently discussed pull request, or singular wording does not narrow the set.
+  A pre-existing pull request the session only touched needs an explicit target unless it qualifies
+  under the deferral exception above.
+- When `list-prs` returns no open pull request, inspect every repository carrying reviewable
+  task-local changes, commit each one's task changes to a branch under the GitHub rules' branch
+  rules, create one draft pull request per repository, and record every returned canonical URL with
+  `session-ledger`. An empty list ends the run only after that inspection finds no reviewable task
+  work. When every open pull request is still in progress, the run selects none and ends with its
+  report; the deferral-record pull requests join the set either way.
 - Before starting any individual review, record every selected canonical URL as a pending unit in
   the run's target inventory through `session-ledger`. If discovery is incomplete, also record
   discovery as pending and recover the missing records. Add all recovered targets before marking
