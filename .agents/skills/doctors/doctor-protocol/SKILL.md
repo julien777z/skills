@@ -253,18 +253,21 @@ Otherwise write a decision-complete remediation plan from the ledger.
   with those entries as the proposal and the rest of the plan as its evidence; its Proposal
   verdict is the plan's one gate. On the small route the plan always goes to the Proposal question
   directly. Preserve objections and their dispositions through either route.
-- **The doctor decides, and every decision is in the report.** The owner invokes a doctor to have
-  its class corrected, and a run that stops for approvals returns a plan where a fix was wanted. So
-  the run decides and makes every change its findings call for, including removing a feature, a
-  product or scope choice a remedy makes, a rewording of correct text and a rewording across the
-  tree; a call its own checks cannot settle goes to `council` in **Ask** mode, and the ruling is
-  followed. Each decision goes in the plan file and the report with its reason.
-  - **Reserved to the user's own words**: a merge, deployment, publication or release, and a
-    security, disclosure or authorization choice, such as who may see a record. Fixing a
-    vulnerability so the product enforces the access it already intends is not one, and the run
-    makes that fix. Ask the reserved entries together through the global rules' question
-    procedure, each as options with each consequence and a recommendation; only the entries that
-    depend on an answer wait for it.
+- **The doctor decides what is the run's, and every decision is in the report.** The owner invokes
+  a doctor to have its class corrected, and a run that stops for approvals returns a plan where a
+  fix was wanted. So the run decides and makes every other change its findings call for, a
+  rewording of guidance text and a routine presentation detail as `scope-of-change`'s **Product
+  Choices** describes one included; a call its own checks cannot settle goes to `council` in
+  **Ask** mode, and the ruling is followed. Each decision goes in the plan file and the report with
+  its reason.
+  - **Reserved to the user's own words**: a product or scope choice a remedy makes, such as
+    removing a feature, and a rewording of correct text already in a product, as **Product
+    Choices** defines each; a merge, deployment, publication or release; and a security,
+    disclosure or authorization choice, such as who may see a record. Fixing a vulnerability so the
+    product enforces the access it already intends is not one, and the run makes that fix. Ask the
+    reserved entries together through the global rules' question procedure, each as options with
+    each consequence and a recommendation; only the entries that depend on an answer wait for it,
+    and every other entry goes on.
   - **A departure from a rule rides the rule change.** Where the run judges a shape a rule
     prescribes or exempts worse than the departure, as `scope-of-change`'s **Trade-Offs Are
     Surfaced, Never Enforced** asks of a rule, the rule change goes on the session's side pull
