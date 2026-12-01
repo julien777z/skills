@@ -197,8 +197,8 @@ or `~3h 10 min`.
   Checks column reads them, `status` Failing checks toned `critical`; the `state` icon already
   shows open or draft.
 - **`questions` "Open"**: each open question, with its `recommendation`.
-- **`questions` "Answered"**: each answered question with the user's `answer` in their words and
-  `at` the time it was given, with `page_size` 5.
+- **`questions` "Answered"**: each answered question with `answer` the choice it settled, never the
+  user's words quoted back, and `at` the time it was given, with `page_size` 5.
 - **`notes` "Decisions and notes"**: each recorded decision and each assumption made without the
   user, labeled as an assumption.
 - **`table`**, only when the ledger holds tabular facts worth a grid, such as checks per pull

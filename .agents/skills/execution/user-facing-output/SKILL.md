@@ -1,6 +1,6 @@
 ---
 name: user-facing-output
-description: "Apply before the first user-facing response and to every response the user reads, without waiting for an invocation. On top of `i-have-adhd` it owns the list of open decisions shown after each user message, the list of open guidance pull requests applied locally, evidence-pending questions, putting decisions and reader-owned actions to the question tool, the closing line, reporting as fixed an issue the work met, and side work apart from the task's pull request, and what the text says: avoid repeated facts in prose, a link for anything the reader might open, a proposal never reading as done, a web product's views called pages, text written for the user rather than for reviewers or workers, and new behavior named as new."
+description: "Apply before the first user-facing response and to every response the user reads, without waiting for an invocation. On top of `i-have-adhd` it owns the list of open decisions shown after each user message, the list of open guidance pull requests applied locally, evidence-pending questions, putting decisions and reader-owned actions to the question tool, the closing line, reporting as fixed an issue the work met, and side work apart from the task's pull request, and what the text says: avoid repeated facts in prose, a link for anything the reader might open, a proposal never reading as done, a web product's views called pages, text written for the user rather than for reviewers or workers, the user's own words never quoted back, and new behavior named as new."
 short_description: 'Keep open decisions visible, ask through the question tool, and word every reply for its reader.'
 user-invocable: false
 ---
@@ -184,6 +184,10 @@ Keep the closing line with the normal reply, before the local guidance list when
   own reviewers, gates or workers — the request restated, verified facts, evidence, per-file
   detail — stays with them; the user receives a short version of the same content, and a plan shown
   to them is that short version.
+- **The user's own message is never quoted or restated back to them.** They wrote it; text they
+  read says what changes or what was decided, such as "Exports now skip archived rows", never
+  "You said: ...". Their words stay where readers who never saw them need them: the ledger,
+  briefs, intent statements and hand-off messages to another agent.
 - **A new behavior is named as new wherever it is reported.** A progress report, a summary, a pull
   request description or a capture's caption that shows the product behaving differently under
   some condition states that behavior and where it applies, such as "photo galleries now become
