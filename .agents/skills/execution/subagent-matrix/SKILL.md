@@ -210,15 +210,24 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   - The brief names the protocol, the skill's reference or entry point, or the agent definition
     that loads it, by skill name and the installed path the launcher resolved, and tells the reader
     to read it whole before the material and to answer in the reply shape it defines.
-  - Everything else in the brief is a fact of this assignment: the target, base, range or diff,
-    intent and out of scope, check results, governing requirements with their sources, the round
-    and its open findings, and the inputs the protocol asks for. A brief template a skill keeps
-    holds fields for those facts and the protocol line, never instruction text the launcher fills
-    in or edits per run.
+  - Everything else in the brief is a fact of this assignment, apart from the turn-end paragraph
+    the bullet below gives a worker that can run commands, which governs when its turn ends and
+    never what it checks: the target, base, range or diff, intent and out of scope, check results,
+    governing requirements with their sources, the round and its open findings, and the inputs the
+    protocol asks for. A brief template a skill keeps holds fields for those facts and the protocol
+    line, never other instruction text the launcher fills in or edits per run.
   - A brief stays self-contained in facts, since the reader gets no history; a protocol the reader
     can open is not history.
 - **Every implementation and fix worker gets the [worker brief](references/worker-brief.md) with
   every field filled.** A skill that delegates edits fills that form rather than writing its own.
+- **Every other brief for a worker that can run commands carries that form's turn-end
+  paragraph**, the one beginning "Your turn ends only with the Report", with "the Report" replaced
+  by the brief's own name for its result and the Resources clause pointing at the brief's own
+  resources line, or, where it has none, saying each stack, server or process the worker starts is
+  stopped through its teardown or kept under its stack guidance's exception: a reviewing, merging,
+  investigating or testing worker can end its turn on a background suite or job as an editing one
+  can. A read-only reader with no shell, whose prompt its owning skill fixes, such as an
+  independent gate, takes none.
 - **A running worker is told when guidance it works under changes**: which file, each section that
   changed, and what it says.
 - **An editing worker's own worktree** is the host's worktree isolation where it offers one,
