@@ -1,6 +1,6 @@
 ---
 name: self-improvement-protocol
-description: How an agent improves its own work and guidance — the interface it delivers, such as a dashboard, its own process, such as wasted effort, repeated or empty review rounds and subagents that cost more than they found, and the guidance that let either through — judged from evidence as the person the work is for, fixed at the owner every case shares, and repeated until a pass finds nothing worth changing, apart from the one-pass looks while a task runs and at its end. Read from a skill that declares it, such as a skill that improves dashboards, a look-over before delivering a page, the look at a task's decisions and milestones that hold or defer work, or the end-of-task look-over; never invoked on its own.
+description: How an agent improves its own work and guidance — the interface it delivers, such as a dashboard, its own process, such as wasted effort, repeated or empty review rounds and subagents that cost more than they found, and the guidance that let either through — judged from evidence as the person the work is for, fixed at the owner every case shares, and repeated until a pass finds nothing worth changing, apart from the one-pass looks while a task runs and at its end. Read from a skill that declares it, such as a skill that improves dashboards, a look-over before delivering a page, the look at a task's holds, deferrals, repeated requests, milestones and long-running workers, or the end-of-task look-over; never invoked on its own.
 short_description: 'Judge and fix the agent''s own interfaces, process and guidance from evidence.'
 user-invocable: false
 ---
@@ -44,7 +44,12 @@ an audit of a product's repository is a doctor skill's work.
     brings it to a merge or a close, such as one waiting on a follow-up or event nothing starts;
   - work held back, deferred or left waiting on another side the agent could have brought along
     itself, such as a library release held until one application upgrades when the agent could
-    upgrade that application in its own pull request.
+    upgrade that application in its own pull request;
+  - a user repeating a request for an outcome the agent has not yet delivered, such as a merge or a
+    fix asked for again: trace what holds the outcome and remove that cause, never restate the plan;
+  - a worker or run whose elapsed time is out of proportion to its scope, such as hours with no
+    milestone or merge: read where the time went, such as stages run one after another, repeated
+    gate cycles or waits, and change the route.
 - **Captures of what the agent built**, such as screenshots and recordings of a game, a page or an
   app: each flaw judged in one is also checked against the skills governing that product, and a
   flaw those skills would not have prevented is recorded as a guidance fix for its class when it
@@ -94,10 +99,11 @@ there, and record its creation receipt through `session-ledger`.
 A process flaw is judged when it happens, never left for **End Of Task**. A decision that holds,
 defers or waits on work, such as holding a pull request, recording a deferral or waiting on another
 pull request, session or event, is checked against **What To Look For**'s **Process** list as it is
-made, and at each milestone the workflow reading it sets, the run since the last milestone is
-looked over against that list once. A flaw that clears the bar under **How To Judge** has its
-guidance fix written and pushed in that turn as **Delivery** says, and the work in hand is corrected
-beside it.
+made; a user message repeating a request is checked the moment it arrives; at each milestone the
+workflow reading it sets, the run since the last milestone is looked over against that list once;
+and each 30-minute check on a running worker judges its elapsed time against its scope. A flaw that
+clears the bar under **How To Judge** has its guidance fix written and pushed in that turn as
+**Delivery** says, and the work in hand is corrected beside it.
 
 ## End Of Task
 
