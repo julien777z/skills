@@ -306,9 +306,10 @@ authorizes compatibility with an obsolete owned contract or revision.
 - **A stored setting the change leaves unread goes with it.** When the change removes or renames a
   read of a value kept outside the repository — a CI or repository variable, a secret, an
   environment's variable, a hosted app's environment variable — list each store the change's reads
-  resolve from and delete every value there that nothing reads once the change lands: the one the
-  removed read named, one it meant under a near-miss name, and any other left without a reader. This
-  is the change's own work, not cleanup under the budget, and the report names each deletion.
+  resolve from, and once the change has merged to the default branch, delete each value there whose
+  last reader the change removed: the one the removed read named, and one it meant under a
+  near-miss name. Until that merge, the default branch's reads still count as readers. This is the
+  change's own work, not cleanup under the budget, and the report names each deletion.
   Search for readers as far as the store reaches: a repository's value against that repository, an
   organization's or other shared store's value against every repository and workflow it serves. A
   value with a reader, or one the search cannot clear, stays and is reported; a removal that would
