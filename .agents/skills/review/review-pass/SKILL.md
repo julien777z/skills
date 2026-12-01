@@ -316,9 +316,9 @@ that answer real findings, and push back on the rest.
   lines each. Any other goes to `council` in **Ask** mode for a ruling, with the finding, the
   reviewer's case and yours with their evidence, and the code it concerns; its ruling settles it:
   fix it, or record it declined with the ruling. A spent budget with a blocker or should still open
-  goes to `council` in **Ask** mode, which decides between a simpler approach, reverting the
-  change and accepting it with the remaining findings recorded, within the limit its **Ask** sets
-  on what a ruling accepts.
+  goes to `council` in **Ask** mode as an open question of what should happen next, a simpler
+  approach, reverting the change and accepting it with the remaining findings recorded given as
+  the asker's candidates, within the limit its **Ask** sets on what a ruling accepts.
 
 ## Combined Review
 

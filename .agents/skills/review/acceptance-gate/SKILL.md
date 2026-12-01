@@ -395,8 +395,9 @@ it proposed itself.
   guidance skill test counts none of these 3: its one round is advisory, as `test-skill` says, and
   a guidance pull request's own gates keep the two-gate bound its delivery route sets.
 - **At the limit:** once 3 rounds have failed a change, whatever each raised, `council` in **Ask**
-  mode decides between a simpler approach, reverting the change and accepting it with the remaining
-  findings recorded, within the limit `council`'s **Ask** sets on what a ruling accepts. That
+  mode is asked what should happen next, as its open disposition question, with a simpler
+  approach, reverting the change and accepting it with the remaining findings recorded as the
+  asker's candidates, within the limit `council`'s **Ask** sets on what a ruling accepts. That
   decision replaces another repair, and an acceptance with recorded findings it makes is the one
   exception to the rules below on flagged diffs.
 - **Per flag:** while the change is under that limit, a flag gets at most two repair rounds of its
