@@ -30,8 +30,8 @@ This is the user's standing instruction and holds over a harness default against
 - **Look-over:** each 30-minute check also looks at what the worker produced since the last
   one: its commits, its reported progress and every capture or other media it made that the
   coordinator has not already read, each read whole, compared with its brief and the design it
-  carries. It also judges the worker's elapsed time against its scope, as
-  `self-improvement-protocol`'s **While The Task Runs** says. The look-over is a backstop for captures, never their route to the user: they arrive
+  carries. It also runs `self-improvement-protocol`'s **Process** list over the session since the
+  last check, as that skill's **While The Task Runs** says. The look-over is a backstop for captures, never their route to the user: they arrive
   and are shown as each is made, by the route `share-media` gives a worker's captures, and one the
   look-over finds unsent means that route failed and is repaired. The early checks only read
   liveness. The look-over is a coordinator's quick read,
