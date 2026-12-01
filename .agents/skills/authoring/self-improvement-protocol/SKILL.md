@@ -41,10 +41,10 @@ an audit of a product's repository is a doctor skill's work.
     literally or a step run in the wrong environment;
   - waits and stalls, such as a run lost to a rate limit, and what would have avoided them;
   - a pull request the agent left open with no step of its own, or decision the user owns, that
-    brings it to a merge or a close, such as one waiting on a follow-up or event nothing starts.
+    brings it to a merge or a close, such as one waiting on a follow-up or event nothing starts;
   - work held back, deferred or left waiting on another side the agent could have brought along
-    itself, such as guidance held until a consuming repository catches up when the agent could
-    update that repository in its own pull request.
+    itself, such as a library release held until one application upgrades when the agent could
+    upgrade that application in its own pull request.
 - **Captures of what the agent built**, such as screenshots and recordings of a game, a page or an
   app: each flaw judged in one is also checked against the skills governing that product, and a
   flaw those skills would not have prevented is recorded as a guidance fix for its class when it
@@ -94,7 +94,7 @@ there, and record its creation receipt through `session-ledger`.
 A process flaw is judged when it happens, never left for **End Of Task**. A decision that holds,
 defers or waits on work, such as holding a pull request, recording a deferral or waiting on another
 pull request, session or event, is checked against **What To Look For**'s **Process** list as it is
-made, and at each milestone the task-execution skill names, the run since the last milestone is
+made, and at each milestone the workflow reading it sets, the run since the last milestone is
 looked over against that list once. A flaw that clears the bar under **How To Judge** has its
 guidance fix written and pushed in that turn as **Delivery** says, and the work in hand is corrected
 beside it.
