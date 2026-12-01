@@ -101,10 +101,10 @@ defers, parks or withholds work, such as keeping a pull request in draft, record
 waiting on another pull request, session or event, and before it answers a user's repeated request,
 it judges that decision against **What To Look For**'s **Process** list and acts on a finding then.
 At each milestone the workflow reading it sets, the run since the last milestone is looked over
-against that list once, and each 30-minute check on a running worker runs the list over the session
-since the last check, a backstop for drift no single decision shows. A flaw that clears the bar
-under **How To Judge** has its guidance fix written and pushed in that turn as **Delivery** says,
-and the work in hand is corrected beside it.
+against that list once, and each periodic check the workflow reading it runs on a running worker
+runs the list over the session since the last check, a backstop for drift no single decision shows.
+A flaw that clears the bar under **How To Judge** has its guidance fix written and pushed in that
+turn as **Delivery** says, and the work in hand is corrected beside it.
 
 ## End Of Task
 
