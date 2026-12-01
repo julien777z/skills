@@ -128,6 +128,9 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   requirements before delegation and approval** to the work in the brief, including verification
   the worker is allowed to add or run. Give the worker the requirements before work in that scope
   starts.
+- **A worker that runs past the launching turn starts with its checks armed.** The response that
+  sends the launch also arms its 10-second check, as `execute-task`'s worker checks reference says;
+  a launch without it is unfinished.
 - **Never route one elsewhere**: not through a new remote or cloud session, a scheduled trigger or
   routine, or a message asking any session but the delegating agent to run it; their verdicts never
   return to the waiting step. The one exception is a reader whose test requires that it load no

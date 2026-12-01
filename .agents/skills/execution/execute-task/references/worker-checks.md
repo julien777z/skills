@@ -10,10 +10,17 @@ This is the user's standing instruction and holds over a harness default against
 
 - **Schedule:** 10 seconds, 30 seconds and 5 minutes after it starts, then every 30 minutes while
   it runs. A short background timer or the host's scheduler, such as a recurring scheduled
-  prompt, sets it, and a worker's checks end when it finishes. Each check ends by re-arming the
-  next: it confirms the timer is still scheduled and sets it again when it is gone. A session-only
-  timer can lapse across a restart, compaction or handoff without firing, so the first turn after
-  one confirms and re-arms it the same way while a worker runs. The scheduled check is removed
+  prompt, sets it, and a worker's checks end when it finishes. The launch is not finished until
+  the 10-second timer is armed: the response that starts a worker arms it in the same response,
+  and each early check arms the next, so a recurring 30-minute timer set at launch never stands in
+  for them. Each check ends by re-arming the next: it confirms the timer is still scheduled and sets
+  it again when it is gone. A timer that is listed has not fired, so the 30-minute check is backed by
+  a second wake route of a different kind, such as a scheduled prompt plus a background watch
+  whose expiry wakes the session, and every turn while a worker runs compares the time of the last
+  check with its schedule: a check that is late means its timer lapsed while still listed, and the
+  check runs at once and its timers are set again. A session-only timer can also lapse across a
+  restart, compaction, handoff or a turn waiting on the user, so the first turn after one confirms
+  and re-arms it the same way while a worker runs. The scheduled check is removed
   once no worker runs. One scheduled check covers every worker the session has running and names
   none: each run reads every running worker, and the timer is set for the soonest check any worker
   is due, a newly launched worker's 10-second, 30-second and 5-minute checks included.
