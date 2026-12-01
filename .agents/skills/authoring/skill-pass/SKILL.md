@@ -37,7 +37,8 @@ step naming the section it reads, the
 2. **Writing.** Hold each instruction and example to the authoring reference's **Writing**, and to
    each other section the file's kind and content fall under: **Rules** for a rule file;
    **Package And References**, **Decisions**, **Subagents**, **Output** and **Routers** for a skill;
-   **Scripts** for a helper script; and **Harnesses** for anything a harness runs or reads.
+   **Scripts** for a helper script, with **Writing**'s owned-format rule for each record it writes;
+   and **Harnesses** for anything a harness runs or reads.
 3. **Breadth.** For each rule the pass covers, name the intent its reason serves, then ask
    whether the rule is stated for one instance of a class that reason covers whole. A rule that
    keeps a date picker from opening past the screen edge, because the reader cannot reach what is

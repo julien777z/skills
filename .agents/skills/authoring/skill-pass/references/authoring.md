@@ -414,7 +414,8 @@ and **Decisions**.
   what a new workflow pays, and no change takes far longer to deliver than it warrants.
 - **Nothing is read or run twice for one answer.** Each of these is a finding in the text that
   causes it: one diff or document read by several agents for criteria that overlap, in one skill
-  or across a caller and the skills it runs; a gate, review or round that reruns everything where
+  or across a caller and the skills it runs, apart from a review loop applying its final gate's
+  checks so the gate's one independent read finds nothing new; a gate, review or round that reruns everything where
   only a delta changed; a step repeated on a head, diff or input unchanged since it last ran.
 - **A flow that writes code or guidance searches for an existing owner or implementation before
   it writes**, and records what it searched and found, so a reviewer checks the search instead of
@@ -431,13 +432,6 @@ it. Choose the format the consumer needs: YAML or JSON for structured state, Mar
 or a fixed sentence for a verdict. Define its fields or headings, order, and empty case in one
 template; record-specific facts belong inside that structure rather than a section per kind of
 thing returned. Keep procedure in the workflow and the output contract in Output.
-
-**A format, schema or contract a skill owns carries no version number.** An Output template, a
-reference schema or a record shape states its one current canonical shape, as `pre-production`'s
-**Target Contract** holds for every owned contract. When the shape changes, the guidance states the
-new shape and nothing else; a repository whose files still follow the old shape is brought to it in
-that repository's own change, never kept apart by a number the skill tracks. A version an outside
-standard or an imported skill's upstream sets is not the skill's to drop.
 
 Output is the last section unless Guardrails is present, in which case Output immediately precedes
 it.
@@ -589,6 +583,12 @@ a template where correct results genuinely vary in shape.
   A reader copies an example's length, tone and structure, so a rule that needs one takes two of
   different kinds over one, and none of them is the incident that prompted the rule.
 - When the user asks to add guidance from another repository, treat that repository as source material: encode transferable requirements in the owning skills and refer to those skills by name. Before delivery, audit the edited package for the source repository's name, links, paths, commands, versions, and configuration; never hard-code or cite that repository in a skill.
+- **A format, schema or record shape a skill owns carries no version number**, whether an Output
+  template, a reference schema or a record its script writes: it states its one current shape, as
+  `pre-production`'s **Target Contract** holds for every owned contract. When the shape changes, the
+  guidance states the new shape and nothing else, and a repository whose files still follow the
+  old shape is brought to it in that repository's own change. A version an outside standard or an
+  imported skill's upstream sets is not the skill's to drop.
 - Separate temporary task, session, and pull-request directions from lasting guidance before
   writing. Apply the former to the current work only; never encode them as canonical rules or
   skills. A direction about what the product holds now, such as which recipes a cookbook includes,
