@@ -202,6 +202,21 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
 - **Bulk pull requests are one scope.** Pull requests opened together to make one similar change
   across repositories get one worker that implements all of them, never one per pull request, and
   are reviewed and gated once as a set.
+- **A subagent whose role a skill defines reads that role's owner whole as its protocol; its brief
+  carries only the facts of the assignment.** A reviewer, gate, hunter, refuter, critic, scenario
+  writer or worker applies what its owner says only as far as it has read it, and a launcher that
+  writes, selects or trims the role's instructions into a brief decides what the reader checks,
+  which is the judgment an independent reader exists to make.
+  - The brief names the protocol, the skill's reference or entry point, or the agent definition
+    that loads it, by skill name and the installed path the launcher resolved, and tells the reader
+    to read it whole before the material and to answer in the reply shape it defines.
+  - Everything else in the brief is a fact of this assignment: the target, base, range or diff,
+    intent and out of scope, check results, governing requirements with their sources, the round
+    and its open findings, and the inputs the protocol asks for. A brief template a skill keeps
+    holds fields for those facts and the protocol line, never instruction text the launcher fills
+    in or edits per run.
+  - A brief stays self-contained in facts, since the reader gets no history; a protocol the reader
+    can open is not history.
 - **Every implementation and fix worker gets the [worker brief](references/worker-brief.md) with
   every field filled.** A skill that delegates edits fills that form rather than writing its own.
 - **A running worker is told when guidance it works under changes**: which file, each section that
