@@ -31,7 +31,9 @@ an audit of a product's repository is a doctor skill's work.
     reader stranded;
   - one thing drawn two ways across pages or across skills, and a part two skills each build that
     belongs in their shared owner.
-- **Process**, what the agent and its subagents did, read from transcripts and timings:
+- **Process**, what the agent and its subagents did, read from transcripts and timings. A cost
+  that buys effectiveness, such as a round cap, an independent gate, a second reviewer or a skill
+  test, is never waste to cut; what is judged is spend that bought nothing:
   - effort spent on work nobody asked for, and the guidance that drove it;
   - review, gate or loop rounds that found nothing, or found the same thing again because a rule
     was written in several places;
