@@ -1,6 +1,6 @@
 ---
 name: self-improvement-protocol
-description: How an agent improves its own work and guidance — the interface it delivers, such as a dashboard, its own process, such as wasted effort, repeated or empty review rounds and subagents that cost more than they found, and the guidance that let either through — judged from evidence as the person the work is for, fixed at the owner every case shares, and repeated until a pass finds nothing worth changing, apart from the end-of-task pass. Read from a skill that declares it, such as a skill that improves dashboards, a look-over before delivering a page, or the end-of-task look-over; never invoked on its own.
+description: How an agent improves its own work and guidance — the interface it delivers, such as a dashboard, its own process, such as wasted effort, repeated or empty review rounds and subagents that cost more than they found, and the guidance that let either through — judged from evidence as the person the work is for, fixed at the owner every case shares, and repeated until a pass finds nothing worth changing, apart from the one-pass looks while a task runs and at its end. Read from a skill that declares it, such as a skill that improves dashboards, a look-over before delivering a page, the look at a task's decisions and milestones that hold or defer work, or the end-of-task look-over; never invoked on its own.
 short_description: 'Judge and fix the agent''s own interfaces, process and guidance from evidence.'
 user-invocable: false
 ---
@@ -42,6 +42,9 @@ an audit of a product's repository is a doctor skill's work.
   - waits and stalls, such as a run lost to a rate limit, and what would have avoided them;
   - a pull request the agent left open with no step of its own, or decision the user owns, that
     brings it to a merge or a close, such as one waiting on a follow-up or event nothing starts.
+  - work held back, deferred or left waiting on another side the agent could have brought along
+    itself, such as guidance held until a consuming repository catches up when the agent could
+    update that repository in its own pull request.
 - **Captures of what the agent built**, such as screenshots and recordings of a game, a page or an
   app: each flaw judged in one is also checked against the skills governing that product, and a
   flaw those skills would not have prevented is recorded as a guidance fix for its class when it
@@ -86,23 +89,33 @@ rule's **Merge Authorization** holds and says what joins: open it with the first
 freshly fetched default branch, or on the task pull request's branch when a fixed file is changed
 there, and record its creation receipt through `session-ledger`.
 
+## While The Task Runs
+
+A process flaw is judged when it happens, never left for **End Of Task**. A decision that holds,
+defers or waits on work, such as holding a pull request, recording a deferral or waiting on another
+pull request, session or event, is checked against **What To Look For**'s **Process** list as it is
+made, and at each milestone the task-execution skill names, the run since the last milestone is
+looked over against that list once. A flaw that clears the bar under **How To Judge** has its
+guidance fix written and pushed in that turn as **Delivery** says, and the work in hand is corrected
+beside it.
+
 ## End Of Task
 
 The end-of-task look-over is one pass each time a skill runs it, taking only guidance fixes that
 clear the bar under **How To Judge**: it sweeps the run for flaws, such as those in captures, that
-no guidance fix recorded when they were judged, sends no worker back to rework what the task
-delivered, and does not iterate. **Each fix it takes is written and pushed in that same turn** as
-**Delivery** says; a fix left unwritten after that turn, however it is recorded or reported, is the
-miss.
+no guidance fix recorded when they were judged, **While The Task Runs** included, sends no worker
+back to rework what the task delivered, and does not iterate. **Each fix it takes is written and
+pushed in that same turn** as **Delivery** says; a fix left unwritten after that turn, however it is
+recorded or reported, is the miss.
 
 ## Iterate
 
-Apart from **End Of Task**, fix, re-render or re-run, and judge again. Stop when a whole pass
-finds nothing worth changing. Report what changed, grouped by skill, each line naming what the
-reader now sees or what the agent now does, never how a page was built or why it looked wrong
-before. A part moved to its one shared owner is one plain clause saying what that gives the reader,
-such as "the Work board is one shared part, so both dashboards show the same cards". A skill whose
-files the pass did not edit is reported as unchanged.
+Apart from **While The Task Runs** and **End Of Task**, fix, re-render or re-run, and judge again.
+Stop when a whole pass finds nothing worth changing. Report what changed, grouped by skill, each
+line naming what the reader now sees or what the agent now does, never how a page was built or why
+it looked wrong before. A part moved to its one shared owner is one plain clause saying what that
+gives the reader, such as "the Work board is one shared part, so both dashboards show the same
+cards". A skill whose files the pass did not edit is reported as unchanged.
 
 ## Output
 
