@@ -17,6 +17,7 @@ or the whole canonical tree — and the pass runs over that.
 - `i-have-adhd`
 - `code-simplify`
 - `subagent-matrix`
+- `pre-production`
 
 ## The Pass
 

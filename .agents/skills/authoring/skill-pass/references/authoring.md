@@ -432,6 +432,13 @@ or a fixed sentence for a verdict. Define its fields or headings, order, and emp
 template; record-specific facts belong inside that structure rather than a section per kind of
 thing returned. Keep procedure in the workflow and the output contract in Output.
 
+**A format, schema or contract a skill owns carries no version number.** An Output template, a
+reference schema or a record shape states its one current canonical shape, as `pre-production`'s
+**Target Contract** holds for every owned contract. When the shape changes, the guidance states the
+new shape and nothing else; a repository whose files still follow the old shape is brought to it in
+that repository's own change, never kept apart by a number the skill tracks. A version an outside
+standard or an imported skill's upstream sets is not the skill's to drop.
+
 Output is the last section unless Guardrails is present, in which case Output immediately precedes
 it.
 
