@@ -184,8 +184,8 @@ the invocation supplies all of these for the batch's complete `.agents` diff at 
 
 - an independent review whose confirmed findings are resolved;
 - an independent final acceptance by `acceptance-gate`, read after that review;
-- the brief both readers were handed, which is `skill-pass`'s **Reviewer Brief**, with the
-  workflow's intent statement where no Scope Statement exists.
+- the protocol both readers read, `skill-pass`'s **Reviewer Brief**, and the facts their brief
+  carried under it, with the workflow's intent statement where no Scope Statement exists.
 
 The route then runs **Run `validate_sources.py check`** and
 **Run one `test-skill` round** for the entries it tests, started on that head, and no
