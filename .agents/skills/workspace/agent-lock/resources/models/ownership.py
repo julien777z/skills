@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
-from typing import Literal, NotRequired, TypedDict
+from typing import NotRequired, TypedDict
 
 
 class Outcome(StrEnum):
@@ -22,7 +22,6 @@ class Outcome(StrEnum):
 class Ownership(TypedDict):
     """One exclusive claim, which expires once its holder stops renewing it."""
 
-    version: Literal[1]
     key: str
     token: str
     owner: str
@@ -58,7 +57,6 @@ class Ticket(TypedDict):
 class QueueRecord(TypedDict):
     """A resource's persisted queue of waiters, oldest first."""
 
-    version: Literal[1]
     tickets: list[Ticket]
 
 
