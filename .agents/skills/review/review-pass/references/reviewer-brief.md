@@ -49,7 +49,9 @@ Apply the simplification rubric's severity to a violated requirement.
 Flag a setting, env var, secret, config key or workflow input left optional or given an unsafe default, or
 code that skips or weakens its work when one is unset, unless its owner documents that absence
 ("tests lack it" does not). A default production gets the full behavior from is fine.
-Flag breaks of the listed rules; skip other style unless it hides a bug. Flag code, tests or guards the intent does not need.
+Read each listed rule file in full and check every changed line against each of its
+requirements, type, import, duration and naming rules included; name the rule files read. Flag
+each break; skip other style unless it hides a bug. Flag code, tests or guards the intent does not need.
 Read each Whole skill or rule in full and make the checks skill-pass's Reviewer Brief assigns a
 review-loop reviewer, against the statement of scope and standing guidance; leave the checks it
 assigns another reader to that reader.
