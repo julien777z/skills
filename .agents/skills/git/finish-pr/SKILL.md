@@ -67,28 +67,31 @@ after an early ready transition, restore draft state and end at the accepted hea
   user adds under the next bullet: not one mentioned earlier as awaiting merge, not the dependency a
   held unit waits on, and not one a bare "yes" beside the request might answer. Such a dependency
   stays a gate under **Dependent Pull Requests**.
-- **A pull request is done** when the session's ledger holds no open plan step, part or recorded
-  work for it, no worker is pushing to it, and its verification has passed; any other is in
-  progress.
-- **The session's other done pull requests are shown before the run starts.** With explicit
-  targets, ask `list-prs` for every open pull request created in the current session, across its
-  repositories. A pull request still in progress is never offered or asked about; the report names
-  it in one line. When any done one is left out of the set, send them first as a message the user sees before
-  the question, each as a link with one plain sentence on what it changes, then ask through the
-  question tool about each one as its own decision, numbered in the sequence, with the options to
-  add it or leave it out. Only the user's answer adds one, and discovery stays incomplete until
-  every such question is answered.
+- **A pull request is done** when the session's ledger holds no step or part whose status is `next`,
+  `active` or `blocked`, in a plan that is not `complete` or `withdrawn` and whose steps change that
+  pull request; no decision or question entry whose `work` is open for it; no active worker pushing
+  to it; a passing result for the slow verification the GitHub rule's **Pre-Push Gate** names,
+  recorded for its current head; and no pull request it depends on, as **Dependent Pull Requests**
+  defines one, still in progress. Any other is in progress.
+- **The session's other done pull requests are shown before the run starts.** With explicit targets,
+  ask `list-prs` for every open pull request created in the current session, across its
+  repositories. A pull request still in progress is never offered or asked about. When any done ones
+  are left out of the set, send them first as a message the user sees before the question, each as a
+  link with one plain sentence on what it changes, then ask through the question tool about each one
+  as its own decision, numbered in the sequence, with the options to add it or leave it out. Only
+  the user's answer adds one, and discovery stays incomplete until every such question is answered.
 - With no explicit target, ask `list-prs` for all open pull requests created in the current
-  session before starting any individual review, and select the done ones; the report names each
-  one still in progress in one line. Reconcile creation receipts across the whole
+  session before starting any individual review, and select the done ones. Reconcile creation receipts across the whole
   session through `session-ledger`, including earlier tasks and other repositories. A current
   checkout, recently discussed pull request, or singular wording does not narrow the set.
   A pre-existing pull request the session only touched needs an explicit target unless it
   qualifies under the deferral exception above.
-- When that list is empty, inspect every repository carrying reviewable task-local changes, commit
+- When `list-prs` returns no open pull request, inspect every repository carrying reviewable task-local changes, commit
   each one's task changes to a branch under the GitHub rules' branch rules, create one draft pull
   request per repository, and record every returned canonical URL with `session-ledger`. An empty
-  list ends the run only after that inspection finds no reviewable task work.
+  list ends the run only after that inspection finds no reviewable task work. When every open pull
+  request is still in progress, the run selects none and ends with its report; the deferral-record
+  pull requests join the set either way.
 - Before starting any individual review, record every selected canonical URL as a pending unit in
   the run's target inventory through `session-ledger`. If discovery is incomplete, also record
   discovery as pending and recover the missing records. Add all recovered targets before marking
@@ -213,4 +216,5 @@ Every terminal report includes a clickable Markdown link for every pull request 
 reviewed, or merged during the run; never replace links with repository names, numbers, counts, or
 bare URLs. For each unit, report `review-pass`'s **Output** in full, its combined review line
 included, and the merge commit or the gate that holds it. For a merged unit, include the local checkout outcome and resulting commit,
-or the reason it could not be refreshed.
+or the reason it could not be refreshed. Name each session pull request left out as in progress, one
+line each with its link and what keeps it in progress.
