@@ -109,7 +109,9 @@ are reachable by a player who does only the required beats.
 
 ## Critique checks
 
-Run these against a selected story before implementing it:
+Run these against a selected story before implementing it, playing it twice: as the audience's
+youngest player, who reads only each conversation's first line, and as a player who reads
+everything. Return every failing beat and line with a concrete rewrite.
 
 - **Skipping reader.** Read only each conversation's first line and the objective text: can the
   player say what to do next and why it matters at every beat, and does the story pass the retell
