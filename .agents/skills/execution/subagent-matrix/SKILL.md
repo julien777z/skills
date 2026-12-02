@@ -35,8 +35,8 @@ on the current host. Cheap through advanced form the ordinary ladder; specialist
 | Capability | Codex family | Claude family | Selection | Fallback |
 | ---------- | ------------ | ------------- | --------- | -------- |
 | `cheap` | Terra | Sonnet | Lower-cost, bounded tasks and cheaper-model checks, and reviewers and simplification readers during implementation | Caller-authorized ordinary ladder |
-| `standard` | Sol | Opus | Balanced reviews, analysis, and substantive tasks, the final review of a whole pull request, and a narrow independent judgment: a small packet whose answer accepts no diff for merge | Caller-authorized ordinary ladder |
-| `advanced` | Astra | Fable | Difficult and the most demanding tasks, and an independent judgment that accepts a diff for merge or a plan before it is built | Caller-authorized ordinary ladder |
+| `standard` | Sol | Opus | Balanced reviews, analysis, and substantive tasks, the final review of a whole pull request and independent acceptance gates | Caller-authorized ordinary ladder |
+| `advanced` | Astra | Fable | Difficult and the most demanding tasks when the calling skill selects this tier | Caller-authorized ordinary ladder |
 | `specialist` | — | Mythos | Only a calling skill explicitly selecting specialist | `advanced` by default, or caller-selected tier |
 
 A dash means the provider has no family at that tier: an assignment at that tier on that provider

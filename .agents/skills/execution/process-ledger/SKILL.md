@@ -18,6 +18,7 @@ at their owners.
 - `edit-skill`
 - `test-skill`
 - `merge-gate`
+- `subagent-matrix`
 
 ## Batches
 
@@ -63,8 +64,10 @@ Apply `session-ledger`'s **Guidance Batches** boundary.
    result.
 3. Classify each entry by `kind`, then follow its owning workflow.
    - `guidance_correction`: process it only when it belongs to the batch this run delivers under
-     **Batches**; a self-improvement fix is no batch entry. Send it to `edit-skill`'s **Guidance Delivery** route so canonical guidance
-     completes its delivery gates.
+     **Batches**; a self-improvement fix is no batch entry. Send it to `edit-skill`'s **Guidance
+     Delivery** route. Use `subagent-matrix`'s cheap tier for its delegated delivery coordinator
+     where the host can delegate that role. Review, acceptance and skill-test assignments follow
+     their owning skills' tiers.
    - `artifact`, `plan`, `question`, and `decision`: reconcile the state with the artifact owner,
      the plan's recorded steps, or user answer. A decision or answered question whose work is open
      is complete only once that work is verified where it lives, never by matching the user's answer
