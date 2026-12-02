@@ -151,8 +151,9 @@ and the delivery of the batch carrying them; only an edit on that pull request, 
 rule's **Merge Authorization** holds for a source pull request, waits for that merge. **The
 primary agent coordinates it**, starting its reviewer, gate and skill-test agents in the
 background so the user's review of the source pull request overlaps it. Coordination needs no
-independent reader, so the route goes whole to a delegated worker, at `subagent-matrix`'s standard
-capability level, only where the host lets a worker start subagents of its own.
+independent reader, so the route goes whole to a delegated worker only where the host lets a
+worker start subagents of its own. Apply the calling workflow's tier for the delivery coordinator,
+or `subagent-matrix`'s standard tier when the caller supplies none.
 
 **Independent guidance pull requests are delivered in parallel.** A session delivers each one it
 owns that depends on no other open pull request's change without waiting for another to merge;

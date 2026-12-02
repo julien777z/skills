@@ -34,7 +34,7 @@ Gate** says.
 ## Each Repository Speaks Only Its Own Vocabulary
 
 What goes inside a change keeps to its own repository's words in every repository the run
-touches. Apply `engineering-conventions`' **Whose Standards Apply** and `banned-terminology`'s **Naming**.
+touches. Apply `engineering-conventions`' **Whose Standards Apply** and **Naming**.
 
 Where this run touched more than one repository, sweep for borrowed words before delivering:
 search each repository for the distinctive nouns of the others it was worked on beside, and read

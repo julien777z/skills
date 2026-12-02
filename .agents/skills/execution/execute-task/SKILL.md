@@ -16,7 +16,6 @@ agent-configuration pull request.
 - `pre-production`
 - `scope-of-change`
 - `engineering-conventions`
-- `banned-terminology`
 - `run-site`
 - `code-simplify`
 - `review-pass`

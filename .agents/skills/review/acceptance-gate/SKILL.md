@@ -40,6 +40,10 @@ is a finding throughout the change, including corrections and base reconciliatio
 and bug fixes still have requirements for the gate to evaluate. Where no change is in flight, say so
 and judge the item on product state and the rubric.
 
+When a confusing name prompted the change, verify the naming sweep required by
+`engineering-conventions`' **Naming**. The reported symbol is evidence of the problem, and the
+reader checks the rest of the operation for names that carry the same meaning.
+
 When work changes an owned boundary, the statement quotes the applicable target-contract instruction,
 names the one canonical representation, and identifies every retained or candidate representation of
 that boundary. The gate requires that evidence before it can accept the change. Always flag support
@@ -282,10 +286,8 @@ Exactly one per gate, each decided by the tests in `references/rubric.md`, with 
 Whether an item is the change's doing or predates it is never asked to soften a defect; it bears
 only on scope, as **The Intent Statement** says. Whether the pull request wrote the code a cleanup
 finding sits in does decide the finding, as the rubric's defer test says, and is read from the file
-list and diff the item carries. The question sets the gate's capability level, at `subagent-matrix`'s default effort: Proposal,
-Diff and Final acceptance run at advanced, and Triage, Admission and Base incorporation, whose
-packets are small and whose answers accept no diff for merge, run at standard. A caller names the
-question and never a level of its own:
+list and diff the item carries. Every question runs at `subagent-matrix`'s standard tier and default effort.
+A caller names the question:
 
 - **Triage — what should happen to this?** An issue, a finding or a proposed record, or a list of
   them in one call; the answer is one of fix, close, defer

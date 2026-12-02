@@ -1,6 +1,6 @@
 ---
 name: engineering-conventions
-description: "The conventions every change follows in what it writes and builds: code, configuration, manifests, documentation, comments, commit messages, pull-request text, product copy and forms. Read before writing or editing any of them, and for whose standards govern a repository, code layout and doing one thing one way, declaring configuration and naming a value that differs by environment, logging, choosing versions, dependency releases, holds, pins and tag or branch references, partial updates, required fields and how a read path handles an absent value, American English, example values and paths, documentation, repository text such as commit and pull-request descriptions, and text or forms a product's reader meets."
+description: "The conventions every change follows in what it writes and builds: code, configuration, manifests, documentation, comments, commit messages, pull-request text, product copy and forms. Read before writing or editing any of them, and for whose standards govern a repository, intuitive naming and consistent terminology, code layout and doing one thing one way, declaring configuration and naming a value that differs by environment, logging, choosing versions, dependency releases, holds, pins and tag or branch references, partial updates, required fields and how a read path handles an absent value, American English, example values and paths, documentation, repository text such as commit and pull-request descriptions, and text or forms a product's reader meets."
 short_description: 'Write code, configuration, manifests, documentation and repository text the way every change writes them.'
 user-invocable: false
 ---
@@ -140,6 +140,22 @@ to every line the change writes. Read each reference before a change reaches its
   products. Two kinds of text keep their own form: a quotation reproduced verbatim from its source,
   such as an on-screen message, and a name a language, framework, protocol or provider defines, such
   as an HTML attribute.
+
+## Naming
+
+- **Choose names a reader can understand at the point of use.** Apply judgment to every name in
+  the work. Use familiar words from the product, domain, and repository. Read each name beside its
+  caller or page and ask what a reader would expect it to return, change, store, or display. Name
+  the subject and the distinction that matters there, such as a full queue versus one page.
+- **Use one term for one concept.** Consider what the code guarantees and what its readers already
+  call it. A technical term earns its place when it describes a real guarantee or an established
+  domain concept. Respect protocol or provider names they own and follow the project's vocabulary.
+- **Trace a confusing name through the whole operation before renaming it.** Search by the old
+  wording and by behavior. Follow declarations and callers across languages, API and RPC names,
+  authorization registrations, generated bindings, tests, fixtures, and documentation. Rename the
+  owned names that communicate the same behavior together, regenerate bindings from their source,
+  and run the owning checks. Judge each occurrence by what it means in context. Apply the owning
+  contract rules where a rename changes a contract.
 
 ## Examples And Paths
 
