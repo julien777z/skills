@@ -146,16 +146,18 @@ to every line the change writes. Read each reference before a change reaches its
 - **Choose names a reader can understand at the point of use.** Apply judgment to every name in
   the work. Use familiar words from the product, domain, and repository. Read each name beside its
   caller or page and ask what a reader would expect it to return, change, store, or display. Name
-  the subject and the distinction that matters there, such as a full queue versus one page.
+  the subject and the distinction that matters there, such as a saved address versus a delivery
+  address. For names people see or hear, use judgment about what fits the audience and how the
+  name reads in context, sounds aloud, or appears when shortened.
 - **Use one term for one concept.** Consider what the code guarantees and what its readers already
   call it. A technical term earns its place when it describes a real guarantee or an established
-  domain concept. Respect protocol or provider names they own and follow the project's vocabulary.
+  domain concept. Respect names defined by protocols and providers, and follow the project's vocabulary.
 - **Trace a confusing name through the whole operation before renaming it.** Search by the old
   wording and by behavior. Follow declarations and callers across languages, API and RPC names,
-  authorization registrations, generated bindings, tests, fixtures, and documentation. Rename the
-  owned names that communicate the same behavior together, regenerate bindings from their source,
-  and run the owning checks. Judge each occurrence by what it means in context. Apply the owning
-  contract rules where a rename changes a contract.
+  authorization registrations, generated bindings, tests, fixtures, and documentation. Include
+  other operations that use the same misleading term for the same concept. Judge each occurrence
+  by what it means in context. Rename the affected names together, regenerate bindings from their
+  source, and run the owning checks. Apply the owning contract rules where a rename changes a contract.
 
 ## Examples And Paths
 

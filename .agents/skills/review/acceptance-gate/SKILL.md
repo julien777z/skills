@@ -253,9 +253,10 @@ For a repair, inspect the governing code or schema even if the diff leaves it un
 what caused the problem and where the repaired design now enforces the intended behavior. Check
 the affected paths identified under `scope-of-change`'s **Scope Follows The Defect, Not The Request**.
 Read related paths outside the diff to verify coverage and flag any that still exhibit the same
-defect. For a rename prompted by a confusing name, apply `engineering-conventions`' **Naming** to
-the other representations of the same operation. Flag a consumer-side fix when an owned design
-still admits the invalid state or forces the special case.
+defect. For a rename prompted by a confusing name, verify the coverage required by
+`engineering-conventions`' **Naming**, including other operations that use the same misleading
+term for the same concept. Flag a consumer-side fix when an owned design still admits the invalid
+state or forces the special case.
 Passing checks verify the behavior they exercise and do not establish that the design was fixed.
 Flag unsupported paths that exist only to bridge an owned cutover under `pre-production`'s **Product State**.
 Trace the case to a real writer and the target contract before treating a rollout sequence or
