@@ -222,12 +222,12 @@ and let the departing skill state its own departure.
 Text at the wrong height for the reader, in two groups. The countable shapes come from the
 pre-pass and no reviewer recounts them: capital emphasis and bold-led prohibitions from the
 `wording` rows, a heading with one bullet, a bullet carrying an appended exception past the length
-`skill-pass`'s **Writing** allows, unclear wording, and a description in the first or second person,
+`skill-pass`'s **Writing** allows, and a description in the first or second person,
 or addressed to the reader as an instruction, where the host's guidance wants the third person —
 reported once as a convention when every description shares it, never as a finding per file. The
 judgment shapes are what a reviewer reads for: hedges, brittle step-by-step logic where a heuristic
-would do, vagueness where a decision was needed, a menu of options where one default belongs, and
-incident narrative or evidence that belongs in a project or verification record. Evidence: the
+would do, unclear wording, a menu of options where one default belongs, and incident narrative or
+evidence that belongs in a project or verification record. Evidence: the
 pre-pass's counts per file, reported and never thresholded, and for a judgment shape the passage
 quoted with what its reader cannot decide from it. Remedy: rewrite at the altitude the guidance
 describes, explaining the why.

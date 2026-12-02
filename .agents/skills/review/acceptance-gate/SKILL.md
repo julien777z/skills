@@ -40,10 +40,6 @@ is a finding throughout the change, including corrections and base reconciliatio
 and bug fixes still have requirements for the gate to evaluate. Where no change is in flight, say so
 and judge the item on product state and the rubric.
 
-When a confusing name prompted the change, verify the naming sweep required by
-`engineering-conventions`' **Naming**. The reported symbol is evidence of the problem, and the
-reader checks the rest of the operation for names that carry the same meaning.
-
 When work changes an owned boundary, the statement quotes the applicable target-contract instruction,
 names the one canonical representation, and identifies every retained or candidate representation of
 that boundary. The gate requires that evidence before it can accept the change. Always flag support
@@ -254,8 +250,12 @@ flag whose remedy is fixing the cause, whatever the change calls itself and howe
 workaround stands only if the user explicitly requested it in the intent statement and it complies
 with the target contract. Always flag obsolete owned compatibility, even when a user requests it.
 For a repair, inspect the governing code or schema even if the diff leaves it untouched. State
-what caused the problem and where the repaired design now enforces the intended behavior. Flag a
-consumer-side fix when an owned design still admits the invalid state or forces the special case.
+what caused the problem and where the repaired design now enforces the intended behavior. Check
+the affected paths identified under `scope-of-change`'s **Scope Follows The Defect, Not The Request**.
+Read related paths outside the diff to verify coverage and flag any that still exhibit the same
+defect. For a rename prompted by a confusing name, apply `engineering-conventions`' **Naming** to
+the other representations of the same operation. Flag a consumer-side fix when an owned design
+still admits the invalid state or forces the special case.
 Passing checks verify the behavior they exercise and do not establish that the design was fixed.
 Flag unsupported paths that exist only to bridge an owned cutover under `pre-production`'s **Product State**.
 Trace the case to a real writer and the target contract before treating a rollout sequence or
