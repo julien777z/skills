@@ -20,15 +20,21 @@ where available and mark gaps where they are not.
 
 ## Working time
 
-Working time is clock time during which an agent was working: thinking and writing, running a tool,
-or waiting on its own command, test run or child agent. Time an agent spends idle waiting on the
-user is never counted: a blocking question-tool request, a turn left open for the user's reply, and a
-worker idle until its next assignment arrives are all outside it. Work done while a question is
-pending, by the agent that asked or by any other, still counts.
+Working time is execution time, clock time during which an agent was actually doing something:
+thinking and writing, running a tool, or waiting on real work of its own, such as a build or test
+run, or a child agent that is working. Time an agent spends idle waiting on the user is never
+counted: a blocking question-tool request, a turn left open for the user's reply, and a worker idle
+until its next assignment arrives are all outside it. Work done while a question is pending, by the
+agent that asked or by any other, still counts.
+
+**A stall is never time.** Waiting through a rate limit or reset, sleeping or retrying until
+capacity returns, and waiting on a launch or child that shows no activity are left out of working
+time and out of every phase's, workflow's and agent's figure. The dashboard still shows each stall
+as something to avoid: what it held up, how long, and what would have avoided it.
 
 - **Busy intervals.** Read each transcript in time order. The span between two records is busy,
   except a span that runs from a turn's last message to the next message from the user or the
-  coordinator, and a span in which the agent's only activity is a pending user request. A tool call
+  coordinator, a span in which the agent's only activity is a pending user request, and a stall. A tool call
   is busy from its call to its result.
 - **Every figure is clock time**, apart from the Activity charts by kind of activity and by role,
   which are summed over every agent as use-dashboard allows a figure summed over parallel work. A single agent's or assignment's figure is the length of its busy
@@ -98,8 +104,9 @@ pages, in order:
   Then **Observations**: an `outline` of what the agent concludes from every page, each item a
   headline with the figures behind it — where effort was wasted or repeated, what ran longer than
   its result needed, work outside what was asked, rework traced to the step that caused it, such as
-  a review's suggested fix followed literally, reviewing set against building, runs lost to rate
-  limits or redone after a weaker model, and a verdict
+  a review's suggested fix followed literally, reviewing set against building, each stall with
+  what it held up, how long and what would have avoided it, runs redone after a weaker model, and
+  a verdict
   on whether the time was justified for the task, said plainly. Each waste names the guidance change
   that would prevent it, or the guidance that already does and when it took effect. Each observation
   is the agent's judgment of the evidence, never a restatement of a figure, and names the page that
@@ -141,8 +148,8 @@ pages, in order:
   workflow, a repeated workflow labeled apart by its target, such as each review pass by its pull
   request, tagged with its model when one agent ran it, a bar per stretch it worked toned as its
   state, and each pause longer than an hour, such as a rate-limit wait or the user away, a gap
-  labeled with its length; pauses that overlap are one gap, and past the renderer's limit only the
-  longest stay gaps. Then one `tree` of the session's phases in order, each labeled by the work
+  labeled with its length and outside every time figure; pauses that overlap are one gap, and
+  past the renderer's limit only the longest stay gaps. Then one `tree` of the session's phases in order, each labeled by the work
   done in it with its time as `figure`. Its children are the agents, assignments and reviewers that
   worked in that phase, in the order they started, each with its time in the phase, its `tone`,
   `status` and `tag` as on the Loops page, and its work in the phase broken down as **What
