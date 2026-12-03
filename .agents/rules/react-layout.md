@@ -42,8 +42,10 @@ paths:
   Background retries never redisplay the same dismissed failure or reopen its dismissed surface.
   Present a materially changed failure as a new result through that owner. Background activity alone never replaces content, pulses the page,
   changes action labels, or disables unrelated controls; preserve automatic refresh instead of
-  stopping it to hide flicker. These settled-view requirements apply to every data-dependent
-  component, including one outside a shared page section.
+  stopping it to hide flicker. Timer-driven refresh reads the changing data and updates the mounted
+  view. When an update can suspend, apply the successful result in a React transition so the
+  existing Suspense boundary keeps showing settled content. These requirements apply to every
+  data-dependent component, including one outside a shared page section.
   Validate each affected component through a cold load and repeated slow refreshes of populated, empty,
   and failed results, including recovery after an initial failure and dismissal followed by the same
   and a changed failure. The cold load changes directly from one complete skeleton to the settled
