@@ -128,8 +128,9 @@ O1 [outside] <files> <claim>
 ## Later Rounds
 
 A later round's brief carries the ledger (`fixed:`, `disagree:`, `declined:`, each with evidence)
-and the change since the last round. Check open findings, the changed code against every check
-above, and work affected by changed governing requirements. Mark each finding `resolved` or
+and the change since the last round. Read each module the change since the last round adds,
+moves or rewrites whole at the new head, never only its range-diff, and check it against every
+check above, with open findings and work affected by changed governing requirements. Mark each finding `resolved` or
 `still open: <reason>`. A `Whole` skill or rule is read in full at the new head every round. A
 reviewer started fresh for a later round reads this protocol whole first.
 
