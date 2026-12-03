@@ -112,7 +112,9 @@ clear the bar under **How To Judge**: it sweeps the run for flaws, such as those
 no guidance fix recorded when they were judged, **While The Task Runs** included, sends no worker
 back to rework what the task delivered, and does not iterate. **Each fix it takes is written and
 pushed in that same turn** as **Delivery** says; a fix left unwritten after that turn, however it is
-recorded or reported, is the miss.
+recorded or reported, is the miss. A pass covers the run of the agent that makes it: a delegated
+worker's pass covers only that worker's run, so the agent that sends a workflow's terminal report
+makes its own, whatever its workers made.
 
 ## Iterate
 
