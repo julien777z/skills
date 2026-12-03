@@ -26,6 +26,9 @@ only a subject no skill runs for.
   repository's local skills, read through the resolved `SKILL.md` at its canonical source, under
   the unreachable-target bullet in **Outcomes, irreversible steps and waits**; never substitute a
   manual approximation for an installed action skill.
+- **A notice that installed guidance changed retires every earlier reading of the files it lists.**
+  Before the next action one of them governs, a report it shapes included, re-read that file from
+  the installed source and act on that text, even midway through the workflow it governs.
 
 ## Skills that always run
 
