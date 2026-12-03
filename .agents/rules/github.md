@@ -25,7 +25,10 @@ alwaysApply: true
   once published**, as the skill holding the conventions for repository text says.
 - **Use one main task pull request per repository for everything the user asks for and everything
   the task needs.** A follow-up extends that pull request, including a new feature, a correction
-  or a guidance edit alongside source. Keep distinct concerns in separate commits. Before proposing
+  or a guidance edit alongside source. A guidance correction joins it only when it is about that
+  pull request's own changes; one that holds on the default branch by itself goes on its own
+  pull request from the freshly fetched default branch, since the task's changes may not merge.
+  Keep distinct concerns in separate commits. Before proposing
   a branch, assigning a worker or editing, find the task's pull request by its creation or
   authorized-continuation receipt and verify its owner, scope and open state remotely. Record the
   selected URL and branch in the task ledger and name them in each worker brief. A follow-up that
