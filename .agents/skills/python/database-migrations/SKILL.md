@@ -88,6 +88,9 @@ Shared tooling lives in the project's shared migration package (runner, revision
   mechanism spreads over several revisions is never a route to a second unlocked revision on one
   chain.
 - Revision IDs must be real hex strings, not placeholder values like `a1b2c3d4e5f6`.
+- **Inline revision IDs in backfill registration fields.** Keep the preparation and finalization
+  IDs beside the operation they configure, even when both fields name the same revision. Keep
+  Alembic’s required module-level revision metadata in the revision file.
 - A revision-specific helper under the project's revision-specific fixture package uses the migration filename with
   its leading revision hash and underscore removed. Its test module uses the same name prefixed
   with `test_`: `<revision_id>_<migration_name>.py` pairs with
