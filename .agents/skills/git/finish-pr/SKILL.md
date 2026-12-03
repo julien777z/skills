@@ -68,10 +68,13 @@ early ready transition.
   stays a gate under **Dependent Pull Requests**.
 - **A pull request is done** when the session's ledger holds no step or part whose status is `next`,
   `active` or `blocked`, in a plan that is not `complete` or `withdrawn` and whose steps change that
-  pull request; no decision or question entry whose `work` is open for it; no active worker pushing
-  to it; a passing result for the slow verification the GitHub rule's **Pre-Push Gate** names,
-  recorded for its current head; and no pull request it depends on, as **Dependent Pull Requests**
-  defines one, still in progress. Any other is in progress.
+  pull request; no question whose status is `open` or `evidence_pending` and whose dependent work is
+  that pull request, and no decision or question entry whose `work` is open for it; no active worker
+  pushing to it; where the change has slow verification to run, as the GitHub rule's **Pre-Push
+  Gate** names it, a passing result whose recorded evidence still covers its current head, as
+  `session-ledger` keeps check evidence valid until a change affects it, and otherwise its required
+  local checks passing on its current head; and no pull request it depends on, as **Dependent Pull
+  Requests** defines one, still in progress. Any other is in progress.
 - **The session's other done pull requests are shown before the run starts.** With explicit targets,
   ask `list-prs` for every open pull request created in the current session, across its
   repositories. A pull request still in progress is never offered or asked about. When any done ones
