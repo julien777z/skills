@@ -26,16 +26,17 @@ paths:
   that is correct in one consumer is the canonical starting point for the extraction, not a visual
   reference to copy.
 
-- **One shared page section owns initial loading and keeps the settled view mounted.** This applies
-  to every data-dependent component, including one outside a shared page section.
-  - **Initial load.** One noninteractive skeleton stays visible until every request needed for the
-    initially visible heading, counts, controls and content resolves. Reveal the whole section at
-    once with its populated content, empty result or initial error.
+- **A shared page section owns initial loading. Every data-dependent view keeps its settled
+  content mounted during updates.**
+  - **Initial load.** A shared page section uses one noninteractive skeleton until every request
+    needed for its initially visible heading, counts, controls and content resolves. Reveal the
+    whole section at once with its populated content, empty result or initial error.
   - **Pending updates.** Keep the settled view, its controls and its layout mounted during
     automatic refresh, revalidation, pagination and retries. Timer-driven reads fetch the changing
-    resource without reloading the route. Keep the same Suspense boundary mounted and reveal
-    the replacement when it is ready. Apply a React state update that can suspend in a transition.
-    With an external store, stage the replacement and publish it once it can render.
+    resource without reloading the route. Where the view uses Suspense, keep the existing boundary
+    mounted and reveal the replacement when it is ready. Apply a React state update that can
+    suspend in a transition. When an external-store update can suspend, stage the replacement
+    and publish it once it can render.
     Keep the page steady, with unrelated controls enabled and action labels in place.
     Preserve automatic refresh.
   - **Failures.** Retry transient automatic refresh or revalidation failures silently after a
