@@ -65,9 +65,10 @@ This is the user's standing instruction and holds over a harness default against
   failed and nothing followed. At a later check, one with no activity for 30 minutes, counted
   from its last activity and not before. Only these excuse it at a later check, and waiting on
   anything else does not:
-  - a long command of its own doing its own work, such as a build or a test suite;
+  - a long command doing its own work, such as a build or a test suite;
   - a command that waits on outside state, such as checks or a job, while the host still shows
-    that state pending; once the host shows it finished, the worker is stalled;
+    that state pending; once the host has shown it finished for 5 minutes, longer than a working
+    wait takes to return, the worker is stalled;
   - a hand-up it waits on that the coordinator has not answered.
 - **Ended with work left:** a worker whose turn ended while its task still had work left, such as
   one that said it will continue when a background job reports, is neither finished nor stalled.
