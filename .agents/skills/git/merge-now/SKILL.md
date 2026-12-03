@@ -63,8 +63,9 @@ accepted it under the current requirements.
    merge, with the accepted head, recorded governing requirements, validation receipts, established
    exclusions and the fix rule for every fix it makes — a check fix, a conflict resolution, a commit
    someone else pushed: `review-pass` runs again over that fix's delta, apart from a style fix
-   `acceptance-gate`'s **Bounds** closes with its author's checks, and the fix is pushed through the
-   GitHub rule's **Pre-Push Gate**, whose verdict is its gate. A fix counts only once both have
+   `acceptance-gate`'s **Bounds** closes with its author's checks. If the target already completed
+   its pass, carry the receipt for that style-only fix forward as `review-pass`'s **Range** says.
+   The fix is pushed through the GitHub rule's **Pre-Push Gate**, whose verdict is its gate. A fix counts only once both have
    passed, a style fix once its author's re-read and checks have. `merge-gate`'s **Check Gate** owns
    complete-diff classification, check inventory, failure handling and the evidence required before
    merging.
