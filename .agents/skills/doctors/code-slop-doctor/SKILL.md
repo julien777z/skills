@@ -17,7 +17,6 @@ does nothing or makes a reader wince, and takes it out.
 - `engineering-conventions`
 - `code-simplify`
 - `test-fixture`
-- `banned-terminology`
 - `defer-scope`
 - `get-doctors`
 - `council`
@@ -144,9 +143,7 @@ language.
   the suites again to find warnings that output already shows.
 - **Environment reads** (**Configuration Drift**) — the environment search below outside the
   settings modules, and each deployment's configuration column, read by name once.
-- **One-machine paths and banned terms** (**Repeated Literal**, **Reads As Slop**) — the path
-  search below over committed files, and a whole-word, case-insensitive search for each term
-  `banned-terminology`'s list and the repository's own table hold, over identifiers and file names.
+- **One-machine paths** (**Repeated Literal**) — the path search below over committed files.
 - **Migration replay** (**Migration Chain**) — the chain replay and drift check the repository's
   migration tooling defines.
 - **Use-case candidates** (**Fragmented Use Case**) — the use-case table's candidate rows, each

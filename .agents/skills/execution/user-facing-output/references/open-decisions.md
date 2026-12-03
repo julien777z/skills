@@ -97,7 +97,9 @@ What the global rules' **Asking the user** leaves to this skill:
   user replies with a message that states no choice in words — a related correction, a complaint
   about the subject, a new request — invoke it again with the same question, choices and
   supporting content, in the reply to that message when there is one, with no retry limit, until the user answers,
-  withdraws the question, or explicitly stops or supersedes the task. A request still pending
-  keeps its wait and is never opened again as a duplicate. Such a message is handled on its own
+  withdraws the question, or explicitly stops or supersedes the task. If the user reports that an
+  unresolved question, confirmation or request for their action did not appear, resend it through
+  the question tool even if the original is still pending; a receipt confirms submission.
+  Otherwise a pending request keeps its wait and is never opened again as a duplicate. Such a message is handled on its own
   wherever its handling does not depend on the answer, and assumes no choice, even one it seems to
   imply. Preserve a platform's separate action-time confirmation safeguards.

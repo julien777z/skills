@@ -21,13 +21,11 @@ paths:
   entrypoint. Preserve scheduled and default-branch automatic behavior and repository, environment
   and source authorization bindings. Default-branch-only execution or merging is never a substitute
   for an available selected-branch route.
-- **A new workflow with a manual dispatch is delivered as two pull requests**, since GitHub offers a
-  manual dispatch only for a workflow file the default branch holds. The first, on a branch of its
-  own, adds only that workflow file: its final file name and triggers, required inputs included,
-  and one step that prints what the real workflow will do, with no secrets, builds or scripts. The
-  second, on another branch, holds the real workflow at the same path with its scripts, and is
-  tested by dispatching it on that branch once the first has merged. Each merge waits for its own
-  authorization under the GitHub rule's **Merge Authorization**.
+- **Keep a new manual workflow and its implementation on the pull request selected by the GitHub
+  rule's Branches and Pull Requests.** GitHub offers manual dispatch once the default branch holds
+  the workflow file. Validate its configuration and entrypoint on the branch. If a live dispatch
+  requires registration on the default branch first, report that dependency and what was verified.
+  Merge and dispatch each require their applicable authorization.
 
 ## Steps And Inputs
 

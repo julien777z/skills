@@ -58,8 +58,8 @@ only a subject no skill runs for.
   skill's entry point, not from the fact that it performs work. Required checks and independent
   gates declared by an authorized workflow run as dependencies without a separate invocation; an
   omitted review request is not a waiver. The user's choice to fix a CI failure established on the
-  default branch authorizes its dedicated repair and invokes `finish-pr` on that pull request once
-  implementation is complete.
+  default branch authorizes its repair on the task's pull request. That choice invokes `finish-pr`
+  when the repair is the whole pull request. A mixed pull request retains its own merge authority.
 
 ## Authorization
 
@@ -139,8 +139,9 @@ only a subject no skill runs for.
   every response the user reads holds how a question is numbered, worded and supported.
 - After a question-tool request times out unanswered, or the user replies with a message that
   states no choice in words, ask the same question again, with no retry limit, until the user
-  answers, withdraws it, or stops or supersedes the task; that skill holds the procedure. Neither
-  such a message nor silence justifies a chat fallback or an assumed choice.
+  answers, withdraws it, or stops or supersedes the task; that skill holds the procedure, and when
+  a pending one is resent. Neither such a message nor silence justifies a chat fallback or an
+  assumed choice.
 - **A mark on an image the user sends is part of the request.** An arrow, circle, underline or box
   shows what to change or where something goes, and is read together with the words before any
   work starts or any brief is written. Where the mark and the words point different ways, such as

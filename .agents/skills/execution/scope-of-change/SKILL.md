@@ -27,9 +27,8 @@ theirs.
   whether to fix it**, naming the failed check and the evidence that it also fails on the default
   branch. A failure the user already assigned to be fixed needs no question. Use a nonblocking
   question when the harness supports it, and start any independent work before waiting for the
-  answer. If the user chooses a fix, repair it through the dedicated
-  CI-fix workflow selected by the global rule. A repeated failure of that assigned check stays on
-  its dedicated fix; it never opens another question or another fix pull request.
+  answer. If the user chooses a fix, apply the global rule's CI repair and merge authority. A
+  repeated failure of the assigned check stays with the same repair under that decision.
   If the user declines, record that decision and pass the exclusion to later gates. A local-only test
   already failing on the default branch is recorded this way and left. Continue the requested work
   and its relevant validation; do not repair, rerun, investigate further, ask a product question, or
@@ -103,6 +102,14 @@ authorizes compatibility with an obsolete owned contract or revision.
   effect beyond that reaches surfaces the user did not name, such as a shared component's new
   layout reaching every page that uses it, is a proposal for those surfaces, put to the user as
   **Product Choices** says, unless a standing rule names that shape a defect.
+- Treat the reported example as evidence of where a behavioral correction applies. When the
+  user's wording describes a general rule, trace the other modes, triggers and consumers of the
+  same decision before limiting the repair to the example. If a consequential exception might
+  be intended and the request leaves it unclear, ask in plain language about that exception.
+- When the user says a shared action applies to everything, inspect its sibling controls in the
+  same action group and follow each through its confirmation and result. Include every sibling
+  that performs the action the user named, even if only one control was named as the example.
+  Ask about any sibling whose inclusion is unclear before deciding to leave it separate.
 - **A parallel copy is reconciled by giving the mechanism one owner, never by keeping the copies in
   step.** Making copies identical, a test that they match, or a note to update both leaves the
   second mechanism in place. Pick the owner by the fewest-mechanisms test, across repositories as
@@ -183,16 +190,10 @@ authorizes compatibility with an obsolete owned contract or revision.
   rotating a credential they hold, is reported as a gate with its owner and saved next action. It is never put to the user as something to
   consider or an option, recorded as deferred, left as a hardening note, or answered with a
   recommendation to run an audit of any kind later.
-- **Side work goes on the session's one side pull request in its repository, never on the change's
-  own pull request**, in separate commits per concern, as the GitHub rule's **Branches and Pull
-  Requests** says: based on the task pull request's branch, so the task's merge leaves it no
-  conflict, and carrying agent configuration and source together. Side work is what the task does
-  not need, no user asked for and the change did not introduce: a defect the work notices, a
-  warning, deprecation or upgrade, incidental cleanup outside the lines the change writes, and the
-  agent's own scope increase. What the user asks for during the task, apart from a guidance edit the
-  GitHub rule's side pull request bullet places on the side pull request, and a defect the change
-  introduced or needs stay on the task's pull request. The task's ready-for-review message never
-  waits for the side pull request.
+- **Apply the GitHub rule's Branches and Pull Requests when work expands.** A warning, deprecation,
+  upgrade or incidental cleanup the agent finds is side work when it falls outside what the user
+  requested and the task needs. The task's ready-for-review message proceeds independently of its
+  side pull request.
   - **A consumer that must test the change and its side work together**, such as a repository
     testing a package through a branch reference while the change is unmerged, points at the side
     pull request's branch, which holds both.

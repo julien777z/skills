@@ -16,7 +16,6 @@ agent-configuration pull request.
 - `pre-production`
 - `scope-of-change`
 - `engineering-conventions`
-- `banned-terminology`
 - `run-site`
 - `code-simplify`
 - `review-pass`
@@ -326,7 +325,7 @@ Before an edit that crosses a trust boundary `security-audit` names, invoke it a
 Apply `scope-of-change`'s **Encountered Issues** while making the change, as [encountered
 issues](references/encountered-issues.md) says; a deprecation or warning a run prints is fixed
 during the task, as `scope-of-change`'s deprecated-usage bullet places it, on the side pull request
-when the change neither introduced nor needs it, never left or offered. Its **Disposition** says
+when it lies outside the requested work and the change neither introduced nor needs it. Its **Disposition** says
 what is fixed in the change in flight and what is recorded with `defer-scope`, how an instruction
 one agent passes another is checked against the standing guidance before it is sent and before it is
 acted on, and when a correction is asked about, offering a fix to the user being no disposition; its
@@ -461,8 +460,7 @@ Review** once each has its accepted head.
   one once `session-ledger`'s **Guidance Batches** lets its edit be written, is pushed to it and
   passes its source check, as **Guidance Delivery**'s **Resume the batch** says, so its review pass,
   history and ready message cover them. An entry recorded after the batch in flight froze is
-  delivered in the next batch once the batch in flight merges or leaves flight on a recorded hold,
-  as **Guidance Batches** says, so the source stream then waits for that delivery too, and for
+  delivered in the next batch on the selected pull request as **Guidance Batches** says, so the source stream then waits for that delivery too, and for
   nothing else before **Review the pull request**. The skill-test round of each entry it tests runs
   beside that review and holds nothing, as **Guidance Delivery**'s **Test the batch beside review**
   says. Even a
@@ -485,6 +483,13 @@ Review** once each has its accepted head.
 Before recording task completion or sending its final handoff, run the shared
 [completion check](references/completion.md). A blocked check keeps the task open. Use that
 reference's handoff format after the check accepts.
+
+**A draft still requires final acceptance.** Before reporting any pull request complete, including
+a draft held for merge authorization or a follow-up on an existing draft, read the independent
+`acceptance-gate` verdict for the delivered diff and verify that it accepts that diff. This applies
+to the source stream and to guidance delivery. A local review, passing checks, and draft status do
+not substitute for this verdict. A held self-improvement draft is reported as held under its own
+delivery rule. Its acceptance remains due before reporting that pull request complete.
 
 The run stays open until its required work and the completion check are settled. Apply the
 completion reference to an intermediate report, a retained hold, or a user-directed handoff.

@@ -16,7 +16,7 @@ settings and registry entries.
 - `doctor-protocol`
 - `skill-pass`
 - `guidance-flow`
-- `banned-terminology`
+- `engineering-conventions`
 - `edit-skill`
 - `subagent-matrix`
 - `council`
@@ -25,8 +25,8 @@ settings and registry entries.
 
 Run `doctor-protocol`. The criteria are `skill-pass`'s: every reviewer reads that skill and its
 authoring reference whole, and a lens below cites the section it applies rather than restating it.
-Apply `banned-terminology` to wording findings and deliver remediation through `edit-skill`, leaving
-its pull request open for the user.
+Apply `engineering-conventions`' **Naming** and **Language** to wording findings. Deliver
+remediation through `edit-skill`, leaving its pull request open for the user.
 
 The doctor runs no skill-test round across the guidance it audits, and a run that changes nothing
 runs none.
@@ -108,8 +108,8 @@ reached is recorded as not run the same way.
    units hold a reason, are **Vendor Rubric**'s candidates and counts, and its list of
    descriptions past a length limit goes to **Budget**.
 5. The other countable wording shapes, per file: headings with one bullet, bullets past the length
-   `skill-pass`'s **Writing** allows, each description's grammatical person, and hits for each
-   term `banned-terminology` lists. They are **Wrong Altitude**'s counts.
+   `skill-pass`'s **Writing** allows, and each description's grammatical person. They are
+   **Wrong Altitude**'s counts.
 6. Usage: the host's usage report where it has one, and the count of invocations per skill in the
    host's local transcripts over a stated window.
 7. The byte, line, and token totals above.
@@ -222,12 +222,12 @@ and let the departing skill state its own departure.
 Text at the wrong height for the reader, in two groups. The countable shapes come from the
 pre-pass and no reviewer recounts them: capital emphasis and bold-led prohibitions from the
 `wording` rows, a heading with one bullet, a bullet carrying an appended exception past the length
-`skill-pass`'s **Writing** allows, banned terms, and a description in the first or second person,
+`skill-pass`'s **Writing** allows, and a description in the first or second person,
 or addressed to the reader as an instruction, where the host's guidance wants the third person —
 reported once as a convention when every description shares it, never as a finding per file. The
 judgment shapes are what a reviewer reads for: hedges, brittle step-by-step logic where a heuristic
-would do, vagueness where a decision was needed, a menu of options where one default belongs, and
-incident narrative or evidence that belongs in a project or verification record. Evidence: the
+would do, unclear wording, a menu of options where one default belongs, and incident narrative or
+evidence that belongs in a project or verification record. Evidence: the
 pre-pass's counts per file, reported and never thresholded, and for a judgment shape the passage
 quoted with what its reader cannot decide from it. Remedy: rewrite at the altitude the guidance
 describes, explaining the why.

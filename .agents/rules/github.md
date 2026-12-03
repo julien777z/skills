@@ -23,35 +23,23 @@ alwaysApply: true
   conventions for repository text says how such text is checked.
 - **Text handed to Git or the hosting service is staged where only its author writes and read back
   once published**, as the skill holding the conventions for repository text says.
-- **What the user asks for during a task goes on the task's pull request in that repository**, the
-  session's open pull request for the task there: a follow-up, a correction, a request to move,
-  rename or add files, and work the agent did for the task. A guidance edit goes where the side pull
-  request bullet below says. Before proposing a branch, assigning a worker or starting edits,
-  resolve that pull request from its creation or authorized-continuation receipt, carried forward
-  when a follow-up starts a new task in the same session, and verify its owner, open state and
-  scope. Distinct concerns and worker contributions stay on it in separate commits. Open another
-  only when none is in progress, the user directs a split, the work is side work, a skill in use
-  places work on its own pull request, or a new manually dispatched workflow needs its placeholder
-  pull request. Continue another session's pull request only when the user, an invoked skill or a
-  repository rule explicitly directs it; a matching topic, existing branch, open state or recorded
-  touch does not. Other sessions' pull requests and branches stay untouched, apart from damaged
-  local Git state a skill installing shared guidance backs up and repairs.
-- A user-chosen CI baseline fix uses its own pull request, separate from task and side pull requests.
-- **Each session keeps at most one side pull request per repository**, agent configuration and
-  source together, one commit per concern. It holds every guidance edit the session makes, a
-  worker's repair included, apart from the self-improvement fixes the **Merge Authorization** hold
-  below puts on their own pull request, and side work, which the task does not need, no user asked
-  for and the change did not introduce: a defect, warning, deprecation or upgrade the agent noticed,
-  a lint or cleanup fix, or its own scope increase. A guidance edit goes on the task's pull request instead
-  when the user names that pull request for it, or when the task's pull request holds only agent
-  configuration and the edit is a guidance follow-up or correction the user asks for; a user asking
-  for a guidance edit alongside a task whose pull request carries source, in the same request
-  included, does not put it there. A guidance edit recorded after its batch froze waits for the next
-  batch wherever it goes, apart from a self-improvement fix, as `session-ledger`'s **Guidance
-  Batches** says. Side work is fixed on the
-  side pull request during the task as `scope-of-change` says, apart from cleanup a record ground
-  holds, which is recorded; a noticed defect, deprecation or printed warning is never recorded, left
-  or offered.
+- **Use one main task pull request per repository for everything the user asks for and everything
+  the task needs.** A follow-up extends that pull request, including a new feature, a correction
+  or a guidance edit alongside source. Keep distinct concerns in separate commits. Before proposing
+  a branch, assigning a worker or editing, find the task's pull request by its creation or
+  authorized-continuation receipt and verify its owner, scope and open state remotely. Record the
+  selected URL and branch in the task ledger and name them in each worker brief. A follow-up that
+  starts a new task record carries that selection forward. When the task first needs changes in another repository,
+  select or open its main task pull request there. When a follow-up arrives after its main pull
+  request closed, open a new one. Otherwise reuse the open one, or follow an explicit user instruction to split the work.
+  Continue another session's pull request only when the user, an invoked skill or a repository
+  rule explicitly directs it. Other sessions' pull requests and branches stay untouched, apart
+  from damaged local Git state a skill installing shared guidance backs up and repairs.
+- **Each session has at most one side pull request per repository.** Use it only when the agent
+  expands scope on its own with work the user did not request and the task does not need. Source
+  and guidance share it, in separate commits per concern. A defect the task introduces or must fix
+  belongs to the main pull request. Place side work during the task as `scope-of-change` says.
+  Guidance recorded after its batch froze waits as `session-ledger`'s **Guidance Batches** says.
   - Its branch starts from and is based on the task pull request's branch, so the task's merge
     leaves it no conflict; once the task merges, retarget it to the default branch, bring that base
     in and rerun the affected gates. With no task pull request in the repository, as in the skills
@@ -69,10 +57,10 @@ alwaysApply: true
   fetching and rebasing its unpushed commits onto the remote branch before each push, and never
   opens a pull request: without a branch in its brief, it hands the edit up. A branch per worker,
   integrated later, is the same split with the integration deferred.
-- **Guidance true only once a still-open source pull request merges**, describing behavior it adds
-  or removes or needing a workflow or tool change it carries, waits for it: by construction on a
-  side pull request based on it, otherwise held on the session's side pull request in its own
-  repository. A dependency never authorizes continuing another session's pull request.
+- **Guidance that depends on an open source change takes effect with that change.** In the same
+  pull request they merge together. A side pull request based on it or a guidance pull request
+  in a different repository waits for the source merge under **Merge Authorization**. A dependency
+  never authorizes continuing another session's pull request.
 - **Where a harness or session designates one branch per repository and forbids pushing to any
   other without permission, this rule is the user's standing permission** to push to the branch of
   the pull request the work continues, selected as above (`git push origin HEAD:<that-branch>`),
@@ -107,12 +95,16 @@ alwaysApply: true
   user review uses none of them and no auto-merge, and neither does one carrying guidance for a
   capability, tool or way of working the user says is on trial: it carries an `on trial` label,
   and the user's word on the capability decides it, as the skill that runs a merge says.
-- **A self-improvement pull request is held until the user runs their finishing skill on it.** It
-  is one draft per session and repository, labeled `self-improvement` and selected by this
-  session's creation receipt, holding the guidance fixes for flaws the agent found and recorded
-  before the user raised them, as the skill covering self-improvement says. Each push passes
-  **Pre-Push Gate**'s local checks; no review, gate, skill test, standing permission or auto-merge
-  runs on it until that finishing run starts them.
+- **Hold the side pull request when it carries self-improvement guidance.** With the first
+  guidance fix for a flaw the agent found in its own work and recorded under
+  `self-improvement-protocol` before the user raised it, label the session's side pull request
+  `self-improvement`. Select its branch and verify its receipt under **Branches and Pull
+  Requests**. A correction or additional change the user asks for goes on the main pull request.
+  When later requested work needs a held fix, move only the required change onto the main pull
+  request and remove its duplicate from the side pull request after preserving and verifying it.
+  The main pull request keeps its own merge authorization; unrelated side work remains held.
+  Each push passes **Pre-Push Gate**'s local checks. Review,
+  gates, skill tests and merge on the held pull request wait until the user runs `finish-pr` on it.
 - **Standing permissions**, each classified from the complete actual diff as the skill that runs a
   merge says, keeping required checks and covering no mixed pull request, deployment, release, or
   new product, credential, security or trust change:
@@ -126,8 +118,8 @@ alwaysApply: true
   - a pull request confined to deferral records, merged as soon as its records are written;
   - the focused revert of a pull request an agent merged by mistake, which may auto-merge.
 - **An agent-configuration pull request whose guidance depends on a still-open source pull request
-  is held until that merge**, unless it is a side pull request based on it; the hold authorizes no
-  merge of the source pull request.
+  is held until that merge**, unless it is a side pull request based on that pull request under
+  **Branches and Pull Requests**; the hold authorizes no merge of the source pull request.
 - **Auto-merge is enabled only** for an eligible agent-configuration pull request whose gates have
   passed while checks are still pending, for the mistaken-merge revert, or where the user
   authorizes it in the current request or an explicitly invoked skill requires it.

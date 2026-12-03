@@ -26,27 +26,29 @@ paths:
   that is correct in one consumer is the canonical starting point for the extraction, not a visual
   reference to copy.
 
-- **One shared page section owns initial loading and the content it reveals.** Its single
-  noninteractive skeleton stays visible until every request needed for the initially visible
-  heading, counts, controls and content resolves; a consumer cannot add a second loader or reveal
-  structural content afterward. A settled result includes populated content, an empty result, and
-  an initial error. Keep that view, its controls, and its layout mounted while automatic refresh,
-  revalidation, pagination, or a retry is pending; update it when the result actually changes,
-  including the whole-page failure presentation below when the page's subject becomes unavailable. A request
-  becoming pending again never makes a settled view an initial load, and absent data alone cannot
-  distinguish a first load from a retry after failure. Present a required request's error through
-  the failure owner below, retaining undismissed feedback during retries rather than alternating it
-  with a skeleton or empty state. Background retries never redisplay the same dismissed failure or
-  reopen its dismissed surface; present a materially changed failure as a new result through that
-  owner. Background activity alone never replaces content, pulses the page,
-  changes action labels, or disables unrelated controls; preserve automatic refresh instead of
-  stopping it to hide flicker. These settled-view requirements apply to every data-dependent
-  component, including one outside a shared page section.
-  Validate each affected component through a cold load and repeated slow refreshes of populated, empty,
-  and failed results, including recovery after an initial failure and dismissal followed by the same
-  and a changed failure. The cold load changes directly from one complete skeleton to the settled
-  section or the failure presentation below; later requests
-  keep the settled structure and undismissed feedback visible while pending and apply only the new result.
+- **A shared page section owns initial loading. Every data-dependent view keeps its settled
+  content mounted during updates.**
+  - **Initial load.** A shared page section uses one noninteractive skeleton until every request
+    needed for its initially visible heading, counts, controls and content resolves. Reveal the
+    whole section at once with its populated content, empty result or initial error.
+  - **Pending updates.** Keep the settled view, its controls and its layout mounted during
+    automatic refresh, revalidation, pagination and retries. Timer-driven reads fetch the changing
+    resource without reloading the route. Where the view uses Suspense, keep the existing boundary
+    mounted and reveal the replacement when it is ready. Apply a React state update that can
+    suspend in a transition. When an external-store update can suspend, stage the replacement
+    and publish it once it can render.
+    Keep the page steady, with unrelated controls enabled and action labels in place.
+    Preserve automatic refresh.
+  - **Failures.** Retry transient automatic refresh or revalidation failures silently after a
+    successful load. Keep the loaded data until a successful response, or follow the applicable
+    failure or access rule when a response definitively establishes loss of the subject or access.
+    Use the failure owner below for other required load failures. Keep undismissed feedback visible during
+    retries. Repeat failures stay dismissed. A materially changed failure is a new result. Missing
+    data alone cannot distinguish a first load from a retry after an error.
+  - **Validation.** Check a cold load and repeated slow refreshes of populated, empty and failed
+    results. Include recovery after an initial failure, the same and a changed failure after
+    dismissal, a transient failure followed by success with settled content visible throughout,
+    and a definitive failure reaching its failure or access route.
 - **State that can change on its own stays current without the reader acting.** A status, a
   verification, a job's progress or a list someone else edits is shown current on load, a copy
   loaded ahead revalidated in the background, and updated automatically in the background while it
@@ -390,11 +392,11 @@ paths:
   available; its presence makes a partial resource failure use the shared error-banner route below
   instead.
   Independent action failures report as the user-action bullet above says.
-- **Resource and data load failures on otherwise usable surfaces keep a persistent native error
-  banner with retry, using the standard shared component's frame and error visual tone.** On a page,
-  each failed resource appears in a dismissible banner in the page's shared error area at the top,
-  outside its structural content. No feature-local or embedded partial surface renders error text, a banner or a
-  terminal-error placeholder. Moving a native shared banner outside a panel while keeping it inside
+- **Resource and data load failures reported under the settled-view rule keep a persistent native
+  error banner with retry on otherwise usable surfaces.** Use the standard shared component's frame
+  and error visual tone. On a page, each reported failure appears in a dismissible banner in the
+  shared error area at the top, outside its structural content. No feature-local or embedded partial
+  surface renders error text, a banner or a terminal-error placeholder. Moving a native shared banner outside a panel while keeping it inside
   that feature's section, row or grid cell still violates this placement rule. Route every partial
   failure through the page's shared failure owner, preserve
   unrelated usable content, and identify the failed content and recovery action in that banner.
@@ -412,8 +414,8 @@ paths:
   and recovery controls in the actual viewport; DOM presence or an alert role alone is not proof.
 - **A state of the whole page's subject shows once, as a persistent banner at the top of the page.**
   An account, workspace or project that is suspended, archived or read-only is not a failure of any
-  one section: no section repeats the state itself, and each shows what it still can. An actual
-  failed data load still shows its standard error banner alongside the persistent state banner.
+  one section: no section repeats the state itself, and each shows what it still can. A reported
+  load failure still shows its standard error banner alongside the persistent state banner.
   A refused action reports as the user-action bullet above says, without replacing that state. A
   library card that has lapsed keeps its status banner when a loan request fails; the refusal
   appears as a notification.
