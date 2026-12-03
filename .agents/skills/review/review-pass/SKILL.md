@@ -221,7 +221,9 @@ evidence and not repaired, rerun or waited on. Ask about a CI baseline failure a
    under the current intent. A moved base returns the pass to **Recheck the base**, and new commits,
    apart from a style fix `acceptance-gate`'s **Bounds** lets keep the verdict, return it to
    **Resolve the target**. When all inputs match, record the accepted head under **Range** and
-   return its **Output**.
+   return its **Output**. For a source pull request, record the completion receipt with the accepted
+   head and the separate evidence references for the completed review loop, final acceptance and
+   checks. The completion checker reads those references from the `review-pass/<target>` outcome.
 
 A finding is outside the change only when it lies outside the pull request's whole diff against its
 merge base, as `code-simplify`'s rubric defines the change, never merely outside the delta a round

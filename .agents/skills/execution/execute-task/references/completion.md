@@ -64,6 +64,8 @@ them as a private JSON evidence file and record its path and SHA-256 digest in t
   PR. Derive it from the same inventory. A separate guidance PR in that repository does not
   cover those source changes.
 - `source_pull_requests` lists the canonical URLs of all source pull requests.
+- `source_pull_request_heads` maps each of those URLs to the full verified PR head SHA. For a
+  merged PR use the head accepted for merge. Refresh the pinned inventory if a head changes.
 - `agent_change_targets` lists the stable target identifiers for all changes under `.agents/`.
   Use the pull request URL or the recorded artifact ID for guidance with no pull request.
 - `held_self_improvement_pull_requests` lists the verified held draft URLs in `agent_change_targets`.
@@ -96,7 +98,8 @@ at their owners and cite those records in the completion input.
 | `ledger` | Every task | The completion invocation of `process-ledger` reconciled the task's entries and their dispositions. A milestone run does not satisfy this step. |
 | `resources` | Every task | The final read `run-site`'s **Stop what the session started before its work is reported done** requires, across every Docker context and recorded port, with how each resource the session owns ended under that bullet; required when the task started nothing too. |
 | `self-improvement` | Every task | The one-time end-of-task review in `process-ledger` ran and recorded its findings or recorded that it found none. |
-| `review/<target>`, `history/<target>` | Each source pull request | The review verdict and final commit evidence on that pull request. |
+| `review-pass/<target>` | Each source pull request, drafts included | The completed full `review-pass` receipt for the pinned source head. |
+| `history/<target>` | Each source pull request | Final commit evidence on that pull request. |
 | `acceptance-gate/<target>` | Every source or guidance pull request, drafts included. A held self-improvement draft can only be recorded as held until its review runs. | The independent final acceptance verdict and the pull request head it accepts. Record this step as `done`. |
 | `skill-pass/<target>` | Each guidance target outside the self-improvement hold | Coverage verified under [Ready to Check](#ready-to-check). |
 | `guidance-delivery/<target>` | Each guidance target | The guidance route's recorded delivery disposition. For a held self-improvement PR, record its verified draft and passing local checks. |
@@ -119,7 +122,13 @@ python3 "$execute_task_dir/scripts/check_completion.py" --revision "$work_revisi
 The JSON has `task`, `revision`, and `outcomes`. Each outcome has `step`, `revision`, `state`,
 and `evidence`. Use `done` for a verified outcome. Use `waived` only when the user explicitly
 waived that step, with their exact words in `user_message`. Evidence identifies the verified result
-or the source of the waiver. An acceptance gate step cannot be waived. Use one outcome per step.
+or the source of the waiver. Acceptance and review-pass steps cannot be waived. Use one outcome per step.
+
+A `review-pass/<target>` outcome also carries the `review_pass` object with `head`, `review_loop`,
+`acceptance`, and `checks`. The last three fields reference the completed independent loop,
+final acceptance, and required checks. The acceptance reference must match the separate
+`acceptance-gate/<target>` outcome. A review-only run, an isolated reviewer or gate, and a
+generic review entry supply none of these receipts on behalf of the full workflow.
 
 The checker requires a pull request in `source_pull_requests` or `agent_change_targets` for every
 changed repository. It derives mandatory steps and per-target obligations from the pinned
