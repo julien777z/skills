@@ -303,13 +303,10 @@ that answer real findings, and push back on the rest.
   else, as `subagent-matrix`'s **Dispatch** says of a role's brief. Fill its reuse field with the
   receipts `code-simplify`'s **Before Choosing A Design** check left, or `none written`; the
   reviewer makes its own search either way. When the change adds another way to do an existing
-  operation or introduces a shared utility, verify its `Reuse search` against the base and head
-  before closing the round. The evidence names the prior mechanism and traces its entry points,
-  callers and exports, including unchanged ones. It states which are updated, removed or still
-  needed for a distinct responsibility. If no prior mechanism exists, the reply shows the behavior
-  and operation searches that establish that. Ask the same reviewer to supply missing evidence
-  before advancing, and treat two paths owning the same responsibility as a reuse finding. Keep the
-  completed reply for final acceptance. Refresh the brief and diff command when the review scope
+  operation or introduces a shared utility, check the reply's `Reuse search` against the base and
+  head as the protocol's **Reuse and placement** requires before closing the round, ask the same
+  reviewer for any missing evidence before advancing, and keep the completed reply for final
+  acceptance. Refresh the brief and diff command when the review scope
   changes.
 - **Answer each finding** after checking it and its severity against the code yourself. Apply
   the target contract to the remedy. Reject a compatibility proposal that keeps an obsolete owned

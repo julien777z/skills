@@ -66,9 +66,8 @@ around each change and the untracked files the status lists.
 - **Target contract.** An existing owned writer or stored shape is evidence of current behavior,
   not a reason to retain it. For an obsolete owned shape, flag runtime fallbacks, parallel readers
   and writers, optional workarounds, and tests that keep it working, and propose updating the owner
-  and all owned consumers, with the required versioned migration for affected stored data. Read
-  `database-migrations` when stored data or requiredness changes. Distinguish supported
-  third-party omissions from obsolete owned shapes.
+  and all owned consumers, with the required versioned migration for affected stored data.
+  Distinguish supported third-party omissions from obsolete owned shapes.
 - **Guards and state.** List every guard, refusal, validation or branch the range adds with the
   writers of the value it tests and of what its path reads next, and flag each one the gate
   rubric's added-guard test flags. Trace each state-like value the range introduces, changes or
@@ -78,7 +77,7 @@ around each change and the untracked files the status lists.
   sense; each reason they would give is a finding. Where shared code singles out a named provider,
   mode or reported case, trace the condition to its existing decision owner and flag a special case
   unless the underlying contract requires it and the branch is owned where that contract is
-  defined.
+  defined. Passing the reported example is not evidence that the branch belongs in shared code.
 - **Workarounds and user input.** Flag a workaround as the rubric's workaround test defines it,
   and unsafe handling of user input — paths, patterns, queries, markup — at the bar of
   **Exploitable Findings** where the range changes code the repository executes. For a repair,
