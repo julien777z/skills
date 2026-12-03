@@ -205,7 +205,9 @@ head lag and a retryable rate limit are nonterminal.
 
 Once every unit has its disposition, merged or not, and before the **Report**, run the end-of-task
 look-over, as `self-improvement-protocol`'s **End Of Task** says, over this run's own process and
-any of the task's work no recorded end-of-task outcome already covers, reusing that outcome.
+any of the task's work no recorded end-of-task outcome already covers, reusing that outcome. A run
+that delegated its units runs it too: a worker's look-over covers that worker's run, never the
+coordinator's.
 
 ## Local Checkout
 
@@ -222,4 +224,5 @@ reviewed, or merged during the run; never replace links with repository names, n
 bare URLs. For each unit, report `review-pass`'s **Output** in full, its combined review line
 included, and the merge commit or the gate that holds it. For a merged unit, include the local checkout outcome and resulting commit,
 or the reason it could not be refreshed. Name each session pull request left out as in progress, one
-line each with its link and what keeps it in progress.
+line each with its link and what keeps it in progress. End with the end-of-task look-over's
+**Output**; a report without it is not the terminal report.
