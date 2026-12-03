@@ -26,30 +26,29 @@ paths:
   that is correct in one consumer is the canonical starting point for the extraction, not a visual
   reference to copy.
 
-- **One shared page section owns initial loading and the content it reveals.** Its single
-  noninteractive skeleton stays visible until every request needed for the initially visible
-  heading, counts, controls and content resolves; a consumer cannot add a second loader or reveal
-  structural content afterward. A settled result includes populated content, an empty result, and
-  an initial error. Keep that view, its controls, and its layout mounted while automatic refresh,
-  revalidation, pagination, or a retry is pending. When automatically refreshing or revalidating
-  data that loaded successfully, retry transient network or service failures silently and keep the
-  loaded view mounted between attempts. Update the displayed data only after a successful response.
-  When a failure definitively establishes that the subject is gone or the reader no longer has
-  access, follow the applicable failure or access rule. A request becoming pending again never makes
-  a settled view an initial load, and absent data alone cannot distinguish a first load from a retry
-  after failure. Present other required load errors through the failure owner below, retaining
-  undismissed feedback during retries rather than alternating it with a skeleton or empty state.
-  Background retries never redisplay the same dismissed failure or reopen its dismissed surface.
-  Present a materially changed failure as a new result through that owner. Background activity alone never replaces content, pulses the page,
-  changes action labels, or disables unrelated controls; preserve automatic refresh instead of
-  stopping it to hide flicker. These settled-view requirements apply to every data-dependent
-  component, including one outside a shared page section.
-  Validate each affected component through a cold load and repeated slow refreshes of populated, empty,
-  and failed results, including recovery after an initial failure and dismissal followed by the same
-  and a changed failure. The cold load changes directly from one complete skeleton to the settled
-  section or failure presentation. After a successful load, induce a transient refresh failure followed
-  by success and confirm that the loaded view stays mounted without an error until new data arrives.
-  Verify that a definitive failure reaches its applicable failure or access route.
+- **A shared page section owns initial loading. Every data-dependent view keeps its settled
+  content mounted during updates.**
+  - **Initial load.** A shared page section uses one noninteractive skeleton until every request
+    needed for its initially visible heading, counts, controls and content resolves. Reveal the
+    whole section at once with its populated content, empty result or initial error.
+  - **Pending updates.** Keep the settled view, its controls and its layout mounted during
+    automatic refresh, revalidation, pagination and retries. Timer-driven reads fetch the changing
+    resource without reloading the route. Where the view uses Suspense, keep the existing boundary
+    mounted and reveal the replacement when it is ready. Apply a React state update that can
+    suspend in a transition. When an external-store update can suspend, stage the replacement
+    and publish it once it can render.
+    Keep the page steady, with unrelated controls enabled and action labels in place.
+    Preserve automatic refresh.
+  - **Failures.** Retry transient automatic refresh or revalidation failures silently after a
+    successful load. Keep the loaded data until a successful response, or follow the applicable
+    failure or access rule when a response definitively establishes loss of the subject or access.
+    Use the failure owner below for other required load failures. Keep undismissed feedback visible during
+    retries. Repeat failures stay dismissed. A materially changed failure is a new result. Missing
+    data alone cannot distinguish a first load from a retry after an error.
+  - **Validation.** Check a cold load and repeated slow refreshes of populated, empty and failed
+    results. Include recovery after an initial failure, the same and a changed failure after
+    dismissal, a transient failure followed by success with settled content visible throughout,
+    and a definitive failure reaching its failure or access route.
 - **State that can change on its own stays current without the reader acting.** A status, a
   verification, a job's progress or a list someone else edits is shown current on load, a copy
   loaded ahead revalidated in the background, and updated automatically in the background while it
