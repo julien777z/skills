@@ -222,4 +222,5 @@ reviewed, or merged during the run; never replace links with repository names, n
 bare URLs. For each unit, report `review-pass`'s **Output** in full, its combined review line
 included, and the merge commit or the gate that holds it. For a merged unit, include the local checkout outcome and resulting commit,
 or the reason it could not be refreshed. Name each session pull request left out as in progress, one
-line each with its link and what keeps it in progress.
+line each with its link and what keeps it in progress. End with the end-of-task look-over's result
+in `self-improvement-protocol`'s **Output** shape; a report without it is not the terminal report.
