@@ -112,7 +112,10 @@ Each pass reviews only what no earlier pass reviewed.
 - **An empty delta** runs only **Review Threads** when the recorded verdict is reusable and the
   full pass has a completion receipt. A thread fix is a new delta. If the receipt is missing,
   recover it from the recorded stages of that full pass at the same head, or run the stages whose
-  evidence is missing before recording completion.
+  evidence is missing before recording completion. If independent review-loop evidence is missing,
+  resolve the range from the latest independently reviewed head with matching intent and governing
+  requirements, or use the whole target patch when no such head exists. A generic verdict cannot
+  establish an empty review range on that path.
 - **A delta that touches a skill or rule is reviewed as the package it results in.** The **Review
   Loop** and the final acceptance read every file of each skill and rule it touches whole at the
   head, each making the checks `skill-pass`'s **Reviewer Brief** assigns that reader and no
