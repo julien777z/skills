@@ -29,6 +29,43 @@ for an agent-configuration change, Agent Sync handling before this skill finishe
     instruction, a skill they invoke for it, such as `/finish-pr`, or guidance that grants it;
     naming what remains for the user and that skill, in a report or a plan's closing line, is how
     it is left to them, not an offer.
+- **The GitHub rule's standing permissions are applied as this section says.** Classify the
+  complete actual diff before reporting a pull request whose merge no instruction authorizes, by
+  what it changes, never by a filename, extension, line count or change label, and never remove
+  genuine edits to qualify. Each permission keeps required checks and dependency admission.
+  - Minor corrections include aligning types with an existing canonical contract, and preserve
+    intended product, security and contract behavior.
+  - A lockfile repair or testing-reference correction carries only its necessary manifest, lockfile
+    or reference updates, targets the maintained reference the user or repository guidance
+    selected, and stays subject to the user's current pauses and exclusions.
+  - An agent-configuration pull request, static metadata included, merges once its complete file
+    list is confirmed confined. A file outside `.agents` that only records or documents what the
+    guidance change leaves in place, such as a deferral record or a README repointed at a renamed
+    skill, is judged by what it does and keeps it confined; one that changes how something runs —
+    source, a workflow, an installer, a script — does not. A side pull request ever based on a
+    task's, or one carrying source, merges only on the user's word, and one the rule holds for the
+    user's authorization waits with its batch.
+  - **A pull request confined to deferral records, active or declined, merges without a separate
+    request as soon as its records are written**, through this skill with its required checks,
+    once its complete diff is confirmed to hold only deferral records: a record left on an open
+    branch is lost to every later session. It is never left open, held for a later finishing run,
+    or reported as waiting on the user. A record that rides a source pull request merges with that
+    pull request under that pull request's own authority.
+- **A trial hold.** A pull request carrying guidance for a capability, tool or way of working the
+  user says is on trial, such as one they are still testing, may drop, or want kept from merging
+  for now, still runs its review and checks and carries an `on trial` label, so a session that
+  never saw the conversation reads the hold. The trial is one decision: every guidance edit the
+  trial work makes rides that pull request, a rule governing the trial itself included, and the
+  user's word on the capability decides all of it. Keeping it ends the hold and removes the label,
+  and dropping it closes the pull request this session opened.
+- **An agent-configuration pull request held on a still-open source pull request** stays held
+  whatever its other gates say; guidance true on the default branch as it stands waits for
+  nothing. Finish both pull requests' independent checks, report the dependency, and leave the
+  source one reviewable. After it merges, incorporate the updated base into the held one and rerun
+  the affected gates before using the permission.
+- **Every agent-configuration pull request the session selected is carried** through conflict
+  resolution, validation, readiness and the merge its authorization allows, and never closed or
+  left open merely because it is draft or conflicts with the base.
 - **A merge while gates are paused asks the user first, even with authorization.** Before step 1
   of **Check Gate**, follow `stop-gates`' **Asking While Paused** for this pull request. A pull
   request merged during a pause has skipped the reviews its merge assumes, and the user may simply

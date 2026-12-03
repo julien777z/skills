@@ -26,6 +26,8 @@ CACHE_DIRNAME: Final[str] = "agent-sync-action"
 INSTALL_MARKER_FILENAME: Final[str] = "installed"
 EXTERNAL_RESOURCES_FILENAME: Final[str] = "external_resources.json"
 REPOSITORY_URL_TEMPLATE: Final[str] = "https://github.com/{repository}"
+INSTRUCTIONS_FILENAME: Final[str] = "AGENTS.md"
+CODEX_INSTRUCTIONS_CAP_BYTES: Final[int] = 32768
 SKILLS_DIRNAME: Final[str] = "skills"
 SKILL_ENTRY_FILENAME: Final[str] = "SKILL.md"
 DEPENDENCIES_SECTION_PATTERN: Final[re.Pattern[str]] = re.compile(
@@ -262,6 +264,25 @@ def run_sync_tool(python: Path, root: Path, agents_dirname: str, command: list[s
     return outcome
 
 
+def find_instructions_cap_problems(scratch: Path) -> list[str]:
+    """Report a generated root instructions file past the size Codex reads by default."""
+
+    instructions = scratch / INSTRUCTIONS_FILENAME
+
+    if not instructions.is_file():
+        return []
+
+    size = instructions.stat().st_size
+
+    if size <= CODEX_INSTRUCTIONS_CAP_BYTES:
+        return []
+
+    return [
+        f"the generated {INSTRUCTIONS_FILENAME} is {size} bytes, past the "
+        f"{CODEX_INSTRUCTIONS_CAP_BYTES} bytes Codex reads by default"
+    ]
+
+
 def mirror_in_scratch(python: Path, root: Path, agents_dirname: str) -> SyncOutcome:
     """Validate external resources and mirror canonical sources in a scratch copy."""
 
@@ -280,6 +301,14 @@ def mirror_in_scratch(python: Path, root: Path, agents_dirname: str) -> SyncOutc
 
             if outcome is not SyncOutcome.VALID:
                 return outcome
+
+        cap_problems = find_instructions_cap_problems(Path(scratch))
+
+        for problem in cap_problems:
+            logger.error("Instructions size: %s", problem)
+
+        if cap_problems:
+            return SyncOutcome.INVALID
 
     return SyncOutcome.VALID
 

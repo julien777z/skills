@@ -124,6 +124,9 @@ class Roster(BaseModel):
 def team_cache(session: Session) -> Cache:
     """Return the cache this session carries."""
 ```
+- A docstring or comment on code that exists only for the owner's own one-off convention, one no
+  official or general format the project supports defines, names what the code does and never
+  explains or documents the convention; the pull request describes it.
 - **A docstring or comment describes the normal path and hedges for no other.** A path normal users
   never take, such as an order imported from an older system or a carrier's rare missing scan, is
   handled in code and covered by tests; naming it in prose, as "when one exists", reads as a flaw

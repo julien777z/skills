@@ -189,8 +189,9 @@ component both names resolve to.
 
 Remedy: the name the product, its navigation and most rows already use wins, and every other row
 moves to it in the same change, the fixture text that restates it included; a status maps to each
-audience's label in one place. Where neither name is established, or two features need new names,
-the choice between names is the run's decision, as `SKILL.md`'s **Dispositions** says. Left alone:
+audience's label in one place. Where neither name is established, the choice between names is the
+run's decision, and where two features need new names, they go to the user, as `SKILL.md`'s
+**Dispositions** says. Left alone:
 a proper noun's own capitals; an audience's own label for a status; and a variable or file name,
 which is not interface text.
 
@@ -264,7 +265,7 @@ and the source line that sets the width, clamp or breakpoint.
 Remedy: a remedy that keeps every value readable, of the kinds **Product Choices** lists, made in
 the component that owns the layout and at the width the defect shows; chrome that covers content
 gets its own row; the scroll container is styled once in its shared component. Which content to
-remove or hide where it cannot get its room is the run's decision, as `SKILL.md`'s
+remove or hide where it cannot get its room goes to the user, as `SKILL.md`'s
 **Dispositions** says. Left alone: content the user decided to hide at a width; an element hidden
 because another element shows the same value at that width, such as a navigation bar folded into
 its menu at phone and tablet widths; and a title too long for its place, which **Headings And
@@ -419,7 +420,7 @@ primitive; every page that draws its own moves onto it in the same change and it
 each difference a page still needs becoming a documented variant. A move that gives a page the look
 the rest of the product already has is a fix, as `scope-of-change`'s **Scope Follows The Defect, Not
 The Request** says; where the two drawings are evenly used and neither is the rule's, which one
-wins is the run's decision, as `SKILL.md`'s **Dispositions** says. Left alone: a difference the
+wins goes to the user, as `SKILL.md`'s **Dispositions** says. Left alone: a difference the
 content each audience needs explains; a page whose look the task record shows the user decided; a
 variant the shared component documents; and the wrapper components and class strings that build a
 drawing, which the doctor `get-doctors` lists for code slop owns.

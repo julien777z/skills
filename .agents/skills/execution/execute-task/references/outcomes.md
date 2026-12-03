@@ -3,6 +3,14 @@
 What `SKILL.md`'s **Pre-Push Gate And Reported Outcomes** applies before a result is reported or
 built on.
 
+- **Nothing is reported unavailable or unreachable on one discovery surface.** Before saying a
+  skill, session, thread, tool, file or other target the work needs cannot be found or reached,
+  try every route the environment offers to find or reach it. A listing that omits it, such as one
+  that shows only what is loaded or running, is one surface, never proof, while another route, such
+  as a search of what is stored or a request that starts it, can still reach it. A route that sends
+  a message, starts work or changes state is taken only under the authorization that action needs;
+  without it, the target is reported unconfirmed, naming the route not taken. Report it missing
+  only once every route has been tried, naming the routes.
 - **After any action that changes shared state, read the resulting state before reporting it or
   starting the next item.** A push, merge, deployment, migration, or refresh reports that it ran,
   not the state it left, so read that state where it lives.

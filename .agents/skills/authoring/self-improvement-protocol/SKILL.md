@@ -39,7 +39,9 @@ an audit of a product's repository is a doctor skill's work.
     work;
   - work redone, traced to the decision that caused it, such as a reviewer's suggestion followed
     literally or a step run in the wrong environment;
-  - waits and stalls, such as a run lost to a rate limit, and what would have avoided them;
+  - waits and stalls, such as a run lost to a rate limit, and what would have avoided them. A
+    time figure a look-over reports counts only execution time, when an agent was actually doing
+    something; a stall is reported as what it held up and how to avoid it, never as time spent;
   - a pull request the agent left open with no step of its own, or decision the user owns, that
     brings it to a merge or a close, such as one waiting on a follow-up or event nothing starts.
 - **Captures of what the agent built**, such as screenshots and recordings of a game, a page or an

@@ -65,3 +65,41 @@ Every unresolved decision, optional choices included, appears in the numbered li
 question-tool request or as evidence-pending work, according to its readiness; an unconfirmed
 assumption appears as an assumption, never as a question. A chat question appears only where the harness has no question tool. A resolved or
 superseded question does not reappear.
+
+## Asking a question
+
+What the global rules' **Asking the user** leaves to this skill:
+
+- **One decision per question.** Several decisions are never folded into one question, offered as
+  one choice that settles them all, such as following every recommendation, or listed as a
+  multi-select question's checkboxes; an option that would leave a further choice open, such as
+  "change it" with the new value still to name, is replaced by that choice's values, each an
+  option of its own.
+- **Numbering.** When the decisions outnumber what one request holds, send one full request and
+  the next only once the user has submitted it, and open each question with its place in the whole
+  sequence and the sequence's total, written bare with no letter before it, such as "48/52"; a
+  decision added partway raises the total.
+- **What a question carries.** It names its subject in plain words, never by an internal label
+  such as a finding's ID. Its own text and option descriptions carry what the decision needs: what
+  happens today, stated as fact and where; what each option changes; the recommendation with its
+  reason; and each item named by the exact name its page shows and by nothing more, such as a pull
+  request by its title with no number beside it. A hypothetical, such as "if the API sends only
+  IDs", or internals named without what they do leave the reader asking for the facts. It includes
+  its reviewable content — a short proposal for approval whole, an example response, a diff — and
+  concrete choices.
+- **Approval.** The option that approves a plan or proposal reads "Approved", never "Go" or another
+  word, and is asked only once every decision it depends on is answered: those decisions go to the
+  user first, on their own, and what is then shown is written for their answers, with nothing in it
+  conditional on one.
+- **Material too large for a question**, such as captures or a long diff, reaches the user in a
+  message they see first, sent as `share-media` says, and the question names it.
+- **Asking again.** After a question-tool request actually times out without an answer, or the
+  user replies with a message that states no choice in words — a related correction, a complaint
+  about the subject, a new request — invoke it again with the same question, choices and
+  supporting content, in the reply to that message when there is one, with no retry limit, until the user answers,
+  withdraws the question, or explicitly stops or supersedes the task. If the user reports that an
+  unresolved question, confirmation or request for their action did not appear, resend it through
+  the question tool even if the original is still pending; a receipt confirms submission.
+  Otherwise a pending request keeps its wait and is never opened again as a duplicate. Such a message is handled on its own
+  wherever its handling does not depend on the answer, and assumes no choice, even one it seems to
+  imply. Preserve a platform's separate action-time confirmation safeguards.

@@ -130,41 +130,18 @@ only a subject no skill runs for.
 
 ## Asking the user
 
-- Surface every question through the harness's user-question tool, including approvals and standalone questions. **A question asked anywhere else goes
-  unseen**: the reader answers the question tool, and chat text around it, or in some harnesses all
-  text before a tool call, may never reach them. Ask directly in chat only when the harness has no
-  question tool. **One question holds one decision**, with options that answer it alone: several
-  decisions are never folded into one question, offered as one choice that settles them all, such as
-  following every recommendation, or listed as a multi-select question's checkboxes; an option that
-  would leave a further choice open, such as "change it" with the new value still to name, is
-  replaced by that choice's values, each an option of its own. When the
-  decisions outnumber what one request holds, send one full request and the next only once the
-  user has submitted it, and open each question with its place in the whole sequence and the
-  sequence's total, written bare with no letter before it, such as "48/52", so the reader always
-  sees how many remain; a decision added partway raises the total. A question names its subject in
-  plain words, never by an internal label such as a finding's ID. The question's own text and option
-  descriptions therefore carry what the decision needs: what happens today, stated as fact and
-  where; what each option changes; the recommendation with its reason; and each item named by the
-  exact name its page shows and by nothing more, such
-  as a pull request by its title with no number beside it. A hypothetical, such as "if the API sends
-  only IDs", or internals named without what they do leave the reader asking for the facts. A
-  question includes its reviewable content — a short proposal for approval whole, an example
-  response, a diff — and concrete choices. Where a rule or skill holds a plan or proposal for the
-  user's approval, the option that approves it reads "Approved", never "Go" or another word, and is
-  asked only once every decision it depends on is answered: those decisions go to the user first,
-  on their own, and what is then shown is written for their answers, with nothing in it conditional
-  on one. Material too large for a question, such as captures or a long diff, reaches the user in
-  a message they see first,
-  sent as the skill covering captures and files shown to the user says, and the question names it.
-- After a question-tool request actually times out without an answer, or the user replies with a
-  message that states no choice in words — a related correction, a complaint about the subject, a
-  new request — invoke it again with the same question, choices and supporting content, in the
-  reply to that message when there is one, with no retry limit, until the user answers, withdraws
-  the question, or explicitly stops or supersedes the task. If the user reports that an unresolved
-  question, confirmation or request for their action did not appear, resend it through the
-  question tool even if the original is still pending. A receipt confirms submission. Otherwise
-  a pending request keeps its wait. Handle the rest of the user's message wherever it does not
-  depend on the answer. Preserve a platform's separate action-time confirmation safeguards.
+- Surface every question through the harness's user-question tool, including approvals and
+  standalone questions. **A question asked anywhere else goes unseen**: chat text around the tool,
+  or in some harnesses all text before a tool call, may never reach the reader. Ask in chat only
+  when the harness has no question tool. **One question holds one decision**, with options that
+  answer it alone, and carries what the decision needs in plain words; where a rule or skill holds
+  a plan or proposal for approval, its approving option reads "Approved". The skill that shapes
+  every response the user reads holds how a question is numbered, worded and supported.
+- After a question-tool request times out unanswered, or the user replies with a message that
+  states no choice in words, ask the same question again, with no retry limit, until the user
+  answers, withdraws it, or stops or supersedes the task; that skill holds the procedure, and when
+  a pending one is resent. Neither such a message nor silence justifies a chat fallback or an
+  assumed choice.
 - **A mark on an image the user sends is part of the request.** An arrow, circle, underline or box
   shows what to change or where something goes, and is read together with the words before any
   work starts or any brief is written. Where the mark and the words point different ways, such as
@@ -182,13 +159,8 @@ These hold in every task, a read-only one included; the skill whose description 
 holds its procedure.
 
 - **Nothing is reported unavailable or unreachable on one discovery surface.** Before saying a
-  skill, session, thread, tool, file or other target the work needs cannot be found or reached,
-  try every route the environment offers to find or reach it. A listing that omits it, such as
-  one that shows only what is loaded or running, is one surface, never proof, while another route,
-  such as a search of what is stored or a request that starts it, can still reach it. A route
-  that sends a message, starts work or changes state is taken only under the authorization that
-  action needs; without it, the target is reported unconfirmed, naming the route not taken. Report
-  it missing only once every route has been tried, naming the routes.
+  target the work needs cannot be found or reached, try every route the environment offers, under
+  the authorization each route needs; a listing that omits it is never proof.
 - **A cause stated to the user is traced first**, whether or not they asked for it: follow the
   operation to the component that produced the outcome and verify the cause against evidence.
 - **After an action that changes shared state, read the resulting state before reporting it or
