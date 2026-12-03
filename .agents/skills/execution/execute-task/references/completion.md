@@ -156,7 +156,8 @@ recorded governing requirements, `review-pass`'s **Checks** commands and head, a
 exclusion. Every fix passes the GitHub rule's **Pre-Push Gate**. Run `review-pass` over a fix's
 delta and fold the fix into its commit through `rewrite-git-history`'s fixup route, apart from a
 style fix, which `acceptance-gate`'s **Bounds** closes with its author's checks and which stays the
-commit of its own that **Bounds** requires, so the accepted head it records is the one that merges.
+commit of its own that **Bounds** requires. After either a proven identical-tree fixup or a
+style-only fix, carry the completion receipt forward as `review-pass`'s **Range** says.
 `merge-gate` inventories hosted coverage for the accepted head, obtains missing results, fixes
 relevant failures and merges. Reconcile the merge result or the gate that holds it before making a
 completion claim.

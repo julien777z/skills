@@ -97,11 +97,16 @@ Each pass reviews only what no earlier pass reviewed.
   `delta`, a style fix's entry taking the scope of the verdict it keeps.
 - **The unreviewed delta is the change in the pull request's own patch**, never its tree: compare
   `merge-base..head` now with `merge-base..reviewed head` through `git range-diff` or a diff of the
-  two patches. Commits a base incorporation brought in are excluded; `merge-conflict` judges them.
-  With no record, or a recorded head the repository can no longer read, the delta is the complete
-  merge-base diff. Commits by anyone count, the user's included.
+  two patches. Use the latest readable head whose complete pull request patch has proven coverage
+  under matching intent and governing requirements. Require an independent Review Loop over the
+  whole patch or a chain of reviewed deltas covering it. Include any later repair increments
+  closed under **Accept the result**, with their disposition and evidence. An acceptance verdict
+  or generic review entry alone cannot establish coverage. With no qualifying head, review the
+  complete merge-base diff.
+  `merge-conflict` judges commits brought in by a base incorporation. Commits by anyone count,
+  the user's included.
 - **A caller can ask for the whole pull request.** A latest record scoped `whole` meets the ask, and
-  the delta is measured from it, so an accepted head that has not moved keeps its verdict;
+  the delta is measured from it when its independent Review Loop evidence establishes coverage;
   otherwise the delta is the complete merge-base diff. A pass records `whole` when its range was the
   complete merge-base diff or the delta since a `whole` record, whoever asked, and `delta` otherwise.
 - **A review is reusable only with matching intent and governing requirements.** Before selecting
@@ -114,10 +119,13 @@ Each pass reviews only what no earlier pass reviewed.
 - **An empty delta** runs only **Review Threads** when the recorded verdict is reusable and the
   full pass has a completion receipt. A thread fix is a new delta. If the receipt is missing,
   recover it from the recorded stages of that full pass at the same head, or run the stages whose
-  evidence is missing before recording completion. If independent review-loop evidence is missing,
-  resolve the range from the latest independently reviewed head with matching intent and governing
-  requirements, or use the whole target patch when no such head exists. A generic verdict cannot
-  establish an empty review range on that path.
+  evidence is missing before recording completion.
+- **Carry the completion receipt to an equivalent head.** When a history rewrite proves identical
+  trees or `acceptance-gate`'s **Bounds** closes a style-only fix on an accepted head, record the
+  completed pass at the new verified head before completion. Link the original independent loop and
+  acceptance to the recorded tree proof or style disposition. Link the original checks and any
+  checks the transition required. Reuse requires matching intent and governing requirements and
+  all three original stages. Run a missing stage before writing the updated receipt.
 - **A delta that touches a skill or rule is reviewed as the package it results in.** The **Review
   Loop** and the final acceptance read every file of each skill and rule it touches whole at the
   head, each making the checks `skill-pass`'s **Reviewer Brief** assigns that reader and no
@@ -159,7 +167,9 @@ incoming behavior reconciled with the change's intent in the description.
 
 ## Checks
 
-Resolve the governing requirements before selecting checks. Run the permitted CI checks with each
+Resolve governing requirements and the pre-production target contract before selecting checks.
+Apply the target contract in **Answer each finding** to every check repair, including in Watch,
+before editing or pushing. Run the permitted CI checks with each
 job's own command and scope: the fast checks on the head put to final acceptance, and the test
 suites once before the first round and once on the accepted head. Before the review, a receipt for
 the same head and inputs, such as the one the GitHub rule's **Pre-Push Gate** left, stands for a
@@ -182,10 +192,11 @@ evidence and not repaired, rerun or waited on. Ask about a CI baseline failure a
    **Branches and Pull Requests** and is due before review; work its plan orders after this review,
    such as a repoint that waits on a dependency's merge, is not. While any is open, review nothing
    and return the **Output**'s required-work shape. With a working pull request, run **Description Refresh** and **Review Threads**.
-2. **Resolve the range.** Run **Base**, resolve the review range against the resulting head and governing guidance, then
-   run **Checks**. Apply `pre-production` to identify each changed owned contract and its target
-   shape. When a change affects stored values or requiredness, use `database-migrations` to verify
-   the owning revision and the retained-data conversion.
+2. **Resolve the range.** Run **Base** and resolve the review range against the resulting head and
+   governing guidance. Apply `pre-production` to identify each changed owned contract and its target
+   shape. When a change affects persisted schema, representation or requiredness, verify the versioned migration
+   and retained-data conversion using the repository's migration procedure. Apply
+   `database-migrations` where it governs that procedure. Then run **Checks**.
 3. **Run the local passes.** Run **Local Passes** over the delta and push their fixes.
 4. **Diff Review.** Check the delta's added and changed lines against the patterns below. A match decides, never a
    judgment that the change is safe: on any match, run `security-audit` over the delta, with the
@@ -356,14 +367,19 @@ review.
   changes; one whose guidance holds on the default branch as it stands is outside the set, and its
   review and merge wait on no other pull request. The session's side pull request is outside its
   task pull request's set: it is based on that branch, and once the task merges its retarget
-  brings that base in and reruns its gates. The round runs once, after its own review has
-  accepted a head of every pull request in the set and before any of them merges. A pull request
+  brings that base in and reruns its gates. The round runs once before any of the set merges,
+  after each pull request's own review has accepted a head. A caller that expressly delegates
+  individual review to the immutable merged range supplies the heads its final acceptance accepted
+  under the current governing requirements. A pull request
   whose own review ends with its change reverted or the pull request closed, under the ruling the
   round limit calls for, leaves the set, and the round runs over the rest. A set of one does not run.
 - **Reviewer:** one per round, however many pull requests the set holds, resolved and launched as
   **Review Loop**'s **Reviewer** bullet says, read-only and starting no subagents. Send the
   **Combined review** form of [the reviewer brief](references/reviewer-brief.md) with each pull
   request's checkout, base, accepted head, intent statement, governing requirements and description.
+  Resolve each head's target contracts as **Resolve the range** says before dispatch. Give the
+  reviewer the owning writers, affected consumers, retained-data revisions and supported provider
+  omissions, reusing evidence only when it still matches that head and its governing requirements.
   The reviewer reads every complete merge-base diff together. A stacked pull request's diff is its
   own patch against the branch it builds on.
 - **What it looks for:** the flaws of the combination the **Combined review** form of the

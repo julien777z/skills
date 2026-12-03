@@ -73,13 +73,14 @@ accepted it under the current requirements.
 ## Review What Merged
 
 1. Run `review-pass` over each `first-parent..merge-commit` range, giving it the original pull
-   request. It reviews only what the pull request's last accepted `review-pass` head did not cover,
-   so a pull request merged unchanged since its automatic review needs nothing. A clean range ends
-   there.
+   request. Resolve reusable coverage through `review-pass`'s **Range** rules. On a clean range,
+   finish by verifying the original pull request's full completion receipt as the merged-range
+   route requires.
 2. Confirmed findings go into one draft fix pull request per repository, cut from the freshly
    fetched default branch. Record each fix pull request and its outcome with `session-ledger`. The original merge is never amended or reopened.
-3. Each fix pull request takes every step of **Merge**. It gets no further review round beyond the fix rule's review of a
-   `merge-gate` fix.
+3. Each fix pull request completes `review-pass` on its own head as the merged-range route in that
+   skill requires, then takes every step of **Merge**. Record the original and fix pull requests'
+   completion receipts as that route says.
 
 ## Report
 

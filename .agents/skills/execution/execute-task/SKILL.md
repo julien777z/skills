@@ -475,8 +475,8 @@ Review** once each has its accepted head.
    rebuild it into one commit per material change. Each later **Completion** of the same pull
    request, after a follow-up, folds every change into the commit it amends through that skill's
    fixup route, or adds a new commit for a new material change, and never rebuilds it again, so the
-   commits the user already reviewed keep their shape. A rewrite whose tree proof shows an identical
-   tree keeps the acceptance verdict and moves `review-pass`'s reviewed head to the rewritten head.
+   commits the user already reviewed keep their shape. After a proven identical-tree rewrite, carry
+   the reviewed head and completion receipt forward as `review-pass`'s **Range** says.
 3. **Reconcile the result** as [completion](references/completion.md#reconcile-the-result) says.
 4. **Merge when authorized** as [completion](references/completion.md#merge-when-authorized) says.
 
