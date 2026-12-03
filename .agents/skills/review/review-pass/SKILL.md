@@ -109,8 +109,13 @@ Each pass reviews only what no earlier pass reviewed.
   files and packages. Include their diff in the review range even when the latest delta touches
   other files, and read their resulting files. Pass the current inputs to final acceptance and
   record the requirements and guidance revisions or content digests with the verdict.
-- **An empty delta** runs only **Review Threads** when the recorded verdict is reusable. A
-  thread fix is a new delta.
+- **An empty delta** runs only **Review Threads** when the recorded verdict is reusable and the
+  full pass has a completion receipt. A thread fix is a new delta. If the receipt is missing,
+  recover it from the recorded stages of that full pass at the same head, or run the stages whose
+  evidence is missing before recording completion. If independent review-loop evidence is missing,
+  resolve the range from the latest independently reviewed head with matching intent and governing
+  requirements, or use the whole target patch when no such head exists. A generic verdict cannot
+  establish an empty review range on that path.
 - **A delta that touches a skill or rule is reviewed as the package it results in.** The **Review
   Loop** and the final acceptance read every file of each skill and rule it touches whole at the
   head, each making the checks `skill-pass`'s **Reviewer Brief** assigns that reader and no
@@ -221,7 +226,9 @@ evidence and not repaired, rerun or waited on. Ask about a CI baseline failure a
    under the current intent. A moved base returns the pass to **Recheck the base**, and new commits,
    apart from a style fix `acceptance-gate`'s **Bounds** lets keep the verdict, return it to
    **Resolve the target**. When all inputs match, record the accepted head under **Range** and
-   return its **Output**.
+   return its **Output**. For a source pull request, record the completion receipt with the accepted
+   head and the separate evidence references for the completed review loop, final acceptance and
+   checks. The completion checker reads those references from the `review-pass/<target>` outcome.
 
 A finding is outside the change only when it lies outside the pull request's whole diff against its
 merge base, as `code-simplify`'s rubric defines the change, never merely outside the delta a round
