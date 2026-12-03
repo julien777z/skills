@@ -45,8 +45,8 @@ This is the user's standing instruction and holds over a harness default against
   spot-checks the session's pull requests against the GitHub rule's **Branches and Pull Requests**.
   Each repository should have at most one open side pull request for the session, based on the
   task's pull request where the repository has one. Nothing the user asked for should sit on the
-  side pull request, and no guidance edit on either pull request, apart from where the GitHub rule's
-  side pull request bullet places it. No pull request should be outside its brief, and none should
+  side pull request, and guidance edits follow the GitHub rule's **Branches and Pull Requests**.
+  No pull request should be outside its brief, and none should
   be another session's pull request carrying the session's commits. A miss goes to the running
   worker that made it, or the coordinator fixes its own, with the consolidation that rule requires.
   Like the look-over, this is a quick read, never a review pass.

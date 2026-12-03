@@ -93,6 +93,11 @@ paths:
   Where a sentence is only there to cover the product, cut it. That includes a paragraph explaining
   the mechanics around an action, such as which party performs which step, and a note of a side
   effect nobody asked about, such as what happens to earlier versions.
+- **Show a known zero in the summary metric's usual format**, including its currency when
+  applicable. Use `N/A` for a labeled value in a loaded summary when the value is unavailable or
+  does not apply, such as the last inspection date before any inspection takes place. Omit captions
+  that merely repeat the zero or unavailable value. Keep captions that add context, such as the
+  period covered.
 - **A dialog's commit button never repeats the label its trigger and title already carry.** The
   reader pressed "Add song" to open the dialog and read "Add song" as its title; a third "Add song"
   on the button says nothing new. The commit names the act in the fewest words: "Save" for a form

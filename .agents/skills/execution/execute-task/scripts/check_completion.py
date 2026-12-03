@@ -12,6 +12,7 @@ from models.completion import (
     ExitStatus,
     Outcome,
     OutcomeState,
+    ReviewPassReceipt,
 )
 
 GITHUB_PULL_REQUEST: Final[Pattern[str]] = compile(
@@ -19,10 +20,31 @@ GITHUB_PULL_REQUEST: Final[Pattern[str]] = compile(
 )
 
 
+GIT_COMMIT: Final[Pattern[str]] = compile(r"[a-f0-9]{40}")
+
+
 def text(value: object) -> bool:
     """Identify a nonblank string."""
 
     return isinstance(value, str) and bool(value.strip())
+
+
+def read_review_pass(value: object) -> ReviewPassReceipt | None:
+    """Read the distinct records required for a completed review-pass."""
+
+    match value:
+        case {
+            "head": str(head),
+            "review_loop": str(review_loop),
+            "acceptance": str(acceptance),
+            "checks": str(checks),
+        } if GIT_COMMIT.fullmatch(head) and all(map(text, (review_loop, acceptance, checks))):
+            if len({review_loop.strip(), acceptance.strip(), checks.strip()}) == 3:
+                return ReviewPassReceipt(head=head, review_loop=review_loop, acceptance=acceptance, checks=checks)
+
+            return None
+        case _:
+            return None
 
 
 def parse_outcomes(values: list[object]) -> dict[str, Outcome]:
@@ -59,6 +81,9 @@ def parse_outcomes(values: list[object]) -> dict[str, Outcome]:
 
                     outcome["user_message"] = user_message
 
+                if step.startswith("review-pass/") and (receipt := read_review_pass(value.get("review_pass"))):
+                    outcome["review_pass"] = receipt
+
                 outcomes[step] = outcome
             case _:
                 raise ValueError("Each outcome needs a step, revision, state and evidence")
@@ -85,7 +110,9 @@ def read_requirements(path: Path, expected_digest: str) -> CompletionRequirement
     if sha256(data).hexdigest() != expected_digest:
         raise RuntimeError("Completion requirements do not match the task ledger")
 
-    match loads(data):
+    document = loads(data)
+
+    match document:
         case {
             "task": str(task),
             "changed_repositories": list(repositories),
@@ -95,11 +122,21 @@ def read_requirements(path: Path, expected_digest: str) -> CompletionRequirement
             "held_self_improvement_pull_requests": list(held_pull_requests),
             "additional_steps": list(additional_steps),
         } if text(task):
+            heads = document.get("source_pull_request_heads", {})
+
+            if (
+                not isinstance(heads, dict)
+                or set(heads) != set(ids(pull_requests))
+                or any(not isinstance(head, str) or not GIT_COMMIT.fullmatch(head) for head in heads.values())
+            ):
+                raise ValueError("Every source pull request needs its verified full head commit")
+
             return CompletionRequirements(
                 task=task,
                 changed_repositories=ids(repositories),
                 source_changed_repositories=ids(source_repositories),
                 source_pull_requests=ids(pull_requests),
+                source_pull_request_heads=heads,
                 agent_change_targets=ids(agent_targets),
                 held_self_improvement_pull_requests=ids(held_pull_requests),
                 additional_steps=ids(additional_steps),
@@ -184,9 +221,11 @@ def check_completion(
     required.update(
         f"{step}/{target}"
         for target in source_pull_requests
-        for step in ("review", "history")
+        for step in ("review-pass", "history")
     )
 
+    acceptance_steps = {f"acceptance-gate/{target}" for target in pull_requests - held_pull_requests}
+    required.update(acceptance_steps)
     required.update(f"guidance-delivery/{target}" for target in agent_targets)
     required.update(
         f"skill-pass/{target}" for target in agent_targets if target not in held_pull_requests
@@ -206,6 +245,24 @@ def check_completion(
 
     if missing:
         raise RuntimeError("Missing current completion outcomes: " + ", ".join(missing))
+
+    waived_acceptance = sorted(
+        step for step in acceptance_steps if outcomes[step]["state"] != OutcomeState.DONE
+    )
+    if waived_acceptance:
+        raise RuntimeError("Acceptance gate verdicts cannot be waived: " + ", ".join(waived_acceptance))
+
+    for target, head in requirements["source_pull_request_heads"].items():
+        outcome = outcomes[f"review-pass/{target}"]
+        receipt = outcome.get("review_pass")
+
+        if (
+            outcome["state"] != OutcomeState.DONE
+            or receipt is None
+            or receipt["head"] != head
+            or receipt["acceptance"] != outcomes[f"acceptance-gate/{target}"]["evidence"]
+        ):
+            raise RuntimeError(f"Missing completed review-pass for {target} at {head}")
 
     return CompletionReceipt(
         task=task, revision=revision, steps=sorted(required), requirements_sha256=requirements_digest

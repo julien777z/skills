@@ -54,10 +54,16 @@ around each change and the untracked files the status lists.
   callers needed to confirm it. Similar names alone are no finding. Missing placement evidence
   holds approval.
 - **Replaced mechanisms.** Where the range replaces or bypasses an existing component or
-  mechanism, read its implementation and callers and flag a supported setting, state or
-  interaction the replacement loses, or a responsibility it duplicates, unless an accepted
-  requirement changes it. Apply this to review fixes too, even when the brief calls the original
-  finding resolved.
+  mechanism, read its implementation and callers and flag a setting, state or interaction the
+  brief's `Target contract` supports that the replacement loses, or a responsibility it
+  duplicates, applying `pre-production` to the comparison. Apply this to review fixes too, even
+  when the brief calls the original finding resolved, and record the target-contract evidence.
+- **Target contract.** An existing owned writer or stored shape is evidence of current behavior,
+  not a reason to retain it. For an obsolete owned shape, flag runtime fallbacks, parallel readers
+  and writers, optional workarounds, and tests that keep it working, and propose updating the owner
+  and all owned consumers, with the required versioned migration for affected stored data. Read
+  `database-migrations` when stored data or requiredness changes. Distinguish supported
+  third-party omissions from obsolete owned shapes.
 - **Guards and state.** List every guard, refusal, validation or branch the range adds with the
   writers of the value it tests and of what its path reads next, and flag each one the gate
   rubric's added-guard test flags. Trace each state-like value the range introduces, changes or
@@ -98,6 +104,7 @@ around each change and the untracked files the status lists.
 
 ```text
 VERDICT: APPROVE or CHANGES
+Target contract evidence: <owning producer and consumers, target shape, migration and validation for affected stored data, or no contract change>
 Rules read: <each governing source and owner read in full>
 Greps: <hits per grep, or no hit for any of the five greps>
 Guards: <each added guard with the writers read, or no guard added>
@@ -117,8 +124,10 @@ reviewer started fresh for a later round reads this protocol whole first.
 
 ## Combined Review
 
-Each pull request in the brief's set passed its own review. Read every diff together and report
-only flaws of the combination, each naming the pull requests it needs:
+Each pull request in the brief's set passed its own review. Apply the `pre-production` target
+contract across the set: flag support for an obsolete owned shape, and put owned cutover
+sequencing in the release procedure. Read every diff together and report only flaws of the
+combination, each naming the pull requests it needs:
 
 - an interface, contract, schema, configuration name or generated type one provides and another
   consumes that does not match;

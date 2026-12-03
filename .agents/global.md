@@ -58,8 +58,8 @@ only a subject no skill runs for.
   skill's entry point, not from the fact that it performs work. Required checks and independent
   gates declared by an authorized workflow run as dependencies without a separate invocation; an
   omitted review request is not a waiver. The user's choice to fix a CI failure established on the
-  default branch authorizes its dedicated repair and invokes `finish-pr` on that pull request once
-  implementation is complete.
+  default branch authorizes its repair on the task's pull request. That choice invokes `finish-pr`
+  when the repair is the whole pull request. A mixed pull request retains its own merge authority.
 
 ## Authorization
 
@@ -160,11 +160,11 @@ only a subject no skill runs for.
   message that states no choice in words — a related correction, a complaint about the subject, a
   new request — invoke it again with the same question, choices and supporting content, in the
   reply to that message when there is one, with no retry limit, until the user answers, withdraws
-  the question, or explicitly stops or supersedes the task; a request still pending keeps its wait
-  and is never opened again as a duplicate. Such a message is handled on its own wherever its
-  handling does not depend on the answer; neither it nor silence justifies a chat fallback or an
-  assumed choice, even one it seems to imply. Preserve a platform's separate action-time
-  confirmation safeguards.
+  the question, or explicitly stops or supersedes the task. If the user reports that an unresolved
+  question, confirmation or request for their action did not appear, resend it through the
+  question tool even if the original is still pending. A receipt confirms submission. Otherwise
+  a pending request keeps its wait. Handle the rest of the user's message wherever it does not
+  depend on the answer. Preserve a platform's separate action-time confirmation safeguards.
 - **A mark on an image the user sends is part of the request.** An arrow, circle, underline or box
   shows what to change or where something goes, and is read together with the words before any
   work starts or any brief is written. Where the mark and the words point different ways, such as

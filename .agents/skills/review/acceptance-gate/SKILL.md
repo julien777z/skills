@@ -207,6 +207,10 @@ the severity `code-simplify`'s rubric gives it. Where the change wrote that chec
 verify each against the sources. Name the searches and candidates read in `Also read`. For other
 suspect shapes, apply the rubric's removal test. Missing validation evidence
 is a separate flag, never a reason to leave the design judgment unfinished.
+When shared code singles out a named provider, mode, or reported case, trace the condition to its
+existing decision owner. Flag a special case unless the underlying contract requires it and the
+branch is owned where that contract is defined. Passing the reported example is not evidence that
+the branch belongs in shared code.
 For added files, check and cite the placement evidence under the rubric's **Reuse And Removal**.
 For callables the diff adds or changes to return fixed values, apply **No forwarding layers**.
 
@@ -250,8 +254,13 @@ flag whose remedy is fixing the cause, whatever the change calls itself and howe
 workaround stands only if the user explicitly requested it in the intent statement and it complies
 with the target contract. Always flag obsolete owned compatibility, even when a user requests it.
 For a repair, inspect the governing code or schema even if the diff leaves it untouched. State
-what caused the problem and where the repaired design now enforces the intended behavior. Flag a
-consumer-side fix when an owned design still admits the invalid state or forces the special case.
+what caused the problem and where the repaired design now enforces the intended behavior. Check
+the affected paths identified under `scope-of-change`'s **Scope Follows The Defect, Not The Request**.
+Read related paths outside the diff to verify coverage and flag any that still exhibit the same
+defect. For a rename prompted by a confusing name, verify the coverage required by
+`engineering-conventions`' **Naming**, including other operations that use the same misleading
+term for the same concept. Flag a consumer-side fix when an owned design still admits the invalid
+state or forces the special case.
 Passing checks verify the behavior they exercise and do not establish that the design was fixed.
 Flag unsupported paths that exist only to bridge an owned cutover under `pre-production`'s **Product State**.
 Trace the case to a real writer and the target contract before treating a rollout sequence or
@@ -282,10 +291,8 @@ Exactly one per gate, each decided by the tests in `references/rubric.md`, with 
 Whether an item is the change's doing or predates it is never asked to soften a defect; it bears
 only on scope, as **The Intent Statement** says. Whether the pull request wrote the code a cleanup
 finding sits in does decide the finding, as the rubric's defer test says, and is read from the file
-list and diff the item carries. The question sets the gate's capability level, at `subagent-matrix`'s default effort: Proposal,
-Diff and Final acceptance run at advanced, and Triage, Admission and Base incorporation, whose
-packets are small and whose answers accept no diff for merge, run at standard. A caller names the
-question and never a level of its own:
+list and diff the item carries. Every question runs at `subagent-matrix`'s standard tier and default effort.
+A caller names the question:
 
 - **Triage — what should happen to this?** An issue, a finding or a proposed record, or a list of
   them in one call; the answer is one of fix, close, defer
