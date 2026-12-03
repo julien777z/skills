@@ -126,7 +126,8 @@ or the source of the waiver. Acceptance and review-pass steps cannot be waived. 
 
 A `review-pass/<target>` outcome also carries the `review_pass` object with `head`, `review_loop`,
 `acceptance`, and `checks`. The last three fields reference the completed independent loop,
-final acceptance, and required checks. The acceptance reference must match the separate
+final acceptance, and required checks. Take these distinct references from the completed
+workflow record. The acceptance reference must match the separate
 `acceptance-gate/<target>` outcome. A review-only run, an isolated reviewer or gate, and a
 generic review entry supply none of these receipts on behalf of the full workflow.
 

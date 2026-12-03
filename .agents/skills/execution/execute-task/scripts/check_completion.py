@@ -39,7 +39,10 @@ def read_review_pass(value: object) -> ReviewPassReceipt | None:
             "acceptance": str(acceptance),
             "checks": str(checks),
         } if GIT_COMMIT.fullmatch(head) and all(map(text, (review_loop, acceptance, checks))):
-            return ReviewPassReceipt(head=head, review_loop=review_loop, acceptance=acceptance, checks=checks)
+            if len({review_loop.strip(), acceptance.strip(), checks.strip()}) == 3:
+                return ReviewPassReceipt(head=head, review_loop=review_loop, acceptance=acceptance, checks=checks)
+
+            return None
         case _:
             return None
 
