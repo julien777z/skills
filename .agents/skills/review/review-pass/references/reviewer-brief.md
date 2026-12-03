@@ -8,6 +8,7 @@ brief carries everything; fill every `<…>` field.
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
 Repo: <abs path> Base: <sha> Intent: <intent> Out of scope: <scope> Checks: <results>
 Governing requirements: <user requirements, project guidance and scoped rules for the complete change, with sources>
+Target contract: <affected owned boundary, its target shape and current producers and consumers; retention scope and revision for affected stored data; supported third-party omissions; or no contract change with evidence>
 Whole: <each skill or rule the diff touches, with the skill-pass skill and its authoring reference to read, or none>
 Guidance intent: <base guidance, user's explicit requirements and corrections in their words, the editor's statement of scope, and acceptance-gate rubric's Guidance Intent section, or none>
 Reuse receipts: <the author's receipt line per addition, and for a shared design its Source, Smallest change and Proof fields with the sources they cite, or none written>
@@ -18,10 +19,14 @@ handling of user input (paths, patterns, queries, markup). Apply the global rule
 requirements before delegation and approval” and flag each concrete violation as a blocker. Cite
 the controlling source and the decisive file or behavior.
 When the delta replaces or bypasses an existing component or mechanism, read its implementation
-and callers, then verify that the replacement preserves the prior mechanism's supported settings,
-states and interactions.
-Flag a lost behavior or duplicated responsibility unless an accepted requirement changes it. Apply
-this comparison to review fixes too, even when the brief describes the original finding as resolved.
+and callers, then verify that the replacement preserves the settings, states and interactions
+the target contract supports. Apply the pre-production skill to this comparison.
+An existing owned writer or stored shape is evidence of current behavior, not a reason to retain it.
+For an obsolete owned shape, flag runtime fallbacks, parallel readers and writers, optional
+workarounds, and tests that keep it working. Propose updating the owner and all owned consumers,
+with the required versioned migration for affected stored data. Read the migration skill when
+stored data or requiredness changes. Distinguish supported third-party omissions from obsolete
+owned shapes. Apply the same checks to review fixes and record target-contract evidence.
 For each changed user-facing field label, find the same field in the nearest existing workflow and
 compare its wording and rendered treatment. Cite both surfaces and flag an inconsistency in the
 changed lines unless a concrete context requires the difference; if none exists, report the search
@@ -61,6 +66,7 @@ The change is the pull request's whole diff against its merge base, whatever thi
 recreated is inside it. List problems you see outside it separately, with the files a fix would touch.
 Reply:
 VERDICT: APPROVE or CHANGES
+Target contract evidence: <owning producer and consumers, target shape, migration and validation for affected stored data, or no contract change>
 Guidance intent evidence: <controlling requirement and decisive path and evidence, if applicable>
 Reuse search: <per addition: terms searched · candidate paths read · reuse, extend or new stands | finding id. For added files, give the chosen owner or reason to separate.>
 S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
@@ -80,6 +86,7 @@ change since the last round. A `Whole:` skill or rule is read in full at the new
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
 Set: for each pull request: <repo abs path> Base: <sha> Head: <accepted sha> Intent: <intent>
 Governing requirements: <for each head, the current user, project and scoped rule sources that govern the combination>
+Target contracts: <changed owned boundaries, migrations for retained data, and supported third-party inputs>
 Description: <title and body> See: git diff <base>...<head>
 Changed since the last combined round: <per head, diff and changed governing requirements, or first round>
 Each pull request passed its own review. Read every diff together and report only flaws of the
