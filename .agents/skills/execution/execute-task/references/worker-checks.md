@@ -65,7 +65,9 @@ This is the user's standing instruction and holds over a harness default against
   failed and nothing followed. At a later check, one with no activity for 30 minutes, counted
   from its last activity and not before, unless a long command of its own is in progress or it
   waits on a hand-up the coordinator has not answered; waiting on anything else does not excuse
-  it.
+  it. A command that waits on outside state, such as checks or a job, excuses it only while the
+  host still shows that state pending: once the host shows it finished, the worker is stalled and
+  is told to read the state itself and go on.
 - **Ended with work left:** a worker whose turn ended while its task still had work left, such as
   one that said it will continue when a background job reports, is neither finished nor stalled.
   As soon as a check sees it, it is resumed as `subagent-matrix`'s **Dispatch** says for an
