@@ -3,7 +3,10 @@
 Contents: **Refuting findings**, **Independent verification**.
 
 The skill that runs these says how many refuters and verifiers it launches; where it launches none,
-the same prompts are applied in process against the same rubric.
+the same protocols are applied in process against the same rubric. Each refuter and verifier reads
+its section of this reference whole as its protocol, with the skill's rubric reference it cites;
+its brief carries only the finding it judges and names that section at its installed path, never
+copying or trimming the instructions below.
 
 ### Refuting findings
 
@@ -14,14 +17,11 @@ For each remaining finding, try to disprove it. The hunters are biased toward fi
 refuters are biased toward killing false positives, so a refuter holds one finding, or the findings
 of one subsystem when the launching skill's cap groups them, never a hunter's whole list.
 
-Each refuter prompt should:
-1. State the specific finding being validated (title, claimed attack, claimed impact)
-2. Ask the agent to read the exact code paths and verify each step of the trace
-3. Ask it to apply the five tests in the rubric's **What A Surviving Finding Has Been Put Through** —
-   exploitation, impact, baseline, mitigation, and parser or runtime behavior, and the rubric's
-   **Precedents**
-
-Tell each refuter:
+A refuter's brief states the specific finding being validated: its title, claimed attack,
+claimed impact and trace. The refuter reads the exact code paths and verifies each step of the
+trace, and applies the five tests in the rubric's **What A Surviving Finding Has Been Put Through**
+— exploitation, impact, baseline, mitigation, and parser or runtime behavior — and the rubric's
+**Precedents**. Its protocol:
 
 ```
 Your job is to DISPROVE this finding. Read the actual source code at every step. If you cannot disprove it, confirm it with the exact code that makes it exploitable. Return one of:
@@ -45,7 +45,7 @@ verify it or reject it.
 The agent that found a vulnerability also wrote its trace, and it will not catch its own blind spots.
 A run that verifies findings independently launches **one fresh read-only agent per confirmed
 finding**, all in parallel, within the launching skill's cap. Each gets exactly one finding and
-verifies it independently. Give each agent that finding and this prompt:
+verifies it independently. Its brief carries that finding; its protocol is this:
 
 ```
 You are an independent verifier. You did not write this finding. Your job is to read the actual source code and verify that every factual claim is correct.

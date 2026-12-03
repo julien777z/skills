@@ -1,6 +1,6 @@
 ---
 name: luau
-description: Apply whenever Roblox Luau source is opened, read, reviewed, created, or modified, including scripts, modules, builders, tests, network contracts, and tooling configuration. Enforce readable typed code, server authority, lifecycle cleanup, shared spatial definitions, and the checks configured by the consuming project.
+description: Apply whenever Roblox Luau source is opened, read, reviewed, created, or modified, including scripts, modules, builders, tests, network contracts, and tooling configuration. Enforce readable typed code, server authority and exploit-resistant remotes, lifecycle cleanup, shared spatial definitions, and the checks configured by the consuming project.
 short_description: 'Apply Roblox Luau conventions when reading or changing game code and tooling.'
 user-invocable: false
 ---
@@ -10,6 +10,9 @@ user-invocable: false
 Use this skill even for reading existing Roblox Luau so proposed changes follow its ownership and contracts. Inspect the repository's current conventions and canonical implementation before editing. Reading source alone does not require changing it or running the whole validation suite. User instructions and the actual change determine scope.
 
 Use the required Core/Features architecture and typed server platform ports. Use Rokit, Wally, Rojo, Blink, and `just` as the required toolchain. Use React Luau with ReactRoblox for Roblox UI. Read [architecture and platform contracts](references/architecture.md) when changing ownership, composition, network contracts, environment detection, persistence, or security, and [lint and test tooling](references/tooling.md) for commands and checks.
+
+## Dependencies
+- `pre-production`
 
 ## Readable, focused implementation
 
@@ -23,7 +26,7 @@ Use `--!strict` for new and rewritten runtime modules. Define precise profiles, 
 
 ## Authority and durable state
 
-Keep authoritative state and rewards on the server. Client requests express intentions. Parse unknown input into bounded tagged values, reject non-finite numbers and invalid indices, and validate player eligibility, session/round identity, ownership, proximity, targets, costs, and rate limits. Static types do not validate client data.
+Keep authoritative state and rewards on the server. Client requests express intentions. Parse unknown input into bounded tagged values, reject non-finite numbers and invalid indices, and validate player eligibility, session/round identity, ownership, proximity, targets, costs, and rate limits. Static types do not validate client data. Read [client security](references/client-security.md) before writing or reviewing a server handler for anything a client drives: remotes, prompts and detectors, Touched, movement, trades or replicated values.
 
 Preserve session ownership, serialized saves, failed-load protection, shutdown saves, and once-only rewards. Never overwrite a failed load with defaults. Keep the save contract unchanged unless the task changes it, migrating as **Data compatibility** says. Read [purchase integrity](references/purchases.md) before adding or changing a purchase. Use isolated Studio profiles and validation keys when testing persistence. Development commands require server-side authorization.
 
@@ -35,7 +38,7 @@ Use ProfileStore through one typed server-side owner for structured player data.
 
 ## Data compatibility
 
-**A save refers to content by a fixed save key, never by its name or code identifier.** An item, spell, quest or any other content a profile stores a reference to carries a key written once into its own definition, never computed from its name or ID at runtime, and the profile reads and writes only that key through one lookup the content's module owns. A key is never changed or reused, and a spec holds every key against a frozen list, so renaming content's display name, code identifier or catalog ID changes no save. Use versioned, append-only saved-data migrations and ProfileStore reconciliation when saved data changes. Append and test a migration for renamed, removed, split, or reinterpreted fields. A disposable development profile may be reset only when the project authorizes that operation and identifies the affected keys. Never turn a failed or unavailable DataStore read into a default profile save.
+**A save refers to content by a fixed save key, never by its name or code identifier.** An item, spell, quest or any other content a profile stores a reference to carries a key written once into its own definition, never computed from its name or ID at runtime, and the profile reads and writes only that key through one lookup the content's module owns. A key is never changed or reused, and a spec holds every key against a frozen list, so renaming content's display name, code identifier or catalog ID changes no save. Every change to the saved shape ships a tested, append-only migration and a guard test catches one that does not, in every game from its first saved profile, as [player data](references/player-data.md) says.
 
 ## Spatial ownership
 

@@ -16,6 +16,8 @@ or the whole canonical tree — and the pass runs over that.
 - `council`
 - `i-have-adhd`
 - `code-simplify`
+- `subagent-matrix`
+- `pre-production`
 
 ## The Pass
 
@@ -35,7 +37,8 @@ step naming the section it reads, the
 2. **Writing.** Hold each instruction and example to the authoring reference's **Writing**, and to
    each other section the file's kind and content fall under: **Rules** for a rule file;
    **Package And References**, **Decisions**, **Subagents**, **Output** and **Routers** for a skill;
-   **Scripts** for a helper script; and **Harnesses** for anything a harness runs or reads.
+   **Scripts** for a helper script, with **Writing**'s owned-format rule for each record it writes;
+   and **Harnesses** for anything a harness runs or reads.
 3. **Breadth.** For each rule the pass covers, name the intent its reason serves, then ask
    whether the rule is stated for one instance of a class that reason covers whole. A rule that
    keeps a date picker from opening past the screen edge, because the reader cannot reach what is
@@ -76,11 +79,11 @@ step naming the section it reads, the
    says. An index of owners kept in a rule file, `.agents/global.md` or a table is a finding.
 8. **Budgets and flows.** Count the lines of every `SKILL.md` and rule file covered against the
    budget **Writing** sets for how that file loads, a file loaded in every session included. Judge
-   each launch of subagents against **Subagents** — a stated usual count, what it grows with, and
-   a cap — and each workflow the text defines against **Flows** and **Decisions**: a delivery sized
-   to its change, nothing read or run twice for one answer, a search for an existing owner before
-   writing, an independent review on every route to done, and no stop for the user that guidance
-   could settle.
+   each launch of subagents against **Subagents** — a stated usual count, what it grows with, a cap,
+   and a protocol the subagent reads rather than instructions its brief carries — and each workflow
+   the text defines against **Flows** and **Decisions**: a delivery sized to its change, nothing
+   read or run twice for one answer, a search for an existing owner before writing, an independent
+   review on every route to done, and no stop for the user that guidance could settle.
 9. **Dependencies.** Apply **Dependency Audit**.
 
 A skill-test round is not part of the pass. Exercising guidance against tasks belongs to the
@@ -183,8 +186,9 @@ point of use under the authoring reference's **Writing** criteria. Check for the
 
 ## Reviewer Brief
 
-A reviewer or gate judging guidance is handed this skill and reads the authoring reference whole,
-since nothing loads it for a reader of `.agents` files. Its brief asks:
+A reviewer or gate judging guidance reads this skill and the authoring reference whole as its
+protocol for guidance, since nothing loads them for a reader of `.agents` files, and its brief
+names them and carries the facts below, never these checks. It judges:
 
 - whether the guidance passes **Breadth** and the authoring reference's **Writing**. Use the
   reviewer's own different case before relying on the editor's examples; report wording that
@@ -195,7 +199,7 @@ since nothing loads it for a reader of `.agents` files. Its brief asks:
 - whether generic guidance names a tool, surface or workaround its contract does not depend on,
   which is a finding.
 
-For a diff written to answer a request, the brief also carries the statement of scope its editor
+For a diff written to answer a request, the brief carries the statement of scope its editor
 recorded — what the user said, what changes from now on and in the same class, the nearest case
 that stays as it is, what inherits the change, and what waits for the user — with the real case
 behind the request and the incident's vocabulary: the product, its record and page nouns, the
@@ -213,7 +217,7 @@ flags, each as a finding:
 For standing guidance read with no request, the reviewer judges breadth from the text itself and
 its neighbors.
 
-**Each check on a guidance diff has one owner, and a brief asks no reader for another's.** The
+**Each check on a guidance diff has one owner, and no reader makes another's.** The
 editor's own pass and the simplification pass hold the requirement stated twice and the size
 budget. A review-loop reviewer checks the diff against the statement and standing guidance,
 then checks that the diagnosis follows from the cited evidence and that the repair changes the

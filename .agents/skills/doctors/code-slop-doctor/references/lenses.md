@@ -308,13 +308,9 @@ the departure as the rule change, as `doctor-protocol`'s **Gate And Show The Pla
   Layout** conventions.
 - **Defensive noise** — a try/except around code that cannot raise what it catches; catch, log and
   re-raise repeated at each layer.
-- **Names that do not say their subject** — every name, read against `banned-terminology`'s
-  **Naming** and `engineering-conventions`' **Language**: a verb with no object; `data`, `result`, `temp`, `info`, `helper`,
-  `manager` or `handler` naming something specific; `_new`, `_v2`, `_final` or `_fixed` suffixes; a
-  name saying how rather than what; a word right only in another field, or one thing called by two
-  words; a name a reader cannot map to what it renders or holds; two exported names for one need,
-  and one name on two exports; the pre-pass's hits for each term `banned-terminology` lists; and
-  spelling or vocabulary that is not American English.
+- **Names that do not say their subject** — read each name where a reader meets it. Flag names
+  that obscure what they hold or do, qualifiers that misstate behavior, and inconsistent names for
+  the same concept under `engineering-conventions`' **Naming** and **Language**.
 - **Padding** — a function past the length the repository's configuration sets, about sixty lines by
   default, doing several separable phases; log lines restating the step the code just took; emoji or
   exclamation in comments and logs.
@@ -322,17 +318,16 @@ the departure as the rule change, as `doctor-protocol`'s **Gate And Show The Pla
 The remedy is the plain shape a careful author writes: flatten, look up, return early, inline,
 delete the comment and let the code or a better name carry it, cut a docstring to the line the
 language rules require and delete it only where they require none, cut a quirk comment to the
-external behavior in one or two lines, rename to the word that says the subject — every name built
-on a banned term for that meaning, as `banned-terminology` renames them — and split the function at
+external behavior in one or two lines, rename the misleading names for the whole operation
+under `engineering-conventions`' **Naming**, and split the function at
 its phases. A comment stating a behavior the code must keep is replaced, in a repository that
 keeps tests, by a test that fails when that behavior regresses, and otherwise stays; it is never
 deleted on its own. Each lint rule that reported is added as the
 guard `doctor-protocol`'s **Guard Recurrences** asks for. Left alone: a nested loop over small
 fixed sets; a comment of one or two lines recording behavior outside the repository — a third-party
 or protocol quirk — that the code cannot show; an existing to-do note; a log line reporting an outcome, status, progress or
-failure an operator reads; a long function whose phases share state a split would have to pass
-around; a name a framework, protocol or provider defines; and a name on an owned contract, whose
-rename is the contract break `banned-terminology` describes.
+failure an operator reads; and a long function whose phases share state a split would have to pass
+around. Apply `engineering-conventions`' **Naming** to protocol and contract names.
 
 ## Tolerated Past
 

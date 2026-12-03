@@ -17,6 +17,15 @@ class OutcomeState(StrEnum):
     WAIVED = "waived"
 
 
+class ReviewPassReceipt(TypedDict):
+    """Evidence links for the completed review loop, acceptance, and checks at one head."""
+
+    head: str
+    review_loop: str
+    acceptance: str
+    checks: str
+
+
 class Outcome(TypedDict):
     """Evidence for one completion step on a work revision."""
 
@@ -25,6 +34,7 @@ class Outcome(TypedDict):
     state: OutcomeState
     evidence: str
     user_message: NotRequired[str]
+    review_pass: NotRequired[ReviewPassReceipt]
 
 
 class CompletionRequirements(TypedDict):
@@ -34,6 +44,7 @@ class CompletionRequirements(TypedDict):
     changed_repositories: list[str]
     source_changed_repositories: list[str]
     source_pull_requests: list[str]
+    source_pull_request_heads: dict[str, str]
     agent_change_targets: list[str]
     held_self_improvement_pull_requests: list[str]
     additional_steps: list[str]

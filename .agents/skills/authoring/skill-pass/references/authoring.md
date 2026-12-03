@@ -392,6 +392,16 @@ rule-type.
   same task returns no better answer than the first. An edit that
   raises a workflow's usual subagent count says so, with its reason, in its pull request
   description, and a review of the edit judges that count as part of the change.
+- **A subagent doing a role the guidance defines is pointed at that role's owner, never handed its
+  instructions.** Text that launches a reviewer, gate, hunter, refuter, critic, writer or worker
+  names the skill, reference or agent definition the subagent reads whole as its protocol, as
+  `subagent-matrix`'s **Dispatch** says, and lists only the facts its brief carries. A finding, in
+  a skill's body or a brief template it keeps: role instructions the launcher is told to include,
+  copy, paste, paraphrase or select into a prompt, such as a methodology "included in every
+  prompt", a rubric "given" to the reader, or a template mixing fields with checks the reader
+  makes. The remedy moves those instructions into the protocol, addressed to the reader, leaves
+  the template its fact fields, and adds the line naming the protocol. A template holding only
+  facts and a reply shape stays.
 
 ### Flows
 
@@ -403,9 +413,11 @@ and **Decisions**.
   change passes branches on the size or kind of change, so a one-sentence correction does not pay
   what a new workflow pays, and no change takes far longer to deliver than it warrants.
 - **Nothing is read or run twice for one answer.** Each of these is a finding in the text that
-  causes it: one diff or document read by several agents for criteria that overlap, in one skill
-  or across a caller and the skills it runs; a gate, review or round that reruns everything where
-  only a delta changed; a step repeated on a head, diff or input unchanged since it last ran.
+  causes it: one diff or document read by several agents for criteria that overlap, in one skill or
+  across a caller and the skills it runs, apart from a review loop applying its final gate's checks
+  so the gate's one independent read finds nothing new; a gate, review or round that reruns
+  everything where only a delta changed; a step repeated on a head, diff or input unchanged since it
+  last ran.
 - **A flow that writes code or guidance searches for an existing owner or implementation before
   it writes**, and records what it searched and found, so a reviewer checks the search instead of
   trusting that one happened.
@@ -572,6 +584,12 @@ a template where correct results genuinely vary in shape.
   A reader copies an example's length, tone and structure, so a rule that needs one takes two of
   different kinds over one, and none of them is the incident that prompted the rule.
 - When the user asks to add guidance from another repository, treat that repository as source material: encode transferable requirements in the owning skills and refer to those skills by name. Before delivery, audit the edited package for the source repository's name, links, paths, commands, versions, and configuration; never hard-code or cite that repository in a skill.
+- **A format, schema or record shape a skill owns carries no version number**, whether an Output
+  template, a reference schema or a record its script writes: it states its one current shape, as
+  `pre-production`'s **Target Contract** holds for every owned contract. When the shape changes, the
+  guidance states the new shape and nothing else, and a repository whose files still follow the
+  old shape is brought to it in that repository's own change. A version an outside standard or an
+  imported skill's upstream sets is not the skill's to drop.
 - Separate temporary task, session, and pull-request directions from lasting guidance before
   writing. Apply the former to the current work only; never encode them as canonical rules or
   skills. A direction about what the product holds now, such as which recipes a cookbook includes,

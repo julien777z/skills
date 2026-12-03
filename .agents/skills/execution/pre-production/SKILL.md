@@ -59,9 +59,11 @@ Build the clean target contract instead of preserving transitional behavior.
 
 - **Implement only the target contract.** Never add a compatibility shim or retain support for an
   obsolete owned contract or revision, even temporarily. This governs runtime code, configuration,
-  tooling, CI, data handling, documentation, and instructions. Update affected owned consumers,
-  convert retained data through versioned migrations, and remove obsolete paths. Put any cutover
-  sequencing in the release procedure.
+  tooling, CI, data handling, documentation, and instructions. An existing writer or stored
+  representation establishes current behavior, not proof of the target: when a defect or the user's
+  requirements make an owned shape obsolete, replace its producers and consumers. Migrate retained
+  data and references, including object keys, through the owning versioned migration and remove
+  obsolete paths. Put any cutover sequencing in the release procedure.
 - Treat configuration inputs as owned contracts. Replace a stale deployed value at the existing
   setting and its deployment owner; do not add another file, environment key, or fallback path to
   override it.

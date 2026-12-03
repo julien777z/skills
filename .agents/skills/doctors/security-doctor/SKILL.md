@@ -182,9 +182,10 @@ which stays a hardening note. Reach: partition.
 
 The audit reviewers are `doctor-protocol`'s, at its counts, and hunt: the reconnaissance map
 dictates their cut, by subsystem and attack class, the riskiest first, as `security-audit`'s hunting
-reference splits a surface. Each reviewer's brief carries what that reference says every hunter
-prompt includes — the architecture summary verbatim, its attack classes and scope, its starting
-paths, the hunting methodology and the validation rules — beside the protocol's partition inputs.
+reference splits a surface. Each reviewer reads that reference whole as its hunting protocol,
+and its brief carries the facts that reference lists for a hunter's brief — the architecture
+summary verbatim, its attack classes and scope, its starting paths — beside the protocol's
+partition inputs.
 A reviewer may start at most two research agents over its hunt, as that reference allows, each
 launched like the reviewer through `subagent-matrix` at specialist capability with `advanced` as
 its fallback.
@@ -201,7 +202,8 @@ too early.
 ## Validation
 
 A hunter is biased toward keeping what it found, so every candidate faces agents that try to kill
-it before it enters the ledger, using the prompts in `security-audit`'s validation reference:
+it before it enters the ledger, each agent reading its protocol in `security-audit`'s validation
+reference whole:
 
 1. **Refute.** The parent merges candidates that share a root cause, then gives each remaining
    candidate one fresh read-only refuter, all in parallel.
@@ -215,7 +217,7 @@ source evidence: whether that rule names the construction and the source holds i
 
 Each step starts at most ten agents a round, launched through `subagent-matrix` like the reviewers; past ten
 candidates or findings, each agent takes those of one subsystem. On the small route both steps run
-in process, against the same prompts.
+in process, against the same protocols.
 
 ## Hunting Rounds
 

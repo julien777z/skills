@@ -39,15 +39,26 @@ of their own.
   that the ruling came from two members. Two who agree decide. On a split, use the option the
   asker lists first, as for a three-way split. With fewer than two available, report the panel as
   incomplete and return no ruling. Distinguish members by seat when model names repeat.
-- **Brief:** a brief the invocation supplies is sent as it stands to every member. Otherwise give
-  each the question or request, the intent, the material (a diff, files, a plan), and any check
-  results. A review asks for findings, each with a file and line, rated `blocker` (the intended case
-  is wrong), `should` (a real bug, an unsafe input or a workaround) or `nit`, and a score out of 10.
-  A ruling asks for `fix` or `drop` with the reason.
+- **Brief:** a brief the invocation supplies is sent to every member as it stands, with the
+  protocol line added. Otherwise give each the question or request, the intent, the material (a
+  diff, files, a plan), and any check results. Either way the brief's protocol line names this
+  skill's **Member Protocol**, at its installed path, beside the skill or reference that owns the
+  member's role when the asker names one, such as a review's rubric; the member reads each whole.
 - **Members keep their context between rounds.** In **Loop**, each member is started once and every
   later round is sent to that same member, carrying only the answers to its findings and what
   changed, so it re-reads nothing it already holds. A member that has ended or errored is replaced
   by a fresh one given the full brief and the ledger so far, and the result says so.
+
+## Member Protocol
+
+You are one member of a panel of independent reviewers. Read-only: edit, commit, push and comment
+on nothing, and start no subagents. Answer from your own reading of the material, never from
+another member's answer.
+
+- **A review** returns findings, each with a file and line, rated `blocker` (the intended case is
+  wrong), `should` (a real bug, an unsafe input or a workaround) or `nit`, and a score out of 10.
+- **A ruling** returns `fix` or `drop` with the reason.
+- **A question** returns your answer with the evidence it rests on.
 
 ## Rounds
 

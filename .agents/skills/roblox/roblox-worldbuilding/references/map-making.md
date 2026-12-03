@@ -2,6 +2,13 @@
 
 Apply this guidance to the requested genre and map.
 
+- [Composition and traversal](#composition-and-traversal)
+- [Scene audit](#scene-audit)
+- [Functional placement](#functional-placement)
+- [Terrain, paving, and adjoining parts](#terrain-paving-and-adjoining-parts)
+- [Spatial rules and inspection](#spatial-rules-and-inspection)
+- [Frame-relative terrain and scenery](#frame-relative-terrain-and-scenery)
+
 ## Composition and traversal
 
 - Establish a small visual language: palette, materials, architecture, vegetation, silhouettes, and focal landmarks. Detail the player's arrival and main routes first, then connect the rest of the world coherently.
@@ -88,6 +95,12 @@ state-dependent effects appear and clear at the intended moments, including afte
 interruption, rejoin, and streaming; an unexplained pane or lingering effect fails
 visual acceptance even when it does not block movement.
 
+An object that breaks, shatters or is destroyed leaves the player's view when it
+breaks: its pieces fall away, fade or hide, and no intact or cracked copy stays
+standing. Where nothing else depends on the broken state, a client-side hide for
+that player is enough and needs no saved state, even though the object
+returns whole when the player rejoins.
+
 Review the assembled scene from each normal approach and perform its intended
 activities in context. Check both individual placements and their relationships;
 objects that work separately can form an incoherent or obstructed scene together.
@@ -103,8 +116,12 @@ Treat visible intersections as map defects to repair during the affected visual 
   keep clear of every solid around them, measured from their full extent, such as a tree's whole
   canopy, a sign's board or a turning part's whole sweep, never from a trunk, a post or a center,
   and the placement or scatter rule that set them keeps that clearance. The audit flags every
-  unintended intersection across the world, built piece against built piece included, and each
-  is fixed where it was placed: moved, reshaped or removed.
+  unintended intersection across the world, built piece against built piece and terrain against a
+  piece included, terrain sampled over the piece's whole surface, top and sides, never only under
+  its lowest point, a hanging or floating piece checked as well, and each is fixed where it was
+  placed: moved, reshaped or removed.
+- **A piece meant to sit inside another sits inside it**, such as a torch in its sconce or a candle
+  in its holder, and the audit checks it.
 - **A built space shows no gap into unbuilt space.** Walls meet each other, the floor and the
   roof or ceiling, so sky, terrain or empty space shows only through an opening designed as one,
   such as a window or a doorway. An opening a player can see into, such as a stair down to a
@@ -115,7 +132,7 @@ Treat visible intersections as map defects to repair during the affected visual 
 - Clear or grade terrain beneath paving with enough margin for the voxel surface's interpolation. Use suitable non-grass material under hard surfaces when needed to prevent blades protruding. Prefer a local terrain edit that preserves nearby water, landscaping, and contours. Do not globally remove vegetation to fix one plaza.
 - Thin parts need a deliberate foundation and clearance. Avoid exposed undersides, unsupported rims, holes, or floating slabs. Increasing thickness below the intended walking surface can help; simply raising the top can create an unintended step and leave the original terrain collision unresolved.
 - **Every placed piece rests on the support actually built, never at a height a builder calculated.** A calculated ground height drifts from the terrain and parts the place ends up with, and the piece floats or sinks. Builders mark each piece for grounding instead, and one pass grounds them all once the terrain and every builder's parts exist: a piece on open ground drops onto the terrain, and is left out where it would land on a path, under a root or more than 3 studs from where it was placed; a piece set on a structure rests on whatever surface lies under it; a piece on water floats at the water's surface. A piece that hangs, such as a lantern from a beam, is marked as hanging instead, and grounding leaves it where it was placed. A pickup may hover a little above its support so it reads as collectible; any other piece's base meets the support. A plant rests on its stem bottoms, never on its bounding box.
-- **Paving and every flat-based piece meet the ground across their whole footprint.** On a slope, paving steps or tilts with the grade, or the terrain is graded to it, so no edge stands above the ground beside it beyond its curb; a grade too steep to walk gets steps or a ramp. A flat-based resting piece, such as a mailbox, a crate or a statue's base, stands on a flat spot, a base shaped to the slope or a small graded pad, and rests wholly on one support, set back from its edge, never with one side hanging over falling ground or a foot over the edge onto another surface. Grounding by its lowest point alone leaves the rest of it floating.
+- **Paving and every flat-based piece meet the ground across their whole footprint.** On a slope, paving steps or tilts with the grade, or the terrain is graded to it, so no edge stands above the ground beside it beyond its curb; a grade too steep to walk gets steps or a ramp. A flat-based resting piece, such as a mailbox, a crate or a statue's base, stands on a flat spot, a base shaped to the slope or a small graded pad, and rests wholly on one support, set back from its edge, never with one side hanging over falling ground or a foot over the edge onto another surface. Grounding by its lowest point alone leaves the rest of it floating, so the audit samples under the whole base, its corners and center at least, and fails a piece when any sample finds open air beneath it.
 - **Walkable seams are flush, and no two overlapping surfaces share a plane.** Where paving pieces, a path and a floor, or a slab and the ground meet, the walking surface carries on with no step and no piece lying on top of another. Where one surface ends on another, such as a walkway meeting a round square, its end is shaped to the other's edge, so the two read as one surface with no straight cut line across it. Overlapping faces on one plane, or nearly so, part against part or part against terrain, shimmer as the camera moves, so one is lowered, trimmed or removed; a still capture can hide it, so the visual check moves the camera across each seam.
 - **Fit adjacent roads, ramps, curbs, and circular edges into continuous walkable approaches, and run every edging strip along its whole edge.** Blend the surrounding grade; do not leave a trench or conspicuous bare ring as the fix. An edging strip, such as a curb, border or trim, runs parallel and flush with the edge it lines, with no stretch of that edge left bare and through every bend, built from that edge's own geometry, never placed by eye or at a fixed angle. Check actual imported bounds and terrain raycasts rather than assuming mathematical centers or analytic terrain heights match the rendered surface.
 - Correct both the canonical builder/source and the saved map: run the builder over the affected areas and save those area, asset or terrain files, then verify a fresh `rojo build` of the place so the defect does not return on rebuild.

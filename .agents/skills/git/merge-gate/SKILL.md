@@ -230,11 +230,10 @@ the same way.
 8. **Classify every unsuccessful check before repair.** A caller-supplied exclusion, or a
    current-user waiver naming the test or check, is excluded. Preserve established baseline
    classifications; classify a newly encountered possible baseline under `scope-of-change`'s
-   **Encountered Issues**, without reentering that skill's active run. A CI baseline awaiting the
-   user's answer, or accepted for a dedicated fix on another pull request, is neither an
-   exclusion nor a fix to push onto this pull request: hold the affected validation while independent
-   work continues, and re-evaluate it after the chosen fix lands. A repeat on the dedicated fix is
-   repaired there under its existing decision. A non-essential check left red as
+   **Encountered Issues**, without reentering that skill's active run. Hold the affected validation
+   while a CI baseline awaits the user's answer. When the user chooses a repair, verify it on the
+   task pull request in the repository that owns it and re-evaluate the affected check. A repeat
+   stays with that repair under the existing decision. A non-essential check left red as
    `scope-of-change`'s essential-checks bullet says is an exclusion too. Record an
    exclusion's evidence, remove it from required coverage, and do not repair, rerun, or wait for it.
    After baseline classification, apply **Validation Exclusions**' interrupted-check exclusion: record a qualified

@@ -151,8 +151,9 @@ and the delivery of the batch carrying them; only an edit on that pull request, 
 rule's **Merge Authorization** holds for a source pull request, waits for that merge. **The
 primary agent coordinates it**, starting its reviewer, gate and skill-test agents in the
 background so the user's review of the source pull request overlaps it. Coordination needs no
-independent reader, so the route goes whole to a delegated worker, at `subagent-matrix`'s standard
-capability level, only where the host lets a worker start subagents of its own.
+independent reader, so the route goes whole to a delegated worker only where the host lets a
+worker start subagents of its own. Apply the calling workflow's tier for the delivery coordinator,
+or `subagent-matrix`'s standard tier when the caller supplies none.
 
 **Independent guidance pull requests are delivered in parallel.** A session delivers each one it
 owns that depends on no other open pull request's change without waiting for another to merge;
@@ -397,10 +398,8 @@ small it looks.** Each route below is the gate set its batch passes on the head 
    passed, unless its **Merge Authorization** holds it; never ask to repeat either. That settles no
    genuine product, scope or authorization choice, which goes to the user while independent work
    continues, and authorizes no release.
-   1. **Branch and commit.** Select the edit's pull request under the GitHub rule's **Branches and
-      Pull Requests**: the session's one side pull request in its repository, never the task's, the
-      branch checked out included, apart from what that rule's side pull request bullet places on
-      the task's pull request. Commit the `.agents` files, never a provider mirror, and push each
+   1. **Branch and commit.** Use the GitHub rule's **Branches and Pull Requests** to select the pull
+      request in the repository that owns the guidance. Commit the `.agents` files, never a provider mirror, and push each
       step once the checks the GitHub rule's **Pre-Push Gate** defines pass. Open the pull request
       as a draft; it stays draft until `merge-gate` marks it ready as the last step before its
       merge. An open pull request leaves the current guidance in use. A source fix **Include the
@@ -424,12 +423,12 @@ small it looks.** Each route below is the gate set its batch passes on the head 
       stated twice and of the size budget, as its **Reviewer Brief** assigns each check.
    4. **Brief `review-pass`'s final acceptance**, which judges the batch's complete `.agents` diff
       with each entry's Scope Statement as its intent statement; this step starts no gate of its
-      own, and on the short route the same brief goes to that route's one gate. The brief is
-      `skill-pass`'s **Reviewer Brief**, carrying the incident's vocabulary and the real case
-      behind the request, which the gate walks through the resulting package. Resolve each flag within
-      **Review the batch once**'s two-gate bound: repair the owning instruction, push the changed
-      increment, and put it to the one fresh gate; a flag still raised there is fixed and recorded as
-      that step says, so the final wording is either accepted or carries its recorded residual.
+      own, and on the short route the same brief goes to that route's one gate. Its protocol is
+      `skill-pass`'s **Reviewer Brief**, and it carries the facts that section lists, the real case
+      behind the request included, which the gate walks through the resulting package. Resolve each
+      flag within **Review the batch once**'s two-gate bound: repair the owning instruction, push
+      the changed increment, and put it to the one fresh gate; a flag still raised there is fixed
+      and recorded as that step says.
    5. **Run one `test-skill` round** over the batch, started and concluded as **Guidance Delivery**
       says for its route. Give it, for every entry that route tests, its reproduction scenario,
       observed miss, and Scope Statement, whose Stays as it is case is the nearest case and whose lines are the

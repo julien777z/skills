@@ -1,5 +1,17 @@
 # Story quality criteria
 
+- [Concrete core](#concrete-core)
+- [Direction pitch](#direction-pitch)
+- [Where the story is told](#where-the-story-is-told)
+- [Story structure](#story-structure)
+- [Room to continue](#room-to-continue)
+- [Dialogue](#dialogue)
+- [Progression and reward cadence](#progression-and-reward-cadence)
+- [Critique checks](#critique-checks)
+- [Opening, onboarding, and character appearance](#opening-onboarding-and-character-appearance)
+- [Character staging and encounters](#character-staging-and-encounters)
+- [Proposal evaluation](#proposal-evaluation)
+
 ## Concrete core
 
 The first quality bar, ahead of everything below. A story's core is concrete and active, never a mood, a metaphor or an abstract idea. There is someone or something the player can name and act against or toward — an antagonist, a rival, a disaster, a contest, a mystery with a culprit, whatever fits the game — with a clear goal, plain stakes a child can repeat ("if nobody does X, Y happens"), pressure that escalates, and the game's own verbs aimed at it. When one conflict resolves, the next arises, which is how the story keeps going under **Room to continue**. A theme or a deeper mystery may sit underneath and is never the premise. The gate is the retell test: a ten-year-old can say who or what it is, what it is doing, what happens if nobody acts, and what the player does about it. A pitch that fails the test fails regardless of any score. The threat is also believable inside the game's world: the pitch says how whoever drives the core, an antagonist, a rival or a culprit, actually does it, with means that fit their size, their power and the world's rules as the player sees them, such as a lone bandit cutting a valley off by holding its only bridge rather than walling it in overnight, or a rival winning a contest by bribing its judges rather than by cursing every other contestant at once; a feat no one in the world could perform with the means shown fails the same way, while an event that comes from a power the world already shows, such as a storm or a great beast the player has seen, keeps its size. A villain threatening a city passes, and so do a rival, a flood or a tournament; no one shape is the template, and the game decides which fits. Never copy an existing game's story, names or characters.
@@ -8,10 +20,34 @@ The first quality bar, ahead of everything below. A story's core is concrete and
 
 A direction is proposed as a short pitch of plain prose with no beats, no quoted dialogue, no art and no schema, not a full story: its hook, the idea in a sentence or two, what the player does, the first world in a few lines, what keeps it going and the next worlds, why it is engaging, and its biggest risk. It meets the bar above, with who or what the player acts against or toward named, and the stakes and how the pressure escalates stated in the pitch. Beats, dialogue, art, consistency checks, critic rounds, dashboards and implementation come only after the user approves a direction.
 
-Two more gates stand beside the **Concrete core** bar, and a pitch passes all of them before the user sees it. A pitch that fails one is handled as the storyline workflow's review step says and is never among the pitches put to the user.
+Two more gates stand beside the **Concrete core** bar, and a pitch passes all of them before the user sees it. A pitch that fails one is handled as the storytelling workflow's review step says and is never among the pitches put to the user.
 
-- **Fits the game's systems.** The writer reads what the game sells and which systems it already has before pitching. A pitch never gives away free what players pay for, never adds a parallel version of a system the game already has, and states any mechanic or reward it adds, such as a follower, a pet, a mount, a currency or an item. A grant made per world is checked for what it adds up to after many worlds, and one that piles up is dropped or changed. The writer also uses which actions players repeat freely, such as a race they can rejoin at will, and how long a world takes: story progress, a reward the story grants and changes to the world hang on story moments, such as a quest's boss, a place reached or a choice made, or on a fixed count sized to the world's length, never on each repetition of a free action, which a player would trigger hundreds of times. Ordinary rewards for repeatable activities stay as **Progression and reward cadence** says. A fix a reviewer suggests is held to the same gate, so a repair never introduces it.
+- **Fits the game's systems.** The writer reads what the game sells and which systems it already has before pitching. A pitch never gives away free what players pay for, never adds a parallel version of a system the game already has, and states any mechanic or reward it adds, such as a follower, a pet, a mount, a currency or an item. A grant made per world is checked for what it adds up to after many worlds, and one that piles up is dropped or changed. The writer also uses which actions players repeat freely, such as a race they can rejoin at will, and how long a world takes: story progress, a reward the story grants and changes to the world hang on story moments, such as a quest's boss or a boss wave, a place reached, an event's finale or a choice made, or on a fixed count sized to the world's length, never on each repetition of a free action, which a player would trigger hundreds of times. Ordinary rewards for repeatable activities stay as **Progression and reward cadence** says. A fix a reviewer suggests is held to the same gate, so a repair never introduces it.
 - **Original and in the game's genre.** A pitch stays in the game's genre and setting, and is checked against well-known games in that space before it is shown. A premise or setting that closely matches a known game, above all one in the same space or from the same company as a game the user names, or that leaves the game's own genre and setting, fails this gate. This holds beside the **Concrete core** line against copying an existing game's story, names or characters.
+
+## Where the story is told
+
+A story is told through the play itself, in every genre. Before pitching, list the channels the
+game already has and give each story beat one or more of them:
+
+- **Mechanics.** The game's own verbs are the story's actions: building up a base is a rise,
+  escaping a rising hazard is a flight, winning a round is a victory over someone.
+- **Environment.** Places show what happened and what is at stake, and change after the player
+  acts: a cleared path, a repaired bridge, a rival's tower that grows.
+- **Progression.** Each unlock, tier, zone or level is a story step, and what the player earns
+  changes what the world says to them.
+- **Events and moments.** A round's opening, a boss wave, a timed event, a season or a one-time
+  world change is a story moment the player remembers.
+- **Characters.** Residents, rivals, companions, shopkeepers and announcers have motives and
+  voices, as **Story structure** and **Dialogue** say.
+- **Text players read.** Results, banners, prompts and hints speak in the game's voice, as
+  `roblox-gameplay`'s **Text players read** says.
+- **Quests,** when the game has them. Each quest is a beat: a goal the player can say, an action through the game's own verbs, something the player learns or changes, and a consequence the next quest builds on. A quest that only repeats the last one's verb, enemy and purpose fails the **Repetition** check.
+
+A round-based or session-based game keeps its frame across rounds: what carries from one session
+to the next and what the player's history changes. A story uses the channels the game has and
+never needs a new system to be told, as **Fits the game's systems** says. A beat is any of these
+story moments, not only a quest.
 
 ## Story structure
 
@@ -19,11 +55,11 @@ A strong story has a clear initial desire, a disruption the player understands, 
 
 Characters have distinct voices, wants, needs, fears, limitations, secrets, relationships, and reasons to help or oppose one another. Opposition has understandable motives without requiring moral equivalence. Reveals have observable setup and later payoff; a twist must explain prior evidence rather than contradict it. NPCs contribute actions and consequences, not only exposition. Dialogue is concise enough to play, with deeper optional material where appropriate.
 
-Each world has a local dramatic question, visual identity, inhabitants, playable activities, arrival/departure logic, and a satisfying local resolution. Regions connect geographically and causally. Expansion earns its size; repeated tasks change context, stakes, strategy, or relationships. Safe return visits acknowledge completed events and cannot accidentally reset or re-award progression.
+Each world, area or mode has a local dramatic question, visual identity, inhabitants, playable activities, arrival/departure logic, and a satisfying local resolution. Regions connect geographically and causally. Expansion earns its size; repeated tasks change context, stakes, strategy, or relationships. Safe return visits acknowledge completed events and cannot accidentally reset or re-award progression.
 
 The story web includes causal, relationship, knowledge, location, prerequisite, and setup/payoff edges. Dependencies have no impossible cycles; optional content is never required knowledge for a mandatory reveal. Co-op players and returning players can understand their own current objective. The journey starts at first launch: onboarding beats teach while advancing character or conflict, and crucial information survives skipped optional dialogue through readable objective/recap text.
 
-An opening fails when the player cannot explain the immediate stakes or when its actions have no visible consequence. Review onboarding placement, purposeful geography, first-use vocabulary, and concrete character visuals alongside the later plot. Functional quest progression alone does not establish an interesting story.
+An opening fails when the player cannot explain the immediate stakes or when its actions have no visible consequence. Review onboarding placement, purposeful geography, first-use vocabulary, and concrete character visuals alongside the later plot. Working progression alone, a quest chain included, does not establish an interesting story.
 
 ## Room to continue
 
@@ -56,6 +92,10 @@ small habit that implies loss beats a line explaining it. Where the story has an
 briefly and in its own register, before the climax and more than once; a villain known only from
 other characters' reports has no presence. Its first appearance is staged as a scene the player can follow, such as a crisis visibly starting, a character turning to the player, then the antagonist acting on screen and speaking in its own voice.
 
+**References and hand-offs.** Every pronoun in a conversation points at one character or thing the
+player can name: read each conversation in order and check what each pronoun points at. A line sending
+the player on names who, where and why. `roblox-gameplay`'s **Text players read** holds the rule.
+
 ## Progression and reward cadence
 
 Story beats and progression are one design. State the progression the arc covers in the game's own
@@ -69,7 +109,9 @@ are reachable by a player who does only the required beats.
 
 ## Critique checks
 
-Run these against a selected story before implementing it:
+Run these against a selected story before implementing it, playing it twice: once as the
+audience's youngest player, the skipping reader below, and once reading everything. Return every
+failing beat and line with a concrete rewrite.
 
 - **Skipping reader.** Read only each conversation's first line and the objective text: can the
   player say what to do next and why it matters at every beat, and does the story pass the retell
@@ -91,6 +133,9 @@ Run these against a selected story before implementing it:
   character beat changes something each time.
 - **Choice and agency.** The decisive act is the player's, and where the climax is framed as a
   choice the player can actually take a different action and see a response.
+- **Told through play.** Each beat reaches the player through the game's own channels under
+  **Where the story is told**, not through dialogue or a quest log alone, and no beat needs a
+  channel the game lacks.
 - **Absent characters.** A major character absent for long stretches either has a reason the player
   sees or reappears with something new.
 

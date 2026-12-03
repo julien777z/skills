@@ -1,6 +1,6 @@
 ---
 name: finish-pr
-description: Review and fix the whole of each selected pull request, then merge it at its accepted head. Use when the user asks to finish pull requests, or chooses to fix a CI failure established on the default branch.
+description: Review and fix the whole of each selected pull request, then merge it at its accepted head. Use when the user asks to finish pull requests, or chooses to fix a CI failure established on the default branch and its repair is the whole pull request.
 short_description: 'Review and fix the whole pull request, then merge it.'
 ---
 
@@ -10,10 +10,10 @@ Review, fix, and merge the pull requests selected under **Targets**.
 
 ## Authorization
 
-- The user's choice to fix a CI failure established on the default branch starts this workflow for
-  that fix's dedicated pull request once its implementation is complete. Otherwise only the user's
-  own request in the current message starts this workflow: its command, or asking
-  for it in words. Nothing else is one: not a reference to it in a quoted plan, checklist, summary,
+- The user's choice to fix a CI failure established on the default branch starts this workflow after repair when
+  the complete task pull request contains only that fix. A mixed pull request retains its existing
+  merge authority. Otherwise only the user's own request in the current message starts this
+  workflow, by its command or by asking for it in words. Nothing else is one: not a reference to it in a quoted plan, checklist, summary,
   transcript or future step; not approval of a plan that contains it; not a request to review,
   validate, open a pull request, fix CI, finish implementation, or merge.
 - **The invocation authorizes the squash merge of every selected target** at the head its
@@ -34,14 +34,13 @@ Review, fix, and merge the pull requests selected under **Targets**.
 
 ## CI Baseline Fix
 
-Before this workflow starts for a user-chosen CI baseline fix, the task implements it on a dedicated
-pull request, separate from the task's and the session's side pull requests, and applies
-`test-fixture` to the repair. Run the native failing check against the fix: use a supported manual
-dispatch when it can exercise that check on the candidate, or, if necessary, temporarily enable the
-check on the pull request or mark that pull request ready. Read back the state after either change.
-Once the check passes, remove temporary workflow edits, verify the final head retains equivalent
-coverage, and complete this workflow's review and merge gate. When merge is explicitly withheld
-after an early ready transition, restore draft state and end at the accepted head.
+For a user-chosen CI baseline fix, implement the repair on the main task pull request in the
+repository that owns the failure and apply `test-fixture`. Run the native failing check through a
+supported manual dispatch where available. A pull request confined to the repair may temporarily
+enable the check or go ready early when needed to exercise it. Read the resulting state, restore
+any temporary workflow edits and verify equivalent coverage at the final head. A mixed pull
+request uses its ordinary draft and merge gates. Restore draft if a merge is withheld after an
+early ready transition.
 
 ## Dependencies
 - `edit-skill`
@@ -57,8 +56,8 @@ after an early ready transition, restore draft state and end at the accepted hea
 
 ## Targets
 
-- When started by the user's choice to fix a CI baseline failure, the fix's dedicated pull request
-  is the sole target. Skip the other target-selection routes below, including the prompt about
+- When started by the user's choice to fix a CI baseline failure, the task pull request confined to that
+  repair is the sole target. Skip the other target-selection routes below, including the prompt about
   other open pull requests.
 - An explicit pull-request URL or recognized identifier in the user's own message is the sole set,
   verified and resolved directly, apart from the task's open pull requests confined to deferral
@@ -126,12 +125,13 @@ dependent unit. Its dependency gates its merge, never its review:
   before the dependent's review starts is repointed first, as below, and the dependent is then
   reviewed once on that head.
 - The dependent completes its review at its accepted head and holds there, still draft, while the
-  dependency is unmerged, so `merge-gate` later receives that review's coverage. The hold is not a
-  withheld merge and does not end the run: other selected units proceed while it waits for the
-  dependency's merge through the host's event route, and the run ends only once it lands or reaches
-  the gate below. A dependency closed without merging, or whose merge is neither authorized nor
-  pending, is a concrete gate: the unit stays at its accepted head, and the **Report** names
-  the gate and the saved next action.
+  dependency is unmerged, so `merge-gate` later receives that review's coverage. The hold is judged
+  first as `self-improvement-protocol`'s **While The Task Runs** says, and it is not a withheld
+  merge and does not end the run: other selected units proceed while it waits for the dependency's
+  merge through the host's event route, and the run ends only once it lands or reaches the gate
+  below. A dependency closed without merging, or whose merge is neither authorized nor pending, is a
+  concrete gate: the unit stays at its accepted head, and the **Report** names the gate and the
+  saved next action.
 - Once the dependency merges, repoint every consuming reference as `merge-gate`'s
   delivery-dependency gate says, regenerating any lockfile with the repository's tooling. The
   repoint's diff holds only those reference edits and the lockfile entries they change.
@@ -148,8 +148,9 @@ for that pull request, rebuilt from their backups where another session recorded
 **Storage** counts them, go to
 `edit-skill`'s **Guidance Delivery** route as one batch over the pull request's whole diff, in
 that route's order, any skill test it runs beside its review. That route's review stands
-as **Workflow**'s **Review the whole pull request** for this pull request, and the label is removed
-once the route's gates pass, before its merge.
+as **Workflow**'s **Review the whole pull request** when the diff holds only guidance. For a mixed
+side pull request, review its source under **Workflow** as well. Remove the label once the
+applicable gates pass, before its merge.
 
 ## Workflow
 
@@ -182,7 +183,8 @@ Before the first step, follow `stop-gates`' **Asking While Paused** once for the
    - the fix rule for every fix `merge-gate` makes — a check fix, a conflict resolution, a commit
      someone else pushed: refresh the target's intent if its scope changed, then `review-pass`
      runs again over the fix's delta, apart from a style fix `acceptance-gate`'s **Bounds** closes
-     with its author's checks. The fix is pushed through the GitHub rule's **Pre-Push Gate**, whose
+     with its author's checks. Carry the completion receipt for a style-only fix forward as
+     `review-pass`'s **Range** says. The fix is pushed through the GitHub rule's **Pre-Push Gate**, whose
      verdict is its gate. A fix counts only once both have passed, a style fix once its author's
      re-read and checks have.
 4. **Refresh the checkout.** After a verified merge, run **Local Checkout**. Record the merge and checkout outcome, or the

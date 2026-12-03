@@ -63,8 +63,9 @@ accepted it under the current requirements.
    merge, with the accepted head, recorded governing requirements, validation receipts, established
    exclusions and the fix rule for every fix it makes — a check fix, a conflict resolution, a commit
    someone else pushed: `review-pass` runs again over that fix's delta, apart from a style fix
-   `acceptance-gate`'s **Bounds** closes with its author's checks, and the fix is pushed through the
-   GitHub rule's **Pre-Push Gate**, whose verdict is its gate. A fix counts only once both have
+   `acceptance-gate`'s **Bounds** closes with its author's checks. If the target already completed
+   its pass, carry the receipt for that style-only fix forward as `review-pass`'s **Range** says.
+   The fix is pushed through the GitHub rule's **Pre-Push Gate**, whose verdict is its gate. A fix counts only once both have
    passed, a style fix once its author's re-read and checks have. `merge-gate`'s **Check Gate** owns
    complete-diff classification, check inventory, failure handling and the evidence required before
    merging.
@@ -73,13 +74,14 @@ accepted it under the current requirements.
 ## Review What Merged
 
 1. Run `review-pass` over each `first-parent..merge-commit` range, giving it the original pull
-   request. It reviews only what the pull request's last accepted `review-pass` head did not cover,
-   so a pull request merged unchanged since its automatic review needs nothing. A clean range ends
-   there.
+   request. Resolve reusable coverage through `review-pass`'s **Range** rules. On a clean range,
+   finish by verifying the original pull request's full completion receipt as the merged-range
+   route requires.
 2. Confirmed findings go into one draft fix pull request per repository, cut from the freshly
    fetched default branch. Record each fix pull request and its outcome with `session-ledger`. The original merge is never amended or reopened.
-3. Each fix pull request takes every step of **Merge**. It gets no further review round beyond the fix rule's review of a
-   `merge-gate` fix.
+3. Each fix pull request completes `review-pass` on its own head as the merged-range route in that
+   skill requires, then takes every step of **Merge**. Record the original and fix pull requests'
+   completion receipts as that route says.
 
 ## Report
 
