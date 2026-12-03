@@ -187,6 +187,8 @@ def check_completion(
         for step in ("review", "history")
     )
 
+    acceptance_steps = {f"acceptance-gate/{target}" for target in source_pull_requests}
+    required.update(acceptance_steps)
     required.update(f"guidance-delivery/{target}" for target in agent_targets)
     required.update(
         f"skill-pass/{target}" for target in agent_targets if target not in held_pull_requests
@@ -206,6 +208,12 @@ def check_completion(
 
     if missing:
         raise RuntimeError("Missing current completion outcomes: " + ", ".join(missing))
+
+    waived_acceptance = sorted(
+        step for step in acceptance_steps if outcomes[step]["state"] != OutcomeState.DONE
+    )
+    if waived_acceptance:
+        raise RuntimeError("Acceptance gate verdicts cannot be waived: " + ", ".join(waived_acceptance))
 
     return CompletionReceipt(
         task=task, revision=revision, steps=sorted(required), requirements_sha256=requirements_digest

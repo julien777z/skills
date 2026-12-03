@@ -484,6 +484,12 @@ Before recording task completion or sending its final handoff, run the shared
 [completion check](references/completion.md). A blocked check keeps the task open. Use that
 reference's handoff format after the check accepts.
 
+**A draft still requires final acceptance.** Before reporting any pull request complete, including
+a draft held for merge authorization or a follow-up on an existing draft, read the independent
+`acceptance-gate` verdict for the delivered diff and verify that it accepts that diff. A local review,
+passing checks, and draft status do not substitute for this verdict. An absent verdict leaves the
+task in the source stream.
+
 The run stays open until its required work and the completion check are settled. Apply the
 completion reference to an intermediate report, a retained hold, or a user-directed handoff.
 

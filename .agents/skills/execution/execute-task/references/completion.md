@@ -97,6 +97,7 @@ at their owners and cite those records in the completion input.
 | `resources` | Every task | The final read `run-site`'s **Stop what the session started before its work is reported done** requires, across every Docker context and recorded port, with how each resource the session owns ended under that bullet; required when the task started nothing too. |
 | `self-improvement` | Every task | The one-time end-of-task review in `process-ledger` ran and recorded its findings or recorded that it found none. |
 | `review/<target>`, `history/<target>` | Each source pull request | The review verdict and final commit evidence on that pull request. |
+| `acceptance-gate/<target>` | Each source pull request, drafts included | The independent final acceptance verdict and the pull request head it accepts. Record this step as `done`. |
 | `skill-pass/<target>` | Each guidance target outside the self-improvement hold | Coverage verified under [Ready to Check](#ready-to-check). |
 | `guidance-delivery/<target>` | Each guidance target | The guidance route's recorded delivery disposition. For a held self-improvement PR, record its verified draft and passing local checks. |
 
@@ -118,7 +119,7 @@ python3 "$execute_task_dir/scripts/check_completion.py" --revision "$work_revisi
 The JSON has `task`, `revision`, and `outcomes`. Each outcome has `step`, `revision`, `state`,
 and `evidence`. Use `done` for a verified outcome. Use `waived` only when the user explicitly
 waived that step, with their exact words in `user_message`. Evidence identifies the verified result
-or the source of the waiver. Use one outcome per step.
+or the source of the waiver. An acceptance gate step cannot be waived. Use one outcome per step.
 
 The checker requires a pull request in `source_pull_requests` or `agent_change_targets` for every
 changed repository. It derives mandatory steps and per-target obligations from the pinned
