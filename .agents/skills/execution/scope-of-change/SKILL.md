@@ -102,6 +102,14 @@ authorizes compatibility with an obsolete owned contract or revision.
   effect beyond that reaches surfaces the user did not name, such as a shared component's new
   layout reaching every page that uses it, is a proposal for those surfaces, put to the user as
   **Product Choices** says, unless a standing rule names that shape a defect.
+- Treat the reported example as evidence of where a behavioral correction applies. When the
+  user's wording describes a general rule, trace the other modes, triggers and consumers of the
+  same decision before limiting the repair to the example. If a consequential exception might
+  be intended and the request leaves it unclear, ask in plain language about that exception.
+- When the user says a shared action applies to everything, inspect its sibling controls in the
+  same action group and follow each through its confirmation and result. Include every sibling
+  that performs the action the user named, even if only one control was named as the example.
+  Ask about any sibling whose inclusion is unclear before deciding to leave it separate.
 - **A parallel copy is reconciled by giving the mechanism one owner, never by keeping the copies in
   step.** Making copies identical, a test that they match, or a note to update both leaves the
   second mechanism in place. Pick the owner by the fewest-mechanisms test, across repositories as

@@ -207,6 +207,10 @@ the severity `code-simplify`'s rubric gives it. Where the change wrote that chec
 verify each against the sources. Name the searches and candidates read in `Also read`. For other
 suspect shapes, apply the rubric's removal test. Missing validation evidence
 is a separate flag, never a reason to leave the design judgment unfinished.
+When shared code singles out a named provider, mode, or reported case, trace the condition to its
+existing decision owner. Flag a special case unless the underlying contract requires it and the
+branch is owned where that contract is defined. Passing the reported example is not evidence that
+the branch belongs in shared code.
 For added files, check and cite the placement evidence under the rubric's **Reuse And Removal**.
 For callables the diff adds or changes to return fixed values, apply **No forwarding layers**.
 
