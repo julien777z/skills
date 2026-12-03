@@ -16,24 +16,13 @@ alwaysApply: true
   a draft whenever reporting its state, including after any push.
   Fix a failure the change introduced or worsened on that pull request, setup included; a failure
   already on the default branch follows the baseline decision route.
-- **Each repository is an independent publishing context.** Pull-request titles, descriptions,
-  comments, issue text, branch names and commit messages use the target repository's domain,
-  contracts, changes and validation, and never reference another repository's pull request or
-  issue, by URL, qualified identifier, shorthand number, hand-off note or dependency disclosure; a
-  dependency is no exception. Before publishing or updating one, check its final text against that
-  repository's diff and evidence, and describe a consumed interface or an unresolved delivery
-  requirement in this repository's own terms. Cross-repository links, identities, implementation
-  details, coordination, merge order and combined status go in user chat and private task evidence.
+- **Each repository is an independent publishing context.** Its pull-request text, comments, issue
+  text, branch names and commit messages describe its own changes and never reference another
+  repository's pull request or issue in any form, a dependency included; cross-repository links,
+  coordination and merge order go in user chat and private task evidence. The skill holding the
+  conventions for repository text says how such text is checked.
 - **Text handed to Git or the hosting service is staged where only its author writes and read back
-  once published.** A commit message, title, description, comment or issue body goes inline, on
-  standard input, or from a file whose path was generated for that one text, such as one `mktemp`
-  creates, never from a name another session or worker could also choose in any directory. Once it
-  is accepted, read the stored text back, with `git log -1` for a commit, compare it with the text
-  the author wrote, never with the staging file, which may have been overwritten, and correct a
-  difference at once under the authorization the original post had; a commit message is read back
-  before its push and amended only while unpushed. Earlier revisions in the edit history are left
-  alone and never raised with the user, unless one holds a credential that evidence shows reached
-  an unauthorized recipient, a public surface or a compromised destination.
+  once published**, as the skill holding the conventions for repository text says.
 - **What the user asks for during a task goes on the task's pull request in that repository**, the
   session's open pull request for the task there: a follow-up, a correction, a request to move,
   rename or add files, and work the agent did for the task. A guidance edit goes where the side pull
@@ -96,15 +85,11 @@ alwaysApply: true
   request as above before keeping a checkout's branch; when the checkout is on the default branch,
   detached, the wrong one of task and side, or owned by another session without a continuation
   instruction, move to the selected branch or create a descriptive non-default branch.
-- **Work is delivered only once the default branch holds it.** Before a pull request is called
-  superseded, stale or done because another carries its change, or is recommended for closing or
-  closed, read the base and commits of every open pull request in the repository: one whose base is
-  its head branch, or whose commits include that branch's commits, is stacked on it. A pull request
-  with a stack on it, one whose stack was retargeted onto the default branch included, is never
-  closed or judged superseded or redundant by that stack until the default branch holds its change,
-  and retargeting the stack is never a route to closing it: the stack carries the change only by
-  building on it, so closing what it builds on leaves the change on an unmerged branch that can
-  still be reworked, split or closed.
+- **Work is delivered only once the default branch holds it.** Before calling a pull request
+  superseded, stale or done, or closing it, read every open pull request's base and commits. One
+  that another is stacked on, by base or by commits, a retargeted stack included, is never closed
+  or judged superseded by that stack until the default branch holds its change, and retargeting
+  the stack is never a route to closing it.
 
 ### Merge Authorization
 
@@ -119,71 +104,37 @@ alwaysApply: true
   request a directly user-invoked skill's authorization names, once that skill's merge gates pass,
   until its run ends.
 - **A hold comes before every standing permission.** A pull request the selected workflow holds for
-  user review uses none of them and no auto-merge. So does one carrying guidance for a capability,
-  tool or way of working the user says is on trial, such as one they are still testing, may drop,
-  or want kept from merging for now: its review and checks still run, and it carries an `on trial`
-  label, so a session that never saw the conversation reads the hold. The trial is one decision:
-  every guidance edit the trial work makes rides that pull request, a rule governing the trial
-  itself included, and the user's word on the capability decides all of it. Keeping it ends the
-  hold and removes the label, and dropping it closes the pull request this session opened.
-- **A self-improvement pull request is held until the user runs `finish-pr` on it.** Open and
-  label it with the first guidance fix for a flaw the agent found in its own work and recorded in
-  the session ledger under `self-improvement-protocol` before the user raised it. A flaw the user
-  raised first, one the agent had noticed or explained without recording its fix included, goes
-  under **Branches and Pull Requests** with no label, even when the agent later diagnoses its cause
-  or finds supporting evidence. User follow-ups to an independently recorded finding join its
-  self-improvement pull request so they are reviewed and tested together. It is one draft per session and repository, labeled
-  `self-improvement`, apart from the task's, the side and the session's agent-configuration pull
-  requests, selected as the side pull request is, by this session's creation receipt verified
-  remotely, never by its label; every later self-improvement fix of the session joins it. Each push
-  still passes **Pre-Push Gate**'s local checks, but no review, gate, skill test, standing permission
-  or auto-merge runs on it until the user runs `finish-pr` on it, which starts them and merges once
-  they pass.
-- **Classify the complete actual diff against the standing permissions** before reporting a pull
-  request whose merge no instruction authorizes, by what it changes, never by a filename,
-  extension, line count or change label, and never remove genuine edits to qualify. Each
-  permission keeps required checks and dependency admission, covers no mixed pull request, and
-  grants no deployment, release or new product, credential, security or trust change:
-  - minor type, lint, import, formatting or text corrections that preserve intended product,
-    security and contract behavior, aligning types with an existing canonical contract included;
-  - a focused repair of a lockfile defect demonstrated on the current default branch, or a
-    correction of a non-default testing reference to the maintained target the user or repository
-    guidance selected, with only its necessary manifest, lockfile or reference updates, subject to
-    the user's current pauses and exclusions;
-  - a pull request confined to agent configuration and only ever based on the default branch, static
-    metadata included, once its guidance-editing route's gates pass on the head that merges and its
-    complete file list is confirmed confined. A file outside `.agents` that only records or
-    documents what the guidance change leaves in place, such as a deferral record or a README
-    repointed at a renamed skill, is judged by what it does and keeps the pull request confined;
-    one that changes how something runs — source, a workflow, an installer, a script — does not.
-    A side pull request ever based on a task's, or one carrying source, merges only on the user's
-    word. One adding a doctor skill, or adding or changing a hook, its registration, a permission
-    setting or an external skill source, waits for the user's authorization with its batch;
+  user review uses none of them and no auto-merge, and neither does one carrying guidance for a
+  capability, tool or way of working the user says is on trial: it carries an `on trial` label,
+  and the user's word on the capability decides it, as the skill that runs a merge says.
+- **A self-improvement pull request is held until the user runs their finishing skill on it.** It
+  is one draft per session and repository, labeled `self-improvement` and selected by this
+  session's creation receipt, holding the guidance fixes for flaws the agent found and recorded
+  before the user raised them, as the skill covering self-improvement says. Each push passes
+  **Pre-Push Gate**'s local checks; no review, gate, skill test, standing permission or auto-merge
+  runs on it until that finishing run starts them.
+- **Standing permissions**, each classified from the complete actual diff as the skill that runs a
+  merge says, keeping required checks and covering no mixed pull request, deployment, release, or
+  new product, credential, security or trust change:
+  - minor type, lint, import, formatting or text corrections that preserve intended behavior;
+  - a focused repair of a lockfile defect demonstrated on the default branch, or a correction of a
+    non-default testing reference to its maintained target;
+  - a pull request confined to agent configuration and only ever based on the default branch, once
+    its guidance-editing route's gates pass on the head that merges. One adding a doctor skill, or
+    adding or changing a hook, its registration, a permission setting or an external skill source,
+    waits for the user's authorization;
+  - a pull request confined to deferral records, merged as soon as its records are written;
   - the focused revert of a pull request an agent merged by mistake, which may auto-merge.
-- **A pull request confined to deferral records, active or declined, merges without a separate
-  request as soon as its records are written**, through the skill that runs a merge, with its required checks, once
-  its complete diff is confirmed to hold only deferral records: a record left on an open branch is
-  lost to every later session. It is never left open, held for a later finishing run, or reported
-  as waiting on the user. A record that rides a source pull request merges with that pull request
-  under that pull request's own authority.
 - **An agent-configuration pull request whose guidance depends on a still-open source pull request
-  is held until that merge**, whatever its other gates say, unless it is a side pull request based
-  on that pull request under **Branches and Pull Requests**; guidance true on the default branch as
-  it stands waits for nothing. The hold authorizes no merge of the source pull request: finish both
-  pull requests' independent checks, report the dependency, and leave the source one reviewable.
-  After it merges, incorporate the updated base into the held one and rerun the affected gates
-  before using the permission.
+  is held until that merge**, unless it is a side pull request based on it; the hold authorizes no
+  merge of the source pull request.
 - **Auto-merge is enabled only** for an eligible agent-configuration pull request whose gates have
   passed while checks are still pending, for the mistaken-merge revert, or where the user
   authorizes it in the current request or an explicitly invoked skill requires it.
-- Carry every agent-configuration pull request this session selected through conflict resolution,
-  validation, readiness and the merge its authorization allows. Never close one or leave it open
-  merely because it is draft or conflicts with the base, only because it is superseded or unwanted.
-- **An authorized merge is not held for an excluded check**: one the current user explicitly waives,
-  a baseline excluded by its classification, a non-essential check left red under the cleanup budget,
-  or a hosted attempt interrupted by a runner or provider without an established CI baseline or validation failure when equivalent local
-  validation passed on the merge head. Each is recorded with its evidence, and none is rerun or
-  waited on to get a green result. Never bypass branch protection.
+- Carry every agent-configuration pull request this session selected through to the merge its
+  authorization allows; close one only because it is superseded or unwanted.
+- **An authorized merge is not held for a check the skill that runs a merge excludes**, each
+  recorded with its evidence. Never bypass branch protection.
 
 ## Comments
 
@@ -206,38 +157,23 @@ alwaysApply: true
 
 Every push, on a draft and on a ready pull request alike, goes out once the checks below pass, and
 nothing else holds committed work on one machine: not a gate, review or simplification pass pending
-on it, an integration merge, a plan that orders one first, deferred feature verification or a suite
-still running. The exceptions are commits an invoked skill states it holds local until the user
-releases them, such as locked database revisions, and the fixes of a review the user asked for
-without a push, which stay local until they ask. A fix for a flag a review or gate raised is pushed
-once its author has re-read the changed lines against the flag and rerun the fast checks covering
-them; that recorded check is the increment's **Pre-Push Gate** verdict, closing only a style flag,
-as the skill running acceptance gates defines it; the review's next round or a fresh gate closes any
-other.
+on it, an integration merge, a plan, deferred feature verification or a running suite. The skill
+that runs task execution names the holds excepted and when a fix for a review or gate flag is
+pushed.
 
-- **Required checks use CI’s commands and scope.** Read the workflows that trigger on a pull request.
-  Apply `execute-task`'s **Suites And Failures** to select jobs for local execution. Run each
-  selected job with its own command, scope, mode, tool version and configuration, along with checks
-  the active skill requires. Fast checks run before a push. Test suites and coverage runs follow
-  the slow verification below. A variant scoped to the changed files or run in write mode is not
-  that check. Project guidance that lists the commands is a shortcut to the workflows, which are
-  right where the two disagree. An explicitly selected workflow's check sequence and delivery
-  constraints set when the batch runs and which results stay valid. For a job selected locally,
-  leave it to its hosted run only for a hosted service or credentials the session found absent,
-  or runner behavior.
+- **Required checks use CI’s commands and scope.** Run the fast checks of the workflows that
+  trigger on a pull request with each job's own command, scope, mode, tool version and
+  configuration, never a variant scoped to the changed files or run in write mode, plus the checks
+  the active skill requires; the skill that runs task execution selects the jobs run locally and
+  when one is left to its hosted run.
 - **Commit each small coherent step and push it as soon as its checks pass**, at least every five
   minutes of work and before any long wait, never at the end of a unit or task. A delegated worker
   pushes to the pull request's branch at the same cadence. A push is what lets the user review and
   test the work, and the only copy that outlives the machine.
 - **Nothing outside the change holds a push, a check or a walkthrough, or becomes a question about
-  pushing or merging.** Where a dependency is still in review, unreleased or unmerged, the branch
-  consumes that dependency's pull-request branch in its manifest, lockfile and workflow checkouts,
-  or builds on a same-repository sibling's branch, and pushes; never ask for the dependency's merge
-  or report the consumer blocked on it. That route is only for what the change uses that the
-  dependency adds: a defect in the pull request's own checks or delivery, such as a CI setup step
-  the change did not write or a deploy workflow, is repaired in that pull request itself, even
-  when a sibling pull request already carries a repair, never by consuming, stacking on or
-  waiting for that sibling or the default branch.
+  pushing or merging.** A dependency still in review is consumed from its branch, as the skill that
+  runs task execution says, never waited on or asked to merge; a defect in the pull request's own
+  checks or delivery is repaired in that pull request itself.
 - **The order is change, checks, push, then the slow verification**: once the task's changes are
   complete, its test suites, a browser walkthrough, anything slow or needing a running stack, whose
   findings go out as fix pushes; a fix reruns only the suites covering it. **Pushed is not done**:

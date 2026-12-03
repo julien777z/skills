@@ -34,7 +34,8 @@ output.
   open, omit it. [Open decisions](references/open-decisions.md) holds the list's format, what each
   item states, and how it sits beside a skill's required result.
 - **A ready decision goes to the question tool in the turn its supporting material is ready**,
-  under the global rules' **Asking the user** procedure, with any captures, table, plan or other
+  under the global rules' **Asking the user** procedure and the reference's **Asking a
+  question**, with any captures, table, plan or other
   material it needs shown before it as `share-media` says for the harness. Chat never solicits the
   answer: not through a list item phrased as a question, a report's closing line, a recommendation
   ending "should I?", or a section of a skill's required output. Where the harness has no such

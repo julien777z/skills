@@ -27,6 +27,11 @@ Gate** says.
 - A consumer that cannot build until its dependency merges is a manifest still naming the default
   branch: point it at the pull-request branch, never ask for the dependency's merge or report the
   consumer blocked on it.
+- That route is only for what the change uses that the dependency adds: a defect in the pull
+  request's own checks or delivery, such as a CI setup step the change did not write or a deploy
+  workflow, is repaired in that pull request itself, even when a sibling pull request already
+  carries a repair, never by consuming, stacking on or waiting for that sibling or the default
+  branch.
 - Which branch it consumes, and a red check that dependency explains, are surfaced in user chat as
   **Delivery Artifacts** says rather than waited on; adopting the dependency's maintained delivery
   target is named work for when it merges.

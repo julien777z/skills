@@ -68,6 +68,11 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
   and review, never its test suites, once the feature is complete, then the required final checks
   before delivery, keeping evidence the change has not invalidated rather than restarting that
   verification for each push.
+- **Which checks are CI's.** Read the workflows that trigger on a pull request; project guidance
+  that lists their commands is a shortcut to them, and the workflows are right where the two
+  disagree. Test suites and coverage runs follow the slow verification below. An explicitly
+  selected workflow's check sequence and delivery constraints set when the batch runs and which
+  results stay valid.
 - **Which jobs run here.** Select local jobs under **Suites And Failures**. A selected test suite, a
   job that needs a service or running stack, or one too slow to run before every push joins
   verification at the end and is named in the report. Recover local shortages of disk, memory or
@@ -115,6 +120,10 @@ The GitHub rule's **Pre-Push Gate** states what every push passes and what may h
 - **The holds the rule excepts** are commits an invoked skill holds local until the user releases
   them, such as locked database revisions, and the fixes of a review the user asked for without a
   push, which stay local until they ask.
+- **A fix for a flag a review or gate raised is pushed** once its author has re-read the changed
+  lines against the flag and rerun the fast checks covering them; that recorded check is the
+  increment's **Pre-Push Gate** verdict, closing only a style flag, as `acceptance-gate`'s
+  **Bounds** defines one; the review's next round or a fresh gate closes any other.
 - **A simplification pass and a gate** run when `SKILL.md`'s **Ongoing Simplification** and
   **Completion** say, never per push, with a gate's flag closed as `acceptance-gate`'s **Bounds**
   says.

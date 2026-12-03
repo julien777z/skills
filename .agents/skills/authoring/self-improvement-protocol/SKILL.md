@@ -84,9 +84,21 @@ an audit of a product's repository is a doctor skill's work.
 ## Delivery
 
 The guidance fixes a pass makes go on the session's self-improvement pull request, which the GitHub
-rule's **Merge Authorization** holds and says what joins: open it with the first fix, based on the
+rule's **Merge Authorization** holds: open it with the first fix, based on the
 freshly fetched default branch, or on the task pull request's branch when a fixed file is changed
 there, and record its creation receipt through `session-ledger`.
+
+- **What joins it**: a guidance fix for a flaw the agent found in its own work and recorded in the
+  session ledger before the user raised it, and every later such fix of the session. A flaw the
+  user raised first, one the agent had noticed or explained without recording its fix included,
+  goes on the pull request the GitHub rule's **Branches and Pull Requests** selects, with no label,
+  even when the agent later diagnoses its cause or finds supporting evidence. User follow-ups to an
+  independently recorded finding join its self-improvement pull request so they are reviewed and
+  tested together.
+- **Which pull request it is**: one draft per session and repository, labeled `self-improvement`,
+  apart from the task's, the side and the session's agent-configuration pull requests, selected by
+  this session's creation receipt verified remotely, never by its label. The user's `/finish-pr` run
+  on it starts its review, gates, skill test and merge, which follows once they pass.
 
 ## End Of Task
 

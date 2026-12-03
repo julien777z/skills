@@ -215,6 +215,24 @@ to every line the change writes. Read each reference before a change reaches its
   `(generate only)`: the code already shows how the value is passed and who reads it, and a list of
   users goes stale with the next change to the code. Where a value is one of a fixed set, the
   sentence says what each one does.
+- **Each repository is an independent publishing context.** Pull-request titles, descriptions,
+  comments, issue text, branch names and commit messages use the target repository's domain,
+  contracts, changes and validation, and never reference another repository's pull request or
+  issue, by URL, qualified identifier, shorthand number, hand-off note or dependency disclosure; a
+  dependency is no exception. Before publishing or updating one, check its final text against that
+  repository's diff and evidence, and describe a consumed interface or an unresolved delivery
+  requirement in this repository's own terms. Cross-repository links, identities, implementation
+  details, coordination, merge order and combined status go in user chat and private task evidence.
+- **Text handed to Git or the hosting service is staged where only its author writes and read back
+  once published.** A commit message, title, description, comment or issue body goes inline, on
+  standard input, or from a file whose path was generated for that one text, such as one `mktemp`
+  creates, never from a name another session or worker could also choose in any directory. Once it
+  is accepted, read the stored text back, with `git log -1` for a commit, compare it with the text
+  the author wrote, never with the staging file, which may have been overwritten, and correct a
+  difference at once under the authorization the original post had; a commit message is read back
+  before its push and amended only while unpushed. Earlier revisions in the edit history are left
+  alone and never raised with the user, unless one holds a credential that evidence shows reached
+  an unauthorized recipient, a public surface or a compromised destination.
 - Use conventional commit messages when applicable and keep commits atomic and focused.
 - Name what a branch, commit or pull request changes by its category of change, in generic nouns
   such as page, request or button. A branch takes the repository's required prefix and a slug of
