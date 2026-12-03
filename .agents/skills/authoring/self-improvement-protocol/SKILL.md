@@ -1,6 +1,6 @@
 ---
 name: self-improvement-protocol
-description: How an agent improves its own work and guidance — the interface it delivers, such as a dashboard, its own process, such as wasted effort, repeated or empty review rounds and subagents that cost more than they found, and the guidance that let either through — judged from evidence as the person the work is for, fixed at the owner every case shares, and repeated until a pass finds nothing worth changing, apart from the end-of-task pass. Read from a skill that declares it, such as a skill that improves dashboards, a look-over before delivering a page, or the end-of-task look-over; never invoked on its own.
+description: How an agent improves its own work and guidance — the interface it delivers, such as a dashboard, its own process, such as wasted effort, repeated or empty review rounds and subagents that cost more than they found, and the guidance that let either through — judged from evidence as the person the work is for, fixed at the owner every case shares, and repeated until a pass finds nothing worth changing, apart from the one-pass looks while a task runs and at its end. Read from a skill that declares it, such as a skill that improves dashboards, a look-over before delivering a page, the look at a task's holds, deferrals, repeated requests, milestones and long-running workers, or the end-of-task look-over; never invoked on its own.
 short_description: 'Judge and fix the agent''s own interfaces, process and guidance from evidence.'
 user-invocable: false
 ---
@@ -41,7 +41,15 @@ an audit of a product's repository is a doctor skill's work.
     literally or a step run in the wrong environment;
   - waits and stalls, such as a run lost to a rate limit, and what would have avoided them;
   - a pull request the agent left open with no step of its own, or decision the user owns, that
-    brings it to a merge or a close, such as one waiting on a follow-up or event nothing starts.
+    brings it to a merge or a close, such as one waiting on a follow-up or event nothing starts;
+  - work held back, deferred or left waiting on another side the agent could have brought along
+    itself, such as a library release held until one application upgrades when the agent could
+    upgrade that application in its own pull request;
+  - a user repeating a request for an outcome the agent has not yet delivered, such as a merge or a
+    fix asked for again: trace what holds the outcome and remove that cause, never restate the plan;
+  - a worker or run whose elapsed time is out of proportion to its scope, such as hours with no
+    milestone or merge: read where the time went, such as stages run one after another, repeated
+    gate cycles or waits, and change the route.
 - **Captures of what the agent built**, such as screenshots and recordings of a game, a page or an
   app: each flaw judged in one is also checked against the skills governing that product, and a
   flaw those skills would not have prevented is recorded as a guidance fix for its class when it
@@ -85,23 +93,35 @@ The guidance fixes a pass makes go on the session's self-improvement pull reques
 rule's **Branches and Pull Requests** selects and its **Merge Authorization** holds. Record the
 verified pull request through `session-ledger`.
 
+## While The Task Runs
+
+A process flaw is judged when it happens, never left for **End Of Task**. Before the agent holds,
+defers, parks or withholds work, such as keeping a pull request in draft, recording a deferral or
+waiting on another pull request, session or event, and before it answers a user's repeated request,
+it judges that decision against **What To Look For**'s **Process** list and acts on a finding then.
+At each milestone the workflow reading it sets, the run since the last milestone is looked over
+against that list once, and each periodic check the workflow reading it runs on a running worker
+runs the list over the session since the last check, a backstop for drift no single decision shows.
+A flaw that clears the bar under **How To Judge** has its guidance fix written and pushed in that
+turn as **Delivery** says, and the work in hand is corrected beside it.
+
 ## End Of Task
 
 The end-of-task look-over is one pass each time a skill runs it, taking only guidance fixes that
 clear the bar under **How To Judge**: it sweeps the run for flaws, such as those in captures, that
-no guidance fix recorded when they were judged, sends no worker back to rework what the task
-delivered, and does not iterate. **Each fix it takes is written and pushed in that same turn** as
-**Delivery** says; a fix left unwritten after that turn, however it is recorded or reported, is the
-miss.
+no guidance fix recorded when they were judged, **While The Task Runs** included, sends no worker
+back to rework what the task delivered, and does not iterate. **Each fix it takes is written and
+pushed in that same turn** as **Delivery** says; a fix left unwritten after that turn, however it is
+recorded or reported, is the miss.
 
 ## Iterate
 
-Apart from **End Of Task**, fix, re-render or re-run, and judge again. Stop when a whole pass
-finds nothing worth changing. Report what changed, grouped by skill, each line naming what the
-reader now sees or what the agent now does, never how a page was built or why it looked wrong
-before. A part moved to its one shared owner is one plain clause saying what that gives the reader,
-such as "the Work board is one shared part, so both dashboards show the same cards". A skill whose
-files the pass did not edit is reported as unchanged.
+Apart from **While The Task Runs** and **End Of Task**, fix, re-render or re-run, and judge again.
+Stop when a whole pass finds nothing worth changing. Report what changed, grouped by skill, each
+line naming what the reader now sees or what the agent now does, never how a page was built or why
+it looked wrong before. A part moved to its one shared owner is one plain clause saying what that
+gives the reader, such as "the Work board is one shared part, so both dashboards show the same
+cards". A skill whose files the pass did not edit is reported as unchanged.
 
 ## Output
 

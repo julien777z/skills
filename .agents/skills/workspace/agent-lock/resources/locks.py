@@ -19,7 +19,6 @@ from models.ownership import (
 )
 from utils import (
     JsonValue,
-    assert_supported_version,
     atomic_write,
     exclusive_file,
     process_alive,
@@ -78,8 +77,6 @@ def read_queue(path: Path) -> list[Ticket]:
     if record is None:
         return []
 
-    assert_supported_version(record, "queue")
-
     entries = record.get("tickets")
 
     if not isinstance(entries, list):
@@ -119,7 +116,7 @@ def read_queue(path: Path) -> list[Ticket]:
 def write_queue(path: Path, tickets: list[Ticket]) -> None:
     """Persist the queue of waiters, oldest first."""
 
-    atomic_write(queue_path(path), dumps(QueueRecord(version=1, tickets=tickets), default=datetime.isoformat))
+    atomic_write(queue_path(path), dumps(QueueRecord(tickets=tickets), default=datetime.isoformat))
 
 
 def is_live(ticket: Ticket, now: datetime) -> bool:
@@ -186,8 +183,6 @@ def read_ownership(path: Path) -> Ownership | None:
     if record is None:
         return None
 
-    assert_supported_version(record, "ownership")
-
     acquired_at = read_timestamp(record, "acquired_at")
     expires_at = read_timestamp(record, "expires_at")
 
@@ -195,7 +190,6 @@ def read_ownership(path: Path) -> Ownership | None:
         raise ValueError("Ownership must expire after it was acquired")
 
     return Ownership(
-        version=1,
         key=read_text_field(record, "key"),
         token=read_text_field(record, "token"),
         owner=read_text_field(record, "owner"),
@@ -276,7 +270,6 @@ def claim_or_queue(
 
         if tickets[0] is ticket and (current is None or now >= current["expires_at"]):
             ownership = Ownership(
-                version=1,
                 key=key,
                 token=str(uuid4()),
                 owner=request["owner"],
@@ -284,6 +277,7 @@ def claim_or_queue(
                 acquired_at=now,
                 expires_at=now + LEASE,
             )
+
             receipt = Receipt(lock_file=str(path), key=key, token=ownership["token"])
 
             write_queue(path, tickets[1:])

@@ -200,19 +200,20 @@ of this section is the whole route.
    up to the bound.
 2. **Launch one reviewer per partition, within the cap.** When the manifest holds more partitions
    than the cap allows, audit the ones with the most pre-pass candidates first and mark the rest
-   unread; a resumed run audits them. Each reviewer gets its partition's paths, the complete lens
-   catalog, the pre-pass candidates in its partition and the measures. It reads every file of its
-   partition whole and runs each lens check by check, reporting each check's result, an empty
+   unread; a resumed run audits them. Each reviewer reads the doctor's complete lens catalog and
+   this skill's **Delegate The Audit** section whole as its protocol, and its brief carries its
+   partition's paths, the pre-pass candidates in its partition and the measures. It reads every file
+   of its partition whole and runs each lens check by check, reporting each check's result, an empty
    result included: a check whose result is not reported was not run. An instance of a
    whole-repository lens is returned as a candidate for the cross-cutting reviewer, never chased
    across partitions.
 3. **Launch one fresh cross-cutting reviewer** once the partition reviewers have returned their
-   final results. It is handed the manifest, the doctor's
-   whole-repository lenses, the pre-pass output, and every partition's findings and receipt. It
-   finds what no single partition shows, such as duplicates and divergent siblings in different
-   partitions and items that cross boundaries, compares what the doctor names, and challenges every
-   proposed disposition whose evidence does not establish the full picture. It opens source only to
-   confirm a candidate.
+   final results. It reads the doctor's whole-repository lenses and this skill's **Delegate The
+   Audit** section whole as its protocol, and its brief carries the manifest, the pre-pass output,
+   and every partition's findings and receipt. It finds what no single partition shows, such as
+   duplicates and divergent siblings in different partitions and items that cross boundaries,
+   compares what the doctor names, and challenges every proposed disposition whose evidence does not
+   establish the full picture. It opens source only to confirm a candidate.
 4. **Every finding takes the one shape the reference gives:** location, lens, quoted evidence, the
    specific fix, reach, severity, confidence and the check that proves the fix.
 5. **Findings are verified by partition, never all in the parent's context.** As its last step,

@@ -1,0 +1,7 @@
+# Items, shops and prices
+
+How `roblox-gameplay` sells, prices and shows the items a game offers.
+
+A change to how a thing looks happens where it would in the world: a jacket in another color is bought in that color at the shop that sells jackets, never applied for free from a menu wherever the player stands. Each variant, such as a color, a pattern or another customization, is an item of its own, listed, priced, bought and owned like any other. The gear a player starts with is never sold, and an item the player owns can still be bought again. Prices follow what an item does: items of one tier cost the same, a higher tier costs more, and a price gap a player cannot explain from the items is a defect. Each kind of item is sold in one shop, and the kind is called by a name players already know, such as "Snacks" rather than "Provisions". A price in a currency bought with real money stays with the user, as `roblox-gameplay`'s **Judge the game as a player meets it** says.
+
+**An item looks like the real object it depicts.** Its parts keep the materials and colors the real object has, and a color the item takes changes only the part a real one comes in other colors: a sneaker sold in red keeps its white sole and laces. That holds in every state a player sees the item: the color it starts in, each variant, a tint it takes from an outfit or team, on other characters and in a shop or wardrobe preview. Each state is checked in Play, never one state standing for the rest. How a worn accessory's recolor is built is in `roblox-characters`.

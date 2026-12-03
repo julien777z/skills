@@ -128,6 +128,9 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   requirements before delegation and approval** to the work in the brief, including verification
   the worker is allowed to add or run. Give the worker the requirements before work in that scope
   starts.
+- **A worker that runs past the launching turn starts with its checks armed.** The response that
+  sends the launch also arms the launcher's first check on the worker, due 10 seconds later; a
+  launch without it is unfinished.
 - **Never route one elsewhere**: not through a new remote or cloud session, a scheduled trigger or
   routine, or a message asking any session but the delegating agent to run it; their verdicts never
   return to the waiting step. The one exception is a reader whose test requires that it load no
@@ -176,8 +179,14 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   investigate or test a scope. A reviewer, gate, validator or reader a step requires is not one and
   starts when its step reaches it. Count the running workers before launching one; a host or
   provider limit that stops workers lowers the count until they run cleanly.
-- **Work that shares an area with a running worker's scope goes to that worker**, such as the same
-  feature, window, files or verification setup, not to a new one.
+- **Execution workers are sized by load, never one per item.** Each carries as much as it can do
+  well: several requests, related or not, go to one worker, and items need not share code, tools or
+  checks to go together. Work is split across more workers only where one worker's share is too
+  large to finish well, and items that contend for the same files, editor or resource stay on one
+  worker or run in sequence. Work that shares an area with a running worker's scope, such as the
+  same feature, window, files or verification setup, goes to that worker, and any other new item
+  joins a running worker with room for it before a new one is launched, as bulk pull requests share
+  one scope below. A reviewer, gate, validator or reader keeps one fresh agent per assignment.
 - **Work that needs a new worker while five run waits for a slot**, recorded with its brief, except
   work that removes what running workers are blocked on, such as a shared runner they queue for. A
   worker it unblocks pushes its work and pauses, the unblocking work takes that slot, with priority
@@ -193,16 +202,28 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
 - **Bulk pull requests are one scope.** Pull requests opened together to make one similar change
   across repositories get one worker that implements all of them, never one per pull request, and
   are reviewed and gated once as a set.
+- **A subagent whose role a skill defines reads that role's owner whole as its protocol; its brief
+  carries only the facts of the assignment.** A reviewer, gate, hunter, refuter, critic, scenario
+  writer or worker applies what its owner says only as far as it has read it, and a launcher that
+  writes, selects or trims the role's instructions into a brief decides what the reader checks,
+  which is the judgment an independent reader exists to make.
+  - The brief names the protocol, the skill's reference or entry point, or the agent definition
+    that loads it, by skill name and the installed path the launcher resolved, and tells the reader
+    to read it whole before the material and to answer in the reply shape it defines.
+  - Everything else in the brief is a fact of this assignment: the target, base, range or diff,
+    intent and out of scope, check results, governing requirements with their sources, the round
+    and its open findings, and the inputs the protocol asks for. A brief template a skill keeps
+    holds fields for those facts and the protocol line, never instruction text the launcher fills
+    in or edits per run.
+  - A brief stays self-contained in facts, since the reader gets no history; a protocol the reader
+    can open is not history.
 - **Every implementation and fix worker gets the [worker brief](references/worker-brief.md) with
   every field filled.** A skill that delegates edits fills that form rather than writing its own.
-- **Every other brief for a worker that can run commands carries that form's turn-end
-  paragraph**, the one beginning "Your turn ends only with the Report", with "the Report" replaced
-  by the brief's own name for its result and the Resources clause pointing at the brief's own
-  resources line, or, where it has none, saying each stack, server or process the worker starts is
-  stopped through its teardown or kept under its stack guidance's exception: a reviewing, merging,
-  investigating or testing worker can end its turn on a background suite or job as an editing one
-  can. A read-only reader with no shell, whose prompt its owning skill fixes, such as an
-  independent gate, takes none.
+- **A worker that can run commands also reads that reference's Turn End section.** Its brief's
+  protocol line names **Turn End** beside its role's owner: a reviewing, merging, investigating or
+  testing worker can end its turn on a background suite or job as an editing one can. A read-only
+  reader with no shell, whose prompt its owning skill fixes, such as an independent gate, takes
+  none.
 - **A running worker is told when guidance it works under changes**: which file, each section that
   changed, and what it says.
 - **An editing worker's own worktree** is the host's worktree isolation where it offers one,

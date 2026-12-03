@@ -9,28 +9,35 @@ checked on a schedule that backs off from its launch, since most stalls happen r
 This is the user's standing instruction and holds over a harness default against polling a delegate.
 
 - **Schedule:** 10 seconds, 30 seconds and 5 minutes after it starts, then every 30 minutes while
-  it runs. A short background timer or the host's scheduler, such as a recurring scheduled
-  prompt, sets it, and a worker's checks end when it finishes. Each check ends by re-arming the
-  next: it confirms the timer is still scheduled and sets it again when it is gone. A session-only
-  timer can lapse across a restart, compaction or handoff without firing, so the first turn after
-  one confirms and re-arms it the same way while a worker runs. The scheduled check is removed
-  once no worker runs. One scheduled check covers every worker the session has running and names
-  none: each run reads every running worker, and the timer is set for the soonest check any worker
-  is due, a newly launched worker's 10-second, 30-second and 5-minute checks included.
+  it runs, the first check armed with the launch as `subagent-matrix`'s **Dispatch** says. A
+  worker's checks end when it finishes.
+  - **Timers.** A short background timer or the host's scheduler, such as a recurring scheduled
+    prompt, sets each check, and each early check arms the next, so a recurring 30-minute timer
+    never stands in for them. Each check ends by confirming the next timer is still scheduled and
+    setting it again when it is gone. One scheduled check covers every worker the session has
+    running and names none: each run reads every running worker, and the timer is set for the
+    soonest check any worker is due. The scheduled check is removed once no worker runs.
+  - **A listed timer has not fired.** The 30-minute check is backed by a second wake route of a
+    different kind, such as a scheduled prompt plus a background watch whose expiry wakes the
+    session, and every turn while a worker runs compares the last check's time with its schedule:
+    a late check runs at once and its timers are set again.
+  - **Lapses.** A session-only timer can also lapse across a restart, compaction, handoff or a turn
+    waiting on the user, so the first turn after one confirms and re-arms it the same way.
 - **Reading:** each check reads the worker's latest activity from whatever the host exposes for
   it: its thread items, the files it writes, the processes or background tasks it runs. A worker
   whose host shows nothing until it finishes is judged by those other signals before it is
   cancelled, never by the empty thread alone.
-- **Look-over:** each 30-minute check also looks at what the worker produced since the last
-  one: its commits, its reported progress and every capture or other media it made that the
-  coordinator has not already read, each read whole, compared with its brief and the design it
-  carries. The look-over is a backstop for captures, never their route to the user: they arrive
-  and are shown as each is made, by the route `share-media` gives a worker's captures, and one the
-  look-over finds unsent means that route failed and is repaired. The early checks only read
-  liveness. The look-over is a coordinator's quick read,
-  never a review pass, a gate, or a request that the worker record or test more, since its own
-  workflow runs those. Something wrong, odd or unclear goes to the worker as a queued question or
-  a request to look into it, and its answer is read when it arrives.
+- **Look-over:** each 30-minute check also looks at what the worker produced since the last one: its
+  commits, its reported progress and every capture or other media it made that the coordinator has
+  not already read, each read whole, compared with its brief and the design it carries. It also runs
+  `self-improvement-protocol`'s **Process** list over the session since the last check, as that
+  skill's **While The Task Runs** says. The look-over is a backstop for captures, never their route
+  to the user: they arrive and are shown as each is made, by the route `share-media` gives a
+  worker's captures, and one the look-over finds unsent means that route failed and is repaired. The
+  early checks only read liveness. The look-over is a coordinator's quick read, never a review pass,
+  a gate, or a request that the worker record or test more, since its own workflow runs those.
+  Something wrong, odd or unclear goes to the worker as a queued question or a request to look into
+  it, and its answer is read when it arrives.
 - **Pull-request spot check:** each 30-minute check also lists, from the host, the open pull
   requests in every repository the session's workers push to. It compares them with the session's
   own creation receipts and its workers' briefs, never with the ledger alone. A pull request a

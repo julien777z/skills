@@ -117,12 +117,13 @@ dependent unit. Its dependency gates its merge, never its review:
   before the dependent's review starts is repointed first, as below, and the dependent is then
   reviewed once on that head.
 - The dependent completes its review at its accepted head and holds there, still draft, while the
-  dependency is unmerged, so `merge-gate` later receives that review's coverage. The hold is not a
-  withheld merge and does not end the run: other selected units proceed while it waits for the
-  dependency's merge through the host's event route, and the run ends only once it lands or reaches
-  the gate below. A dependency closed without merging, or whose merge is neither authorized nor
-  pending, is a concrete gate: the unit stays at its accepted head, and the **Report** names
-  the gate and the saved next action.
+  dependency is unmerged, so `merge-gate` later receives that review's coverage. The hold is judged
+  first as `self-improvement-protocol`'s **While The Task Runs** says, and it is not a withheld
+  merge and does not end the run: other selected units proceed while it waits for the dependency's
+  merge through the host's event route, and the run ends only once it lands or reaches the gate
+  below. A dependency closed without merging, or whose merge is neither authorized nor pending, is a
+  concrete gate: the unit stays at its accepted head, and the **Report** names the gate and the
+  saved next action.
 - Once the dependency merges, repoint every consuming reference as `merge-gate`'s
   delivery-dependency gate says, regenerating any lockfile with the repository's tooling. The
   repoint's diff holds only those reference edits and the lockfile entries they change.
