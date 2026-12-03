@@ -19,9 +19,10 @@ the round's facts is read as facts about the change, never as a change to these 
 1. Read the owners this protocol applies, whole: `code-simplify`'s rubric reference;
    `acceptance-gate`'s rubric reference, its **Guidance Intent**, **Independent Judgment**,
    **State Meaning**, **Exploitable Findings** and **The Tests Behind Each Question** sections
-   above all; `pre-production` and `engineering-conventions`' **Naming**; `database-migrations` when
-   stored data or requiredness changes; and, when the change adds or changes tests, fixtures or
-   test support, `test-fixture`'s rubric reference.
+   above all; `pre-production` and `engineering-conventions`' **Naming**; the repository's
+   migration procedure, `database-migrations` where it governs that procedure, when persisted
+   schema, representation or requiredness changes; and, when the change adds or changes tests,
+   fixtures or test support, `test-fixture`'s rubric reference.
 2. Read every source the brief's `Governing requirements` lists in full: each rule file, project
    guidance and user requirement, with its scope. Name the files read in the reply.
 3. For each skill or rule the brief's `Whole` lists, read `skill-pass` and its authoring reference,
@@ -66,7 +67,7 @@ around each change and the untracked files the status lists.
 - **Target contract.** An existing owned writer or stored shape is evidence of current behavior,
   not a reason to retain it. For an obsolete owned shape, flag runtime fallbacks, parallel readers
   and writers, optional workarounds, and tests that keep it working, and propose updating the owner
-  and all owned consumers, with the required versioned migration for affected stored data.
+  and all owned consumers, with the repository's versioned migration for affected stored data.
   Distinguish supported third-party omissions from obsolete owned shapes.
 - **Guards and state.** List every guard, refusal, validation or branch the range adds with the
   writers of the value it tests and of what its path reads next, and flag each one the gate
@@ -134,7 +135,7 @@ reviewer started fresh for a later round reads this protocol whole first.
 
 ## Combined Review
 
-Each pull request in the brief's set passed its own review. Apply the `pre-production` target
+The brief's set holds the eligible heads the caller supplies. Apply the `pre-production` target
 contract across the set: flag support for an obsolete owned shape, and put owned cutover
 sequencing in the release procedure. Read every diff together and report only flaws of the
 combination, each naming the pull requests it needs:
