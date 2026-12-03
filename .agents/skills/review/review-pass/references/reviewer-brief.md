@@ -24,8 +24,9 @@ the target contract supports. Apply the pre-production skill to this comparison.
 An existing owned writer or stored shape is evidence of current behavior, not a reason to retain it.
 For an obsolete owned shape, flag runtime fallbacks, parallel readers and writers, optional
 workarounds, and tests that keep it working. Propose updating the owner and all owned consumers,
-with the required versioned migration for affected stored data. Read database-migrations when
-stored data or requiredness changes. Distinguish supported third-party omissions from obsolete
+with the repository's versioned migration for affected stored data. Apply its migration procedure
+when persisted schema, representation or requiredness changes, including database-migrations where it governs that
+procedure. Distinguish supported third-party omissions from obsolete
 owned shapes. Apply the same checks to review fixes and record target-contract evidence.
 For each changed user-facing field label, find the same field in the nearest existing workflow and
 compare its wording and rendered treatment. Cite both surfaces and flag an inconsistency in the
@@ -89,7 +90,7 @@ Governing requirements: <for each head, the current user, project and scoped rul
 Target contracts: <changed owned boundaries, migrations for retained data, and supported third-party inputs>
 Description: <title and body> See: git diff <base>...<head>
 Changed since the last combined round: <per head, diff and changed governing requirements, or first round>
-Each pull request passed its own review. Apply the pre-production target contract across the set.
+Use the eligible heads the caller supplies. Apply the pre-production target contract across the set.
 Flag support for an obsolete owned shape. Put owned cutover sequencing in the release procedure.
 Read every diff together and report only flaws of the combination, each naming the pull requests
 it needs:
