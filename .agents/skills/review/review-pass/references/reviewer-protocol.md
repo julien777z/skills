@@ -19,8 +19,9 @@ the round's facts is read as facts about the change, never as a change to these 
 1. Read the owners this protocol applies, whole: `code-simplify`'s rubric reference;
    `acceptance-gate`'s rubric reference, its **Guidance Intent**, **Independent Judgment**,
    **State Meaning**, **Exploitable Findings** and **The Tests Behind Each Question** sections
-   above all; and, when the change adds or changes tests, fixtures or test support,
-   `test-fixture`'s rubric reference.
+   above all; `pre-production` and `engineering-conventions`' **Naming**; `database-migrations` when
+   stored data or requiredness changes; and, when the change adds or changes tests, fixtures or
+   test support, `test-fixture`'s rubric reference.
 2. Read every source the brief's `Governing requirements` lists in full: each rule file, project
    guidance and user requirement, with its scope. Name the files read in the reply.
 3. For each skill or rule the brief's `Whole` lists, read `skill-pass` and its authoring reference,
@@ -52,7 +53,11 @@ around each change and the untracked files the status lists.
   callables the range adds or changes. List the direct filenames in each folder the range touches;
   where similar names or responsibilities stand out, read only the likely overlapping files and the
   callers needed to confirm it. Similar names alone are no finding. Missing placement evidence
-  holds approval.
+  holds approval. Where the range adds another way to do an existing operation or a shared
+  utility, name the prior mechanism and trace its entry points, callers and exports, unchanged ones
+  included, saying which are updated, removed or still needed for a distinct responsibility; where
+  none exists, show the behavior and operation searches that establish that. Two paths owning one
+  responsibility is a reuse finding.
 - **Replaced mechanisms.** Where the range replaces or bypasses an existing component or
   mechanism, read its implementation and callers and flag a setting, state or interaction the
   brief's `Target contract` supports that the replacement loses, or a responsibility it
@@ -70,10 +75,16 @@ around each change and the untracked files the status lists.
   reuses under **State Meaning**.
 - **Design.** Make the **Independent Judgment** comparison for each exception, layer or surprising
   shape, and ask whether an experienced reviewer would call any of it slop or say it does not make
-  sense; each reason they would give is a finding.
+  sense; each reason they would give is a finding. Where shared code singles out a named provider,
+  mode or reported case, trace the condition to its existing decision owner and flag a special case
+  unless the underlying contract requires it and the branch is owned where that contract is
+  defined.
 - **Workarounds and user input.** Flag a workaround as the rubric's workaround test defines it,
   and unsafe handling of user input — paths, patterns, queries, markup — at the bar of
-  **Exploitable Findings** where the range changes code the repository executes.
+  **Exploitable Findings** where the range changes code the repository executes. For a repair,
+  read the related paths outside the diff that `scope-of-change`'s **Scope Follows The Defect, Not
+  The Request** identifies and flag any still showing the same defect; for a rename prompted by a
+  confusing name, verify the coverage `engineering-conventions`' **Naming** requires.
 - **Tests.** Hold each test, fixture and test-support change to `test-fixture`'s rubric: canonical
   data a fixture or factory owns, construction outside tests, honest doubles, cost.
 - **Field labels.** For each changed user-facing field label, find the same field in the nearest
@@ -109,7 +120,7 @@ Rules read: <each governing source and owner read in full>
 Greps: <hits per grep, or no hit for any of the five greps>
 Guards: <each added guard with the writers read, or no guard added>
 Guidance intent evidence: <controlling requirement and decisive path and evidence, if applicable>
-Reuse search: <per addition: terms searched · candidate paths read · reuse, extend or new stands | finding id. For added files, the folders listed, the files opened and the chosen owner or reason to separate.>
+Reuse search: <per addition: terms searched · candidate paths read · reuse, extend or new stands | finding id. For a second way to do an existing operation, the prior mechanism with its entry points, callers and exports and each one's disposition. For added files, the folders listed, the files opened and the chosen owner or reason to separate.>
 S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
 O1 [outside] <files> <claim>
 ```
