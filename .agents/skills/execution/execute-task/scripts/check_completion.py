@@ -187,7 +187,7 @@ def check_completion(
         for step in ("review", "history")
     )
 
-    acceptance_steps = {f"acceptance-gate/{target}" for target in source_pull_requests}
+    acceptance_steps = {f"acceptance-gate/{target}" for target in pull_requests - held_pull_requests}
     required.update(acceptance_steps)
     required.update(f"guidance-delivery/{target}" for target in agent_targets)
     required.update(

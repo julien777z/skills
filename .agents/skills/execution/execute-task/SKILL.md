@@ -486,9 +486,10 @@ reference's handoff format after the check accepts.
 
 **A draft still requires final acceptance.** Before reporting any pull request complete, including
 a draft held for merge authorization or a follow-up on an existing draft, read the independent
-`acceptance-gate` verdict for the delivered diff and verify that it accepts that diff. A local review,
-passing checks, and draft status do not substitute for this verdict. An absent verdict leaves the
-task in the source stream.
+`acceptance-gate` verdict for the delivered diff and verify that it accepts that diff. This applies
+to the source stream and to guidance delivery. A local review, passing checks, and draft status do
+not substitute for this verdict. A held self-improvement draft is reported as held under its own
+delivery rule. Its acceptance remains due before reporting that pull request complete.
 
 The run stays open until its required work and the completion check are settled. Apply the
 completion reference to an intermediate report, a retained hold, or a user-directed handoff.
