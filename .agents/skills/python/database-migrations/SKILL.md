@@ -44,7 +44,11 @@ its revision.
 Migrations live under the project's revision directory. Each service has one canonical migration
 chain shared by every configured deployment domain.
 
-Every chain is **replayable from an empty database**: its root revision (the project's initial-schema revision name pattern) creates the service schema and all objects, and `alembic upgrade head` on an empty database must always succeed. The project's migration replay check, which its CI runs on every pull request, replays all chains from empty and verifies the result matches the current SQLAlchemy metadata, so a migration that cannot deploy fails before merge.
+Every chain is **replayable from an empty database**: its root revision (the project's
+initial-schema revision name pattern) creates the service schema and all objects, and
+`alembic upgrade head` on an empty database must always succeed. The project's migration replay
+check runs on every pull request and verifies that the resulting schema matches current SQLAlchemy
+metadata.
 
 Generated replay rows test the declared migration behavior; they do not expand **Data Scope** into
 a retention obligation for deployed data. Every chain is also replayed **populated**: the project's populated replay check fills every table with generated rows before each revision and compares an exact per-row census before and after each step. Every stored value of every row must survive byte-identical unless the revision's entry in the project's survivorship policy registry declares the change and verifies it per row. A revision that loses or corrupts any row's data without a declaration fails that check. The project's destructive-operation check additionally scans each revision's `upgrade()` for destructive operations (drops, type changes, UPDATE/DELETE statements, unclassifiable SQL) and requires each one to carry an exact acknowledgment in the same policy registry — missing and stale acknowledgments both fail.
@@ -378,7 +382,8 @@ or
 - [ ] Retained stored-format changes test old-to-new upgrade and new-to-old downgrade with raw stored values
 - [ ] Resumable or mixed-format rewrites recognize already-converted rows and pass retry coverage
 - [ ] The configured migration suite passes — the chain must replay from an empty database,
-      verify its declared populated-row policy, and downgrade cleanly at every revision
+      verify its declared populated-row policy, and downgrade cleanly at every revision. The
+      release sequence meets the rollout and recovery requirements under **Validation**.
 
 ## Debugging CI Failures
 
