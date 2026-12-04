@@ -1,6 +1,6 @@
 ---
 name: database-migrations
-description: "Apply before changing persisted database schema or stored representations, including how values are normalized or canonicalized before they are stored, in a pre-production product as in a released one, and including repositories without a migration runner and startup schema reconciliation. Use versioned Alembic revisions, never ad hoc runtime migrations; guide authoring, rebasing, and troubleshooting their canonical chain."
+description: "Apply before changing persisted database schema or stored representations, including how values are normalized or canonicalized before they are stored, in a pre-production product as in a released one, and including repositories without a migration runner and startup schema reconciliation. Use versioned Alembic revisions, never ad hoc runtime migrations. Guide authoring, rebasing, and troubleshooting the canonical chain, and design and validate online migration rollouts and recovery."
 short_description: 'Guide for authoring, rebasing, and troubleshooting Alembic database migrations, including how to avoid and fix branched migration graphs.'
 user-invocable: false
 ---
@@ -230,6 +230,11 @@ format transition or recovery mechanism for data explicitly declared disposable 
 - Run the project's full migration validation command before pushing. It replays every chain from an empty
   database and compares the result against the current SQLAlchemy metadata, so a model change without a
   migration, a branched graph, or a broken `upgrade()` body all fail locally.
+- **Owned database changes keep the service available through rollout and recovery.** Migration
+  validation covers startup and affected operations for each component version on the schema it
+  actually encounters at each stage, including while a contract migration is deferred. Final-schema
+  replay alone misses failures at these stages. Correct any migration or release order that would
+  require a maintenance window.
 - **A rollback test must target its own revision, not `"-1"`.** Relative downgrades are resolved
   against the current head, so any later migration silently redirects them at the wrong revision.
   Resolve the revision under test from the migration graph instead.
