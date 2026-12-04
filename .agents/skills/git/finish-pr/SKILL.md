@@ -35,10 +35,11 @@ Review, fix, and merge the pull requests selected under **Targets**.
 ## CI Baseline Fix
 
 An explicit finish run assigns repair of every CI failure that requires repair on a selected
-target, including failures established on its base branch. Such a baseline repair proceeds without
-a separate choice.
+target, including failures established on its base branch. Carry that assignment in the
+`review-pass` and `merge-gate` briefs. An assigned baseline repair proceeds without a separate
+choice.
 
-For a user-chosen CI baseline fix, implement the repair on the main task pull request in the
+For an assigned CI baseline fix, implement the repair on the main task pull request in the
 repository that owns the failure and apply `test-fixture`. Run the native failing check through a
 supported manual dispatch where available. A pull request confined to the repair may temporarily
 enable the check or go ready early when needed to exercise it. Read the resulting state, restore
