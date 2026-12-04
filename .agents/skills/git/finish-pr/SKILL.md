@@ -34,7 +34,12 @@ Review, fix, and merge the pull requests selected under **Targets**.
 
 ## CI Baseline Fix
 
-For a user-chosen CI baseline fix, implement the repair on the main task pull request in the
+An explicit finish run assigns repair of every CI failure that requires repair on a selected
+target, including failures established on its base branch. Carry that assignment in the
+`review-pass` and `merge-gate` briefs. An assigned baseline repair proceeds without a separate
+choice.
+
+For an assigned CI baseline fix, implement the repair on the main task pull request in the
 repository that owns the failure and apply `test-fixture`. Run the native failing check through a
 supported manual dispatch where available. A pull request confined to the repair may temporarily
 enable the check or go ready early when needed to exercise it. Read the resulting state, restore
@@ -167,6 +172,15 @@ in its set.
 Follow the active task's recorded priorities when choosing the next eligible unit.
 
 Before the first step, follow `stop-gates`' **Asking While Paused** once for the whole selection.
+
+**Own CI failures wherever they surface in the run.** Read the native result of a failed check found
+at selection, during review, or at the merge gate. Apply `merge-gate`'s check classification and
+documented exclusions at every stage. Each remaining failure is open repair work: fix its cause on
+the owning pull request, revalidate the corrected head, and resume the unit at the affected review
+or gate. Keep the run active through repairs and authorized retries. A failing check alone never
+supplies a terminal disposition. For an external blocker, identify the unavailable action, the
+evidence that it prevents further progress, and the step that resumes the run. Continue every
+independent repair the blocker leaves available.
 
 1. **Review the whole pull request.** Invoke `review-pass` on the pull request, or once on a bulk
    set as its **Targets** names one, with its intent statement, asking for the whole pull request:
