@@ -210,10 +210,12 @@ independent repair the blocker leaves available.
    gate that holds the merge, with `session-ledger`, and continue to the next unit.
 
 Before concluding, require discovery to be complete and reconcile the recorded target inventory
-with its verified dispositions. Resume any unit without a disposition even if a different
-repository's pull request already merged. Work through all open work and gates the run can resolve
-within its scope. Waiting for an active worker, pending verification or another result the run can
-still obtain keeps the unit pending. Resume the unit when the result arrives. Every entry must
+with its verified dispositions. Resume each unit without a verified disposition at its first
+unfinished step. If a guidance correction interrupted a source unit, resume that step in the same
+turn under the existing authorization, even if the guidance pull request already merged. Work
+through all open work and gates the run can resolve within its scope. Waiting for an active worker,
+pending verification or another result the run can still obtain keeps the unit pending. Resume the
+unit when the result arrives. Every entry must
 be verified merged with `merge-gate`
 returned, ended at its accepted head with merge withheld, or held by a gate that is reported,
 draft where the gate held it before `merge-gate` marked it ready. A failed readiness transition is
