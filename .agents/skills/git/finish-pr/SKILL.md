@@ -66,8 +66,9 @@ early ready transition.
   user adds under the next bullet: not one mentioned earlier as awaiting merge, not the dependency a
   held unit waits on, and not one a bare "yes" beside the request might answer. Such a dependency
   stays a gate under **Dependent Pull Requests**.
-- **A pull request is done** when the session's ledger holds no step or part whose status is `next`,
-  `active` or `blocked`, in a plan that is not `complete` or `withdrawn` and whose steps change that
+- **For the explicit-target prompt below, a pull request is done** when the session's ledger holds
+  no step or part whose status is `next`, `active` or `blocked`, in a plan that is not `complete` or
+  `withdrawn` and whose steps change that
   pull request; no question whose status is `open` or `evidence_pending` and whose dependent work is
   that pull request, and no decision or question entry whose `work` is open for it; no active worker
   pushing to it; where the change has slow verification to run, as the GitHub rule's **Pre-Push
@@ -82,22 +83,23 @@ early ready transition.
   link with one plain sentence on what it changes, then ask through the question tool about each one
   as its own decision, numbered in the sequence, with the options to add it or leave it out. Only
   the user's answer adds one, and discovery stays incomplete until every such question is answered.
-- With no explicit target, ask `list-prs` for all open pull requests created in the current session
-  before starting any individual review, and select the done ones. Reconcile creation receipts
-  across the whole session through `session-ledger`, including earlier tasks and other repositories.
-  A current checkout, recently discussed pull request, or singular wording does not narrow the set.
-  A pre-existing pull request the session only touched needs an explicit target unless it qualifies
-  under the deferral exception above.
+- With no explicit target, ask `list-prs` for the whole current session, reconciled through
+  `session-ledger` across earlier tasks and other repositories. Before starting any individual
+  review, select every open pull request the session created or worked on, including drafts and
+  units with open work or dependencies. A current checkout, recently discussed pull request, or
+  singular wording does not narrow the set. Open work and dependencies determine the order and
+  next action under **Workflow** and **Dependent Pull Requests**.
 - When `list-prs` returns no open pull request, inspect every repository carrying reviewable
   task-local changes, commit each one's task changes to a branch under the GitHub rules' branch
   rules, create one draft pull request per repository, and record every returned canonical URL with
   `session-ledger`. An empty list ends the run only after that inspection finds no reviewable task
-  work. When every open pull request is still in progress, the run selects none and ends with its
-  report; the deferral-record pull requests join the set either way.
+  work. The deferral-record pull requests join the set either way.
 - Before starting any individual review, record every selected canonical URL as a pending unit in
-  the run's target inventory through `session-ledger`. If discovery is incomplete, also record
-  discovery as pending and recover the missing records. Add all recovered targets before marking
-  discovery complete; known units can proceed while recovery runs.
+  the run's target inventory through `session-ledger`. Keep the task and ledger provenance for
+  each unit. Read its applicable task ledgers for open work and prior evidence before calling
+  `review-pass`, and pass those records in. If discovery is incomplete, also record discovery as
+  pending and recover the missing records. Add all recovered targets before marking discovery
+  complete; known units can proceed while recovery runs.
 - Verify each target's branch, head and state on the host. A target stays draft through its work
   and review: `merge-gate` marks it ready, as the last step before the merge, once `review-pass`
   has accepted its head, unless **CI Baseline Fix** needed an earlier ready transition.
@@ -195,8 +197,9 @@ Before the first step, follow `stop-gates`' **Asking While Paused** once for the
 
 Before concluding, require discovery to be complete and reconcile the recorded target inventory
 with its verified dispositions. Resume any unit without a disposition even if a different
-repository's pull request already merged. Work through every merge gate the run can resolve
-within its scope and continue through the authorized merge when the gate clears. Every entry must
+repository's pull request already merged. Work through all open work and gates the run can resolve
+within its scope. Waiting for an active worker, pending verification or another result the run can
+still obtain keeps the unit pending. Resume the unit when the result arrives. Every entry must
 be verified merged with `merge-gate`
 returned, ended at its accepted head with merge withheld, or held by a gate that is reported,
 draft where the gate held it before `merge-gate` marked it ready. A failed readiness transition is
@@ -221,6 +224,7 @@ Every terminal report includes a clickable Markdown link for every pull request 
 reviewed, or merged during the run; never replace links with repository names, numbers, counts, or
 bare URLs. For each unit, report `review-pass`'s **Output** in full, its combined review line
 included, and the merge commit or the gate that holds it. For a merged unit, include the local checkout outcome and resulting commit,
-or the reason it could not be refreshed. Name each session pull request left out as in progress, one
-line each with its link and what keeps it in progress. End with the end-of-task look-over's result
-in `self-improvement-protocol`'s **Output** shape; a report without it is not the terminal report.
+or the reason it could not be refreshed. For an explicit-target run, name each session pull request
+left out as in progress, one line each with its link and what keeps it in progress. End with the
+end-of-task look-over's result in `self-improvement-protocol`'s **Output** shape; a report without
+it is not the terminal report.
