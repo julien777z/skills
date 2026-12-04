@@ -95,9 +95,11 @@ early ready transition.
   `session-ledger`. An empty list ends the run only after that inspection finds no reviewable task
   work. The deferral-record pull requests join the set either way.
 - Before starting any individual review, record every selected canonical URL as a pending unit in
-  the run's target inventory through `session-ledger`. If discovery is incomplete, also record
-  discovery as pending and recover the missing records. Add all recovered targets before marking
-  discovery complete; known units can proceed while recovery runs.
+  the run's target inventory through `session-ledger`. Keep the task and ledger provenance for
+  each unit. Read its applicable task ledgers for open work and prior evidence before calling
+  `review-pass`, and pass those records in. If discovery is incomplete, also record discovery as
+  pending and recover the missing records. Add all recovered targets before marking discovery
+  complete; known units can proceed while recovery runs.
 - Verify each target's branch, head and state on the host. A target stays draft through its work
   and review: `merge-gate` marks it ready, as the last step before the merge, once `review-pass`
   has accepted its head, unless **CI Baseline Fix** needed an earlier ready transition.
@@ -195,8 +197,9 @@ Before the first step, follow `stop-gates`' **Asking While Paused** once for the
 
 Before concluding, require discovery to be complete and reconcile the recorded target inventory
 with its verified dispositions. Resume any unit without a disposition even if a different
-repository's pull request already merged. Work through every merge gate the run can resolve
-within its scope and continue through the authorized merge when the gate clears. Every entry must
+repository's pull request already merged. Work through all open work and gates the run can resolve
+within its scope. Waiting for an active worker, pending verification or another result the run can
+still obtain keeps the unit pending. Resume the unit when the result arrives. Every entry must
 be verified merged with `merge-gate`
 returned, ended at its accepted head with merge withheld, or held by a gate that is reported,
 draft where the gate held it before `merge-gate` marked it ready. A failed readiness transition is

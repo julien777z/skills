@@ -192,5 +192,5 @@ leaves out the **Before deploy** line:
 - **Still running:** <only this pull request's work: the authorized merge through `merge-gate` (CI ~<n> min)>
 - **Side work, not holding this review:** <each side pull request, guidance delivery or skill test still open: link — each incidental fix or other change it carries — its state>
 
-**Next:** <review the pull request; send follow-ups here, `/finish-pr` to review what this pass has not and merge, or `/merge-now` to merge first and review after | review the pull request; it merges once its checks pass>
+**Next:** <review the pull request; send follow-ups here, `/finish-pr <pull request URL>` to review what this pass has not and merge, or `/merge-now` to merge first and review after | review the pull request; it merges once its checks pass>
 ```
