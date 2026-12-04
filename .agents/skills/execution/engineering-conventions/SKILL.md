@@ -200,10 +200,11 @@ to every line the change writes. Read each reference before a change reaches its
   README, an incident timeline in a skill, and a design specification in a code comment are each
   content in the wrong document. A change adds to a document only what alters that document's
   reader's work; being nearby, or already covering the area, is no reason.
-- Documentation, code comments and docstrings describe current behavior only; Git history is the
-  record of what changed. Never describe what a symbol used to do, what was removed, renamed, or
-  deprecated, and never write migration tables, upgrade notes, or "formerly", "replaces", or "kept
-  for backwards compatibility" notes.
+- Documentation, code comments and docstrings describe current behavior. State what the code does
+  in comments and docstrings, and mention a constraint only when it reflects a requirement the code
+  must uphold. Git history records what changed. Never describe what a symbol used to do, what was
+  removed, renamed, or deprecated, and never write migration tables, upgrade notes, or "formerly",
+  "replaces", or "kept for backwards compatibility" notes.
 - **Behavior another party owns is explained once**, beside the value or line where the code first
   handles it. Every other place that reuses that value or works around the same behavior restates
   nothing: a second comment, a docstring, or a comment in another file. A comment above a timeout
