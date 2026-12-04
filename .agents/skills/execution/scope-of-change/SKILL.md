@@ -410,6 +410,15 @@ Surfaced, Never Enforced** says; never ask whether the issue should be ignored.
   theirs. A detail the user has already decided on that surface is not the agent's: before deciding
   one, look for their earlier word on it in the task's record and the conversation, and follow it;
   changing it goes to the user.
+- **How the work is built and verified is the agent's, never a question.** A choice that changes
+  nothing the product does or offers — how a change is implemented, its test data, fixtures, seed
+  data and local-stack scenarios, how a test or walkthrough reaches the state it needs, the
+  repository tooling that builds them, and a new method for a plan step whose planned method does
+  not work — is decided on its technical merits, built and stated in the report, even when an
+  approved plan named the method that failed or a worker, gate or brief calls it a decision.
+  Seeding, through the repository's bootstrap utilities, a state the planned route cannot reach
+  locally is one such choice. It goes to the user only where its result reaches the product's users
+  or crosses a constraint the user set.
 - **Making content fit its space is the agent's work; only what to remove or hide goes to the
   user.**
   - A remedy that keeps every value readable — a strip that scrolls with its scrollbar shown, a
