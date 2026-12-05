@@ -10,42 +10,36 @@ short_description: 'Turn a pasted API payload into the same shape with obviously
 
 # Placeholder Data
 
-The user pastes a payload. The skill answers with the same shape filled with obvious placeholders.
-
-## Workflow
-
-1. If the paste is an HTTP message, keep its JSON body and discard the status line and headers.
-2. Parse that body as JSON without writing the paste to a file or a log. When it does not parse, use the fallback in **Output**.
-3. Rewrite the payload by judgment, using the rules below.
-4. Pretty-print the result with a two-space indent and fill **Output**.
+1. For a pasted HTTP message, keep only the JSON body. Parse it without writing the paste to a file
+   or log. If it does not parse, the whole reply is the fallback line below.
+2. Rewrite it by the rules below and pretty-print with a two-space indent.
 
 ## Values
 
-Keep every key, the nesting, and each value's kind. Do not add fields.
-
-Keep `null`, booleans, and a short categorical token that does not identify anyone: one word or code, with no digits, that names a status, type, role, or unit, such as `active`, `usd`, or `admin`. Replace every other scalar. When a value might be sensitive, replace it.
-
-A placeholder is an obvious stand-in a person still reads the way they read the original. Match its kind, its visible format, and the distinctions inside it: how many parts it has, how those parts differ, their order, their case, and the scale a reader would guess. Values that stay next to each other keep the same relationships. No identifying character from the original value survives in its stand-in, beyond the format's separators. Decide from the value in front of you, not from its key, and not from a list of formats.
-
-Prefer a stand-in the reader already recognizes as a placeholder. A realistic substitute carries the same reading and can be mistaken for a real record, so it loses. A conventional placeholder — a stock placeholder name, place, or number, or a host reserved for examples — beats a generic test label too, when both carry that reading. Use a generic test label only when no conventional placeholder carries it, as with a sentence. A blank, all zeros, or a type label fails, because it drops the reading. Distinctions still show: an extra name part stays an extra part, a decimal stays a decimal, and a range's ends still differ. A value whose reading is none, such as zero, stays none.
-
-When an object's keys are themselves data, such as emails or ids, replace those keys and thin the entries as **Repetition** says.
+- Keep every key, the nesting and each value's kind; add nothing.
+- Keep `null`, booleans, and a short categorical token that identifies no one (one word or code, no
+  digits, naming a status, type, role or unit: `active`, `usd`, `admin`). Replace every other
+  scalar, and anything that might be sensitive.
+- A stand-in keeps the original's kind, visible format, number and order of parts, case and rough
+  scale, and neighboring values keep their relationships. No identifying character of the original
+  survives except format separators. Judge from the value itself, not its key.
+- Prefer a conventional placeholder (stock name, place or number, a host reserved for examples) over
+  a generic test label, and a generic label (only when nothing conventional fits, as for a sentence)
+  over a realistic substitute that could pass for a real record. Never a blank, all zeros or a type
+  label. Distinctions survive: an extra name part, a decimal, differing range ends; a zero stays
+  zero.
+- When an object's keys are data (emails, ids), replace them and thin the entries as below.
 
 ## Repetition
 
-Keep enough items that a person still reads the list the way they read the original. Use judgment on this payload. One item is enough when the others only repeat it. When the list itself carries a reading — an order, a progression, a mix, or that each item is a span — keep a few, two or three, that still show that reading, in the same order, and no more. The same shape is only a clue: items can share a shape and still say different things. Nested lists are judged the same way.
+Keep the fewest items that read the same as the original: one when the others only repeat it; two
+or three, in order, when the list carries an order, progression, mix or spans. Same shape does not
+mean same meaning. Judge nested lists the same way.
 
 ## Output
 
-The entire reply is this block, filled with the rewritten payload. No heading, no prose, and no second block.
-
-````
-```json
-<pretty-printed payload>
-```
-````
-
-A payload that does not parse gets this line and nothing else:
+The entire reply is one `json` code block with the payload — no heading, no prose. An unparseable
+paste gets only:
 
 ```text
 Paste the body as JSON.

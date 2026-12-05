@@ -17,12 +17,16 @@ pull-request prose is not a record.
   `deferrals/declined/` excluded. Deduplicate only on strong key, repository and problem evidence.
   One line each: title, why open, source, link. If Linear is unavailable, say so and return the
   repository set — never an empty combined ledger.
-- **Read a scope** (a caller about to audit or change it): every record whose surface falls in it,
-  in every state (Linear completed, canceled, archived; `deferrals/declined/`), with key, title,
-  surface, state, source and link. Declined or canceled entries quote their reason and
-  reconsideration criterion, or are reported as missing them — never filled in.
+- **Read a scope** (a caller about to audit or change it): see below.
 
 Reads write nothing. A record is resolved when the user runs `execute-defer-scope` on it.
+
+### Reading a scope
+
+Return every record whose surface falls in the scope, in every state (Linear completed, canceled,
+archived; `deferrals/declined/`), with key, title, surface, state, source and link. Declined or
+canceled entries quote their reason and reconsideration criterion, or are reported as missing them —
+never filled in.
 
 ## What is never recorded
 
