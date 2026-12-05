@@ -18,11 +18,11 @@ built on.
     and owning diagnostics the same way and reconciles every required step with the task record: a
     successful substep does not establish the parent outcome, and its saved next action resumes
     while that outcome is unmet.
-  - For a defect report, verify the affected workflow before handing the work back. If the evidence
-    shows only a diagnosis, a workaround, or a failed repair, take the next authorized repair or
-    verification step in this turn. Keep the run active if a specific blocker prevents that step,
-    and report the evidence for the blocker once independent work is exhausted. A diagnosis-only
-    request, explicit stop, or handoff ends the work at the scope the user set.
+- **Before reporting a defect outcome, verify the affected workflow.** If the evidence shows only a
+  diagnosis, a workaround, or a failed repair, take the next authorized repair or verification step
+  in this turn, even when no shared state has changed. Keep the run active if a specific blocker
+  prevents that step, and report its evidence once independent work is exhausted. A diagnosis-only
+  request, explicit stop, or handoff ends the work at the scope the user set.
 - **Whatever that read shows wrong is the next thing done**, ahead of every queued item, and is
   never carried to "the next push" or bundled behind other work. A conflict is brought in through
   `merge-conflict`, delivered under the GitHub rule's **Pre-Push Gate**, and read back. A base that
