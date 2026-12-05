@@ -6,167 +6,97 @@ short_description: 'Show where session working time went, as a dashboard.'
 
 # Where Time Went
 
-## Dependencies
+Show where this session's agents spent working time, what they touched and read, and what came of
+it, from the session's own evidence, so the reader can judge waste. Read-only apart from the
+dashboard: never launch, message, stop or resume agents, change records or repair work.
 
-- `use-dashboard`
-- `session-ledger`
-- `progress`
-
-Explain where this session's agents spent their working time, what they touched and read, and what
-came of it, from the session's own evidence, so the reader can judge it for waste. By default cover the whole current session through invocation, including
-nested agents; honor a requested task or time range. Read only this session and its descendants,
-never unrelated chats. A compacted summary does not narrow the time range: recover earlier records
-where available and mark gaps where they are not.
+Cover the whole session through invocation, nested agents included, unless the user names a task or
+time range; read only this session and its descendants. A compacted summary never narrows the range:
+recover earlier records or mark the gap.
 
 ## Working time
 
-Working time is clock time during which an agent was working: thinking and writing, running a tool,
-or waiting on its own command, test run or child agent. Time an agent spends idle waiting on the
-user is never counted: a blocking question-tool request, a turn left open for the user's reply, and a
-worker idle until its next assignment arrives are all outside it. Work done while a question is
-pending, by the agent that asked or by any other, still counts.
+- Clock time an agent was working: thinking, writing, running a tool, or waiting on its own command,
+  test or child. Idle time waiting on the user (a pending question, a turn left open, a worker
+  waiting for its next assignment) never counts; work done while a question is pending does.
+- Busy intervals: in time order, the span between two records is busy, except from a turn's last
+  message to the next user or coordinator message and a span whose only activity is a pending user
+  request. A tool call is busy from call to result.
+- A single agent's figure is its busy time; a group's (workflow, round, phase, session) is the union
+  of its members' intervals. Only the Activity charts by activity and role sum across agents.
+- A worker with several assignments is one entry per assignment; a continuation after a restart or
+  summary joins the assignment it continues. The main agent's own work excludes time waiting on a
+  foreground child.
+- A running agent counts through invocation and shows Active, never failed. A missing start or end
+  is left out, never counted as zero.
 
-- **Busy intervals.** Read each transcript in time order. The span between two records is busy,
-  except a span that runs from a turn's last message to the next message from the user or the
-  coordinator, and a span in which the agent's only activity is a pending user request. A tool call
-  is busy from its call to its result.
-- **Every figure is clock time**, apart from the Activity charts by kind of activity and by role,
-  which are summed over every agent as use-dashboard allows a figure summed over parallel work. A single agent's or assignment's figure is the length of its busy
-  intervals. A group's figure, whether a workflow, a round, a phase or the whole session, is the
-  length of the union of its members' busy intervals.
-- **A worker that receives several assignments** over the session is one entry per assignment, each
-  from the message that gave it to the end of the work it did; a continuation of the same work after
-  a restart or a context summary joins the assignment it continues.
-- **The main agent's own work** is its busy time outside the spans it spent waiting on a foreground
-  child.
-- An agent still running has no terminal record: count it through invocation and show it Active,
-  never failed. A start or end the records lack is left out of the figures, never counted as zero.
+## Gathering
 
-## Gather and attribute
+- Read the transcript, task and agent records, tool events and descendants: timestamps, real
+  parentage, briefs, hand-offs, skill runs, rounds and terminal states.
+- Group loops and rounds by recorded provenance (a review loop's rounds, a gate's passes, a council,
+  a worker's assignments), naming each repeat's cause and outcome where recorded. Label inferred
+  grouping as inferred; never build a loop from an idle gap or number rounds by launch order alone.
+  Show every group, not just the latest.
+- Call a top-level workflow Rework, Detour or Avoidable only where evidence supports it.
+- Read the plans in the task notes (`session-ledger`), leaving out withdrawn and complete ones;
+  skipped steps are left out and steps of a plan still awaiting a decision are tagged Proposed.
+  Unstarted work sits under the workflow that ran its plan's earlier steps (else an entry named for
+  the plan), with its estimate in `meta` as `~` — never a `figure`, never in working time or the
+  longest workflow. An unreadable notes file is a named gap, never an empty plan.
 
-Read the session transcript, task and agent records, tool events and descendant records. Use
-timestamps and actual parentage, task briefs, handoffs, skill runs, rounds, actions and terminal
-states.
+## States
 
-Group loops and rounds from their recorded workflow, launch and handoff provenance: a review loop's
-rounds, a gate's repeated passes, a council, a worker's assignments. A repeat can be a later round
-of the same workflow; name its cause and outcome where recorded. When grouping is inferred, label it
-from the evidence; never make a loop from an inactivity gap. Launch order alone does not number
-rounds. Show every group in scope, not only the latest.
-
-Assess each top-level workflow as rework, detour or avoidable only where evidence supports it;
-anything else carries no assessment.
-
-### States
-
-Each workflow, round or group, phase, stage, group of commands, agent, assignment and plan step is
-in one state, a group's from its members as `use-dashboard` says: **Active**, running now;
-**Blocked**, started and waiting on something; **Up next**, not started yet; **Done**, finished,
-whatever its verdict or assessment. Its entry's dot and pill follow `use-dashboard`'s **Making A
-Dashboard**, and a table cell names the state in words. The pills that stay are a reviewer's verdict
-asking for a look, such as Changes or Flag, and a finished workflow's Rework, Detour or Avoidable
-where the evidence supports one, all `warning`, and what a blocked entry waits on; finished work
-with nothing standing out shows a Done pill in `good`, which the user keeps although it repeats its
-dot, and an assessment that says nothing, such as necessary, is never shown. Read the plans of every
-ledger this session wrote through `session-ledger`, leaving out withdrawn and complete plans: a step
-or part `active` is Active, `blocked` is Blocked, `next` is Up next, `done` is Done and `skipped` is
-left out, and a step with parts is read part by part. A plan still waiting on a decision or approval
-keeps its steps, each tagged Proposed. Work not started goes under the workflow that ran its plan's
-earlier steps, or under an entry of its own named for the plan when none has run. Its estimate is
-shown in `meta`, marked `~`, never as a `figure`, and never counts toward working time or the
-longest workflow; a total of remaining work is totaled as `session-ledger` totals a plan. A ledger
-that cannot be read is a gap the dashboard names, never an empty plan.
+Every entry is Active, Blocked, Up next or Done (a group's from its members). Dots follow
+`use-dashboard`'s design rules; table cells name the state in words. Pills: a reviewer verdict asking
+for a look (Changes, Flag) and Rework, Detour or Avoidable, all `warning`; what a blocked entry waits
+on; Done in `good` for finished work with nothing standing out (the user keeps it). Never show a
+"necessary" assessment.
 
 ## Dashboard
 
-Build a `use-dashboard` spec and deliver it through that skill as a dashboard of session work, so a
-later run in the same session updates the same page. `title` is `Where Time Went Dashboard` and
-its `icon` `activity`;
-`topic` names the session's work in a few words; `subtitle` says what the dashboard shows. Its
-pages, in order:
+`use-dashboard` spec, delivered as session work so later runs update the same page. `title` `Where
+Time Went Dashboard`, `icon` `activity`, `topic` the session's work, `subtitle` what it shows. Name
+agents by role or task, never ID; an agent's model is its `tag`, named as `use-dashboard` names
+models. No raw transcript, credential or secret.
 
-- **Overview** (`overview`). Metrics: the session's working time, the number of agents with the
-  split between workers and reviewers as its detail, and the longest workflow's time with its name
-  as the detail, and a fourth, Now and next, with "<n> active" from the Active column on the Now
-  and next page as its value and "<n> up next · ~<total>" from its Up next column as its
-  detail. A `table` of where the time went:
-  one row per top-level workflow, with its time and its state, as **States** names it — each row
-  opening a short write-up of that workflow in a dialog: what it did, its outcome and its largest
-  stages, as **What happened** names them.
-  A `chart` of working time by top-level workflow, a `tone` of `warning` on Rework, Detour and Avoidable,
-  each item opening the same write-up as its table row through `details`.
-  Then **Observations**: an `outline` of what the agent concludes from every page, each item a
-  headline with the figures behind it — where effort was wasted or repeated, what ran longer than
-  its result needed, work outside what was asked, rework traced to the step that caused it, such as
-  a review's suggested fix followed literally, reviewing set against building, runs lost to rate
-  limits or redone after a weaker model, and a verdict
-  on whether the time was justified for the task, said plainly. Each waste names the guidance change
-  that would prevent it, or the guidance that already does and when it took effect. Each observation
-  is the agent's judgment of the evidence, never a restatement of a figure, and names the page that
-  shows it. A cause an observation states is traced, as the global rules require: one that says the
-  agents ignored guidance first reads when that guidance took effect, since a rule merged late in
-  the session governed only the work after it.
-- **Now and next** (`board`). The Active and Up next columns of `progress`'s `board` "Work", built
-  as that skill builds them from the same plans, so both dashboards show the same cards; Active also
-  holds each running agent no plan step holds, saying what it does.
-- **Activity** (`chart`). Charts of the same working time cut other ways, each a whole as a pie
-  or a comparison as bars: time by kind of activity — the model thinking and writing, running
-  tests, waiting on other commands, Git and the hosting service, lint and type checks, reading
-  files, editing — summed over every agent, with the main agent's waits on its children left out
-  so no time counts twice, and each command counted under the program it runs, never under a path
-  or word it names, so a lint run over test files is lint, not running tests; time by role, such as implementation, review, gate, council and skill
-  test, with each role's agent count as its `detail`; how many times each gate, review or council
-  ran, as bars; and agents per model.
-  Every item opens what it sums through `details`: an activity its split by role and the agents
-  that spent the most on it, running tests also its whole-suite against targeted runs, its time
-  before and after any guidance change about when tests run, and its longest commands; a role its
-  launches with model and time; a model its launches by role.
-- **Scope** (`data`). What the work touched against what was asked. Per pull request, the concerns
-  its commits carry, read from their messages and files, each with its file and line counts and
-  whether the request, a standing requirement the user set, guidance the agents applied on their
-  own, or nothing asked for put it there. A commit belongs to the concern its files serve, never
-  to its kind of edit alone: formatting or a lint fix on files the requested work wrote, or required
-  by a standing requirement, is that work. Each concern also counts its files that no requested
-  work touched, since that count, not the commit count, is how much it widened a review. A `chart`
-  per pull request of files changed per concern, the last two kinds in `warning`, each item opening its commits; and
-  a `table` of the concerns with both counts, each row opening its commits. Then what the agents read: files read per agent, as its median and its largest with
-  who read it, and reads by repository and by area as charts, so a reader sees whether reviewers
-  read the change or the whole tree.
-- **Loops** (`list`). One `tree`: each workflow, then its rounds or groups, then the agents or
-  assignments inside them, each broken down as **What happened** says. Every entry's `figure` is its
-  time, or for work up next its estimate in `meta`; its `tone` and any `status` are as **States**
-  says; the model an agent ran on is its `tag`, named as `use-dashboard` names a model, and its
-  label names its role without that model.
-- **Timeline** (`calendar`). First a `timeline` of when the work ran: one lane per top-level
-  workflow, a repeated workflow labeled apart by its target, such as each review pass by its pull
-  request, tagged with its model when one agent ran it, a bar per stretch it worked toned as its
-  state, and each pause longer than an hour, such as a rate-limit wait or the user away, a gap
-  labeled with its length; pauses that overlap are one gap, and past the renderer's limit only the
-  longest stay gaps. Then one `tree` of the session's phases in order, each labeled by the work
-  done in it with its time as `figure`. Its children are the agents, assignments and reviewers that
-  worked in that phase, in the order they started, each with its time in the phase, its `tone`,
-  `status` and `tag` as on the Loops page, and its work in the phase broken down as **What
-  happened** says.
+- **Overview** (`overview`): metrics — working time; agents (workers and reviewers as detail);
+  longest workflow (its name as detail); Now and next ("<n> active", detail "<n> up next ·
+  ~<total>"). A table of top-level workflows (time, state), each row opening a write-up (what it did,
+  outcome, largest stages); a chart of time by workflow (Rework, Detour, Avoidable in `warning`),
+  items opening the same write-up. Then **Observations**, an outline of the agent's own conclusions
+  with the figures behind them: wasted or repeated effort, work longer than its result needed, work
+  outside the request, rework traced to the step that caused it, review versus building, runs lost
+  to rate limits or weaker models, and a plain verdict on whether the time was justified. Each waste
+  names the guidance change that would prevent it, or the guidance that does and when it took
+  effect. Trace every cause: "ignored guidance" first checks when that guidance took effect. Each
+  names the page that shows it.
+- **Now and next** (`board`): the Active and Up next columns of `progress`'s board "Work", built the
+  same way, plus each running agent no step holds.
+- **Activity** (`chart`): time by kind of activity — thinking and writing, running tests, other
+  commands, Git and hosting, lint and type checks, reading, editing — summed over agents, main-agent
+  waits on children left out, each command counted by the program it runs; time by role (agent count
+  as detail); runs per gate, review or council (bars); agents per model. Each item opens what it sums
+  (an activity's split by role and top agents — for tests also whole-suite versus targeted runs,
+  before and after any guidance change on when tests run, and the longest commands; a role's
+  launches; a model's launches).
+- **Scope** (`data`): per pull request, the concerns its commits carry, each with file and line
+  counts and its origin — the request, a standing user requirement, guidance the agents applied, or
+  nothing asked — and its count of files no requested work touched. A commit belongs to the concern
+  its files serve (formatting of requested files is that work). A chart per pull request of files
+  per concern (the last two origins `warning`) and a table, each opening its commits. Then files read
+  per agent (median, largest and who), and reads by repository and area.
+- **Loops** (`list`): one tree — workflow, its rounds or groups, then agents or assignments, each
+  broken down as below, `figure` its time.
+- **Timeline** (`calendar`): a timeline with one lane per top-level workflow (repeats labeled by
+  target, model as tag when one agent ran it), bars toned by state, pauses over an hour as gaps
+  labeled with their length (overlaps merged; past the renderer's limit keep the longest). Then a
+  tree of phases in order, each with the agents that worked in it.
 
-### What happened
+**What happened** under any timed entry: its stages in order, named by what they achieved (a step
+built, a merge resolved, a test traced), each with its commands grouped by kind of work and count,
+and the agents, gates and rounds it started, broken down the same way. The children account for the
+whole time; any remainder is a child saying what it was. A list of the longest activities is not a
+breakdown.
 
-A tree entry with a time says what filled it. Its children, in order, are the stages of its work,
-each named by what it achieved from the entry's own evidence — its commits, the brief, its reports
-and command descriptions — such as a plan step built, a merge resolved, a failing test traced or a
-fix applied. Under each stage come its commands and every agent, gate, review round or loop it
-started, each broken down the same way. Commands are grouped, never listed one per entry: a stage's
-commands become one entry per kind of work, named by what it did and how often, such as running the
-records suite four times or reading and editing the gate code, and a single command stands alone
-only when it alone fills a large share of its stage. The children account for the entry's time: what
-no stage holds is one more child that says what it was, such as reading code or writing the report,
-never left out, and a stage with children is accounted for the same way. A listing of an entry's
-longest single activities is not a breakdown.
-
-Name agents by role or task, never by ID. A spec holds no raw transcript, credential or secret.
-After delivery, reply with the session's working time, the largest workflow and the observations'
-verdict in a few lines.
-
-## Guardrails
-
-Read-only apart from the dashboard: never launch agents or reviews, message, stop or resume agents,
-mutate records or repair work. Running this skill authorizes none of those.
+After delivery, reply with the working time, the largest workflow and the verdict in a few lines.
