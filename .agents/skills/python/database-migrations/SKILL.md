@@ -237,8 +237,9 @@ format transition or recovery mechanism for data explicitly declared disposable 
 - **Owned database changes keep the service available through rollout and recovery.** Migration
   validation covers startup and affected operations for each component version on the schema it
   actually encounters at each stage, including while a contract migration is deferred. Final-schema
-  replay alone misses failures at these stages. Correct any migration or release order that would
-  require a maintenance window.
+  replay alone misses failures at these stages. New code reads every row the previous release
+  writes with no migration run first, and a value it can derive from what is stored is derived where
+  it is read, never stored as a copy a backfill must fill before the code can serve.
 - **A rollback test must target its own revision, not `"-1"`.** Relative downgrades are resolved
   against the current head, so any later migration silently redirects them at the wrong revision.
   Resolve the revision under test from the migration graph instead.

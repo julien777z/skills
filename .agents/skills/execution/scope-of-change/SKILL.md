@@ -362,8 +362,8 @@ Surfaced, Never Enforced** says; never ask whether the issue should be ignored.
   about those steps, explain the visible effect and apply the decision rule above.
 - **What a product choice is.** It changes what the product does or offers: what a feature does or
   what information it shows, who a surface serves, the steps of a workflow or a quantity the reader
-  meets, a new layout, control or surface, scope, a workaround for a constraint the user set, and
-  anything touching security, disclosure or authorization.
+  meets, a new layout, control or surface, scope, and anything touching security, disclosure or
+  authorization.
 - **Departure from an established product pattern is a choice.** Verify how equivalent surfaces
   handle the work. Recommend and reuse their existing pattern when it can meet the request. When
   the agent believes a departure is warranted, including for security or disclosure, show the
@@ -463,6 +463,12 @@ Surfaced, Never Enforced** says; never ask whether the issue should be ignored.
 - **Never quietly narrow the work to avoid the conversation.** Choosing the option that changes nothing
   is choosing the sloppier result on the user's behalf while hiding that a choice existed. Silence
   reads as "there was no decision to make".
+- **A workaround is a design flaw to fix, never an option to offer.** When a requirement can be met
+  only by a workaround — a pause, a gap during rollout or migration, a second release, a reader that
+  tolerates a missing value, a shim or a flag — find the design that forces it, in the change or in
+  code that predates it, and fix it there, widening the work to the owner that holds the flaw. The
+  workaround is never put to the user as an option or a recommendation; a question goes to them only
+  between designs that need none, or for the scope or authority the fix needs.
 - When a genuine fork appears, present it as options, state each consequence concretely, and **say
   which one removes the most duplication and leaves the fewest mechanisms behind**. Recommend that one.
   The user may take the trade-off or refuse it; they cannot weigh what they were not told.
