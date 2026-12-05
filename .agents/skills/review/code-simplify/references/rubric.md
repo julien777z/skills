@@ -156,6 +156,10 @@ verdict, before deciding. Each field asks only for the facts the change has:
    code beside an owner that needed one more condition or parameter is folded into that owner. A
    generic helper the change adds with one caller is either used at the other sites doing that job or
    folded back into its caller.
+   The same holds for a workflow: a new status, queue, review page or decision path for a case an
+   existing one already serves in role, such as a second queue for items that wait on a person's
+   decision, is the second mechanism. The new case enters the existing workflow and adds only what
+   its difference needs, such as one more action.
 5. **No forwarding layers.** A function whose body is one call to another owned function, an
    interface or factory with one implementation, and the leftover a fresh extraction reduces to a
    forward are each deleted and their callers pointed at the real thing. An adapter stays only where
