@@ -1,17 +1,31 @@
-# Mode criteria
+# Modes
 
-## Direction first
-
-Every mode starts a new or changed direction as pitches, as the story criteria's **Direction pitch** says, and develops one only after the user approves it. An audit's findings stand on their own; a rewrite it proposes is put as a pitch first.
+Every mode starts a new or changed direction as pitches and develops one only after the user
+approves it. An audit's findings stand alone; a rewrite it proposes goes out as a pitch first.
 
 ## Create
 
-A complete new arc has original characters, a dramatic premise, the player's role, a sequence of meaningful developments, a final confrontation or decision, and an aftermath, and sits inside a frame that keeps the story open for the arcs after it, as the story criteria's **Room to continue** says. Existing mechanics constrain how it becomes playable. An unknown audience is a stated assumption; a production limit applies only where the user set one.
+A complete new arc: original characters, a dramatic premise, the player's role, meaningful
+developments, a final confrontation or decision, and aftermath, inside a frame that stays open
+(**Room to continue**). Existing mechanics shape how it plays. An unknown audience is a stated
+assumption; production limits apply only where the user set them.
 
 ## Audit
 
-The full implemented journey is the baseline, including first launch and onboarding. Read the canon’s appearances, learned concepts, relationships, unresolved setups, fulfilled payoffs, and preserved victories, then compare them with current implementation. Findings separate observed defects, inferred player-experience risks, and taste preferences. Each finding names evidence, player impact, a proposed repair, and affected consumers. Keeping a strong beat is a valid decision; preserving a weak beat because it already exists is not. A rewritten ending must still answer the original arc's questions, unless an explicit, justified premise change replaces them consistently. A story whose ending closes the game to new content, or that has no frame outliving its arcs, is audited as a structural defect and gets one, with any retcon it takes marked.
+- The full implemented journey, first launch included, is the baseline. Compare the canon's
+  appearances, learned concepts, relationships, open setups, fulfilled payoffs and preserved
+  victories with what is implemented.
+- Findings separate observed defects, inferred risks and taste. Each names evidence, player impact,
+  a proposed repair and affected consumers. Keeping a weak beat because it exists is not a decision.
+- A rewritten ending still answers the original arc's questions unless a justified premise change
+  replaces them.
+- An ending that closes the game to new content, or no frame outliving the arcs, is a structural
+  defect: give it a frame, retcons marked.
 
 ## Extend
 
-The complete earlier journey, from onboarding through revisits, is input canon, including fulfilled promises, irreversible choices, relationships, and the ending players already experienced. New scope follows from that aftermath. A coda or changed final invitation may connect the arcs while preserving earned resolution. Retcons are explicit proposed changes, never silently revised history. New worlds, areas or seasons have their own complete arcs, connective characters/themes, accessible revisits, and a final state even when later adventures remain possible.
+The whole earlier journey is input canon: fulfilled promises, irreversible choices, relationships,
+and the ending players saw. New scope follows from that aftermath; a coda or changed invitation may
+connect arcs while keeping earned resolution. Retcons are explicit proposals. New worlds, areas or
+seasons get their own complete arcs, connective characters and themes, accessible revisits and a
+final state.
