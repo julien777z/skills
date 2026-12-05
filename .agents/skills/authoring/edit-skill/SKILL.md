@@ -56,7 +56,7 @@ reliably produces the behavior. Read [writing guidance](references/writing.md) b
 
 - A new skill is the last resort: every skill's name and description load on every turn. First fold
   the subject into an existing skill, or broaden one.
-- A new doctor follows `doctor-protocol`'s template: a rubric only, with no procedure of its own.
+- A new doctor follows `doctor-protocol`'s **New Doctors**: a rubric only, with no procedure of its own.
 - Layout: `skills/<category>/<name>/SKILL.md` with frontmatter `name`, `description` (when it fires,
   third person, ≤ 1,024 characters, ending "Run only when the user asks for it." for user-only
   skills) and `short_description`; supporting `references/`, `scripts/`, `assets/`. Rules carry

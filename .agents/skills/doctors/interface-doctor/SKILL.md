@@ -9,7 +9,7 @@ short_description: 'Find and fix interface copy, form and layout defects across 
 An interface is judged by what its reader meets: the words on the page and the room each value
 gets, at every width the product supports. This doctor reads the source for the first and the
 rendered pages for the second. Run `doctor-protocol` with this rubric; every reviewer reads
-[the lenses](references/lenses.md) whole. The React rules (`general-react.md`, `react-layout.md`,
+[the lenses](references/lenses.md) whole. The React rules (`general-react.md`, `react-layout.md`, `react-feedback.md`,
 `react-copy-and-forms.md`), `engineering-conventions`' product-copy reference and the repository's
 own interface rules are the standard the lenses apply.
 
