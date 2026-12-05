@@ -1,9 +1,8 @@
 from json import load
-from os import getpid
+from os import environ, getpid
 from pathlib import Path
-from subprocess import run
+from subprocess import DEVNULL, Popen, run
 from sys import argv, executable, stderr, stdin, version_info
-from tempfile import TemporaryDirectory
 
 
 def reconcile(installer: Path) -> int:
@@ -34,7 +33,7 @@ def reconcile(installer: Path) -> int:
 
 
 def main() -> int:
-    """Repair installation drift at startup or resume."""
+    """Start the installation drift repair in the background at startup or resume."""
 
     if version_info < (3, 12):
         return 0
@@ -68,9 +67,12 @@ def main() -> int:
 
         lock = agents / "skills/workspace/agent-lock/resources/main.py"
 
-        with TemporaryDirectory(prefix="skills-refresh-") as temporary:
-            receipt = Path(temporary) / "receipt.json"
-            result = run(
+        log_dir = Path(environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "agent-hooks"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        receipt = log_dir / f"skills-refresh-{getpid()}.json"
+
+        with (log_dir / "skills-refresh.log").open("a") as log:
+            Popen(
                 [
                     executable, "-B", str(lock), "consume", "skills-install",
                     "--owner", f"startup-{getpid()}",
@@ -78,14 +80,13 @@ def main() -> int:
                     "--receipt", str(receipt), "--",
                     executable, "-B", str(script), "--reconcile", str(installer),
                 ],
-                capture_output=True,
-                text=True,
+                stdin=DEVNULL,
+                stdout=log,
+                stderr=log,
+                start_new_session=True,
             )
 
-        if result.returncode:
-            stderr.write(result.stderr or result.stdout)
-
-        return result.returncode
+        return 0
     except (OSError, ValueError, StopIteration) as error:
         stderr.write(f"Could not reconcile installed shared skills: {error}\n")
 
