@@ -78,7 +78,7 @@ A save writes the whole file from the editor, so a stale or wide save overwrites
 - Select pieces by exact identity (name and prior position), stop if the selection differs, and
   narrow builder reruns to the intended pieces.
 - Before committing, `git diff --stat` lists only touched files, and each touched file differs only
-  by the intended change in `rbx-merge`'s diff.
+  by the intended change, as the `rbx-merge` diff shows.
 
 Wrap these steps in one repository helper used for conversions, builder reruns and ordinary edits.
 
