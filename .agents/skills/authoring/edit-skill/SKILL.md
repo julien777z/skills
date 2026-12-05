@@ -1,544 +1,73 @@
 ---
 name: edit-skill
-description: Add or edit anything under `.agents` — a skill, rule, agent definition, hook, setting, reference or project guidance — including when the user points out a mistake in how an agent followed or wrote guidance, or questions where guidance was placed, even with no request to edit a skill, and when carrying a guidance batch through delivery to its merge or hold. Fix the underlying issue and the guidance path that allowed it, writing the change for the class of failure the user plainly meant, no narrower and no broader, classified before the change is first described, proposed or edited anywhere and shown to them as a Scope Statement first. A correction that encodes a new process waits until that process has worked on the work in hand, which a merged change that carried it has; every other correction is recorded at once and written at once, apart from one recorded after a guidance batch froze, which waits for the next batch unless it is a self-improvement fix, which goes on its held pull request at once.
-short_description: 'Edit a skill, rule, or agent file and fix the guidance gap that prompted the change.'
+description: Add or change anything under `.agents` — a skill, rule, agent definition, hook, setting or project guidance — including when the user points out a mistake in how an agent worked or questions where guidance lives, and when you notice a gap in guidance yourself. Fixes the underlying guidance at the breadth the user meant, writes it short, and delivers it through test-skill.
+short_description: 'Write or fix agent guidance, short and in the one place it belongs.'
 ---
 
 # Edit Skill
 
-Upsert `.agents` source-of-truth files for agents, skills, or rules from user input, and carry every
-edit through the route **Guidance Delivery** selects, whether the user invoked this skill or the edit
-arose during other work. An edit that skipped this is unverified, and the report says so.
+Guidance exists to change what an agent does. Every word costs attention on every run that loads
+it, and an over-specified rule makes capable models worse, not better. Write the least text that
+reliably produces the behavior. Read [writing guidance](references/writing.md) before editing.
 
-**A process is encoded only once it has worked, and only a new process waits.** A request to put a
-new process into guidance — a workflow, a procedure, a tool or route, a way of building or
-delivering something — is first carried out on the work in hand and verified to work; the guidance
-is then written from that run: the steps and commands it used, what had to differ from the source
-that described it, and what failed along the way. A merged change that carried the process is that
-run, so its guidance is written from the merged work, never held for a fresh run after the merge.
-Documentation, a plan, a worker's proposal or the request's own description of the process is the
-source to try, never the text to encode. Every other correction — a gap a guidance failure exposed,
-a rule the user states — depends on nothing the current work does: record it and write its edit at
-once under **Recording During A Task**, which sets when it is delivered and when one recorded after
-a batch froze waits for the next, while the current work is
-corrected beside it; a problem the current work meets never holds or drops such a correction.
+## When it runs
 
-**A gap you notice yourself starts this skill, exactly as a request does.** Guidance that let a miss
-through, a skill whose trigger did not fire when it should have, one that says nothing about the case
-in hand, a step you found yourself doing that no skill describes: noticing one starts judging it
-against `self-improvement-protocol`'s worth-its-text bar, and one that clears it is this skill's
-input, while the session that hit it still holds the evidence. What counts as a flaw, how it is
-judged and where its fix goes follow `self-improvement-protocol`.
+- The user asks for a guidance change, or points out how an agent worked ("why did you…", "don't do
+  that again"): fix the work in front of you and the guidance that allowed the miss, in the same turn.
+- You notice a gap yourself (a skill that should have fired and didn't, a step you keep doing that
+  no skill describes, a rule that let a defect through). Fix it if it would change what the next
+  agent does; skip it if it wouldn't.
+- A request to encode a new process (a workflow, tool or route) waits until that process has worked
+  on real work; write the guidance from what actually ran. Every other correction is written now.
 
-The tell is a sentence you are about to write to the user about your own process — a step skipped,
-a check that did not apply, something you should have done earlier — or one reporting work as
-unfinished in any words: held, stuck, pending, or left to a later batch, round, session or event, a
-relayed worker report included. Diagnose the route before each such sentence, naming for each item
-the step that finishes it and who takes it; where no step of yours or decision the user owns
-finishes it, as when a rule, a bound or a rule conflict leaves it none, it is a guidance gap, and
-one that clears that bar is recorded and written in the same turn while the work is corrected. A
-hold the user or a standing rule sets that a decision the user owns ends, such as a trial, their
-merge authorization or a held self-improvement pull request, is reported as it stands.
+## Workflow
 
-**The user pointing out how you work is the same trigger.** "Why did you do it that way", "you
-should have done X", "don't do Y again": each calls for correcting the thing in front of you and
-checking whether guidance allowed the miss. Record the owning file's correction in the same turn,
-beside correcting the work, so the next session does not repeat it.
+1. **Check the premise.** Confirm the user's reading of what happened against the conversation and
+   the code. If the existing guidance already says the right thing and the agent simply missed it,
+   find out why (wrong trigger? buried? contradicted elsewhere?) and fix that — don't add a second
+   copy. If nothing was missed, say so and stop. Read every fact the change rests on at its source.
+2. **Name the class.** State the outcome the user rejected and the invariant that prevents it. Write
+   the rule for that class — no narrower (the next instance must be covered) and no broader (the
+   nearest unrelated case behaves as before). A change past what the user asked for is a policy
+   change: ask through the question tool and write only what they approve.
+3. **Find the one owner.** Put the requirement in the skill that runs when it applies. A rule file
+   only for a language, framework, tool or host no skill runs for; `global.md` only for what must
+   bind before any skill loads. Search by subject, not by the request's words. Read what the owner
+   and every file that loads with it already say on the point.
+4. **Edit by replacing.** Change the existing sentence rather than appending a clause; delete what
+   the change makes redundant. A correction should leave the file no longer than it was where
+   possible. Remove any copy of the rule living elsewhere.
+5. **Show a scope statement** in your reply (format below). It is shown, not asked.
+6. **Test and deliver** with `test-skill`, which validates, tests a new behavior, and runs
+   `review-pass`.
 
-## Guidance Changes Proceed Automatically
+## Delivery
 
-A user request or an encountered guidance gap, once **Validate input** confirms its premise,
-authorizes the canonical `.agents` correction its Scope Statement lists inside what the user said;
-a policy change, which that statement lists as beyond it, waits for the user as **Identify the failure class**
-says. The statement is shown, never asked: do not ask for a plan, or for approval of the statement,
-of a guidance-output example, of a proposed flow or of the pull request. **Apart from a policy
-change and a product choice, which reach the user as above, a guidance change reaches the user
-only when the agent is unsure whether it does what they meant**, asked through the question tool;
-otherwise its gates run and it merges. A hold the invoking workflow or a rule sets, such as the
-GitHub rule's hold on a pull request that adds a doctor skill, still applies. The gate set of the
-edit's route validates the correction; while a source task runs or a batch is in flight, **Recording
-During A Task** sets the edit's timing.
+- A correction the user asked for goes on the task's pull request when it describes that change,
+  otherwise on its own `.agents` pull request from the default branch.
+- A gap you found yourself goes on the session's side pull request, labeled `self-improvement` and
+  held until the user runs `finish-pr` on it (`github.md`).
+- A change adding or altering a hook, its registration, a permission setting, an external skill
+  source, or a doctor skill waits for the user's merge authorization.
+- A recorded correction governs the rest of this session immediately, before it merges.
+- After a guidance pull request merges and Agent Sync runs, run `update-skills`.
 
-## Dependencies
-- `self-improvement-protocol`
-- `skill-pass`
-- `code-simplify`
-- `acceptance-gate`
-- `scope-of-change`
-- `engineering-conventions`
-- `test-skill`
-- `subagent-matrix`
-- `review-pass`
-- `merge-gate`
-- `session-ledger`
-- `update-skills`
-- `merge-conflict`
-- `i-have-adhd`
-- `share-media`
+## Creating skills
 
-## Recording During A Task
-
-Honor the selected workflow's verification sequence and any delivery or installation hold when
-recording or delivering a batch.
-
-- A guidance fix for a flaw the agent found in its own work and recorded before the user raised it
-  goes on the session's held self-improvement pull request as the GitHub rule's **Merge
-  Authorization** says: recorded and backed up as every entry is, marked for that pull request,
-  which keeps it out of every batch as `session-ledger`'s **Guidance Batches** says, and run from
-  **Validate input** through **Branch and commit** there at once. Any other gap follows the bullets
-  below.
-- A process correction waits for its verified run or merge to be written, as **A process is encoded
-  only once it has worked** says, never to be classified; any other is recorded once diagnosed.
-- A direct request to change guidance, such as "use edit-skill to reflect that", is recorded the
-  same way, the user's words its evidence. While another task runs, the requested action is the
-  behavior it describes, applied to the current work, and the guidance edit is its record; while a
-  batch is in flight, it starts the next batch as the bullet below on a frozen batch says.
-- Record the correction as a `guidance_correction` entry with `session-ledger`: the user's words, if
-  any, quoted as `engineering-conventions`' **Examples And Paths** says, the evidence of the gap, and for a
-  process its verified run, a reproduction scenario, the Scope Statement **Identify the failure class** writes,
-  whose From now on line is the entry's intended behavior, the canonical files it will change, and
-  `pending` as its `status`. **Validate input** through **Resolve which repository owns the target** run at once, while the evidence
-  is fresh, to fill the entry; the edit itself (**Write the edit**, **Split a multi-item request**
-  and **Branch and commit**) is written as the bullet
-  below on writing it says, and delivery from **Run `validate_sources.py check`** onward waits.
-- **A recorded correction governs the rest of the session at once**, ahead of the installed text it
-  amends. Before a decision a pending entry's subject covers, read the ledger's pending entries and
-  follow their intended behavior. Putting a question or a recommendation to someone is such a
-  decision, as much as acting is: the entry decides what it carries. Recording a correction and then
-  repeating the miss it records is the failure this section exists to prevent. What an entry's
-  Scope Statement lists as waiting for the user governs nothing until they answer. A pending entry may
-  restate or tighten the installed text, never grant an authorization the global rules' **Authorization** or the GitHub rule reserves to
-  the user's own words: a merge, a deployment, a publication, a comment, or a push to another
-  session's branch. A brief to any worker whose task a pending entry's subject covers carries that
-  entry's intended behavior, with the user's words quoted and the installed text it amends named.
-- Write the edit in the checkout **Resolve which repository owns the target** resolves, on the
-  branch **Branch and commit** selects — the batch's own branch until that batch is frozen; an entry
-  recorded after the freeze is recorded now, and its edit is written when and where
-  `session-ledger`'s **Guidance Batches** says — commit it, and push it to that branch's pull
-  request once the checks the GitHub rule's **Pre-Push Gate** defines pass, opening a draft when the
-  branch has none, which a worker hands up instead; this holds for whichever pull request **Branch
-  and commit** selects. When the checkout holds the active task's uncommitted or source-branch work,
-  write and commit the edit from a separate worktree on the selected branch, leave the task's tree
-  untouched, and stage only the guidance files. Record the branch, the `commits` list and the pull
-  request in the entry's `data`, bring that pull request's description up to date at the milestone,
-  then run `update-skills` at once for eligible edits under its **What Takes Effect**, so the
-  installed copy every agent loads, subagents included, carries them. A running agent keeps the text
-  it already read: tell each running worker this session started, as `subagent-matrix`'s
-  **Dispatch** says.
-- **Delivery starts at the next milestone of the work in hand and Completion delivers whatever is left**, never later: a
-  finished plan step or worker task whose checks pass, a round of fixes the user asked for, or a
-  publish. It then runs as **Guidance Delivery** says, beside the ongoing work and without the user
-  asking, however long the surrounding task goes on; a session whose requests keep arriving never
-  holds a recorded correction for the task's end. Until that milestone nothing else of delivery
-  runs: no review, gate, skill-test round, merge or worker. A standing
-  instruction about how guidance pull requests are reviewed or merged governs that delivery when it
-  runs, never when. A gate result that arrives for a guidance pull request already open is recorded
-  as its entry's stage result, and its repair waits with the rest.
-- **Every `guidance_correction` entry is backed up** as `session-ledger`'s **Backup** section says.
-- A related correction recorded before its batch is frozen joins the same entry or sits beside it
-  in that batch; the batch is one pull request, apart from edits the GitHub rule puts on a source
-  pull request. One recorded once the batch is frozen never joins it and starts the next batch, as
-  `session-ledger`'s **Guidance Batches** says; tell the user which.
-- The task's next step is never held by a correction: record it and carry on.
-
-## Guidance Delivery
-
-This route delivers the frozen batch of `guidance_correction` entries its invocation names
-beside the source stream, or the held self-improvement pull request the user's finishing run
-hands it, whose fixes it never delivers before that run, as the GitHub rule's **Merge
-Authorization** says. It holds the source pull request only for the checks its ridden edits need
-and the delivery of the batch carrying them; only an edit on that pull request, or one the GitHub
-rule's **Merge Authorization** holds for a source pull request, waits for that merge. **The
-primary agent coordinates it**, starting its reviewer, gate and skill-test agents in the
-background so the user's review of the source pull request overlaps it. Coordination needs no
-independent reader, so the route goes whole to a delegated worker only where the host lets a
-worker start subagents of its own. Apply the calling workflow's tier for the delivery coordinator,
-or `subagent-matrix`'s standard tier when the caller supplies none.
-
-**Independent guidance pull requests are delivered in parallel.** A session delivers each one it
-owns that depends on no other open pull request's change without waiting for another to merge;
-when another lands, each brings the default branch in through `merge-conflict` and reruns only the
-gates that incorporation affects. A held pull request waits for its release.
-
-**The batch takes one of two routes, chosen from its diff and its Scope Statements, never from how
-small it looks.** Each route below is the gate set its batch passes on the head that merges.
-
-- **Short route.** Every entry changes one requirement in one file, records `flow not affected` and
-  its Scope Statement lists nothing beyond what the user asked, and the batch adds or removes no
-  skill, rule, dependency or script. The editing agent runs the source check, `skill-pass`'s pass
-  and the `code-simplify` pass itself, in process; one independent `acceptance-gate` reads the
-  batch's delta, briefed as **Brief `review-pass`'s final acceptance** says with the Scope
-  Statements as intent; and, started beside that gate, `test-skill` runs its single-scenario form
-  for each entry its **When It Runs** tests, entries that fail the same way sharing a scenario, with
-  no control run, since the observed miss already shows the original text failing. No `review-pass`
-  runs. It starts the gate and, for such an entry, the skill test's writer, who also grades, and one
-  reader per scenario: three agents for one tested correction, one for any other. Once the gate
-  accepts, the pull request merges as **Check the diff file list against the default branch, then
-  merge** says, the skill test running as **Test the batch beside review** says. A repair of defect
-  flags goes to one fresh gate over its delta within **Review the batch once**'s bounds; a
-  style-only verdict closes as `acceptance-gate`'s **Bounds** says. A batch a repair grows past
-  qualifying moves to the full route and keeps every verdict on what did not change.
-- **Full route.** Every other batch, through **Check the sources** to **Test the batch beside
-  review** below; one whose head its invoking workflow already reviewed and accepted skips **Review
-  the batch once**, as the [edit criteria](references/edit-criteria.md)'s **Already Reviewed Batches** says.
-- A batch that changes no instruction a reader follows, as `test-skill`'s **When It Runs**
-  recognizes one, skips the skill test. It still passes the source check and one independent
-  `acceptance-gate` read of its delta, briefed as **Brief `review-pass`'s final acceptance** says,
-  and that gate's acceptance gives the head `merge-gate` receives.
-
-1. **Resume the batch** as the [edit criteria](references/edit-criteria.md)'s **Resuming A
-   Batch** says, including an entry rebuilt from its backup comment and an edit that rides a
-   source pull request. The steps below cover the agent-configuration pull request.
-2. **Check the sources** as **Run `validate_sources.py check`** says.
-3. **Review the batch once.** Run `review-pass` over the agent-configuration pull request at its
-   pushed head, naming every head it carries, with its **Review Loop** budget of up to three rounds,
-   then its final acceptance with at most one repair of its defect flags, read by one fresh gate
-   over its delta, in place of the repair rounds `acceptance-gate`'s **Bounds** allows: two gates in
-   all; a first verdict whose flags are all style takes no fresh gate, its fix closing them as
-   **Bounds** says. **A guidance pull request always ends merged, or closed because the user does
-   not want it**; its next action is never a later batch, round or session that may not come. Give
-   `review-pass` each entry's Scope Statement, with the user's words and evidence, as the intent
-   statement, the brief **Brief `review-pass`'s final acceptance** describes for its reviewer and
-   acceptance gate, and **Check prose duplication**'s checks for its simplification pass.
-   - A source pull request an edit rides keeps `review-pass`'s full loop; a batch in the set
-     `review-pass`'s **Set and timing** defines merges at a head that **Combined Review** accepted,
-     a later round reading any repair this step or the next makes.
-   - **A defect flag the fresh gate still raises**, a new one included, is fixed by the author in
-     one push that passes the source check, with no further gate and no `council`, and recorded as a
-     residual in each affected entry and the pull request description. That head is the accepted
-     head `merge-gate` receives. **Once both gates have run, every later commit**, a correction
-     **Hold each changed output to its concrete example** or **Check the diff file list against the
-     default branch, then merge** makes included, gets that same author fix, source check and
-     recorded residual, never another gate, and that rule is the fix rule `merge-gate` receives.
-4. **Test the batch beside review.** For the entries `test-skill`'s **When It Runs** tests, start
-   **Run one `test-skill` round** on the pushed head at the same time as **Review the batch once**:
-   it takes each such entry's reproduction scenario as an input, entries that share a failure class
-   grouped into one scenario, and any other entry runs no test, judged by the gate alone. The round
-   is advisory, as `test-skill` says: the merge waits for neither its readers nor its grade, and
-   its step 7 records each miss for the next batch. A defect it shows the correction itself
-   introduces reaches the gate in flight as a flag under **Review the batch once**'s bounds, or,
-   once that gate has accepted, starts the next batch. Its tables go in the delivery report when
-   they are in; a round still running at the merge is reported as running, and its result is
-   recorded in the entries when it finishes, as the bullet below on the task's end says.
-
-   Then **Hold each changed output to its concrete example** through **Read the merged text back
-   before using it**.
-5. **Record each stage** in each entry: its exact head, result, first nonterminal next stage and
-   any hold's concrete dependency, resuming there without repeating completed work, the pull
-   request, its head and the merge or hold, and the skill-test result when it arrives. This route never
-   sets an entry's terminal status.
-- Before the task ends or hands off, every `pending` entry is processed or carries its concrete
-  blocking decision, failed gate or unavailable dependency with evidence and a saved next action;
-  a correction is never lost or treated as delivered once recorded. A skill-test round still
-  running counts as pending work: its grade is awaited, or handed off with the round's location,
-  and its misses recorded before the task ends, while the merge waits for none of it.
-- **Delivery is the agent's own work, never the user's errand.** It starts at its own trigger
-  without the user asking, and its operational choices — a repair, recording a residual flag,
-  recording a skill-test miss for the next batch — are the agent's, bounded as **Review the batch
-  once** and **Test the batch beside review** say. No question, report,
-  pending-decision list or note puts such a choice to the user or describes a pending batch as
-  waiting on them; one that does is corrected, never carried forward. A policy change **Identify the failure class** sends to the user, dropping it
-  included, and a user-review hold stay theirs, the policy change asked through the question tool.
-- **A draft agent-configuration pull request is an intermediate delivery state, never this skill's
-  result or a turn boundary.** At a checkpoint and before reporting its state, read the complete
-  pull-request head and file list, not only the latest edit, and record the target repository's
-  lifecycle, its current state, and its next transition. A draft the GitHub rule's
-  agent-configuration permission covers records `agent-configuration exception` and `merge-gate` as
-  its next action, invoked once its route's gates and the file-list check pass, unless its **Merge
-  Authorization** holds it; any other records `await user authorization` once they pass. Delivery
-  continues through the Agent Sync result and the verification of generated output, and the report
-  names the merged state or a concrete documented gate with its evidence. A genuine gate holds only
-  its dependent step while repair or resolution remains active.
-
-## Behavior
-
-1. **Validate input.**
-   - If input is missing or empty, ask: **"What should I add or update in `.agents`?"**
-   - **Confirm the request's premise before anything else.** A request often rests on the user's
-     reading of what happened: what the agent did, proposed or meant, or what the code does. Check
-     that reading against the conversation, the plan or the code. When it is wrong, say so plainly:
-     what was actually meant or done, and which existing guidance already covers it. Then stop. Make
-     no guidance edit, open no pull request and record no correction, because there is no miss to
-     repair, such as a user who asks for a rule against a step the plan never proposed because they
-     read its wording as naming something else. When only part of the premise holds, act on
-     that part alone. This is different from a real miss that existing text already covers, which
-     **Identify the failure class**'s causal diagnosis still repairs.
-   - **Read each fact the correction rests on at its source before writing it**, and record what
-     was read in the entry: whether a check is required is read from the repository's branch
-     protection, what a job runs from its workflow, what a setting does from its configuration.
-     A scenario, a worker's report or a remembered default is never that source.
-   - Apply the standing-guidance comparison in the [edit criteria](references/edit-criteria.md)'s
-     **Scope Statement** before recording an edit. When the comparison finds the desired behavior
-     covered and working, report the evidence and end that item. Continue any other requested work.
-
-2. **Identify the failure class, then its target type and name.**
-   - **Classify the moment the gap is noticed, before the change is first worded anywhere.** State
-     the observable outcome the user rejected and the invariant a correction must preserve, without
-     using the named component, format, file or tool as the boundary. Identify at least two ways the
-     same outcome can arise, including a workaround that obeys the proposed wording but violates
-     that invariant, and a different kind of decision, such as a sentence, quantity or choice, not
-     only more examples of one format. Test the proposed scope against those routes before stating
-     the change anywhere — a report or question to the user, a queued list, a worker brief, a remedy
-     or a ledger line — or writing it: if any still allows the rejected outcome, widen the owning
-     decision to that class, and no further, and remove conflicting permissions first. Every such
-     statement scopes the rule to the class, naming the instance at most as one example, unless the
-     instance is the root cause, which the rule then names and stays scoped to; waiting to write
-     never waits to classify. Keep the incident and these cases in the verification record; shared
-     guidance states the invariant, not their identities. Classify before choosing the owner, since
-     a component's owner can hide a broader failure.
-   - Use the type the user states, of those the description names; otherwise the owner search
-     decides it, never a question to the user.
-   - A file or skill the request names is a candidate, not proof of ownership. Compare it with its
-     callers and dependencies before choosing the target. A condition governing a specific action
-     belongs to that action's skill, even when a broader caller sequences the surrounding task.
-     When the owner necessarily runs before the action, remove equivalent conditions from callers;
-     strengthen its trigger or invocation only if that owner would otherwise be missed. Explain the
-     placement.
-   - Before choosing an owner, test the candidate against `skill-pass`'s **Where Guidance Lives**:
-     name the skill that runs when the requirement applies before choosing a rule or
-     `.agents/global.md`, and check what the candidate's name and description bound.
-   - **When the request names no target, find the guidance that let the gap through and change it
-     there.** A request usually arrives as a symptom with no file attached — "that is a bad
-     implementation, do not use X" — and the file to edit is the one that governs the thing X
-     belongs to: the language rule for a language construct, the review skill for something a
-     review let past, the skill that ran for something it did while running. Search the rules and skills by the subject of the request, not by the request's words,
-     read what the candidate already says about that subject, and put the change where a reader
-     doing that work will meet it, at the breadth `skill-pass`'s **Writing** asks for. Never ask which file; the search
-     is this skill's job.
-   - **A violated instruction, or any guidance failure the user points out, calls for causal
-     diagnosis and an application repair**, before editing, as the
-     [edit criteria](references/edit-criteria.md)'s **Causal Diagnosis** says.
-   - **Write the Scope Statement before the edit, and show it.** A named addition is the starting
-     point: inspect the owning guidance, related callers and dependencies for what the same class
-     of failure needs. Then write the statement in the **Output** shape as the
-     [edit criteria](references/edit-criteria.md)'s **Scope Statement** says, store it in the
-     ledger entry with the flow classification that section sets, and show it, without that
-     classification, in the message that acknowledges the correction. Its narrow probe
-     asks whether a reader could follow the text and still repeat the miss; its broad probe, that
-     the nearest case outside the class behaves as before. The edit covers the class the user
-     plainly meant, no narrower and no broader. It costs no subagent and holds nothing.
-     - What the statement lists inside that class is written at once, with no question; product
-       choices still follow `scope-of-change`'s **Product Choices**.
-     - **Beyond what the user asked is a policy change**: a requirement neither the request nor its
-       failure needs, such as a step, a routing rule or a hold the request never named; any
-       exception to, or change of, standing guidance the user did not ask to change, however
-       necessary the repair makes it look; and any other change they would not expect from their
-       own words. It is asked through the question tool with the standing text it would change,
-       and written only once the user's own words, or an invoked skill's explicit instruction for
-       that change, approve it, while the rest of the edit proceeds.
-     - **When the entry records `flow affected`**, the user is also shown the proposed-flow
-       comparison of the edit's branch against the default branch once the edit is pushed, built
-       through the skill the listing describes as mapping guidance flows. This holds for every
-       guidance change: a correction, a gap the agent noticed, a rule or global-rules edit, a
-       skill edit. It is shown, and the edit proceeds without waiting for an answer, unless the
-       statement lists something beyond what the user asked or the invoking workflow holds it.
-   - Place a required edit in the existing file that owns the subject. If no file of the selected
-     type governs it, create the owner under **Guidance Changes Proceed Automatically** and record
-     its recommended name, chosen as `skill-pass`'s authoring reference's **Package And References**
-     says, scope and behavior in the correction evidence.
-
-3. **Include the underlying issue.** A concrete issue or evidence, such as screenshots, the user
-   raises with a guidance request is requested scope: fix the underlying product or code issue in
-   the same task, unless the user explicitly asks for an instruction-only change.
-
-4. **Resolve which repository owns the target, then its path inside that repository's `.agents`.**
-   - Decide whether the target is shared or repository-owned, and its path for its type, as the
-     placement bullets of `skill-pass`'s **Where Guidance Lives** say.
-   - A shared target is edited in a writable checkout of the skills repository, on a branch and
-     pull request in that repository, never through the link's path from another repository's
-     branch. The [edit criteria](references/edit-criteria.md)'s **Shared Targets** says which
-     checkout that is, and how the edit transfers to a separate skills-repository session and is
-     replayed when no writable checkout can be obtained.
-   - Never write `.cursor/*`, `.claude/*`, `.codex/*`, or any other non-`.agents` agent or provider folder, by hand or by a sync run, and never read one as the source of guidance; **Read the merged text back before using it** reads them only to verify what Agent Sync generated. Repository automation propagates changes from `.agents` to those targets. This holds with no exception, including where the change leaves a mirror pointing at a path it renames or deletes: the workflow reconciles those on the default branch, and a branch carrying a stale or broken one meanwhile is expected.
-   - This path restriction applies to the agent-content update, not to source changes required to fix an underlying issue from **Include the underlying issue**.
-   - When importing external guidance, inspect its actual entry points and file layout before registering it. If an owned sync tool cannot represent the source, extend that tool for the source's format and register the original content directly. Keep a standalone reference collection standalone: do not invent a substitute skill, relabel its files as skills, or bury it in another skill's references.
-
-5. **Write the edit.**
-   - Inventory and read the target entry point and
-     its referenced files, scripts, templates, and examples. Follow supporting links within the
-     package; reviewing only `SKILL.md` or the edited hunk is incomplete. Apply the same genericity,
-     ownership, clarity, and evidence standards to every file.
-   - **A change to what a skill returns the user is specified with a concrete example before the
-     skill is written to produce it.** The [edit criteria](references/edit-criteria.md)'s **Changed
-     Output Examples** says which changes count, how the example is modeled and written, and how
-     it is validated; it is task evidence, not a user approval gate.
-   - Trace each miss to the instruction that produced or allowed it, including instructions for
-     adding or recording guidance. Name that governing instruction and its replacement in the
-     change. Removing a bad example while retaining a directive that regenerates it is incomplete.
-     Put incident evidence in the project/verification record and state that destination explicitly.
-     Fix the producing instruction and its output together.
-   - **Run `skill-pass`'s pass over the delta before delivery**: every added or changed
-     instruction and example, the edited skill's complete package and affected callers, and every
-     file a folded or incorporated pull request brings in. Its source check runs at **Run
-     `validate_sources.py check`**; every other step runs here, and again for a later wording
-     change before acceptance. Move inline criteria to a named reference when its
-     **Package And References** standards require it, and add the appropriate hard-coded output
-     format or delivery report line when absent.
-   - Update existing files in place and report any structural changes. Before delivery, follow the
-     entry point's links again and confirm that each route loads its required guidance. References
-     must not hide an essential rule or introduce an unexplained mode or dependency. Run the Scope
-     Statement's two probes again on the written text and state each probe's case and outcome in
-     validation: the narrow probe's case changes, and the broad probe's case does not.
-   - A missing tool the repository needs to run, build, test or review, and a consumer's reference
-     to a dependency, follow the [edit criteria](references/edit-criteria.md)'s **Tools And
-     Dependency References**.
-   - **Moved text is added text**, merged and repaired as the
-     [edit criteria](references/edit-criteria.md)'s **Moved Text** says.
-
-6. **Split a multi-item request.** Apply multi-target updates for `agents`, `skills`, and `rules`;
-   where the type is singular, map each distinct item to the existing file of that type that fits
-   it, creating one only when none governs the item's subject, under **Guidance Changes Proceed
-   Automatically**. Ambiguous scope is settled by the Scope Statement, shown and never asked.
-
-7. **Deliver the batch.** **Guidance Delivery** sets the order and bounds, and the steps below are
-   the ones it names, `review-pass` carrying **Check prose duplication** and **Brief `review-pass`'s
-   final acceptance** on the full route. Ordinary repairs and verification stay authorized
-   throughout, and a pull request the GitHub rule's agent-configuration permission covers has merge
-   authorization once its route's gate set, a skill's changed scripts' own checks included, has
-   passed, unless its **Merge Authorization** holds it; never ask to repeat either. That settles no
-   genuine product, scope or authorization choice, which goes to the user while independent work
-   continues, and authorizes no release.
-   1. **Branch and commit.** Use the GitHub rule's **Branches and Pull Requests** to select the pull
-      request in the repository that owns the guidance. Commit the `.agents` files, never a provider mirror, and push each
-      step once the checks the GitHub rule's **Pre-Push Gate** defines pass. Open the pull request
-      as a draft; it stays draft until `merge-gate` marks it ready as the last step before its
-      merge. An open pull request leaves the current guidance in use. A source fix **Include the
-      underlying issue** requires goes where the GitHub rule's **Branches and Pull Requests** places
-      it: on the task's pull request when the task needs it or the user asked for it, otherwise on
-      the session's side pull request.
-   2. **Run `validate_sources.py check`**, the source check `skill-pass`'s **Source Check**
-      describes, before the pull request merges, and again whenever the branch changes after that
-      run. Nothing on a pull request runs the sync: the workflow runs on the default branch after
-      the merge, so a file it refuses is refused once every session is already reading it. Fix
-      every report it prints before pushing, and for each file the batch changes check by reading
-      what that section leaves to reading.
-      A sync tool that cannot reach an imported skill's source repository, and guidance that needs
-      an unreleased tool another repository owns, follow the
-      [edit criteria](references/edit-criteria.md)'s **Source Check Routes**; neither is a blocker.
-   3. **Check prose duplication** through the `code-simplify` pass over the delta, which
-      `review-pass` runs on the full route and the editing agent on the short one, reading every
-      touched `.agents` file whole for the shapes `skill-pass`'s **Prose Duplication** lists, and
-      act on what it reports. Every change to an instruction gets that pass over its entry point
-      and supporting files. With `skill-pass`'s budget step it is the one check of a requirement
-      stated twice and of the size budget, as its **Reviewer Brief** assigns each check.
-   4. **Brief `review-pass`'s final acceptance**, which judges the batch's complete `.agents` diff
-      with each entry's Scope Statement as its intent statement; this step starts no gate of its
-      own, and on the short route the same brief goes to that route's one gate. Its protocol is
-      `skill-pass`'s **Reviewer Brief**, and it carries the facts that section lists, the real case
-      behind the request included, which the gate walks through the resulting package. Resolve each
-      flag within **Review the batch once**'s two-gate bound: repair the owning instruction, push
-      the changed increment, and put it to the one fresh gate; a flag still raised there is fixed
-      and recorded as that step says.
-   5. **Run one `test-skill` round** over the batch, started and concluded as **Guidance Delivery**
-      says for its route. Give it, for every entry that route tests, its reproduction scenario,
-      observed miss, and Scope Statement, whose Stays as it is case is the nearest case and whose lines are the
-      change's scope its writer checks criteria against, grouping entries that share a failure
-      class.
-      A correction for a class of recurring failures also exercises a different task that
-      reaches the same decision, as the [edit criteria](references/edit-criteria.md)'s
-      **Scope Statement** describes. `test-skill` owns scenario writing, coverage, packaging,
-      controls and grading.
-      Record an entry whose run `test-skill` does not require as `not run: <test-skill reason>`;
-      the gate of its batch's route is its check.
-
-      **A skill that arrives by relocation is not a skill the change adds**: establish that as the
-      [edit criteria](references/edit-criteria.md)'s **Relocations** says, then report `not run:
-      relocation, guidance preserved` and name where each original's specifics went.
-   6. **Hold each changed output to its concrete example.** For every skill whose output changed,
-      compare one run of your own on the branch in flight against that example before merge:
-      headings, columns, order, file shape. A divergence is the skill's wording, fixed within
-      **Review the batch once**'s two-gate bound: in its one repair while that remains, otherwise
-      as its rule for a commit after both gates says. A
-      skill-test run is compared when it arrives, and a divergence there is recorded for the next
-      batch.
-   7. **Check the diff file list against the default branch, then merge.** The authorization covers
-      a pull request confined to agent configuration as the GitHub rule's agent-configuration
-      bullet judges it, and the file outside `.agents` that slips in is never announced. Read the
-      changed paths, never your memory of what you edited, and judge each path outside `.agents` by
-      what it does: a record or documentation file the guidance change leaves in place stays, and
-      the permission still covers it. A path that changes how something runs is dropped when never
-      meant or moved to the task's pull request when it is the task's work, the new head following
-      **Review the batch once**'s two-gate bound; side work of that kind stays, and the
-      permission no longer covers it. A
-      line true only once a still-open source pull request merges is placed under the GitHub rule's
-      **Branches and Pull Requests**. A pull request the permission covers then merges through
-      `merge-gate` with the head `acceptance-gate` accepted, also the head `review-pass`'s
-      **Combined Review** accepted for one in that set: a skill change once **Hold each changed
-      output to its concrete example** found the agent's own run matching, rules alone once **Run
-      `validate_sources.py check`** through **Brief `review-pass`'s final acceptance** pass. One it does not
-      cover, or that **Merge Authorization** holds, is reported for the user's review and never
-      merged here.
-   8. **Nothing is copied by hand.** The skills repository is the only copy of a shared skill;
-      sessions receive a merged edit through the refresh `merge-gate`'s **After Agent Sync** requires, never through a copy
-      placed in another repository or install. A skill that reads generically but was written into one repository's `.agents` is
-      moved to the skills repository in the same change rather than left as a second copy.
-   9. **Read the merged text back before using it.** A merge changes the default branch, not the
-      checkout: a session working on another branch still carries the old skill in its tree, and a
-      skill invoked from there runs the text the change just replaced. After the merge, fetch the
-      default branch and read every skill or rule the change touched from it — `git show
-      origin/<default>:<the skill's SKILL.md path there>`, and the references beside it — and run
-      from that text for the rest of the session. A skill invoked while its change is still open
-      is read the same way from the branch that carries it, never from a checkout that predates
-      it.
-      `merge-gate` then waits for the default-branch Agent Sync run; its **After Agent Sync**
-      requires the installed copy to be refreshed before reporting completion.
-      Once the run finishes, inspect every generated artifact on the default branch that represents
-      the changed source, including `AGENTS.md` when the source feeds root instructions and
-      provider trees such as `.cursor/`, `.claude/`, and `.codex/` when they represent the changed
-      package. Diagnose stale or missing output through Agent Sync; never repair it by editing
-      generated files.
-
-## Manual verification
-
-When skill behavior needs a live agent chat, follow the [manual verification
-reference](references/manual-verification.md): how the dispatch is chosen through `subagent-matrix`
-and recorded, and the Claude Desktop and Codex cloud procedures.
+- A new skill is the last resort: every skill's name and description load on every turn. First fold
+  the subject into an existing skill, or broaden one.
+- A new doctor follows `doctor-protocol`'s template: a rubric only, with no procedure of its own.
+- Layout: `skills/<category>/<name>/SKILL.md` with frontmatter `name`, `description` (when it fires,
+  third person, ≤ 1,024 characters, ending "Run only when the user asks for it." for user-only
+  skills) and `short_description`; supporting `references/`, `scripts/`, `assets/`. Rules carry
+  `description` and `paths` frontmatter. Never stage generated provider mirrors; Agent Sync writes
+  them.
 
 ## Output
 
-The Scope Statement, shown in the message that acknowledges a correction, one per entry:
-
 ```markdown
-- Noticed: <the gap> (only for a gap the agent noticed itself)
-- From now on: when <situation>, agents <do this> instead of <that>.
-- Also changes, same class: <skill or rule> — <situation>: <new behavior> | None
-- Stays as it is: <the nearest case outside the class, and what agents still do there>
-- Inherited without an edit: <skill, rule or flow that reads the changed text> — <what changes for it | no change> | None
-- Beyond what you asked, waiting for you: <change, the standing text it would alter, why it seems needed> | None
-```
-
-The delivery report, filled in; keep every heading, write `None` under one with nothing to list,
-and send a file holding the items past five under any heading:
-
-```markdown
-Files
-
-- `<repository>/.agents/<path>` — created | updated | deleted | renamed from `<old path>`
-
-Changes
-
-- <one sentence per change to the guidance: the failure class it covers first, the triggering case as one example>
-
-Underlying issue
-
-- <what was fixed and how it was verified, or `None`>
-
-Checks
-
-- Source check: passed on <head> | failed: <report>
-- Simplification: <clean | findings applied>
-- Route: <short | full | source check only> — <why it qualifies>
-- Acceptance gate: <accepted on <head> | repaired and accepted on <head> | residual flag recorded after the fresh gate, on <head> | blocked — <concrete unresolved decision or unavailable compliant remedy>>
-- Skill test: <tables reported above, each miss recorded for the next batch | still running at the merge | not run: <reason>>
-- Example validation: <one line per skill: name — output matches concrete example after <n> round(s) | skipped, no response the user uses | skipped, response unchanged | rule-only change>
-- Merged text read back: <default branch head the touched skills and rules were re-read from | not merged>
-- Refresh: <installed source and commit | blocked: exact reason | not merged>
-
-Pull request
-
-- <link, with `skills repository` or `<repository>` after it, and `held until <source pull request> merges` when **Check the diff file list against the default branch, then merge** waits on one>
-
-Skipped
-
-- <item and why, or `None`>
+**Scope:** <the class of failure, in one line>
+- Changes: <file — what now holds>
+- Leaves alone: <the nearest case outside the class>
+- Waiting on you: <a policy change or hold, or nothing>
 ```

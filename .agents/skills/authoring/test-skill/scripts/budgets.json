@@ -1,0 +1,33 @@
+{
+  "files": {
+    "global.md": 800,
+    "rules/github.md": 900
+  },
+  "rule": 1800,
+  "skill": 1500,
+  "reference": 2500,
+  "workflow": 900,
+  "workflow_skills": [
+    "execute-task",
+    "review-pass",
+    "acceptance-gate",
+    "edit-skill",
+    "test-skill",
+    "subagent-matrix",
+    "session-ledger",
+    "merge-gate",
+    "finish-pr",
+    "merge-conflict",
+    "rewrite-git-history",
+    "council",
+    "defer-scope",
+    "defer-execution",
+    "execute-defer-scope",
+    "stop-gates",
+    "handoff",
+    "continue-handoff",
+    "update-skills",
+    "user-facing-output"
+  ],
+  "harness_skills": []
+}

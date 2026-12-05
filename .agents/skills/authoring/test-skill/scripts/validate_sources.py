@@ -28,10 +28,10 @@ EXTERNAL_RESOURCES_FILENAME: Final[str] = "external_resources.json"
 REPOSITORY_URL_TEMPLATE: Final[str] = "https://github.com/{repository}"
 SKILLS_DIRNAME: Final[str] = "skills"
 SKILL_ENTRY_FILENAME: Final[str] = "SKILL.md"
-DEPENDENCIES_SECTION_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"^## Dependencies\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL
+QUOTED_NAME_PATTERN: Final[re.Pattern[str]] = re.compile(
+    r"(?<![\w/.-])`(?P<name>[a-z0-9]+(?:-[a-z0-9]+)+)`(?![\w-])"
 )
-DEPENDENCY_ENTRY_PATTERN: Final[re.Pattern[str]] = re.compile(r"^- `([^`]+)`", re.MULTILINE)
+BUDGETS_FILENAME: Final[str] = "budgets.json"
 SKILL_NAME_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"(?<![\w/.-])(?P<slash>/)?(?P<tick>`)?(?P<name>[a-z0-9]+(?:-[a-z0-9]+)*)(?P=tick)?(?![\w-])"
 )
@@ -284,17 +284,6 @@ def mirror_in_scratch(python: Path, root: Path, agents_dirname: str) -> SyncOutc
     return SyncOutcome.VALID
 
 
-def declared_dependencies(entry_point: str) -> set[str]:
-    """Return the skill names an entry point's Dependencies section lists."""
-
-    section = DEPENDENCIES_SECTION_PATTERN.search(entry_point)
-
-    if section is None:
-        return set()
-
-    return set(DEPENDENCY_ENTRY_PATTERN.findall(section.group(1)))
-
-
 def skill_mentions(text: str, skill_names: set[str]) -> Iterator[re.Match[str]]:
     """Yield each place a text names a skill, code blocks included."""
 
@@ -379,45 +368,76 @@ def rule_files(agents_dir: Path) -> dict[str, Path]:
     return rules
 
 
-def find_dependency_problems(skills_dir: Path) -> list[str]:
-    """Report skills named without being declared, and cycles among declared dependencies."""
+def find_reference_problems(skills_dir: Path) -> list[str]:
+    """Report owned guidance that names, in a skill context, a skill that does not exist."""
 
-    packages = skill_packages(skills_dir)
-    third_party = third_party_skill_names(skills_dir)
-    skill_names = set(packages)
-    graph: dict[str, set[str]] = {}
+    budgets = json.loads((Path(__file__).parent / BUDGETS_FILENAME).read_text())
+    known = set(skill_packages(skills_dir)) | set(budgets["harness_skills"])
     problems: list[str] = []
 
-    for name, package in sorted(packages.items()):
-        declared = declared_dependencies((package / SKILL_ENTRY_FILENAME).read_text())
+    for path in owned_guidance_files(skills_dir.parent):
+        text = blank_matches(path.read_text(encoding="utf-8"), FENCED_BLOCK_PATTERN)
 
-        graph[name] = declared & skill_names
+        for match in QUOTED_NAME_PATTERN.finditer(text):
+            name = match.group("name")
 
+            if name in known or not is_in_skill_context(text, match):
+                continue
+
+            location = path.relative_to(skills_dir.parent.parent).as_posix()
+
+            problems.append(f"{location}:{line_number(text, match.start())} names `{name}`, which is not a skill")
+
+    return problems
+
+
+def word_count(path: Path) -> int:
+    """Return the number of words a guidance file holds."""
+
+    return len(path.read_text(encoding="utf-8").split())
+
+
+def find_budget_problems(agents_dir: Path) -> list[str]:
+    """Report owned guidance files that exceed the word budgets the budgets file sets."""
+
+    budgets = json.loads((Path(__file__).parent / BUDGETS_FILENAME).read_text())
+    skills_dir = agents_dir / SKILLS_DIRNAME
+    third_party = third_party_skill_names(skills_dir)
+    problems: list[str] = []
+
+    for relative, limit in budgets["files"].items():
+        path = agents_dir / relative
+
+        if path.exists() and (count := word_count(path)) > limit:
+            problems.append(f"{relative}: {count} words, budget {limit}")
+
+    for rule in sorted((agents_dir / RULES_DIRNAME).glob("*.md")):
+        relative = rule.relative_to(agents_dir).as_posix()
+
+        if relative not in budgets["files"] and (count := word_count(rule)) > budgets["rule"]:
+            problems.append(f"{relative}: {count} words, budget {budgets['rule']}")
+
+    for name, package in sorted(skill_packages(skills_dir).items()):
         if name in third_party:
             continue
 
-        texts = [path.read_text() for path in source_files(package, "*.md")]
-        named = set().union(*(named_skills(text, skill_names) for text in texts)) - {name}
+        entry = package / SKILL_ENTRY_FILENAME
+        references = source_files(package / REFERENCES_DIRNAME, "*.md")
 
-        for missing in sorted(named - declared):
-            problems.append(f"{name} names `{missing}` without declaring it in its Dependencies")
+        if name in budgets["workflow_skills"]:
+            count = word_count(entry) + sum(word_count(reference) for reference in references)
 
-    finished: set[str] = set()
+            if count > budgets["workflow"]:
+                problems.append(f"{name}: {count} words with references, workflow budget {budgets['workflow']}")
 
-    def visit(name: str, path: list[str]) -> None:
-        for dependency in sorted(graph.get(name, ())):
-            if dependency in path:
-                cycle = path[path.index(dependency) :] + [dependency]
+            continue
 
-                problems.append("dependency cycle: " + " -> ".join(cycle))
-            elif dependency not in finished:
-                visit(dependency, path + [dependency])
+        if (count := word_count(entry)) > budgets["skill"]:
+            problems.append(f"{name}/SKILL.md: {count} words, budget {budgets['skill']}")
 
-        finished.add(name)
-
-    for name in sorted(graph):
-        if name not in finished:
-            visit(name, [name])
+        for reference in references:
+            if (count := word_count(reference)) > budgets["reference"]:
+                problems.append(f"{reference.relative_to(skills_dir).as_posix()}: {count} words, budget {budgets['reference']}")
 
     return problems
 
@@ -642,13 +662,6 @@ def find_readers(agents_dir: Path, name: str, section: str | None) -> list[str]:
             f"{rule_path.relative_to(root).as_posix()}: loads in every session, so every skill reads it"
         )
 
-    if own_dir is not None and wanted is None:
-        for _, package in sorted(packages.items()):
-            entry = package / SKILL_ENTRY_FILENAME
-
-            if name in declared_dependencies(entry.read_text()):
-                readers.append(f"{entry.relative_to(root).as_posix()}: declares `{name}`")
-
     for path in source_files(agents_dir, "*.md"):
         if GENERATED_DIRNAME in path.parts or path == rule_path:
             continue
@@ -807,7 +820,7 @@ def parse_arguments() -> argparse.Namespace:
     commands.add_parser(
         SourceCommand.CHECK,
         parents=[tree],
-        help="Validate skill dependencies, citations and the canonical sources in a scratch copy.",
+        help="Validate skill references, word budgets, citations and the canonical sources in a scratch copy.",
     )
 
     mirror = commands.add_parser(
@@ -896,10 +909,17 @@ def run_command(arguments: argparse.Namespace) -> SyncOutcome:
             ["mirror-harnesses", "--output-dir", arguments.output_dir],
         )
 
-    problems = find_dependency_problems(root / agents_dirname / SKILLS_DIRNAME)
+    problems = find_reference_problems(root / agents_dirname / SKILLS_DIRNAME)
 
     for problem in problems:
-        logger.error("Skill dependencies: %s", problem)
+        logger.error("Skill references: %s", problem)
+
+    budget_problems = find_budget_problems(root / agents_dirname)
+
+    for problem in budget_problems:
+        logger.error("Budgets: %s", problem)
+
+    problems += budget_problems
 
     citation_problems = find_citation_problems(root / agents_dirname)
 
