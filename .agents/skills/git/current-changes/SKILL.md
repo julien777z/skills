@@ -6,61 +6,39 @@ short_description: 'Summarize the branch''s changes against the default branch w
 
 # Current Changes
 
-Tell a reader what the branch does, at the level a reviewer wants before opening the diff: the
-change as a whole, then each material change as one sentence with a link to exactly the code that
-makes it.
-
-## Dependencies
-- `rewrite-git-history`
-
 ## Workflow
 
-1. **Resolve the target without asking.** The branch is the one checked out; its base is the merge
-   base with the remote default branch, falling back to the local default branch when no remote is
-   configured; its pull request is the open one for that branch, found with the repository tooling.
-   Diff the branch against the base, `git diff $(git merge-base <base> HEAD)`, plus any untracked
-   files the branch adds. Read the diff itself, not its file list; a file list says where the change
-   is, never what it does.
-2. **Group the hunks into material changes.** A material change is a unit of intent a reviewer would
-   name — a shared owner introduced to remove duplication, a contract broken on purpose, a behavior
-   added or removed, a mechanism replaced by another — never a file, a hunk, or a rename on its own.
-   Several hunks across several files usually make one change; one file rarely makes two.
-3. **Fold the tests.** Test changes become one sentence at the end of the list, however many files
-   they span. Two things earn a test change its own line: the branch is itself about tests, or a test
-   change carries weight of its own, such as a new harness or fixture layer, or a refactor unrelated
-   to the application change it sits beside.
-4. **Write each sentence for what it does and why it matters**, in plain words: "Introduces a shared
-   registry so the two services stop keeping their own copies", not a list of files or symbols. A
-   deliberate break of a route, payload, or stored shape is named as a break.
-5. **Give each change one link: the commit that makes it.** A reader clicks it and sees how the
-   change is made, so the link is one, not a list. On a branch kept to one commit per material
-   change, the bullets and the commits correspond one to one.
-   - **Read `git log --oneline <base>..HEAD` before linking anything.** When every commit carries
-     one material change, link them as they stand and rebuild nothing. When some commit mixes
-     changes and the branch is yours, run `rewrite-git-history` first, then link the commits. The
-     summary is written after the history is right, not around it.
-   - When the branch is not yours to rewrite, link the diff of the one file that implements the heart
-     of the change, through the pull request's files view anchored at that file,
-     `<pull request url>/files#diff-<anchor>` where the anchor is the SHA-256 hex digest of the file's
-     repository path, named by the file's basename. Never list every file a change touches.
-   - The `Tests:` line links its commit the same way, or the test file that carries the most of it.
-   - With no pull request open, link commits on the remote branch; with nothing pushed, say the code
-     is local and name the commit or file instead of linking.
+1. **Target, without asking:** the checked-out branch; its base is the merge base with the remote
+   default branch (the local one with no remote); its pull request is the open one for the branch.
+   Read the diff itself — `git diff $(git merge-base <base> HEAD)` plus untracked files the branch
+   adds — never just its file list.
+2. **Group hunks into material changes**: units of intent a reviewer would name (a shared owner
+   introduced, a contract broken on purpose, a behavior added, a mechanism replaced), never a file,
+   hunk or rename alone.
+3. **Fold tests** into one final sentence, unless the branch is about tests or a test change carries
+   its own weight (a new harness or fixture layer, an unrelated refactor).
+4. **Write each sentence** for what it does and why it matters, in plain words, not files or
+   symbols. Name a deliberate break of a route, payload or stored shape as a break.
+5. **Link each change once**, to the commit that makes it. Read `git log --oneline <base>..HEAD`
+   first: if every commit carries one change, link them as they are. If a commit mixes changes and
+   the branch is yours, run `rewrite-git-history` first. If it isn't yours, link the one file at the
+   heart of the change: `<pull request url>/files#diff-<anchor>`, the anchor being the SHA-256 hex
+   of its repository path. The `Tests:` line links its commit or main test file. With no pull
+   request, link commits on the remote branch; with nothing pushed, say it's local and name the
+   commit or file.
 
 ## Output
 
-Return exactly this shape, with no headings, no status, and nothing after the list:
+Exactly this, with nothing after the list:
 
 ```markdown
 Changes on `<branch>` — [<pull request title>](<pull request url>)
 
-<one paragraph summarizing the change as a whole>
+<one paragraph on the change as a whole>
 
-- <one sentence per material change> ([<commit or file>](<link>))
 - <one sentence per material change> ([<commit or file>](<link>))
 - Tests: <one sentence> ([<file>](<link>))
 ```
 
-Without an open pull request the first line reads `Changes on <branch> against <base>`. Omit the
-`Tests:` line when the branch changes no tests. When the branch has no changes against the base,
-return the single line `No changes against <base>.`
+Without a pull request the first line is `Changes on <branch> against <base>`. Omit `Tests:` when
+no tests changed. With no changes, return `No changes against <base>.`
