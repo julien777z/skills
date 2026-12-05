@@ -1,172 +1,111 @@
 ---
 name: roblox-game-overview
-description: Build a dashboard that explains a Roblox game to someone who has not played it — what it is, its rules, how its quests, levels, rounds or areas connect, with pictures staged in the game itself — and audits its content for consistency. Use when asked for an overview, explainer, map or audit of a Roblox game; with no game named it covers the game the current repository and session work on, otherwise the game the request names. Run only when the user asks for it.
+description: Build a dashboard that explains a Roblox game to someone who hasn't played it — what it is, its rules, how its quests, levels, rounds or areas connect, with pictures staged in the game — and audits its content for consistency. Use when asked for an overview, explainer, map or audit of a Roblox game; with no game named it covers the session's game. Run only when the user asks for it.
 short_description: 'Explain and audit a Roblox game in a dashboard with pictures staged in the game.'
 ---
 
 # Roblox Game Overview
 
-A reader's map of one Roblox game, built from the game's own source and shown through
-`use-dashboard`: what the game is and how it plays, pages chosen for its genre, pictures of each
-part staged in the game, and a page auditing whether its content agrees with itself. The game's
-source is the authority; a design document is compared with it, never read in its place.
+A reader's map of one game, built from its source and rendered through `use-dashboard`. The source
+is the authority: design documents are compared with it, never read in its place. Never save,
+publish or commit the game's places or source, and never fix the game from this skill — report
+findings.
 
-## Dependencies
-- `use-dashboard`
-- `roblox-studio`
-- `subagent-matrix`
-- `use-browser`
+## Scope
 
-## Choose The Game
+- No argument: the session's game — the current repository, its branch, project guidance and game
+  skill. An argument names a game, repository or branch.
+- A request for one part (one world) still gets Overview, How to play and that part's audit.
 
-- **With no argument**, the game is the one the session works on: the current repository's checkout
-  and the branch the session uses, with the project guidance and game skill that repository holds.
-- **With an argument**, it names the game, a repository or a branch; read that one. A request
-  naming only part of a game, such as one world, still gets the Overview and How to play pages and
-  the audit for that part.
-- Leave the game unchanged: nothing this skill does is committed to the game or saved into its
-  places.
+## Run order
 
-## Run Order
+1. Fetch the chosen branch and read it from a fresh worktree at the fetched head, never a checkout
+   as it stands. Rebuild all text, dialogs, diagrams, tables and the audit from source every run.
+2. Render and deliver the page at once with only the pictures the manifest still accepts.
+3. Capture owed pictures in batches: lock an editor, capture, close and release, render into the
+   same page. The next batch's lock waits until the pass ends.
+4. After the last render, open the page through `use-browser` and read every page and at least one
+   dialog of each kind whole. Any fix means another render and a full re-read.
 
-The page reaches the reader before any picture is staged, and every later step updates that same
-page:
+## Read the game as data
 
-1. **Fetch the chosen branch and read the game** from a fresh worktree at the fetched head, never
-   from a checkout as it stands, which can sit behind the head. Write the spec: text, dialogs,
-   diagrams, tables and the audit, all rebuilt from the source on every run, since they are cheap
-   and must match the head read.
-2. **Render and deliver at once**, with every picture the picture manifest still accepts already in
-   place and the rest left out, as **Render And Deliver** says.
-3. **Capture the pictures still owed, one batch at a time,** so the page gains pictures while
-   capture goes on and other checks get the editor between batches. Each batch is one pass of this
-   loop, and the next batch's lock is not acquired until the pass ends:
-   1. acquire an editor's lock and capture the batch's owed scenes;
-   2. close the editor and release its lock;
-   3. render into the same page and deliver it.
-4. **Review the page after its last render**: open it through `use-browser` and read every page and
-   at least one dialog of each kind whole. A fix means another render, and after any render every
-   page is read again; no earlier read counts.
-
-## Read The Game As Data
-
-1. **Load the content the way the game does.** Where the repository runs its modules outside the
-   engine, such as a standalone test runner with its own module loader, load the content modules
-   through it from a script outside the checkout, giving the engine's value types (vectors, frames,
-   colors) small stand-ins and generating any network or build output those modules require first.
-   Dump the loaded tables to JSON: quests, side quests, story staging, maps and areas, points,
-   encounters and creatures, collections, shops and items, spells or abilities, progression. Where
-   the content cannot be loaded, read the definition files directly.
-2. **Use the game's own lookups** for anything it derives — which area a position falls in, where a
-   character stands at a given progress, which map an encounter is fought on — by calling them on
-   the loaded modules rather than reimplementing them. Their answer is the one a player sees.
-3. **Resolve places per map.** A combined place can hold every map, and a lookup built for one map
-   then answers for another: a point on a map with no named areas falls back to the other map's
-   town. Resolve each point against its own map's areas, and where that map names none, against
-   the landmarks it does have, such as the nearest named room or gate.
-4. **Read the game's design documents and its game skill** for summaries, cast notes and intended
-   behavior, and note each place they disagree with the source for the audit.
+- Load content the way the game does: where the repository runs modules outside the engine (a
+  standalone test runner's module loader), load them from a script outside the checkout, with small
+  stand-ins for engine value types and any network or build output generated first, and dump the
+  tables to JSON (quests, staging, maps and areas, encounters, creatures, shops, items, abilities,
+  progression). If unloadable, read the definition files.
+- Call the game's own lookups (area of a position, character placement at a progress, an
+  encounter's map) on the loaded modules; never reimplement them.
+- Resolve places per map: a combined place can answer one map's point with another map's town.
+  Resolve each point against its own map's areas, else that map's landmarks (nearest named room or
+  gate).
+- Read the design documents and game skill for summaries and intent, noting each disagreement with
+  the source for the audit.
 
 ## Pages
 
-Every overview has these pages, in this order, then the genre's pages from the router below, then
-Consistency:
+In order: Overview, How to play, the genre's pages, Consistency.
 
-- **Overview**: a headline picture, what the game is in a few plain sentences, the core loop as a
-  `diagram` with numbered steps, a `table` of its worlds or modes, and at most four stat cards; a
-  count beyond four goes in a card's detail line, such as creatures beside characters.
-- **How to play**: the rules as a stacked `outline`, a `figures` section of drawn rule pictures,
-  the controls as a `table` for keyboard and touch, then progression and the economy: levels,
-  currencies, shops, inventory, daily and weekly activities.
-- **Consistency**, last: a `table` of every check with how many items it covered and its result,
-  each row opening that check's findings; a findings `outline` grouped by check, each finding
-  naming its quest, round or stage so the name opens its dialog, with a source link at the commit
-  read; and a short `notes` section on how the content was read. Set the page's `status` in the
-  warning tone while findings exist. Report findings; never fix the game from this skill.
+- **Overview**: headline picture, a few plain sentences, the core loop as a `diagram` with numbered
+  steps, a `table` of worlds or modes, at most four stat cards (more counts go in a card's detail
+  line).
+- **How to play**: rules as a stacked `outline`, drawn rule pictures as `figures`, a keyboard and
+  touch controls `table`, then progression and economy (levels, currencies, shops, inventory, daily
+  and weekly activities).
+- **Consistency**: a `table` of every check with items covered and result, each row opening its
+  findings; a findings `outline` grouped by check, each naming its quest, round or stage; a source
+  link at the commit read; short `notes` on how content was read. Page `status` in the warning tone
+  while findings exist.
 
-## Genre Router
-
-Tell the genre from how the game is played: its main loop, what the player spends most time doing
-and how the source organizes its content. Read each file that matches; a game spanning several
-genres, such as a story game with minigame events, reads each.
+Genre: judge from how the game plays and how the source organizes content, and read every matching
+file:
 
 | Genre | Reference |
 | --- | --- |
-| Quests and story: a main story, side quests, characters, areas | [quests](references/genres/quests.md) |
-| Minigame collections: short rounds the server rotates | [minigames](references/genres/minigames.md) |
-| Tycoons and simulators: an earn-buy-unlock loop, often with rebirths | [tycoons and simulators](references/genres/tycoons-and-simulators.md) |
-| Obbies: stages and checkpoints | [obbies](references/genres/obbies.md) |
-| Shooters and arena games: matches, maps and loadouts | [shooters](references/genres/shooters.md) |
+| Quests and story | [quests](references/genres/quests.md) |
+| Minigame collections | [minigames](references/genres/minigames.md) |
+| Tycoons and simulators | [tycoons and simulators](references/genres/tycoons-and-simulators.md) |
+| Obbies | [obbies](references/genres/obbies.md) |
+| Shooters and arena games | [shooters](references/genres/shooters.md) |
 
-When no file matches, build the pages from the same questions: what are the game's units of play,
-what is each made of, where does each happen, who or what is met there, and what connects them.
+With no match, build pages from: the units of play, what each is made of, where it happens, who or
+what is met there, and what connects them.
 
-## Dialogs And Text
+## Dialogs and text
 
-- **Each thing the reader can click is defined once.** Put every named entity a page mentions —
-  quest, side quest, character, creature, district, minigame — in the dashboard's `references`
-  with its dialog, so every whole-word mention of its name on any page opens it and its picture is
-  embedded once. An entity whose name another shares, such as two creatures called the same, gets
-  its dialog inline on its tree entry instead, with a label telling them apart.
-- **A dialog holds one section, so wrap its parts in a `tabs` section with a single tab**: the
-  picture as `figures`, the facts as a non-collapsible `outline` whose group is named for what the
-  entity is, and a small `diagram` of its neighbors. Inside a dialog its own name does not link;
-  every other name does, so the neighbor diagram's nodes open the neighbors' dialogs. Leave the
-  dialog's own node untoned: a toned node's thicker border clips its label.
-- **A picture appears once on the page.** Where two dialogs would show the same capture, such as a
-  boss's dialog and the quest that fights it, keep it in one and name the other in a facts row,
-  which links to it.
-- **Generated text is checked as text.** Sentences built from templates go wrong in the joins: an
-  article chosen before the name it precedes ("a" before a vowel), a count beside a fixed plural
-  ("1 other places"), a prefix doubled when the name already starts with it ("The The …"), and
-  British spellings from the builder. Pick the article and plural from the value, and before
-  rendering scan every string the spec holds for those joins; text quoted verbatim from the game
-  keeps its own spelling.
+- Each named entity (quest, side quest, character, creature, district, minigame) is defined once in
+  `references` with its dialog, so every whole-word mention opens it and its picture embeds once.
+  Entities sharing a name get inline dialogs on their tree entries with a distinguishing label.
+- A dialog is a `tabs` section with one tab: the picture as `figures`, facts as a non-collapsible
+  `outline` named for the entity type, and a small neighbor `diagram`. Its own name doesn't link;
+  others do. Leave its own node untoned (a toned border clips the label).
+- A picture appears once on the page; another dialog names it in a facts row linking to it.
+- Check generated text before rendering: articles chosen from the value (a/an), counts agreeing
+  with plurals ("1 other places"), doubled prefixes ("The The"), British spellings from the builder.
+  Scan every spec string; verbatim game text keeps its spelling.
 
 ## Pictures
 
-A picture shows what each part is about: the quest's real characters with its props at its real
-place, the round's arena mid-play, the stage from its checkpoint. The staging, capture, framing check
-and reuse procedure is the [picture reference](references/pictures.md); read it before staging.
+Pictures show what each part is about: the quest's real characters with props at its real place, a
+round's arena mid-play, a stage from its checkpoint. Read [pictures](references/pictures.md) before
+staging. Draw rules, resource curves and layouts no scene shows as clean SVG in the game's palette.
+Compress captures to JPEGs about 900 px wide and 60–90 KB, keeping the page well under
+`use-dashboard`'s size limit. Long capture runs may go to one worker (`subagent-matrix`) with the
+owed scenes, manifest, lock procedure and output folder while the page is delivered.
 
-- **Reuse what is still true.** A manifest beside the spec fingerprints what produced each picture.
-  A later run keeps every picture whose fingerprint is unchanged and recaptures only the changed,
-  new and rejected ones; a picture the reader or the agent rejects is marked so in the manifest, and
-  is recaptured whatever its fingerprint says.
-- **Stage in the game.** In the game's isolated Studio runner, holding one of its editors as
-  `roblox-studio` says, on a built copy of the place that is never saved, with the game's own
-  progress route placing each scene's characters and props.
-- **Frame the subject, not the avatar.** Check each view's framing before capturing it and reframe
-  it in the same batch, as the reference says.
-- **Draw what no scene shows** — a rule, a resource curve, a layout — as a clean SVG in the game's
-  palette.
-- **Size**: compress each capture to a JPEG about 900 px wide and 60 to 90 KB, and keep the rendered
-  page well under `use-dashboard`'s size limit.
-- When the captures run long, hand them to a worker under `subagent-matrix` with the owed scenes, the
-  manifest, the runner lock procedure and the output folder; the page is delivered meanwhile.
+## Render and deliver
 
-## Render And Deliver
-
-Render through `use-dashboard` with the spec, the page, the pictures and the manifest in the folder
-`use-dashboard`'s **Render** gives a dashboard that outlives the session, one page path per dashboard so every re-render updates the page the reader already
-has. Deliver through `use-dashboard`'s **Delivery** and its harness router. The dashboard's subject
-outlives the session, so its title is the game's name with "Dashboard" and its topic is
-"Game overview", and an update goes to the page already delivered under them. The page is finished
-only once **Run Order**'s review has read it.
-
-## Output
+Render through `use-dashboard` in the folder it gives a dashboard that outlives the session, one
+page path per dashboard so every render updates the delivered page. Title "<Game> Dashboard", topic
+"Game overview". Stop only processes this skill started in the runner and leave it idle after each
+batch.
 
 ```markdown
-**<Game> overview** — <link to the delivered page>
+**<Game> overview** — <link>
 
-- Pages: <page names in order>
-- Pictures: <n> reused, <n> recaptured (<n> changed, <n> new, <n> rejected), <n> drawn; not captured: <owed scene ids and reasons, or "none">
+- Pages: <names in order>
+- Pictures: <n> reused, <n> recaptured (<n> changed, <n> new, <n> rejected), <n> drawn; not captured: <scene ids and reasons, or "none">
 - Audit: <n> checks over <n> items; <n> findings
-  - <quest or part>: <finding in one line>
+  - <quest or part>: <one-line finding>
 - Source read: <repository>@<commit>
 ```
-
-## Guardrails
-
-- Never save, publish or commit the game's places or source from this skill.
-- Stop only processes this skill started in the runner, and leave it idle when each batch ends.

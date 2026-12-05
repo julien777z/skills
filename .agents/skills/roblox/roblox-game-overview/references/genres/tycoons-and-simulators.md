@@ -1,6 +1,6 @@
 # Tycoons and Simulators
 
-The `roblox-game-overview` skill's pages for a game whose play is a growth loop: earn, buy what
+Pages for a game whose play is a growth loop: earn, buy what
 earns faster, unlock the next area, often with rebirths that reset progress for a multiplier — such
 as a bakery tycoon whose ovens pay for bigger ovens, or a pet simulator that hatches eggs to mine
 faster.

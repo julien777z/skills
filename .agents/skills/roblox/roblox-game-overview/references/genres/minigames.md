@@ -1,6 +1,6 @@
 # Minigame Collections
 
-The `roblox-game-overview` skill's pages for a game made of short rounds the server picks between,
+Pages for a game made of short rounds the server picks between,
 such as a party game that rotates through races, memory rounds and last-one-standing arenas.
 
 ## Pages

@@ -1,6 +1,6 @@
 # Obbies
 
-The `roblox-game-overview` skill's pages for an obstacle course: a run through stages with
+Pages for an obstacle course: a run through stages with
 checkpoints, such as a tower climb whose floors each add a new hazard.
 
 ## Pages

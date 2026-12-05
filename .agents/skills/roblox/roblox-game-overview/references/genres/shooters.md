@@ -1,6 +1,6 @@
 # Shooters and Arena Games
 
-The `roblox-game-overview` skill's pages for a match-based combat game, such as a team capture game
+Pages for a match-based combat game, such as a team capture game
 on rotating maps with a weapon loadout.
 
 ## Pages
