@@ -68,8 +68,8 @@ what's readable, never assert or discard unreadable content, and report the unce
    overlay's mirrors with the pinned sync tool; a failure stops before links change. Verify every
    skill, rule and hook link in each agent root points into the installed source, each hook
    registration (`settings.json`, `hooks.json`) resolves to its `main.py`, and Codex's global
-   `AGENTS.md`. Keep provider hidden packages, account-synced skills, the cloud `session-start-hook`
-   skill, and foreign files and links.
+   `AGENTS.md`. Keep provider hidden packages, account-synced skills, foreign files and links, and
+   the skill a Claude cloud session supplies (`session-start-hook`).
 6. Remove every other overlay worktree and `skills-overlay/` branch. First keep on a named branch any
    commit after its recorded head, or any tree change outside `.agents/.auto_generated` and the root
    `AGENTS.md`, and report it.
