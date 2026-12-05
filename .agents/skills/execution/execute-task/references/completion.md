@@ -91,7 +91,7 @@ at their owners and cite those records in the completion input.
 
 | Step ID | When required | Evidence |
 | --- | --- | --- |
-| `verification` | Every task | The requested outcome was verified through the applicable route, with results for the current work. When an invoked workflow makes a verification nonblocking, record the results obtained and explicitly identify each verification not performed; the completed outcome records that disposition, not a claim that the missing verification passed. |
+| `verification` | Every task | Record the actual results of the applicable verification for the current work. When an invoked workflow makes a verification nonblocking, identify each verification not performed; the completed outcome records that disposition, not a claim that the missing verification passed. |
 | `result` | Every task | Reconciliation of requested outcomes, incidental fixes, and remaining work against the task record. |
 | `delivery` | Every task | The requested result is available at its owner. For a repository task this includes the current draft, or the verified merge when authorized and required. |
 | `delivery/<pull-request URL>` | Each pull request in the requirements | Read back the pull request on the host and record the final task commit and matching draft head or verified merge. |
