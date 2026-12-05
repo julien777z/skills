@@ -62,7 +62,7 @@ paths:
 - Name workflows and jobs as the owner's other repositories name the same kind, for the role served,
   not the language, package or suite present today. Read those workflows first.
 
-## Dependencies
+## Dependency Installation
 
 - Declare workflow dependencies in the project's manifests and commit the lockfiles.
 - Run project-level installs (`poetry install`, `npm install`); never install individual project

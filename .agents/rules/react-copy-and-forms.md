@@ -9,7 +9,7 @@ paths:
 
 # React Copy and Forms
 
-## Copy
+## Interface Copy
 
 - Headings, labels, buttons, tabs and menu items share one capitalization, sentence case unless the
   product settled on another; proper nouns keep theirs. The source string is in that case; uppercase

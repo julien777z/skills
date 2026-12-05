@@ -9,7 +9,7 @@ paths:
 
 # React
 
-## Components
+## Components and Props
 
 - A module exports exactly one component (plus at most its props type) and is named for it. Helper
   components stay unexported in that file; two exported components are two modules.
@@ -84,7 +84,7 @@ paths:
 - `memo`, `useMemo` and `useCallback` for measured expensive work and stable references passed to
   memoized children; profile before memoizing.
 
-## Rendering and events
+## Rendering and Events
 
 - Event handlers are named `handle…`.
 - Ternary for simple conditions, early return for complex ones. Never `&&` with a number:
@@ -126,6 +126,8 @@ Only where the repository uses the App Router.
   missing page renders as a full-page message.
 - `Link` from `next/link` for navigation, `useRouter` for programmatic navigation, `redirect()` in
   Server Components.
+### Rendering and Data
+
 - Render on the server by default: a page and every data section is an async Server Component that
   loads its own data, keeping secrets and fetch code off the browser. A Client Component exists only
   for what the browser must own (handlers and input, state and effect hooks, browser APIs, dialogs,
