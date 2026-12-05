@@ -60,7 +60,7 @@ rubric; this file is the run, carried out inside `execute-task`.
 - Pair each fix with a guard where the repository keeps structural tests or lint config: a failing
   test, a lint rule or a corrected generator template, asserting the convention, never the absence
   of a retired implementation.
-- A decision met while fixing is settled as above; never silently narrow a correction.
+- Settle a decision met while fixing as above; never silently narrow a correction.
 
 ## 5. Verify and review
 
@@ -69,23 +69,25 @@ rubric; this file is the run, carried out inside `execute-task`.
 - Retake the measures and rerun the pre-pass: every remaining candidate must match an entry that
   retains it with a reason, or it is a missed fix.
 - Run `review-pass` with the rubric and plan; its reviewer checks every disposition landed and
-  tries to disprove the run's decisions and retained items.
+  tries to disprove the decisions.
 - Record leftover cleanup and user-declined findings with `defer-scope`.
 - Never merge or auto-merge a doctor pull request, whatever standing permission exists, until the
-  user names it for merge: the merge is where they read the run's decisions.
+  user names it: the merge is where they read the run's decisions.
 
 ## Report
 
 Scope and unread paths; measures before and after; findings per lens and disposition; decisions;
-retained items; deferrals; check results; pull requests; the doctor's additions.
+retained items; deferrals; checks; pull requests; the doctor's additions.
 
 ## New Doctors
 
-- Only when the user asks, through `edit-skill`, named `<domain>-doctor`. A class an existing
-  doctor covers becomes a lens there; a class a linter, type checker or test enforces gets none.
+- Only when the user asks, through `edit-skill`, named `<domain>-doctor`, for a class that recurs.
+  A class an existing doctor covers becomes a lens there; one a linter or test enforces gets none.
 - Its `SKILL.md` is a rubric: scope (inventory, exclusions, pre-pass commands, measures); lenses,
   each with the defect shape, evidence, remedy, checks finding every instance, what is left alone
   and whether it needs the whole repository; reviewer focus; boundary; report additions.
-- Keep it generic: no repository's paths or commands; repository skills named by role.
+- Keep it generic: no repository's paths or commands; repository skills named by role. The
+  description's first sentence is its summary.
 - Test it with `test-skill`'s scenarios: one target per lens with one planted violation and a clean
-  control holding a near miss, expectations sealed from readers. Fix misses in the lens, not the brief.
+  control holding a near miss, expectations sealed from readers. Fix misses in the lens, not the
+  brief.
