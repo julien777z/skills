@@ -1,15 +1,9 @@
 # Vendor Guidance
 
-Contents: the pages to fetch; the files that ship with a harness; what each host loads and caps;
-the dated summary; the quotes the summary relies on.
-
-This is the record of what the vendors' skill and prompting guidance said when last read. The
-doctor refreshes it before every audit, as `SKILL.md`'s **Pre-Pass** says. A row carries the page's
-title, its URL, the date the page shows, the date it was last fetched, how much of it was read and
-any redirect seen. A row the refresh could not reach keeps its earlier fetch date and is marked
-`not reached` with the attempt's date. A quote is copied from the fetched page or bundled file and
-never written from memory; a quote that can no longer be found on its page is removed, and the
-summary line that rested on it is rewritten or dropped.
+What the vendors' skill and prompting guidance said when last read, refreshed before every audit
+(`SKILL.md`, Pre-pass). Each row carries title, URL, page date, last fetch date, how much was read
+and any redirect; a row not reached keeps its fetch date. Quotes are copied from what was read,
+never from memory; one no longer found is removed with the summary line resting on it.
 
 ## Pages
 
@@ -34,23 +28,21 @@ summary line that rested on it is rewritten or dropped.
 | OpenAI | Codex AGENTS.md discovery and cap | https://learn.chatgpt.com/docs/agent-configuration/agents-md | not recorded | 2026-09-05 | not reached 2026-11-20 | from developers.openai.com/codex |
 | OpenAI | Skills authoring narrative | https://developers.openai.com/blog/skills-agents-sdk | not recorded | 2026-09-05 | not reached 2026-11-20 | none |
 
-Pages of these kinds that no row holds yet, to look for on the next refresh: the prompting pages
+To look for on the next refresh: the prompting pages
 for the other current models, each vendor's notes on what changed with its newest models and its
 migration guides, the open specification's pages on descriptions and on evaluating skills, and the
 coding agent's subagents page.
 
 ## Bundled Files
 
-Files a harness ships beside its own skills, read from the running harness when present and found
-by their subject, since their location differs by machine and version.
+Files a harness ships beside its own skills, found by subject since their location varies.
 
 | Harness | File | Version read | Last read | Read |
 |---|---|---|---|---|
 | Claude Code | Prompt audit, "Finding and Removing Dated Prompting Patterns", among the bundled API skill's shared files | 2.1.328 | 2026-11-20 | whole, 255 lines |
 | Claude Code | Model migration guide, among the same shared files | 2.1.328 | 2026-11-20 | the behavior-change sections for the current model families, of 2,566 lines |
 
-The prompt audit is a vendor-written rubric for this doctor's own job, with a list of what to
-keep. The doctor reads it whole when the harness has it.
+The prompt audit is a vendor rubric for this doctor's job; read it whole when the harness has it.
 
 ## Hosts
 
@@ -142,8 +134,7 @@ refresh did not reach.
 - **Evaluation.** Evaluate before documenting: at least three scenarios and a no-skill baseline,
   "Tested with Haiku, Sonnet, and Opus".
 
-Where the pages disagree, `skill-pass`'s vendor rubric records the repository's choice under
-**Where The Sources Disagree**.
+Where the pages disagree, `edit-skill`'s writing guidance records the repository's choice.
 
 ## Quotes
 
