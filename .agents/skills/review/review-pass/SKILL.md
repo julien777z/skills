@@ -183,7 +183,8 @@ touched, so a head whose full batch passed is not run again. Fix what the change
 failure the user waived, an established baseline failure excluded under `scope-of-change`, or a
 hosted interruption that qualifies for the GitHub rule's validation exclusion is recorded with its
 evidence and not repaired, rerun or waited on. Ask about a CI baseline failure as
-`scope-of-change`'s **Encountered Issues** requires.
+`scope-of-change`'s **Encountered Issues** requires, unless the invoking workflow explicitly
+excludes established CI baseline failures without a question.
 
 ## Workflow
 

@@ -107,7 +107,8 @@ says, and exclusions are applied before any failure is repaired.
   essential-checks bullet says are excluded, each as `scope-of-change`'s **Encountered Issues**
   classifies it. Record the check and its exclusion evidence in the task's record, then attempt the
   authorized merge. Ask about an established CI baseline failure as that classification requires
-  before treating it as excluded. Keep that classification rather than excluding a required repair
+  before treating it as excluded, unless the caller's workflow explicitly excludes it without a
+  question. Keep that classification rather than excluding a required repair
   merely because the same failure also appears on the default branch.
 - **Interrupted hosted checks.** An interrupted hosted check supplies no validation result for the
   work it did not complete. When the logs establish a runner or provider interruption without a
@@ -145,7 +146,7 @@ the same way.
   to the user.
 - **Check Gate**'s **Mark the pull request ready** marks the open pull request ready, after
   **Bind the accepted head** and **Verify delivery dependencies** have bound the accepted head and
-  admitted its delivery dependencies, and verifies the state through
+  admitted its delivery dependencies when that gate applies, and verifies the state through
   **Transport**. A dependency that blocks the merge leaves the pull request draft.
 - Once ready, the pull request stays ready while a check, a conflict or a fix made here holds the
   merge; a fix pushed in that state starts test jobs, and the gate repeats on its head.
@@ -157,7 +158,9 @@ the same way.
    reuse, exclusions, or hosted-result inventory. Compare the current governing requirements with
    the accepted review's recorded sources. Send new commits or work affected by changed
    requirements through the caller's rule and restart this gate.
-2. **Verify delivery dependencies before merge.** Inventory what the complete consumer head
+2. **Verify delivery dependencies before merge.** Skip this admission gate when the invoking
+   workflow explicitly excludes it, and have its review assess concrete defects in the references.
+   Otherwise inventory what the complete consumer head
    resolves for its build, validation, packaging and delivered behavior, following the
    [delivery dependency criteria](references/delivery-dependencies.md). Compare every consuming
    location, configured reference and resolved revision with the freshly fetched default branch;
@@ -231,7 +234,8 @@ the same way.
    current-user waiver naming the test or check, is excluded. Preserve established baseline
    classifications; classify a newly encountered possible baseline under `scope-of-change`'s
    **Encountered Issues**, without reentering that skill's active run. Hold the affected validation
-   while a CI baseline awaits the user's answer. When the user chooses a repair, verify it on the
+   while a CI baseline awaits the user's answer, unless the invoking workflow explicitly excludes
+   it without a question. When the user chooses a repair, verify it on the
    task pull request in the repository that owns it and re-evaluate the affected check. A repeat
    stays with that repair under the existing decision. A non-essential check left red as
    `scope-of-change`'s essential-checks bullet says is an exclusion too. Record an
@@ -368,8 +372,9 @@ generated commits pushed by downstream workflows.
 ## No Verification Or Deploy Work
 
 **A merge leaves no verification or deploy work.** Whatever a change needs verified — tests, a
-playtest, a walkthrough, an audit, a fresh-eye review — runs before its merge. Once the merge is
-verified, nothing runs again to check it:
+playtest, a walkthrough, an audit, a fresh-eye review — runs before its merge unless the invoking
+workflow makes that verification nonblocking. Once the merge is verified, nothing runs again to
+check it:
 
 - never check whether the change is live or follow release, publication, artifact upload, or
   deployment outcomes. **CI Commits To The Target Branch** covers only Git writes needed for the
