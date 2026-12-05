@@ -152,6 +152,14 @@ to every line the change writes. Read each reference before a change reaches its
 - **Use one term for one concept.** Consider what the code guarantees and what its readers already
   call it. A technical term earns its place when it describes a real guarantee or an established
   domain concept. Respect names defined by protocols and providers, and follow the project's vocabulary.
+- **Name a mechanism for what it does, never for the first case it serves.** Before naming a
+  check, filter, flag, hold, queue, review or integration seam, ask whether it would carry a second
+  rule, source or customer unchanged. When it would, its symbols, tables, enums, API and RPC
+  descriptions, messages and documentation take the general name, such as a filter that today
+  blocks one category; the current case is named only where its rule lives, such as the prompt,
+  criterion or configuration that selects it. A name tied to the first case forces a rename across
+  every layer the day a second one arrives. This settles names only; what the mechanism builds
+  stays the requested scope.
 - **Trace a confusing name through the whole operation before renaming it.** Search by the old
   wording and by behavior. Follow declarations and callers across languages, API and RPC names,
   authorization registrations, generated bindings, tests, fixtures, and documentation. Include
