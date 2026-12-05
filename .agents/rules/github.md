@@ -15,7 +15,8 @@ alwaysApply: true
   pull request needs its local checks. Hosted tests are required at merge. Read a check that runs on
   a draft whenever reporting its state, including after any push.
   Fix a failure the change introduced or worsened on that pull request, setup included; a failure
-  already on the default branch follows the baseline decision route.
+  already on the default branch follows the baseline decision route, including any explicit
+  exception of the active workflow.
 - **Each repository is an independent publishing context.** Pull-request titles, descriptions,
   comments, issue text, branch names and commit messages use the target repository's domain,
   contracts, changes and validation, and never reference another repository's pull request or

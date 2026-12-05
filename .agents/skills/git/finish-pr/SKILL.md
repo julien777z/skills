@@ -48,8 +48,8 @@ completion or merge. Review findings and pull-request CI failures remain subject
 A local check that reveals a defect supplies evidence to that review; do not ignore the defect.
 Treat Docker resources used for finish-pr testing as disposable when repairing or restarting them.
 A host-enforced merge requirement or unresolved conflict still needs its normal resolution; do not
-bypass branch protection. An unmerged delivery dependency alone does not hold this run; its concrete
-review findings or CI failures follow those gates.
+bypass branch protection. Skip `merge-gate`'s delivery-dependency admission gate; its review and CI
+assess concrete defects in the references.
 
 For a baseline CI repair the user explicitly assigned, implement it on the main task pull request in
 the repository that owns the failure and apply `test-fixture`. Run the native failing check through
@@ -133,8 +133,7 @@ review as any unit, merge the source unit first, then complete the guidance unit
 
 When pull requests consume another branch, review the dependency first when it is a selected target
 and ready, and review the consumer against the head it uses. Review and CI decide whether that
-consumer can merge; a selected or unselected dependency's open state alone does not hold it, even
-when `merge-gate` would otherwise hold for that dependency. If a dependency merges before the
+consumer can merge; `merge-gate` does not apply its delivery-dependency admission gate in this run. If a dependency merges before the
 consumer, repoint the consumer through `merge-gate`'s delivery-dependency procedure, review that
 delta and revalidate the affected CI. Do not bypass an actual host-enforced merge requirement.
 

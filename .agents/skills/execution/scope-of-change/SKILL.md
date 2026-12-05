@@ -25,7 +25,8 @@ theirs.
   worsens it, record the check and that evidence as a baseline failure in the task's record, which
   every later gate receives. **When CI reports that failure, ask the user through the question tool
   whether to fix it**, naming the failed check and the evidence that it also fails on the default
-  branch. A failure the user already assigned to be fixed needs no question. Use a nonblocking
+  branch, unless an active workflow explicitly excludes established CI baselines without a question.
+  A failure the user already assigned to be fixed needs no question. Use a nonblocking
   question when the harness supports it, and start any independent work before waiting for the
   answer. If the user chooses a fix, apply the global rule's CI repair and merge authority. A
   repeated failure of the assigned check stays with the same repair under that decision.
