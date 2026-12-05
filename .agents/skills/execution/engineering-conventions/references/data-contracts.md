@@ -1,23 +1,15 @@
 # Data Contracts
 
-What `SKILL.md` applies when a change shapes a field, a column, a partial update or a read that can
-find a value absent. What a requiredness change owes rows already stored is `pre-production`'s
-**Retained Data**.
+What a requiredness change owes stored rows is `pre-production`'s Retained Data.
 
-## Required Fields
-
-- Make fields and columns required by default. Keep one nullable only when absence is a genuine
-  supported domain state.
-- An absent value on a read path is a schema question. First establish whether the domain requires
-  it. Represent legitimate absence at the operation that can return it. When one shape represents
-  both a present entity and no entity, give those states distinct representations so a present
-  entity requires its identity. If the domain and the column both require a field, align the wire
-  and model with the column. If the domain requires it and the column allows absence, align the
-  column too. Apply `pre-production`'s **Target Contract** when a shared shape is the cause of an impossible branch.
-
-## Partial Updates
-
+- **Fields and columns are required by default**; nullable only for a genuine supported domain
+  state.
+- **An absent value on a read path is a schema question.** Establish whether the domain requires it,
+  and represent legitimate absence at the operation that can return it. Give "present entity" and "no
+  entity" distinct shapes, so a present entity requires its identity. When domain and column both
+  require a field, align wire and model with the column; when the domain requires it and the column
+  allows absence, fix the column too. A shared shape causing an impossible branch follows
+  `pre-production`'s Target Contract.
 - **A partial update expresses intent through its existing field presence or field mask.** Apply
-  the fields that mechanism selects and leave every other field alone. Use the contract's own
-  representation for an explicit clear. A separate control earns a place only when it expresses
-  a distinct operation the update fields cannot represent.
+  the selected fields and leave the rest alone; an explicit clear uses the contract's own
+  representation. A separate control is only for a distinct operation the update can't express.
