@@ -116,9 +116,10 @@ paths:
   the room the next filter needs, while a select holds any number of options in one control. A
   filter select's options carry no counts; a count beside a filter option belongs only on a tab.
 - **A status reads from the viewer's side.** Name the state in terms of what that reader did or
-  still has to do, and keep internal steps they take no part in behind a visual cue: a person who
-  sent a form sees "Submitted", with the tone telling review apart from acceptance, while the
-  reviewer sees "Pending review" and "Approved". One status maps to each audience's label in one
+  still has to do: a person who sent a form sees "Submitted", with the tone telling review apart
+  from acceptance, while the reviewer sees "Pending review" and "Approved". Internal causes the
+  viewer waits through alike map to one label with no cue that tells them apart; tone separates only
+  outcomes that change what the viewer does next. One status maps to each audience's label in one
   place.
 - **A banner or notice about something not yet possible says what will make it possible, never
   that it is held back.** Its sentence names who has to do what and what that enables — "This
