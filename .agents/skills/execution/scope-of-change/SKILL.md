@@ -56,14 +56,14 @@ check on the pull request. **Never loosen, disable, rescope or ignore a check to
 - Anything the system does or shows that a reader would call broken, tooling included: a suite
   failing in a fresh checkout, a fixture building data the code would never hold, a setup step or
   documented command that errors.
-- **Slow, unbounded or fragile work is a defect:** work that can't finish in useful time, a resource
+- **Slow, unbounded or fragile work is a defect too:** work that can't finish in useful time, a resource
   growing with the data unbounded, a stored value nothing limits, work a restart loses, a job that
   advances only while a container stays alive. "Still correct" never exempts it. A measured failure
   on a live run (rate, duration, kill, resource trail) is a defect, never a trade-off.
 - **The deployment's size is not the design.** Few rows, a small instance or low traffic describe
   today; "small enough today" is never an argument. Judge whether the work grows with the data and
   what bounds it.
-- **Deprecated usage and printed warnings** (tests, build, install, CI) are defects: move to the
+- **Deprecated usage and printed warnings are defects** (tests, build, install, CI): move to the
   supported replacement or the announced default, and upgrade or replace a dependency calling
   deprecated code (a narrow ignore only for an unfixable third-party defect). A check a library warns
   it will enforce is deprecated usage while off. Behavior the replacement changes (a stricter check, a
