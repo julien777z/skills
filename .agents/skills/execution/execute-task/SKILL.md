@@ -443,7 +443,8 @@ Before the final delivery steps below, select the applicable verification route 
 on the change's branch within the authorized scope, including reachable dependency branches, as
 [branch verification](references/branch-verification.md) says. Missing merge approval holds
 merging, never available branch verification. Merge is delivery after verification, never a
-substitute for an available branch test.
+substitute for an available branch test, except where an invoked workflow explicitly makes that
+verification nonblocking. Record what ran and what did not.
 
 Then finish each pull request the task changed, once, with its work finished. A follow-up arriving
 after the streams ran is built, then reaches this checkpoint again when it is finished;
