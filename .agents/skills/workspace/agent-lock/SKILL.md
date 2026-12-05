@@ -6,15 +6,19 @@ short_description: 'Coordinate exclusive use of a shared resource between agents
 
 # Agent Lock
 
-All agents competing for a resource use **exactly the same nonempty string key and coordinator host**. Keys are case-sensitive. Do not add an assignment ID, agent name, branch, or checkout to a key meant to serialize those agents. Different keys may run concurrently.
+- Every agent competing for a resource uses exactly the same nonempty, case-sensitive key on the same
+  coordinator host. Never add an assignment ID, agent name, branch or checkout to a key meant to
+  serialize them. Different keys run concurrently.
+- Run [resources/main.py](resources/main.py) (Python 3.12+, macOS or Linux) by absolute path, held in
+  `AGENT_LOCK`. State lives in `~/.local/state/agent-lock/`, shared by every checkout; `--state-dir`
+  only for tests or an explicitly shared coordinator. For a VM or remote machine, lock on the
+  coordinator host, not the guest. It is a cooperative local lock, not a distributed one.
+- A lease lasts five minutes from the last acquire or renewal; holders renew about every minute, so
+  nobody picks a duration and a dead holder loses the lock within minutes.
+- Give each acquisition its own receipt under the task's working-files folder
+  (`.agent_sources/locks/`), shared only with its worker and orchestrator; never commit lock state.
 
-Use [resources/main.py](resources/main.py) with Python 3.12+ on macOS or Linux. Resolve it from this skill's own directory and hold its absolute path in `AGENT_LOCK` for the commands below. State lives under `~/.local/state/agent-lock/`, outside repositories; keys are hashed into safe filenames. All checkouts share this location. `--state-dir` is for tests or an explicitly shared coordinator configuration. When controlling a VM or remote machine, acquire on the coordinator host rather than separate guest filesystems. This is a cooperative local lock, not a distributed lock or control over unrelated human activity.
-
-## Consume ownership
-
-Prefer ownership scoped to the actual operation. **A lock lasts as long as its holder keeps renewing it**, so nobody picks a duration in advance: a holder that is still working keeps the resource however long the work takes, and one that has died or wandered off loses it within minutes, without anyone having guessed how long the work would run. A lease is five minutes from the last acquisition or renewal; the holder renews about every minute, which leaves room for a slow call between renewals, and a lock nobody renews for five minutes expires and goes to the next waiter.
-
-For work represented by a foreground command, use `consume`:
+## One command: `consume`
 
 ```sh
 python3 "$AGENT_LOCK" consume "shared-resource" \
@@ -23,54 +27,51 @@ python3 "$AGENT_LOCK" consume "shared-resource" \
   -- python3 path/to/actual_worker.py
 ```
 
-The helper acquires once, renews the lock every minute while the command runs, and releases automatically when the command finishes or fails. It never stops a command for running long; it stops the command, with its process group's subprocesses, on SIGINT/SIGTERM or when a renewal finds the lock lost, since the command then no longer owns the resource. The command receives `AGENT_LOCK_RECEIPT` and sends its output to stderr; the helper writes its JSON result to stdout. Exit `124` means the lock was lost; otherwise a started command's exit code is preserved. A killed supervisor stops renewing, so its lock expires. Do not daemonize or detach the protected operation, and do not wrap a dummy sleeping process to pretend it tracks an agent's lifetime.
+It acquires, renews every minute while the command runs, and releases when it ends. It stops the
+command and its process group on SIGINT/SIGTERM or a lost lock (exit `124`); otherwise the command's
+exit code is kept. The command gets `AGENT_LOCK_RECEIPT` and writes to stderr; the JSON result goes
+to stdout. Never detach the protected operation or wrap a sleeping dummy to stand in for an agent.
 
-For a researcher using several separate tools, the CLI cannot observe the logical subagent's completion by itself. **The orchestrator owns that task scope:** acquire once, give the worker its receipt, and release as part of handling the worker's completion, failure, or cancellation. **The worker renews the lock with `check` about every minute while it works**, and before each group of external actions, especially after waiting. If the host provides a real task-finalization callback, attach cleanup there; otherwise use the orchestrator's existing completion handling. Do not claim this release is automatic OS process tracking.
+## A multi-tool task: `acquire` / `check` / `release`
 
-```sh
-python3 "$AGENT_LOCK" acquire "shared-resource" \
-  --owner "task/researcher-1" --activity "Interactive research" \
-  --receipt .agent_sources/locks/researcher-1-lock.json --wait-seconds 50
-```
-
-Acquire immediately before the protected portion of the assignment, not before unrelated research. The orchestrator records the agent ID, resource key and receipt. Completion handling must finish or cancel the external operation, release held controls, verify the resource is idle, then run:
+The orchestrator owns the scope: acquire right before the protected part (not before unrelated
+research), record agent ID, key and receipt, and hand the worker the receipt.
 
 ```sh
-python3 "$AGENT_LOCK" release \
-  --receipt .agent_sources/locks/researcher-1-lock.json --resource-idle
+python3 "$AGENT_LOCK" acquire "shared-resource" --owner "task/researcher-1" \
+  --activity "Interactive research" --receipt .agent_sources/locks/researcher-1-lock.json --wait-seconds 50
+python3 "$AGENT_LOCK" check --receipt <receipt>      # worker: about every minute and before each group of actions
+python3 "$AGENT_LOCK" release --receipt <receipt> --resource-idle
 ```
 
-The worker may release at an earlier natural boundary, such as closing a browser session. The orchestrator checks whether that happened when processing completion. Lock expiry is the fallback if either agent disappears. Multiple resources must be acquired in lexicographic key order and released in reverse order.
+- A failed `check` means the lock is lost: stop at once — the old receipt can't release a
+  successor's lock. Acquisition is non-reentrant.
+- On the worker's completion, failure or cancellation, the orchestrator finishes or cancels the
+  external operation, releases held controls, verifies the resource is idle, then releases (unless
+  the worker already did at a natural boundary). Use a host finalization callback when one exists;
+  never describe this as automatic process tracking. Expiry is the fallback.
+- Acquire several keys in lexicographic order; release in reverse.
 
-## A pool of interchangeable resources
+## Pools
 
-**Work that any one of several equal resources can serve takes whichever comes free first**, with
-every key named in one `acquire` or `consume` call and `--any`:
-
-```sh
-python3 "$AGENT_LOCK" acquire --any \
-  "shared-pool/slot-1" "shared-pool/slot-2" "shared-pool/slot-3" \
-  --owner "task/researcher-1" --activity "One check" \
-  --receipt .agent_sources/locks/researcher-1-lock.json --wait-seconds 50
-```
-
-The call waits in every named key's queue at once, so the first key released goes to the oldest
-waiter across the pool; once it holds one, its tickets leave the other queues. The result's
-`ownership.key` names the resource it holds, and the receipt releases that key alone. Name each key
-once; several keys without `--any` are refused.
-
-**Work on the whole pool takes a parent key and then every member's key**, in the lexicographic
-order above, such as `shared-pool` followed by each `shared-pool/slot-N`, each with `--priority`
-when the work lets the pool's waiters in. It starts only once no member is held, and holding the
-parent key keeps a second such operation from interleaving with it.
+- Any one of several equal resources: name every key once in one call with `--any`; the first freed
+  goes to the oldest waiter across the pool, `ownership.key` says which, and the receipt releases
+  only that key. Several keys without `--any` are refused.
+- Work on the whole pool: take a parent key (`shared-pool`), then each member key in order.
 
 ## Waiting and expiry
 
-- Acquisition exit `0` / `status: acquired` grants ownership. Exit `2` / `status: busy` means the resource is still held; never touch it while waiting. Exit `1` indicates an error. `consume` also propagates command failures, so inspect the result rather than treating every exit `2` as contention.
-- **Waiters are served in arrival order.** A call that has to wait takes a place in the key's queue, and a released or expired lock goes only to the waiter at its front. A busy result reports `queue_position`, and `status` lists every waiter by position.
-- **Work on the resource itself that lets the waiters in takes `--priority`**, such as resizing, restarting or repairing the shared machine they are all waiting for. Its ticket goes ahead of every ordinary waiter, behind any earlier priority ticket, and takes the lock as soon as the current holder releases it. Never use it for ordinary work, which only moves one waiter's wait onto the others.
-- **A bounded-call waiter keeps its place by calling again at once with the same `--receipt`.** The receipt path is the place in the queue. A waiter's place lapses when its process dies, or 30 seconds after a busy result with no new call, and the next waiter moves up. So never sleep outside the tool and come back; work done between calls instead gives up the place once those 30 seconds pass.
-- `check --receipt <path>` verifies ownership and renews the lease. A failed check means the lock was lost: stop, since the old receipt cannot release a successor's lock. Acquisition is non-reentrant.
-- JSON results include typed ownership records with ISO-8601 timestamps. `status "shared-resource"` reports `available`, `held`, or `expired` with the expiry and remaining seconds, and `last_activity_at`, when the key's lock was last acquired, renewed or released (`null` for a key never used), so a caller can tell a resource nobody has touched in a while from one in use. Expired locks become claimable automatically; no recovery CLI or file deletion is needed. Never unlink mutex files, because waiters rely on their stable inode.
-- Expiry invalidates ownership but cannot close an external desktop/browser session left behind by a separate tool. If acquisition reports `expired_owner`, the orchestrator must stop any still-running old worker and bring the resource to a known idle state before giving the successor permission for input. Never let the previous owner clean up after the successor starts using it.
-- Use a unique receipt under the task's working-files folder, such as `.agent_sources/locks/`, for each acquisition. Share it only with the assigned worker and its orchestrator; never commit lock state. Keep expiry/cleanup blockers in the task evidence.
+- Exit `0`/`acquired` grants ownership; `2`/`busy` means held — never touch the resource while
+  waiting; `1` is an error. `consume` also passes through command failures, so read the result.
+- Waiters are served in arrival order (`queue_position`). A bounded-call waiter keeps its place only
+  by calling again at once with the same `--receipt`; the place lapses when its process dies or 30
+  seconds after a busy result. Never sleep outside the tool between calls.
+- `--priority` puts a ticket ahead of ordinary waiters, only for work on the resource that lets them
+  in (resize, restart, repair) — never for ordinary work.
+- `status "<key>"` reports `available`, `held` or `expired`, remaining seconds and
+  `last_activity_at`. Expired locks are claimable automatically; never delete mutex files (waiters
+  rely on their inode).
+- Expiry cannot close a desktop or browser session another tool left open. On `expired_owner`, the
+  orchestrator stops any old worker and brings the resource to a known idle state before the
+  successor acts; the old owner never cleans up after the successor starts. Keep expiry and cleanup
+  blockers in the task notes.
