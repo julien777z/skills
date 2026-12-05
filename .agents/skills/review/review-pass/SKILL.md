@@ -51,7 +51,8 @@ accepted. Never ready, merge or deploy.
    current head, with a fresh reviewer. Then run the test suites once on that head if this code
    hasn't passed them yet; a failure's fix goes to one acceptance-gate Diff question.
 5. **Record** the accepted head SHA in the task notes. A later pass reviews only what changed since
-   that head (compare patches, not trees).
+   that head (compare patches, not trees), and only while the request, intent and governing
+   guidance are unchanged; otherwise it reviews the whole diff again.
 
 ## Review threads
 
@@ -64,7 +65,15 @@ duplicate or wrong ones without a reply. Never reply to a bot's thread or in the
 
 When a task's open pull requests meet (shared contract, stacked, cross-repository), one reviewer
 reads all their accepted diffs together once, before any of them merges, for flaws only the
-combination has. Fixes go to the pull request that owns them and are reviewed there.
+combination has: a producer and consumer that disagree on a contract, a merge order that breaks one
+of them, the same mechanism built twice, conflicting migrations or settings. Fixes go to the pull
+request that owns them and are reviewed there.
+
+## Merged range
+
+A caller can hand over an already-merged range (`first-parent..merge-commit`). Review it as an
+immutable target with the same rounds; fixes go to a new pull request opened only once a finding
+needs one.
 
 ## Someone else's repository
 

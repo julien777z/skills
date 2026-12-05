@@ -71,8 +71,8 @@ Final reply: one line per pull request, closed-as-stale, released, then the past
 
 1. Without arguments, ask "Which pull requests should this session continue?" and wait. Attach or
    clone a missing repository. Skip and report merged or closed pull requests.
-2. Resolve the task notes through `session-ledger` and take over ownership; never start an empty one
-   (the hand-off's task token identifies its backups).
+2. Resolve the task notes through `session-ledger`, take over ownership, and record each pull
+   request taken over as touched; never start an empty one.
 3. Per pull request: fetch, check out tracking the remote, pull fast-forward only, and confirm the
    local head equals the pull request's head. A dirty or diverged checkout gets a separate worktree
    on the remote head — never stash, discard, reset or force.

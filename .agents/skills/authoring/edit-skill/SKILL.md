@@ -18,7 +18,11 @@ reliably produces the behavior. Read [writing guidance](references/writing.md) b
   no skill describes, a rule that let a defect through). Fix it if it would change what the next
   agent does; skip it if it wouldn't.
 - A request to encode a new process (a workflow, tool or route) waits until that process has worked
-  on real work; write the guidance from what actually ran. Every other correction is written now.
+  on real work; write the guidance from what actually ran, never from a failed attempt or a
+  workaround. Every other correction is written now. A product or code issue raised with the
+  request is part of the task and is fixed in it too.
+- Edit shared guidance only in a writable checkout of the skills repository, never through an
+  installed link: the installer rewrites installed copies.
 
 ## Workflow
 

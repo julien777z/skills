@@ -55,8 +55,10 @@ and do not accept.
     where the repository keeps scenarios.
 11. **No real data.** An example value the user supplied (name, ID, amount, record) must not appear
     in the diff, branch, commits or PR text; use an invented value with the same trait.
-12. **Text matches code.** The PR title, description and commit messages describe what the diff does.
-13. **Guidance changes:** trace each requirement through the package, alternate paths and examples;
+12. **Every changed line meets its rules.** Check each changed line against the rules for its file
+    type and the project guidance; flag a violation with the rule it breaks.
+13. **Text matches code.** The PR title, description and commit messages describe what the diff does.
+14. **Guidance changes:** trace each requirement through the package, alternate paths and examples;
     for a prohibition, walk a case where breaking it would be useful and flag any path that allows it.
 
 Product state (who the users are, whether production exists) comes from project guidance only.

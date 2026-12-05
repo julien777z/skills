@@ -52,8 +52,9 @@ understanding the code, finding the existing owner, and an independent review at
 
 - Before every push: the CI-matched fast checks (`github.md`). A local variant (changed files only,
   write mode, another tool version) is not the CI check.
-- Run test suites once when the changes are complete, choosing every suite that covers the change;
-  after a fix, rerun only what covers the fix. Stop a run a known change will supersede.
+- Run test suites once when the changes are complete, choosing every suite that covers the change —
+  never skipping one because it looks unaffected, slow or needs services (start them); after a fix,
+  rerun only what covers the fix. Stop a run a known change will supersede.
 - A change a reader sees rendered is inspected rendered (`run-site`).
 - Verify the requested behavior itself on the branch, not just that checks pass.
 
@@ -63,6 +64,7 @@ understanding the code, finding the existing owner, and an independent review at
 - Merge only with authorization, through `merge-gate`.
 - Report what now works, what you verified and what you could not, decisions you made for the user,
   and the pull request link. Before the final reply, finish everything you said you would do next or
-  hand it back explicitly.
+  hand it back explicitly, and check `git status` in every checkout the task touched: nothing it
+  wrote is left uncommitted or unpushed.
 - After a context compaction or handoff, read state from the task notes and git, never from the
   summary.

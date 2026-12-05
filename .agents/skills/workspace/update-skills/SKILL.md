@@ -1,6 +1,6 @@
 ---
 name: update-skills
-description: Refresh the installed shared skills and rules to the latest default branch while keeping pending skill pull requests, the checked-out skills branch and uncommitted skill edits in effect. Use after a pull request that changes agent configuration merges and its Agent Sync run succeeds, or when the user asks to bring local agent guidance up to date. Its read-only procedure identifies which open guidance pull requests the local install contains.
+description: Refresh the installed shared skills and rules to the latest default branch while keeping pending skill pull requests, the checked-out skills branch and uncommitted skill edits in effect. Use after an agent-configuration pull request merges and Agent Sync succeeds, or when asked to update local agent guidance. Its read-only procedure identifies which open guidance pull requests the local install contains.
 short_description: 'Refresh installed skills to the latest default branch, keeping pending skill changes in effect.'
 ---
 
@@ -49,7 +49,8 @@ deliberate reset or live lock is healthy. Unrepairable damage is recovery: keep 
 rebuild from the default branch, the last verified snapshot and retained input records, recover
 what's readable, never assert or discard unreadable content, and report the uncertainty.
 
-1. Resolve the installed link to its checkout (an overlay's main checkout).
+1. Resolve the installed link to its checkout (an overlay's main checkout); confirm its README names
+   `bootstrap/install.sh` before running that installer.
 2. Delete sync-service or OS conflict copies in the checkout, its Git directory, each overlay and every
    agent root — found by name search, not `git status` — once nothing uses them. Record commit,
    branch, status, installed source and each overlay's built head. Fetch the default branch and each

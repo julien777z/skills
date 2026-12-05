@@ -24,14 +24,22 @@ A rewording, tightening or move of an existing rule skips this; the review in st
 1. One fresh subagent that did not write the edit writes the scenarios: the smallest set covering
    the changed behavior, one per failure class, each a realistic task with pass criteria fixed
    before any run. A miss observed on real work becomes a scenario built from that case.
-2. Run each scenario with a fresh reader that sees only the edited guidance and the task. Run the
-   original text as a control only when you will claim an improvement and have no observed miss
-   under the original text. Actions that change state run in a disposable clone or worktree.
+2. Run each scenario with a fresh reader that loads only the edited guidance: launch it with a
+   separate configuration root built from the edited tree (a session subagent loads the installed
+   copy, so it qualifies only when that copy lacks the skill under test). Record which guidance each
+   reader loaded; a reader that loaded the original is never graded a pass. Run the original text as
+   a control, blind to the edit, only when you will claim an improvement and have no observed miss
+   under the original text.
+   - Readers work in a disposable clone or worktree with a fake remote. They never get the user's
+     browser profile, real credentials or live targets: a merge, push, comment, message, purchase,
+     deletion, deploy or access change is stubbed and recorded, never performed.
 3. The scenario writer grades each run against its fixed criteria from what the reader actually did
    and produced, not what it said.
 
 The round is advisory: one sample per scenario is evidence, not a verdict. A miss becomes a
-correction for the next edit, not a rerun; it never blocks the merge.
+correction for the next edit, not a rerun, and never blocks the merge — except a defect the edit
+itself introduced, which is fixed before the change is reported done. Claim an improvement only when
+the edited run passes and the original misses.
 
 ## 3. Review
 

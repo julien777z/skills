@@ -42,3 +42,6 @@
   Don't change the pipeline to survive it, and don't rerun or wait for green.
 - A job over its time budget is a failure, classified against the default branch. A test that passes
   only on retry is a failure; rerunning is never its fix.
+- A check that exists to detect deliberate changes (a compatibility, drift or snapshot gate) and
+  goes red on an intentional break is reported as that break in the pull request, never designed
+  around.

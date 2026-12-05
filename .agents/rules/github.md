@@ -24,7 +24,8 @@
 - Pass text to Git or GitHub inline, on stdin, or from a fresh `mktemp` file; read the stored text
   back after publishing and fix any difference.
 - A pull request others are stacked on is never closed as superseded until the default branch holds
-  its change.
+  its change. Before closing or calling one superseded, read every open pull request's base and
+  commits to find what is stacked on it.
 
 ## Merge Authorization
 

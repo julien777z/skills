@@ -14,7 +14,8 @@ paths:
 - A repeated section, menu, input, loading state or action is extracted from its working owner into
   a generic shared component; local ones supply content and pick a variant, never recreating
   structure, styling, fetching or interaction.
-- A change to a shared mechanism lands in the same change on every surface rendering it and every
+- Before editing a shared component or hook, search every surface that renders it. A change to a
+  shared mechanism lands in the same change on every surface rendering it and every
   sibling (a document's variants, a record's create and edit, one surface for two audiences). A page
   left behind is a defect unless the pull request names it and why. A user's correction to one page
   spreads only when they make it a rule or give a reason that holds everywhere.
@@ -52,7 +53,8 @@ paths:
 ## Navigation and access
 
 - Navigation decides who reaches a page, and the same check refuses to serve it: an address the
-  viewer's role, plan or permissions don't offer redirects home. A "this page is for…" or "no access"
+  viewer's role, plan or permissions don't offer redirects home, except a feature a higher plan
+  includes, which is offered locked (next bullet), never redirected. A "this page is for…" or "no access"
   screen is deleted; its check becomes the redirect.
 - A feature the plan lacks is shown working: free actions usable, paid controls disabled and refused
   by the server, never a sentence saying it's missing. At the limit, create stays disabled with a

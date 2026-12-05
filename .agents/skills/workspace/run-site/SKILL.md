@@ -49,7 +49,8 @@ short_description: 'Start the stack and inspect visible changes rendered.'
   context. Record each stack, server, tunnel or process you start, with its ports, in the task
   notes. Only what you recorded or labeled is yours; never stop an unattributed container.
 - Stop what you started once its verification passes and before reporting (the repository's
-  teardown, else `docker compose -p <project> down`), then re-read every context and probe its
+  teardown, else `docker compose -p <project> down` only when every container in that project is
+  yours; otherwise stop your containers by name), then re-read every context and probe its
   ports. Leave running what you found running, what the outcome deploys, and what the user asked
   to keep.
 

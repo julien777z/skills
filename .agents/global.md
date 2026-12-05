@@ -53,10 +53,19 @@ What binds before any skill loads. Everything else lives in the skill or rule th
 
 ## Outcomes
 
-- Before calling something unavailable, try every route to find or reach it, and name them.
+- Before calling something unavailable, try every route to find or reach it, and name them. A route
+  that sends a message, starts work or changes state needs the authorization that action needs.
 - Trace a cause to the component that produced it before stating it.
 - After any action that changes shared state, read the resulting state before reporting it or moving
   on, and fix what the read shows wrong.
 - A worker's or subagent's report is a claim; check it at the source before relaying or building on it.
 - Run an irreversible step only after its gating check has been read, never in the same command.
+- Before deleting, overwriting, resetting or stopping anything — data, records, branches, worktrees,
+  containers, cloud resources — read each target's actual state, who else uses it and what the step
+  destroys, and decide per target; never act on a name pattern or a whole group at once.
+- A permission check's refusal stands: never retry it through another command, tool or wording, and
+  never turn it into a question for the user. Report what was refused.
+- Never ask for a secret in chat; use the harness's secret request or the credential store.
+- Every figure in a report (a count, duration, percentage or cost) comes from a measurement or a
+  source you can name.
 - Never poll a pull request with sleeps or timed check-ins unless a skill says to.
