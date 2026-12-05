@@ -59,7 +59,9 @@ optimizer, trigger evaluation, listing-cost report) as measurements, never re-im
 
 Measures, before and after: bytes, lines and tokens per file and per host load; validator reports;
 duplicate pairs; wording rows; files and descriptions over limits; each skill's structural subagent
-count.
+count; words a default change task loads (always-loaded files plus the entry points of the skills
+`execute-task` and `review-pass` send it through); cross-file section citations; and mandatory stages
+and subagent launches on the default change and guidance-edit paths.
 
 ## Lenses
 
@@ -100,6 +102,23 @@ caught.
   of unchanged input is ordinary.
 - A rule that must be deterministic becomes a hook, and the rule stays for hosts without hooks.
 - Mechanical guards go in `test-skill`'s validator or a hook, never a committed test.
+
+## Large Rewrites
+
+When the run cuts or restructures many files at once, measure behavior, not just words:
+
+- **Process first, quality never.** Cut orchestration (rounds, receipts, records, who calls whom)
+  first. Requirements on what code, tests, security and copy must be survive, compressed.
+- **Extract before rewriting.** Agents that will not rewrite a file first list its requirements;
+  after the rewrite a third agent traces each one to its new line or marks it weakened or missing
+  with an impact; every high-impact gap is restored before delivery.
+- **Followed beats present.** Run real tasks headless in isolated configuration roots (one per arm)
+  on disposable clones whose `origin` is a local bare repository, pinned bases, at least three
+  repetitions, scored by hidden upstream tests and blind judges. Record whether agents invoked the
+  workflow skills at all: guidance an agent skips is cost with no effect.
+- **Review cuts get their own test:** a seeded-defect benchmark of frozen diffs with planted
+  defects and a clean control, run through the old and new review flows, compared on catches and
+  false flags.
 
 ## Report
 
