@@ -1,28 +1,55 @@
 # Observations
 
-The `research-games` skill's checklist of what researchers record in every mode, beyond the mode's own procedure.
+What researchers record in every mode, when evidence permits.
 
-## UI and new-player observations
+## UI
 
-Record actual UI conventions when visible in gameplay footage or play: overall visual style, layout/hierarchy, color scheme and contrast, typeface appearance, text size/readability, touch-target size, HUD density, primary actions, selected/disabled states, modal treatment, close/X button location and appearance, and consistency across screens. Distinguish measured pixels at a known resolution from approximate visual judgments; do not invent an exact font family or size from a thumbnail.
+- Conventions only when visible in footage or play: visual style, layout and hierarchy, color and
+  contrast, typeface appearance, text size and readability, touch-target size, HUD density, primary
+  actions, selected and disabled states, modals, the close X's location and look, consistency.
+  Separate measured pixels at a known resolution from visual judgments; never invent a font family
+  or size from a thumbnail.
+- Graphics against text: illustrated or flat icons, portraits, silhouettes, outlines, gradients,
+  shadows, frames, badges, button shapes, labels explaining images; what helps beginners and what
+  clutters. Capture screenshots and timestamps. Describe transferable conventions, never a spec for
+  copying another game's art.
 
-Describe how graphics are used alongside or instead of text: illustrated versus flat icons, item/pet portraits, silhouettes, outlines, gradients, shadows, frames, badges, image backgrounds, button shapes, and how labels explain unfamiliar images. Note what aids beginner understanding and what creates clutter. Capture screenshots/timestamps and source references where available. Describe transferable conventions, not a specification to copy another game's distinctive art.
+## Onboarding
 
-Record new-player onboarding, whether or not it is named a tutorial: spawn instructions, first task, arrows/highlights, guided UI clicks, NPC guidance, practice actions, starter rewards, progressive feature disclosure, skip/replay choices, and the transition to independent play. Time the first useful action, first success, and tutorial completion only when observed from a defined start. If the observation ends mid-tutorial, report the elapsed observation and `completed: false`; do not estimate a completion time. A cut, edited, or returning-player video does not establish full tutorial duration.
+- Record spawn instructions, the first task, arrows and highlights, guided clicks, NPC guidance,
+  practice, starter rewards, progressive disclosure, skip and replay, and the hand-off to free play.
+- Time the first action, first success and completion only from a defined start. If observation
+  ends mid-tutorial, report elapsed time with `completed: false`, never an estimate. A cut, edited
+  or returning-player video doesn't show full duration.
+- No onboarding seen is `indeterminate`, with account freshness (fresh, returning, unknown) and its
+  evidence; never infer the game lacks onboarding.
 
-**If no onboarding is seen, classify it as `indeterminate`.** The available account may already have played the game, and the footage may skip onboarding. Record account freshness as fresh, returning, or unknown with its evidence; never reset the user's progress to manufacture a fresh profile. Do not infer that the game lacks onboarding from its absence during the sample.
+## Comparison attributes
 
-## Additional comparison attributes
-
-Record these when evidence permits; they make the study more useful than a list of surface mechanics:
-
-- **Context:** the kind of play as observed, camera perspective, input/device used, visible server population, and whether observations concern solo or group play. Separate visible suitability/complexity from guesses about players' demographics.
-- **Time and pacing:** loading time, time to usable control, first meaningful choice, first reward, action/reward cadence, travel/waiting versus active play, and natural stopping points. Define the timing start and distinguish measured values from estimates. Do not equate one observed session with a typical session length.
-- **Goals and progression:** clarity of the next goal, short/medium/long-term goals actually shown, upgrade choices, mastery versus numerical growth, unlock previews, discovery, and optional activities. Record advertised long-term systems separately from systems experienced.
-- **Failure and recovery:** what failure costs, clarity of why it happened, retry speed, checkpoints, ability to recover without payment, and whether mistakes teach something. Do not spend currency or deliberately damage account progress to investigate this.
-- **Agency and social design:** meaningful choices, customization/identity, cooperation versus competition, visibility of others' achievements, helpful companion roles, and whether participation requires friends or strangers. Observe without sending chat or invitations.
-- **Accessibility and comfort:** text legibility/contrast, non-color cues, icons with labels, visible settings for motion/audio, visual clutter, touch/keyboard/controller cues when actually available, and interruptions. Mark settings as untested unless operated or clearly documented.
-- **Commercial and return prompts:** timing/frequency of visible purchase prompts, whether they interrupt onboarding, what appears optional versus required, daily/return rewards, timed events, streaks, and urgency cues. Record the presentation without buying, clicking offers, assuming prices are permanent, or asserting that prompts cause retention.
-- **World and presentation:** readability of routes/objectives, landmark variety, environmental storytelling, audiovisual consistency, reward intensity, and whether art serves navigation or obscures it. Distinguish actual gameplay scenery from promotional imagery.
-- **Observed technical quality:** loading interruptions, missing assets, input delays, frame hitches, UI defects, and recovery. Report device, environment, sample duration, and measurement method for any quantitative claim; do not infer native-device performance from a VM or video.
-- **Practical transfer:** the strongest reusable idea, the main weakness/tradeoff, which genres/stages it fits, and a small testable hypothesis for our game. Label implementation effort as an estimate with assumptions. Record hypotheses, not automatic feature requests.
+- **Context:** kind of play, camera, device and input, visible server population, solo or group.
+  Keep visible suitability apart from guesses about demographics.
+- **Pacing:** loading, time to control, first choice, first reward, action-reward cadence, travel or
+  waiting against active play, stopping points. Define the timing start, separate measured from
+  estimated, and don't treat one session as typical.
+- **Goals and progression:** next-goal clarity, short, medium and long goals shown, upgrade choices,
+  mastery against stat growth, unlock previews, optional activities; advertised systems apart from
+  experienced ones.
+- **Failure and recovery:** cost, clarity of cause, retry speed, checkpoints, free recovery, what
+  mistakes teach. Spend no currency and never damage progress to test it.
+- **Agency and social:** choices, customization, cooperation and competition, visible achievements
+  of others, companion roles, whether friends or strangers are needed. Send no chat or invitations.
+- **Accessibility and comfort:** legibility and contrast, non-color cues, labeled icons, motion and
+  audio settings, clutter, input cues, interruptions. Settings are untested unless operated or
+  documented.
+- **Commercial and return prompts:** timing and frequency of purchase prompts, whether they
+  interrupt onboarding, optional against required, return rewards, events, streaks, urgency cues.
+  Never buy, click offers, assume prices are permanent or claim prompts cause retention.
+- **World and presentation:** route and objective readability, landmark variety, environmental
+  storytelling, audiovisual consistency, reward intensity, art serving or hiding navigation;
+  gameplay scenery apart from promo imagery.
+- **Technical quality:** loading problems, missing assets, input delay, hitches, UI defects,
+  recovery. Give device, environment, sample length and method for any number; never infer native
+  device performance from a VM or video.
+- **Practical transfer:** the strongest reusable idea, its main tradeoff, fitting genres and stages,
+  and a small testable hypothesis; effort is an estimate with assumptions. Hypotheses, not feature
+  requests.
