@@ -1,43 +1,70 @@
-# Core, features, contracts, and engine ports
-
-Use this architecture for Roblox game code. Inspect the current ownership and data contracts before editing so changes preserve released progress and remain within the requested scope.
+# Architecture
 
 ## Dependency direction
 
-Organize source by server, client, and shared ownership, with `Core` for game-independent infrastructure and `Features/<Feature>` for game behavior. Core is reusable infrastructure; authored content and game rules belong to features. Entry modules compose dependencies and start features. Keep one server and one client startup root per place. Preserve functional engine override scripts separately from startup roots; inspect their purpose before removing them.
+- Source is split by server, client and shared ownership: `Core` for game-independent
+  infrastructure, `Features/<Feature>` for game behavior. Entry modules compose and start features.
+  One server and one client startup root per place; keep functional engine override scripts
+  separate and inspect their purpose before removing one.
+- Core never requires feature implementation and never knows quests, map names or enemy IDs. Narrow
+  composition files may combine feature contracts (profile defaults, the root Blink schema).
+  Contracts hold only types, frozen constants, defaults or schema, and require only other contracts.
+- Requiring a module for types still runs it: avoid cycles and engine work at load; resolve
+  services and start subscriptions in explicit constructors or start functions.
+- Expose a feature's public module or contracts; keep private modules private. Wire optional
+  cross-feature events in the entry module through injected callbacks or GoodSignal. Mutual
+  dependencies mean moving the shared contract, using a signal, or rethinking ownership.
+- Rojo string-path requires: `@game/...` for public mounted modules, `./Name` or `../Name` within a
+  module tree, `@self/Child` for children of a folder's `init.luau` (`./Child` resolves to a
+  sibling). Use the actual sourcemap; avoid service-chain requires except at a runner boundary.
+- State and tag unions use frozen constants with literal-preserving casts beside the feature
+  contract; reuse generated network types. Registries check unique IDs and required fields.
+  Separate mechanics from content definitions; never branch on named spells in generic rules.
 
-Core must not require feature implementation. Narrow composition files may combine feature contracts, such as profile defaults and the root Blink schema. Contracts contain types, frozen constants, defaults, or schema definitions and require only other contracts. Requiring a Luau module for types still executes it, so avoid cycles and engine work at module load. Resolve services and start subscriptions inside explicit constructors/start functions.
+## Server platform ports
 
-Expose a feature's public module or contracts to other features; keep private modules private. Wire optional cross-feature events in the entry module through injected callbacks or GoodSignal. If two features depend on one another, move the shared contract, connect a signal, or reconsider their ownership. Do not make Core understand quests, map names, or enemy IDs to satisfy the folder structure.
+- Server engine access sits behind typed ports: narrow function tables in domain terms, built at the
+  composition boundary, with each service injected only the ports it uses. Engine values (`game`,
+  `workspace`, `Instance`, `Enum`) stay in adapters, documented boundaries or roots; engine types in
+  annotations are fine. An architecture check enforces this; never broaden its allowlist to hide
+  coupling.
+- Time, logging, players, persistence, networking, characters, world queries and teleportation are
+  explicit ports returning domain values, with enums translated in adapters. Add only ports the game
+  uses.
+- Log through the typed `log` port with `LogService:Info` or `Warn`, a stable message and separate
+  structured context; never log credentials or full profiles, and never `print(message, context)`.
+  Warn for a recoverable failure; raise when the caller must unwind.
 
-Use Rojo string-path requires: `@game/...` for public mounted modules, `./Name` or `../Name` within an owning module tree, and `@self/Child` for children of a folder's `init.luau`. Use the actual Rojo sourcemap, including package trees. Avoid service-chain requires except at a runner boundary that explicitly needs an Instance.
+## Environment
 
-Use frozen constants with literal-preserving casts for state/tag unions rather than repeating strings throughout producers and consumers. Keep the constants beside their feature contract and reuse generated network types where applicable. Content identifiers are authored data; registries should check unique IDs and required fields. Separate mechanics from content definitions rather than branching on named spells inside generic rules.
+Resolve the environment centrally and lazily: production, staging, development, test. Production is
+explicitly configured; an unknown universe never silently uses production data. Leaked test-place
+markers in a listed game universe are invalid test isolation. Studio uses mock persistence by
+default; real persistence verification uses an isolated namespace and a cloud-backed editor, and
+mock saves are never labeled durable evidence.
 
-## Server platform adapters
+## Networking
 
-Put server engine access behind a server-side platform layer. A typed port is a narrow table of functions in domain terms. Construct adapters at the application composition boundary and inject only the ports each service uses. Engine types in annotations are fine; engine values (`game`, `workspace`, `Instance`, `Enum`) remain in adapters, documented environment/network boundaries, or roots. Enforce this boundary with an architecture check. Do not broaden its allowlist to conceal coupling.
+- Declare server-client messages in feature-owned `.blink` files imported by the root schema;
+  generate with the configured recipe. Never edit generated modules or add handwritten remotes.
+  Only the network owner loads the generated runtime, at startup.
+- Feature services take typed event or transport dependencies so tests deliver requests without
+  traffic.
+- Bound strings, arrays and numbers with syntax the pinned Blink supports (Blink 0.18.8's
+  `Parser.Map` takes no range suffix; never claim an unenforced map bound). Generated types are not
+  authorization: the server validates player, session and round ownership, proximity, targets,
+  resources, rates and once-only outcomes, and derives positions, stats and rewards from its own
+  state.
+- Keep acknowledgments for pending UI operations; reject stale and duplicate requests without
+  duplicate rewards.
+- Sync handlers never yield; yielding work uses Async handlers and rechecks ownership after waits.
+  A Single listener replaces earlier ones; Many listeners need explicit disconnect ownership.
+- Under Jest, don't require generated Blink per spec; test handler policy through fakes and verify
+  transport in a client/server Play test.
 
-Keep time, logging, players, persistence, networking, character operations, world queries, and teleportation explicit. Return domain values and translate engine enums in adapters. Disconnectable shapes let tests supply simple fakes. Add only the ports and features the game actually uses.
+## Secrets
 
-Log through a typed `log` port. Use `LogService:Info` / `Warn` with a stable message and separate structured context. Add user, encounter, or feature context without logging credentials or full profiles. A warning records a recoverable failure; use an actual error when the caller must unwind. Do not substitute `print(message, context)` for structured logging.
-
-## Environment and persistence boundaries
-
-Resolve environment centrally and lazily. Distinguish production, staging, development, and a dedicated test place. Production must be explicitly configured; an unknown universe must not silently use production data. Treat leaked test-place markers in a listed game universe as invalid test isolation. Studio uses mock persistence by default; explicit persistence verification uses an isolated namespace and real cloud-backed editor. Never label mock saves as durable persistence evidence.
-
-Keep ProfileStore behind the server persistence boundary and one typed session owner. Compose each feature's save contract into the current profile shape. Preserve cancellation during load, presence checks after yields, failed-load protection, active ownership, serialized durable save confirmation, session loss, shutdown, and save-before-travel. Migrate every saved-shape change as [player data](player-data.md) says.
-
-## Feature networking
-
-Declare server-client messages in feature-owned `.blink` files and import them through the root Blink schema. Generate with the configured recipe; never edit generated modules or create competing handwritten remotes. Only the network owner should load generated Blink runtime modules, and only during startup. Feature services take typed event/transport dependencies so tests can deliver requests without real traffic.
-
-Bound strings, arrays, and numeric payloads using syntax supported by the pinned compiler. Generated types are not authorization: validate player/session/round ownership, proximity, eligible targets, resources, request rates, and once-only outcomes on the server. Derive positions, stats, and rewards from server state. Keep acknowledgments for pending UI operations. Reject stale and duplicate requests without granting duplicate rewards.
-
-Blink Sync handlers must not yield. Use Async handlers for loads, travel, or other yielding work and recheck ownership after relevant waits. Single listeners replace earlier listeners; Many listeners need explicit disconnect ownership. When testing Blink with Jest, do not require generated Blink repeatedly in per-spec module registries; test handler policy through fakes and verify actual transport separately in a client/server Play test.
-
-## Secrets and future purchases
-
-Keep credentials out of source, logs, fixtures, PRs, and generated artifacts. Use scoped Open Cloud credentials in CI secrets and Roblox's secret facilities for authorized runtime integrations. Separate test/staging/production resources. Scan staged files and full history with Gitleaks; a clean history scan does not inspect untracked working files. Use ordinary trusted workflows and never expose credentials to privileged execution of fork code.
-
-If monetization is later authorized, apply [purchase integrity](purchases.md). Guidance alone does not authorize adding monetization.
+Keep credentials out of source, logs, fixtures, pull requests and generated artifacts. Scoped Open
+Cloud credentials live in CI secrets; runtime integrations use Roblox's secret facilities; test,
+staging and production resources stay separate. Scan staged files and full history with Gitleaks (a
+history scan misses untracked files). Never expose credentials to privileged runs of fork code.

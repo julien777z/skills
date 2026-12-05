@@ -1,22 +1,61 @@
-# Structured player data with ProfileStore
+# Player data and purchases
 
-Use **[ProfileStore by loleris / Mad Studio](https://github.com/MadStudioRoblox/ProfileStore)** for structured player profiles, behind one server-side player-data owner. It owns cached profile sessions, periodic saves, and lock handoff between servers. The creator's [DevForum announcement](https://devforum.roblox.com/t/profilestore-save-your-player-data-easy-datastore-module/3190543) explains the intended use. It is not a leaderboard or shared, frequently written global-state store.
+## ProfileStore
 
-Pin a maintained upstream release through the project's dependency manifest and preserve its license. Keep exact resolved commits in the lockfile. Keep it server-only behind one typed profile service.
+Use [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore) for structured player profiles:
+pin a maintained upstream release in the manifest, keep its license and resolved commits in the
+lockfile, and keep it server-only behind one typed profile service. It is not for leaderboards or
+frequently written global state.
 
-Follow the [official tutorial](https://madstudioroblox.github.io/ProfileStore/tutorial/) for acquiring a session when a player arrives, canceling when they leave during loading, associating the user ID, reacting to session loss, and ending sessions on departure. Make gameplay wait for a valid profile. Recheck player presence after asynchronous acquisition and release a session acquired after departure. A failed load must never become a default profile saved over unknown data.
+- Follow the [tutorial](https://madstudioroblox.github.io/ProfileStore/tutorial/): acquire on
+  arrival, cancel if the player leaves during load, associate the user ID, handle session loss, end
+  on departure. Gameplay waits for a valid profile; release a session acquired after departure.
+- Check the [current API](https://madstudioroblox.github.io/ProfileStore/api/). Write only during
+  active ownership, with no yield between the ownership check and a critical mutation. Never use the
+  steal option.
+- Compose each feature's save contract into the profile shape. Preserve cancellation during load,
+  presence checks after yields, serialized durable saves, session loss, shutdown and
+  save-before-travel. A save request or session-end callback is not durable proof: verify the
+  after-save boundary before a teleport handoff.
+- Mock is for disposable local checks; real save and rejoin use a separate validation namespace.
+  For real persistence assert `DataStoreState` reaches `"Access"` after bounded initialization
+  (ProfileStore can fall back to an internal mock), with Studio Access to API Services enabled in a
+  dedicated test experience, never a live-data one.
 
-Consult the [current API](https://madstudioroblox.github.io/ProfileStore/api/) before integration. Write only during active ownership, without yielding between the ownership check and critical mutation. Do not bypass normal session locks with the steal option. A save request or session-end callback alone is not proof of durable completion; verify the documented saved-data/after-save boundary for teleport handoff. Use Mock for disposable local checks and a separate validation namespace for real save/rejoin tests; these provide different evidence.
+## Migrations
 
-Every saved-shape change ships its migration in the existing store, from a game's first saved profile, as `pre-production`'s **Pre-production permits breaking owned contracts, never skipping a migration** says of every deployed store. Testers' and staging players' profiles are retained data the migration converts, never disposable development records: a project's disposable-records policy covers only the automated or validation profiles it names and keys, which may be reset when the project authorizes it, and a reset or a new store name never stands in for the migration. A project rule that says to reset, rename the store or skip migrations decides at most which of those named automated or validation profiles may be reset; the migration still ships for every profile, and the report names that rule for its owner to update.
+Testers' and staging profiles are retained data the migration converts. A reset or new store name
+never replaces a migration; a project reset rule covers only the automated or validation profiles it
+names, and a rule saying otherwise is reported for its owner to update.
 
-- **Each saved-shape change appends one migration and records the new shape**: a field added, renamed, removed, split, retyped or given a new meaning. A top-level field added with its default may take an empty migration, since reconciliation fills it; a field added inside a nested table needs a real one. Test each migration against the actual earlier shape. Never edit or reorder a shipped migration.
-- **A migration works on the stored shape**, on its own deep copy, never a shallow one that shares nested tables with the stored data. It is self-contained: it requires no module that describes today's shape, since those change later.
-- **A guard test fails a shape change that has no migration.** Record the saved shape of each version (field names and value types, recursively, from a profile with every map and list filled), check that the current template encodes to the newest record, and check that the oldest recorded profile, migrated and then reconciled as on load, encodes to it.
-- **Order on load:** migrate, then reconcile, then validate. ProfileStore's `Reconcile` recurses into nested tables and fills every missing string key from the template, so a default entry in a template map comes back to every profile that removed it. Reconcile only missing top-level fields.
-- **Reject data from a newer version** without writing it, so an older server never overwrites it, and ask the player to rejoin.
-- **A failed migration never saves over the stored profile.** The migrated profile reaches the store only through the next normal save.
+- Each saved-shape change (field added, renamed, removed, split, retyped or redefined) appends one
+  migration and records the new shape. Only a top-level field added with a default may take an empty
+  migration; a nested addition needs a real one. Test each against the actual earlier shape. Never
+  edit or reorder a shipped migration.
+- A migration works on its own deep copy and is self-contained: it requires no module describing
+  today's shape.
+- A guard test records each version's saved shape (field names and types, recursively, from a
+  fully populated profile), checks the current template encodes to the newest record, and checks
+  the oldest record, migrated and reconciled, encodes to it.
+- On load: migrate, reconcile, validate. `Reconcile` recurses and refills removed template map
+  entries, so reconcile only missing top-level fields.
+- Reject data from a newer version without writing it and ask the player to rejoin.
+- A failed migration never saves over the stored profile.
 
-Define the migration API and rollout behavior in the consuming project.
+## Purchases
 
-When verifying real persistence with a ProfileStore version that exposes `DataStoreState`, assert it reaches `"Access"` after bounded initialization. Selecting the non-Mock store alone is insufficient when the installed version can fall back to an internal mock after Studio API access fails. Keep that failure distinct from a successful durable save. In a dedicated test experience, inspect Studio’s Experience Settings → Security → Enable Studio Access to API Services; re-run in a fresh Play session after the authorized setting is saved. Do not enable access on a live-data experience just to simplify a test.
+Monetization is added only when the user authorizes it; check Roblox's current receipt APIs first.
+
+- One server owner holds the receipt handler and game-pass checks behind a typed marketplace port.
+  Product IDs live in feature contracts with separate staging and production values.
+- Never grant from a client prompt or client-reported success; show results from saved state.
+- A developer-product grant changes only owned profile data and never yields. Record the purchase
+  ID atomically with the change, and confirm only once the durable save holds the receipt; failed
+  saves or lost ownership leave it unprocessed for retry.
+- Repeated receipts never repeat rewards. Missing players, unavailable profiles, unknown products
+  and nonpersistent environments never acknowledge an unsaved grant.
+- Bound receipt history with a stated retention rationale sized to purchase volume.
+- Cache successful game-pass ownership per session, never a transient lookup failure as absence;
+  apply new and joining-player perks through one policy.
+- Test duplicate receipts, failed saves, session loss, delayed profiles, registration errors and
+  unknown environments with fakes, then verify the real adapter separately.
