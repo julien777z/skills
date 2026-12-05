@@ -49,8 +49,9 @@ Build the clean target contract instead of preserving transitional behavior.
 - Verify that the selected target versions of affected owned services work together, including
   across pull requests. Keep dependency order and migration sequencing in the release procedure.
   The presence of a running predecessor does not add a mixed-version compatibility check, a
-  release blocker, or runtime support for an obsolete contract. Ordinary recovery uses the target
-  contract.
+  release blocker, or runtime support for an obsolete contract. Run ordinary recovery on the
+  target contract after required transitions complete. Handle only in-flight states that can
+  occur under those prerequisites.
 - **Release versioning is a separate reason to cut over cleanly.** A breaking change can ship in a
   new version under the project's release policy. Consumers pinned to an earlier version can stay
   on that release until upgraded. Identify mutable aliases and what they resolve to before deciding
