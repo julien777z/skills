@@ -56,9 +56,12 @@ before reporting blocked.
 - When they hand back, return `main` to headless (`--headed false`, same profile) only once the
   state is restorable and no other handoff is interrupted; rebind the tab and verify the signed-in
   state or their action's result.
-- **A local preview** (served page, an HTML file you wrote) opens in a task tab in the user's
-  browser; reload an existing task tab rather than opening another, and bring it forward only when
-  asked. A `file://` page needs that browser on the machine holding the file; otherwise serve it.
 - In the user's browser, leave their tabs alone: open task tabs in a dedicated tab group (the Chrome
   plugin opens its own task tab), bind each action to the tab's stable ID, and re-verify after
   reconnecting.
+
+## Showing A Local Page
+
+A local preview (a served page, an HTML file you wrote) opens in a task tab in the user's browser;
+reload an existing task tab rather than opening another, and bring it forward only when asked. A
+`file://` page needs that browser on the machine holding the file; otherwise serve it.

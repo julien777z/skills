@@ -6,7 +6,7 @@ short_description: 'Start the stack and inspect visible changes rendered.'
 
 # Run Site
 
-## What a change needs
+## Principles
 
 - **A change a reader sees rendered** (page, panel, layout, copy, states) is inspected rendered
   before it is reported done, in every environment, however small. Tests, type checks and a clean
@@ -21,7 +21,7 @@ short_description: 'Start the stack and inspect visible changes rendered.'
 - Record the walkthrough only in a cloud execution environment (where the agent runs, not the app's
   address) or when the user asks for browser work.
 
-## Start the stack
+## Start and verify the stack
 
 - Detect which repositories are checked out (this one and siblings). Backend only: start it, check
   health, exercise the API. Frontend only: drive it as far as it goes. Both: backend first. Never
@@ -70,8 +70,6 @@ short_description: 'Start the stack and inspect visible changes rendered.'
   a health check proves only that the process is up.
 - Read the changed page against the interface rules and a comparable flow; a violation is a defect
   unless the user approved it.
-- When layout can move, walk 1280, 1536 and 2000 px (and phone width): no sideways scroll, everything
-  touched usable. Other states: one capture at 1280. Capture the full page height.
 - A frontend change reading a new route or field is walked again against an API without it: each
   failing section shows its own error, the rest works, nothing refetches or reloads in a loop.
 - Anything wrong the run shows (failed request, console error, lost value, broken layout) is a
@@ -79,3 +77,8 @@ short_description: 'Start the stack and inspect visible changes rendered.'
 - Send captures as made through `share-media`: the changed view, each width, the API-less run,
   each defect with its fix, and the recording when owed. Report the widths and whether the
   API-less run happened.
+
+## Widths and full-page captures
+
+When layout can move, walk 1280, 1536 and 2000 px (and phone width): no sideways scroll, everything
+touched usable. Other states: one capture at 1280. Always capture the full page height.
