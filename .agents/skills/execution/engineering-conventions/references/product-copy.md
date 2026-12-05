@@ -13,12 +13,9 @@ change writes or changes them.
 - **Every line of product text changes what the reader does or understands; anything else is
   cut.** A label that restates what a control, price or heading already shows, or reassures the
   reader about a cost they are not paying, such as "Sharing is free" beside a paid plan's share
-  button, adds reading without information and can make the reader doubt what they paid for. Before
+  button, or about what still works while they wait, adds reading without information and can make
+  the reader doubt what they paid for. Before
   adding a line, name what it helps the reader do or understand; when there is nothing, leave it out.
-- **A state shown to a person separates only what that person does differently.** Two internal
-  causes that leave the reader waiting the same way, such as an order held for a fraud check and one
-  held for a stock count, read as one state with one message; the cause stays with the staff who act
-  on it. Reassurance about what still works meanwhile is cut by the rule above.
 - **A label names its action plainly, never who does it against whom.** A booking tool's button
   reads "Book a table", not "Book for yourself" beside "Book for them"; one action with a target
   is one label, never a pair split by who acts.
@@ -42,7 +39,8 @@ change writes or changes them.
 - **Text an end user reads speaks in what the reader cares about, never in the system's exact
   values or its inner workings.** Where a precise number, state or count changes nothing the reader
   does, say it in plain words: a fuel tank holding a few drops is "empty", a wait of 59 seconds is
-  "a minute". Keep the exact value only where the reader acts on it, such as a price, a quantity
+  "a minute", and two internal causes the reader waits through alike, such as an order held for a
+  fraud check and one held for a stock count, show as one state with one message. Keep the exact value only where the reader acts on it, such as a price, a quantity
   they choose or a figure they compare, and never add a qualifier such as "almost" or "about" only
   to make plain words technically exact. The cause behind a failure or a wait stays out of it too
   when the cause is the system's own: a version, an update or release, a deployment or rollback, a
