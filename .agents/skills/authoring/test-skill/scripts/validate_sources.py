@@ -413,7 +413,8 @@ def find_budget_problems(agents_dir: Path) -> list[str]:
 
     budgets = json.loads((Path(__file__).parent / BUDGETS_FILENAME).read_text())
     skills_dir = agents_dir / SKILLS_DIRNAME
-    third_party = third_party_skill_names(skills_dir)
+    registry: list[ExternalResource] = json.loads((agents_dir / EXTERNAL_RESOURCES_FILENAME).read_text())["resources"]
+    external = {resource.get("skill_name_override", resource["name"]) for resource in registry}
     problems: list[str] = []
 
     for relative, limit in budgets["files"].items():
@@ -429,7 +430,7 @@ def find_budget_problems(agents_dir: Path) -> list[str]:
             problems.append(f"{relative}: {count} words, budget {budgets['rule']}")
 
     for name, package in sorted(skill_packages(skills_dir).items()):
-        if name in third_party:
+        if name in external:
             continue
 
         entry = package / SKILL_ENTRY_FILENAME

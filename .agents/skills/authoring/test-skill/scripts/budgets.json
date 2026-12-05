@@ -8,7 +8,6 @@
   "reference": 2500,
   "workflow": 900,
   "workflow_skills": [
-    "continue-handoff",
     "council",
     "defer-execution",
     "defer-scope",
