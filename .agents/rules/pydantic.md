@@ -1,5 +1,5 @@
 ---
-description: Apply when defining Pydantic models and settings or changing validation and serialization.
+description: Apply when defining Pydantic models and settings, placing or converting models, or changing validation and serialization.
 alwaysApply: false
 paths:
 - '**/*.py'
@@ -9,109 +9,55 @@ paths:
 
 ## Model Design
 
-- Keep each `config.py` lean: it contains only the one Pydantic settings class for that configuration owner, not its runtime instance, registry schemas, provider payloads, response models, or other data models. A repository may have distinct application, worker, or script configuration owners; do not collapse their unrelated settings into one class. Instantiate each settings class at its application, worker, or script composition boundary. Put other models in concept-specific files under `models/`; never place settings in `models.py`, `models/`, `settings.py`, an executable, or an operational module.
-
-- Never use `@dataclass` decorator from `dataclasses` module.
-- Use Pydantic `BaseModel` for all class definitions that hold data.
-- Do not use `NamedTuple` for application or script data models; use an explicit `BaseModel` subclass instead.
-- Pydantic provides validation, serialization, and type coercion out of the box.
-
-- Expose zero-argument boolean accessors as `@property` instead of methods when they describe model state or capability.
-- Prefer property names such as `can_access_xyz` over `can_access_xyz()`.
-
-```python
-class AccessPolicy(BaseModel):
-    role: str
-
-    @property
-    def can_access_admin(self) -> bool:
-        return self.role == "admin"
-
-
-policy = AccessPolicy(role="member")
-
-if not policy.can_access_admin:
-    raise PermissionError("Admin access required")
-```
-
-- Never use `Protocol` for data models that hold data.
-- Use `Protocol` only for structural typing of interfaces (callbacks, duck typing).
+- Every data-holding class is an explicit Pydantic `BaseModel` subclass: never `@dataclass`,
+  `NamedTuple` or `pydantic.create_model` (a dynamic model means the design needs a named class).
+- Annotate with concrete model classes; `Protocol` is only for behavioral interfaces (callbacks,
+  duck typing), never for data.
+- Models live under the package's `models/`, in concept-named files (`models/submission.py`), never
+  beside operational code or in a catch-all `models.py`. Model files hold only declarative models,
+  enums and behavior intrinsic to validating or representing them: no registries, runtime mappings,
+  collaborators, filesystem layouts, I/O or orchestration.
+- A zero-argument boolean describing state or capability is a `@property` (`can_access_admin`),
+  not a method.
+- No `__init__` on a model; use fields, validators, `model_post_init` or classmethods.
 
 ## Validation and Configuration
 
-- Use `model_config = ConfigDict(...)` for model configuration.
-- Give each setting one canonical name across its typed declaration, environment writers, explicit construction, readers and documentation. Do not add configuration aliases, alternate names, or remapping through validators or custom sources, even for a single alternate spelling; update the owning declaration and consumers together. Native environment case handling and structural encoding of a declared nested field path do not create another name; a namespace belongs in the declared field name or nested path.
-- Use `model_dump()` instead of deprecated `dict()`.
-- Use `model_validator` decorator for custom validation.
-- Do not add `field_validator` or `model_validator` just to coerce enum strings that should be represented by the enum itself; update the enum values to match the real contract instead.
-- Do not define `__init__` on `BaseModel` subclasses; use fields, validators, `model_post_init`, or factory/class methods instead.
-- Never use `pydantic.create_model`; define an explicit `BaseModel` subclass instead.
-  If `create_model` feels necessary, the design is probably too dynamic or too clever; refactor toward a named model class.
+- Configure with `model_config = ConfigDict(...)`; validate with `model_validator`, only where
+  validity depends on several fields together.
+- Never add a validator to coerce enum strings; fix the enum values to match the real contract.
+- A value with one canonical form (a case-insensitive username or hostname, a trimmed upper-case
+  code) is normalized once by its field's type or validator, or a normalizing column type. Service
+  code never calls `.lower()`/`.strip()` on it, and compared input goes through the same type.
+  Migrate stored rows to the canonical form in a migration revision with the change.
 
 ```python
-from enum import StrEnum
-
-from pydantic import BaseModel, field_validator
-
-
-class ShirtSize(StrEnum):
-    SMALL = "small"
-    LARGE = "large"
-
-# Bad: validator added only to paper over the wrong enum values
-class TShirtOrderBad(BaseModel):
-    size: ShirtSize
-
-    @field_validator("size", mode="before")
-    @classmethod
-    def validate_size(cls, value: str) -> str:
-        return value.upper()
+Hostname = Annotated[str, AfterValidator(str.lower)]
 ```
+
+- Each setting has one canonical name across declaration, environment writers, explicit
+  construction, readers and docs. No aliases, alternate names, or remapping through validators or
+  custom sources, even for one spelling; change the declaration and consumers together. Native
+  environment case handling and nested-path encoding are not second names.
 
 ## Model Construction
 
-- Do not define named module-level or static helper functions whose only role is constructing a `BaseModel` from another shape.
-- Put reusable single-source conversions on the target model as `@classmethod from_<source>(cls, source) -> Self`.
-- When target and source represent the same noun, name the source precisely, such as `from_orm_<noun>` for a stored row or `from_<system>_<noun>` for an external payload.
-- When construction combines multiple distinct inputs, use a `build_*` classmethod on the target model. Keep single-use compositions inline at the call site.
-- When importing the source into the target package would invert dependency direction, put a `to_<target>(self) -> Target` method on the source model instead.
+- Never convert between owned models with `Target(**source.model_dump())`,
+  `Target.model_validate(source.model_dump())` or `Target(**source.__dict__)`: it hides the
+  contract link, collides with explicit fields, and can re-run normalization or encryption.
+- A reusable single-source conversion is a classmethod on the target,
+  `from_<source>(cls, source) -> Self`, naming its fields. When source and target are the same noun,
+  qualify the source: `from_orm_<noun>`, `from_<system>_<noun>`.
+- Several distinct inputs: a `build_*` classmethod on the target. Single-use compositions stay
+  inline. Where importing the source would invert dependency direction, put `to_<target>(self)` on
+  the source.
+- A long field-by-field copy means consolidating the models or nesting the source as a field.
+- `model_dump()` (never `dict()`) only at boundaries leaving the typed layer: JSON, persistence,
+  caches, logs.
 
 ## Fields and Serialization
 
-- Do not use `Field(...)` when only providing a description; field names should be self-explanatory.
-- Use `Field(...)` for actual constraints (for example, `min_length`, `max_length`, `ge`, `le`, `pattern`) or the external-payload mapping below.
-- Use `snake_case` for all Pydantic field names, even when an external API returns `camelCase`.
-- For external API payloads on `BaseModel`, when a payload uses a different key style, keep the Python attribute in `snake_case` and map the external key with `Field(alias=...)` instead of mirroring the external casing in the model.
-
-```python
-from datetime import date
-
-# Good: snake_case field with alias for external camelCase payload
-class ExternalCustomer(BaseModel):
-    last_name: str | None = Field(default=None, alias="lastName")
-    date_of_birth: date | None = Field(default=None, alias="dateOfBirth")
-
-# Bad: camelCase field names copied into the model
-class ExternalCustomer(BaseModel):
-    lastName: str | None = None
-    dateOfBirth: date | None = None
-```
-
-```python
-from pydantic import Field
-
-# Good: no Field when just documenting
-class WidgetPosition(BaseModel):
-    id: str
-    x: int
-    y: int
-
-# Good: Field with actual constraint
-class WidgetLayout(BaseModel):
-    layout_id: str = Field(..., min_length=1)
-
-# Bad: Field only for description
-class WidgetPosition(BaseModel):
-    id: str = Field(..., description="Unique widget identifier")
-    x: int = Field(..., description="X position")
-```
+- `Field(...)` only for real constraints (`min_length`, `max_length`, `ge`, `le`, `pattern`) or an
+  alias, never just a description; field names explain themselves.
+- Field names are `snake_case` even when the external payload is `camelCase`; map it with
+  `Field(alias="lastName")`.
