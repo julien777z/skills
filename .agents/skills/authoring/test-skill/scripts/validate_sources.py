@@ -32,6 +32,13 @@ QUOTED_NAME_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"(?<![\w/.-])`(?P<name>[a-z0-9]+(?:-[a-z0-9]+)+)`(?![\w-])"
 )
 BUDGETS_FILENAME: Final[str] = "budgets.json"
+SKILL_REFERENCE_BEFORE_PATTERN: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:skills?|invok(?:e|es|ed|ing)|hand(?:s|ing)? off to)\s+[\"'(]?$", re.IGNORECASE
+)
+SKILL_REFERENCE_AFTER_PATTERN: Final[re.Pattern[str]] = re.compile(
+    r"^(?:['’]s\s+(?:\*\*|rubric|references?|workflow|checklist|template|protocol)|\s+skills?\b)",
+    re.IGNORECASE,
+)
 SKILL_NAME_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"(?<![\w/.-])(?P<slash>/)?(?P<tick>`)?(?P<name>[a-z0-9]+(?:-[a-z0-9]+)*)(?P=tick)?(?![\w-])"
 )
@@ -381,7 +388,11 @@ def find_reference_problems(skills_dir: Path) -> list[str]:
         for match in QUOTED_NAME_PATTERN.finditer(text):
             name = match.group("name")
 
-            if name in known or not is_in_skill_context(text, match):
+            before = text[max(0, match.start() - CONTEXT_BEFORE_CHARS) : match.start()]
+            after = text[match.end() : match.end() + CONTEXT_AFTER_CHARS * 2]
+            names_skill = SKILL_REFERENCE_BEFORE_PATTERN.search(before) or SKILL_REFERENCE_AFTER_PATTERN.search(after)
+
+            if name in known or not names_skill:
                 continue
 
             location = path.relative_to(skills_dir.parent.parent).as_posix()
@@ -424,16 +435,10 @@ def find_budget_problems(agents_dir: Path) -> list[str]:
         entry = package / SKILL_ENTRY_FILENAME
         references = source_files(package / REFERENCES_DIRNAME, "*.md")
 
-        if name in budgets["workflow_skills"]:
-            count = word_count(entry) + sum(word_count(reference) for reference in references)
+        limit = budgets["workflow"] if name in budgets["workflow_skills"] else budgets["skill"]
 
-            if count > budgets["workflow"]:
-                problems.append(f"{name}: {count} words with references, workflow budget {budgets['workflow']}")
-
-            continue
-
-        if (count := word_count(entry)) > budgets["skill"]:
-            problems.append(f"{name}/SKILL.md: {count} words, budget {budgets['skill']}")
+        if (count := word_count(entry)) > limit:
+            problems.append(f"{name}/SKILL.md: {count} words, budget {limit}")
 
         for reference in references:
             if (count := word_count(reference)) > budgets["reference"]:

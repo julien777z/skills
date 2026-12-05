@@ -28,7 +28,11 @@ and do not accept.
    name or a possible future use. Prefer consolidation over new config, dispatch or extension points.
    Compare the prior, resulting and simplest designs on a concrete change case.
 4. **Target contract, no shims** (pre-production repos): no compatibility fallback, alias, dual read
-   or legacy branch for an owned contract; owned consumers and retained data are migrated.
+   or legacy branch for an owned contract; owned consumers and retained data are migrated. Widening a
+   schema or owner only so an owned consumer's old input still passes is a shim too, and so is a path
+   that exists only to bridge an owned cutover. A rename covers every operation that uses the term.
+   For a changed dependency or shared contract, compare the revision each consumer declares with the
+   one it loads; an unmerged pull request or future release is candidate evidence, never the target.
 5. **Guards earn their place.** For every guard, validation, refusal or branch added, read the
    writers of the value it tests. A guard against a state no writer produces is dead; a guard one
    path has and its siblings lack is a gap. An added check is never a security gain on its face.
@@ -40,8 +44,9 @@ and do not accept.
    is flagged for the author to trace or rule out.
 7. **Workarounds are violations.** A rename, wrapper, special case or loosened check that hides a
    rule break is flagged at the severity of the rule it hides.
-8. **Settings reach their consumer.** A changed required setting is traced from its supplier
-   through every process to where it is read.
+8. **Settings and connections reach their consumer.** A changed required setting is traced from its
+   supplier through every process to where it is read; a changed runtime connection is traced to each
+   process's real client, endpoint and transport.
 9. **Conventions.** New code matches how the repository already writes that kind of code; a CI job,
    script, layout or config key matches the owner's other repositories unless the intent says why.
    A name is scoped to the artifact's role in the repository, not to today's single instance.

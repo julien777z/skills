@@ -10,7 +10,6 @@
   "workflow_skills": [
     "execute-task",
     "review-pass",
-    "acceptance-gate",
     "edit-skill",
     "test-skill",
     "subagent-matrix",

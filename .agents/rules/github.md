@@ -1,6 +1,6 @@
 # GitHub Rules
 
-## Pull requests
+## Branches and Pull Requests
 
 - **Open every pull request as a draft.** Mark it ready only as the last step before an authorized
   merge, so hosted checks run on the accepted head. Without merge authorization, a task ends at a
@@ -26,7 +26,7 @@
 - A pull request others are stacked on is never closed as superseded until the default branch holds
   its change.
 
-## Merging
+## Merge Authorization
 
 - A merge needs the user's explicit authorization naming it, an invoked skill that grants it, or a
   standing permission below. A fix request, an approved plan, a passing check or a review grants
@@ -61,7 +61,7 @@
 - Stage each file you wrote by its path — never `git add -A`, `git add .`, `git commit -a` or a
   directory. Check `git diff --cached --name-only` and unstage anything you did not write.
 
-## Before every push
+## Pre-Push Gate
 
 - Run the checks the pull request's CI workflows run, with the same commands, scope and
   configuration (not a changed-files or write-mode variant). Fast checks before the push; test

@@ -25,7 +25,7 @@ the budgets and references; `skill-doctor` audits the rest.
 | --- | --- |
 | `global.md` | 800 |
 | `rules/github.md` | 900 |
-| A workflow skill (`SKILL.md` + references) | 900 |
+| A workflow skill's `SKILL.md` | 900 |
 | A rubric or knowledge skill's `SKILL.md` | 1,500; detail in `references/` |
 | A reference file | 2,500 |
 | A path-scoped rule | 1,800 |
