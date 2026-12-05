@@ -1,16 +1,14 @@
 # Claude Code
 
-Delivery when the user reads the session in Claude Code, in the terminal, the desktop app or on the
-web: **an Artifact**, through the session's HTML artifact publishing tool and its current schema.
-Render with `--fragment` when the tool supplies the document skeleton, the full page otherwise, and
-publish it as a plain HTML page so the shared dashboard template remains the page the reader sees.
-Update the artifact the shared lookup in **Delivery** found for this dashboard; create one only when
-none exists. Follow the tool's icon, description and size requirements. Inspect its save receipt,
-read the saved content when supported, and check the rendered page and its controls in the browser
-`use-browser` selects, on the full page rendered locally, never on the published link, which only
-the user's signed-in account opens. Return its link and identify any rendering or interaction left
-unverified.
+In Claude Code (terminal, desktop app or web), deliver as an **Artifact** through the session's HTML
+artifact tool and its current schema.
 
-When the artifact tool is absent or refuses the session, such as one signed in without a claude.ai
-account, the skill's browser route follows, and the reply names the sign-in the refusal asked for in
-one line, so the user can enable a link for the next render.
+- Render with `--fragment` when the tool supplies the document skeleton, the full page otherwise, and
+  publish it as plain HTML so the shared template is what the reader sees.
+- Update the artifact the **Delivery** lookup found; create one only when there is none. Follow the
+  tool's icon, description and size requirements.
+- Inspect the save receipt and read the saved content when supported. Check rendering and controls
+  on the locally rendered full page in the browser `use-browser` selects — never the published link,
+  which only the user's account opens. Return the link and name anything left unverified.
+- When the tool is absent or refuses (such as a session without a claude.ai account), use the browser
+  route and name in one line the sign-in the refusal asked for.
