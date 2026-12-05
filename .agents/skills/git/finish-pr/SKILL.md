@@ -215,12 +215,18 @@ unfinished step. If a guidance correction interrupted a source unit, resume that
 turn under the existing authorization, even if the guidance pull request already merged. Work
 through all open work and gates the run can resolve within its scope. Waiting for an active worker,
 pending verification or another result the run can still obtain keeps the unit pending. Resume the
-unit when the result arrives. Every entry must
-be verified merged with `merge-gate`
-returned, ended at its accepted head with merge withheld, or held by a gate that is reported,
-draft where the gate held it before `merge-gate` marked it ready. A failed readiness transition is
-itself a host gate with its evidence. GitHub
-head lag and a retryable rate limit are nonterminal.
+unit when the result arrives.
+
+A unit is terminal when `merge-gate` verifies its merge, it reaches its accepted head with merge
+explicitly withheld, or a verified external blocker prevents every remaining action this run can
+take on it. Before treating a unit as blocked, trace each remaining finding or dependency to its
+owning action and perform the repairs, retries, and verification the run already authorizes.
+Reporting the findings, opening a dependency pull request, or saving the next step does not
+satisfy that check. For a remaining blocker, record the exact outside action, the evidence that it
+is unavailable, and the step that resumes when it clears. Keep the unit draft if the gate held
+it before `merge-gate` marked it ready. A failed readiness transition requires the host's
+terminal refusal before it can hold the unit. GitHub head lag and retryable rate limits keep the
+unit pending.
 
 Once every unit has its disposition, merged or not, and before the **Report**, run the end-of-task
 look-over, as `self-improvement-protocol`'s **End Of Task** says, over this run's own process and
