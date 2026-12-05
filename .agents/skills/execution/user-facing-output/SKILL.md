@@ -183,7 +183,9 @@ Keep the closing line with the normal reply, before the local guidance list when
 - **What the user reads is written for them.** A plan, proposal or report prepared for the agent's
   own reviewers, gates or workers — the request restated, verified facts, evidence, per-file
   detail — stays with them; the user receives a short version of the same content, and a plan shown
-  to them is that short version.
+  to them is that short version. Nor does it state what the reader can take for granted from the
+  fact that the content reached them, such as that a plan, pitch or change passed the agent's own
+  reviews or gates, or that their fixes were applied before it was shown.
 - **A new behavior is named as new wherever it is reported.** A progress report, a summary, a pull
   request description or a capture's caption that shows the product behaving differently under
   some condition states that behavior and where it applies, such as "photo galleries now become
