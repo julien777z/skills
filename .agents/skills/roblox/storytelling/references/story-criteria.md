@@ -18,7 +18,7 @@ The first quality bar, ahead of everything below. A story's core is concrete and
 
 ## Direction pitch
 
-A direction is proposed as a short pitch of plain prose with no beats, no quoted dialogue, no art and no schema, not a full story: its hook, the idea in a sentence or two, what the player does, the first world in a few lines, what keeps it going and the next worlds, why it is engaging, and its biggest risk. It meets the bar above, with who or what the player acts against or toward named, and the stakes and how the pressure escalates stated in the pitch. Beats, dialogue, art, consistency checks, critic rounds, dashboards and implementation come only after the user approves a direction.
+A direction is proposed as a short pitch of plain prose with no beats, no quoted dialogue, no art and no schema, not a full story: its hook, the idea in a sentence or two, what the player does, the first world in a few lines, what keeps it going and the next worlds, why it is engaging, and its biggest risk. A pitch extending an existing story also says how it follows from that story: what it picks up from the last arc's ending, which characters and threads carry into it, and any retcon it needs. It meets the bar above, with who or what the player acts against or toward named, and the stakes and how the pressure escalates stated in the pitch. Beats, dialogue, art, consistency checks, critic rounds, dashboards and implementation come only after the user approves a direction.
 
 Two more gates stand beside the **Concrete core** bar, and a pitch passes all of them before the user sees it. A pitch that fails one is handled as the storytelling workflow's review step says and is never among the pitches put to the user.
 
