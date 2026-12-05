@@ -10,9 +10,10 @@ The notes file, not a chat summary, is the source of truth for task state.
 
 ## Storage
 
-- One file per task: `$XDG_STATE_HOME/agent-ledgers/<task>.yaml` (default `~/.local/state`),
-  outside every repository checkout. Directory mode 0700, file 0600.
-- Carry its absolute path in task metadata and every handoff or continuation note.
+- One file per task, outside any checkout: `$XDG_STATE_HOME/agent-ledgers/<task>.yaml` (default
+  `~/.local/state`). Directory mode 0700, file 0600.
+- Carry its absolute path in every handoff note. Move it to another machine only through an
+  authorized private channel.
 - The task owner is the only writer; workers return records to it. Write a temporary file beside
   the notes and rename it over them, so an interrupted write never corrupts the previous copy.
 - A missing or unreadable file for an established task is lost state, never an empty task: rebuild
@@ -53,8 +54,8 @@ next_action: "<one line>"
 
 ## Rules
 
-- Record a fact when it happens: a pull request right after the host returns its URL, an answer
-  when given, a step's status when the work changes it.
+- Record facts as they happen: a pull request once the host returns its URL, an answer when
+  given, a step's status when it changes.
 - `created` needs this task's creation receipt and `touched` needs work this task did on it; finding
   or watching a pull request makes it only a `reference`. Before acting on a recorded pull request,
   check its current state on the host; leave out references and closed or merged ones unless asked.
@@ -64,5 +65,5 @@ next_action: "<one line>"
   approved.
 - Recording a question never replaces asking it through the question tool.
 - A decision that calls for work stays `work: open` until that work is verified where it lives.
-- A pull request the user names is the target; never substitute a recorded one. When several
-  plausible targets remain, ask.
+- A pull request the user names is the target. Never infer one from a branch name or memory; when
+  several remain plausible, ask.

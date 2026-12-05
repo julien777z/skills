@@ -11,19 +11,18 @@ user-invocable: false
 
 Do the work yourself by default. Delegate independent scopes that can run in parallel, or where
 independence matters (a reviewer judging work it didn't write). Delegation never extends the
-user's authorization.
+user's authorization or relaxes safety requirements.
 
 - One owner per coherent scope: coupled steps (one reads another's schema, calls its interface or
   extends its code) go to one worker in order. Parallel workers never share files or resources.
-- At most five execution workers at once (reviewers and gates aside), sized by load, not one per
+- At most five execution workers at once (reviewers and gates aside), sized by load, not per
   item. A follow-up after a worker finished goes to a fresh worker.
-- An independent step (gate, finding validator, skill-test reader) gets a fresh subagent for every
-  question, never reused, even to judge the repair of its own flag. A review loop may keep its
-  reviewer across rounds.
+- An independent step (gate, finding validator, skill-test reader) gets a fresh subagent per
+  question, even to judge the repair of its own flag. A review loop may keep its reviewer.
 
 ## Tiers
 
-Families, resolved to their latest member at launch:
+Families, resolved at launch.
 
 | Tier | Codex | Claude | Use for |
 | --- | --- | --- | --- |
@@ -32,12 +31,12 @@ Families, resolved to their latest member at launch:
 | `advanced` | Astra | Fable | Only when the calling skill selects it |
 | `specialist` | — | Mythos | Only when the calling skill selects it; else `advanced` |
 
-1. **Tier:** the user's choice, then the calling skill's, then the table. Your own model never
-   decides, and nothing raises an assignment above its tier.
-2. **Effort:** medium unless the user or invoking skill names another.
+1. **Tier:** the user's choice, then the calling skill's, then the table; never your own model.
+   Nothing raises an assignment above its tier.
+2. **Effort:** medium unless the user or invoking skill says otherwise.
 3. **Model ID:** from the host's selector or catalog (T3 Code: `orchestrator_capabilities`, then
    `delegate_task` when the native tool lacks the family), else the provider's official catalog.
-   Never hard-code or guess an ID.
+   Never hard-code or guess IDs.
 4. **Launch the real assignment**; only the host's unsupported receipt means unavailable, and it
    allows only a fallback the calling skill declares. No probes. Never change repository or global
    settings to make a launch work. A capacity refusal moves to the same tier on the other provider
@@ -49,7 +48,7 @@ Families, resolved to their latest member at launch:
 
 Resolve the requirements governing the worker's files before dispatch. A role a skill defines
 (reviewer, gate) gets that skill's path to read whole plus the assignment's facts, never a
-paraphrase. An implementation or fix worker gets:
+paraphrase. Implementation and fix workers get:
 
 ```text
 Goal: <outcome, the user's words, decisions, what is out of scope>
@@ -62,10 +61,11 @@ Findings (fix only): <each finding verbatim with its remedy>
 
 The worker reuses an existing owner before writing new code; never drops a check, behavior or test
 the base carries to apply a remedy the finding doesn't name; hands up out-of-scope work and any
-subagent step it can't launch; pushes each step once checks pass; stops what it started; and
-reports branch, head, files, check results and open questions.
+subagent step it can't launch; pushes each step once checks pass; waits on background jobs it
+needs; stops what it started; ends with nothing unpushed; and reports branch, head, files and
+check results.
 
-Verify that head and those results at the source before building on them. Only the top-level agent
+Verify that head and those results at the source before using them. Only the top-level agent
 runs an assignment in process, when no launch works; that result lacks independence and never
 accepts the change it judges.
 
@@ -76,8 +76,8 @@ accepts the change it judges.
 - **Assignment:** <step>
 - **Dispatch:** `<model>` / `<effort>` / `<history>`; arguments `<names, safe values>`
 - **Host receipt:** <verbatim, or none and why>
-- **Classification:** <not exposed | no model ID | unsupported | denied | capacity | failed after start>
+- **Classification:** <not exposed | no model ID | unsupported | denied | capacity | failed>
 - **Fallback:** <held | handed up | in-process, without independence>
 ```
 
-A worker's reported model name is a label, not evidence.
+A worker's self-reported model is a label, not evidence.

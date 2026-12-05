@@ -35,8 +35,8 @@ short_description: 'Start the stack and inspect visible changes rendered.'
   from a bare shell (fresh clone, nothing installed or exported), use no absolute or machine paths,
   and let live session environment values win over checked-in defaults. "Run this first" is a
   defect to fix.
-- Common causes: a checked-in placeholder shadowing the environment (401s); unprovisioned schemas;
-  a page not on `localhost` (no `crypto.subtle`); an inspecting proxy resetting the browser's TLS.
+- Keep secrets out of logs. Common causes: a checked-in placeholder shadowing the environment
+  (401s); unprovisioned schemas; a page off `localhost` (no `crypto.subtle`); a proxy resetting TLS.
 
 ## Local data and resources
 
@@ -74,8 +74,8 @@ short_description: 'Start the stack and inspect visible changes rendered.'
   failing section shows its own error, the rest works, nothing refetches or reloads in a loop.
 - Anything wrong the run shows (failed request, console error, lost value, broken layout) is a
   defect: find its cause, fix it, re-run the step.
-- Send captures as made through `share-media`: the changed view, each width, the API-less run,
-  each defect with its fix, and the recording when owed. Report the widths and whether the
+- Send captures as made via `share-media`: the changed view, each width, the API-less run, each
+  defect with its fix, the recording when owed. Report the widths and whether the
   API-less run happened.
 
 ## Widths and full-page captures
