@@ -6,232 +6,81 @@ short_description: 'Review and fix the whole pull request, then merge it.'
 
 # Finish PR
 
-Review, fix, and merge the pull requests selected under **Targets**.
+Each selected pull request runs `review-pass`, then `merge-gate`, with nothing in between.
 
 ## Authorization
 
-- The user's choice to fix a CI failure established on the default branch starts this workflow after repair when
-  the complete task pull request contains only that fix. A mixed pull request retains its existing
-  merge authority. Otherwise only the user's own request in the current message starts this
-  workflow, by its command or by asking for it in words. Nothing else is one: not a reference to it in a quoted plan, checklist, summary,
-  transcript or future step; not approval of a plan that contains it; not a request to review,
-  validate, open a pull request, fix CI, finish implementation, or merge.
-- **The invocation authorizes the squash merge of every selected target** at the head its
-  `review-pass` accepted, unless the user explicitly withholds merge, in which case each unit ends at
-  that head with its pull request left draft. When merge is authorized, nothing reopens it: not the
-  diff's size, and not this run's own unease about how much it
-  changes.
-- **So never ask the user for permission to merge, and never end a run by offering the merge as the
-  remaining step.** The answer was given when the skill was invoked. When the gates are green and the
-  head is the accepted one, merge it.
-- The same invocation authorizes `review-pass` and `merge-gate` for every selected pull request.
-  It does not authorize separately dispatching a release workflow, creating a deployment, or an
-  unrelated provider mutation: `merge-gate`'s **Authorization** says what authorizes those, its
-  **No Verification Or Deploy Work** what follows each merge, and its **Pull Request Activity** when a pull request
-  is polled.
-- Once started, the run keeps its authorization, targets and merge authority through ordinary user
-  interruptions, status requests and separately requested work. Only an explicit pause, stop, handoff, replacement, or terminal result ends it.
-
-## Merge Holds
-
-A finish run merges once its review gates accept the current head and its applicable CI checks
-have finished without failures introduced or worsened by the pull request. A CI failure established
-on the default branch is excluded with its comparison evidence; it requires no question or repair
-unless the user explicitly assigned that repair. Pass that exclusion to `review-pass` and
-`merge-gate` instead of applying their baseline-decision prompts.
-
-Run other available verification, including local tests and browser walkthroughs, while work is in
-progress. An unavailable, unfinished or failed local setup or verification, including a disposable
-Docker stack, does not hold review or merge. Report the missing evidence; do not wait for it after
-merge. This applies when invoking dependencies that otherwise require those checks before review,
-completion or merge. Review findings and pull-request CI failures remain subject to their gates.
-A local check that reveals a defect supplies evidence to that review; do not ignore the defect.
-Treat Docker resources used for finish-pr testing as disposable when repairing or restarting them.
-A host-enforced merge requirement or unresolved conflict still needs its normal resolution; do not
-bypass branch protection. Skip `merge-gate`'s delivery-dependency admission gate; its review and CI
-assess concrete defects in the references.
-
-For a baseline CI repair the user explicitly assigned, implement it on the main task pull request in
-the repository that owns the failure and apply `test-fixture`. Run the native failing check through
-a supported manual dispatch where available. A pull request confined to that repair may temporarily
-enable the check or go ready early when needed to exercise it. Read the resulting state, restore
-any temporary workflow edits and verify equivalent coverage at the final head. A mixed pull request
-uses its ordinary draft and merge gates. Restore draft if a merge is withheld after an early ready
-transition.
-
-## Dependencies
-- `edit-skill`
-- `list-prs`
-- `review-pass`
-- `merge-gate`
-- `session-ledger`
-- `execute-task`
-- `stop-gates`
-- `test-fixture`
-- `acceptance-gate`
-- `self-improvement-protocol`
+- Starts only on the user's own request in the current message — never from a plan, checklist,
+  quote, or a request to review, validate, fix CI or merge. It also starts when the user chooses to
+  fix a CI failure established on the default branch and the task pull request holds only that fix
+  (its only target); a mixed pull request keeps its own merge authority.
+- The invocation authorizes `review-pass` and the squash merge of every selected target at its
+  accepted head, unless the user withholds the merge (then each ends at its accepted head, draft).
+  Never ask to merge or offer it; diff size or unease never reopens it.
+- It authorizes no release workflow, deployment or unrelated provider change.
+- Interruptions and status questions don't end the run; only a pause, stop, handoff or terminal
+  results do.
 
 ## Targets
 
-- When started by the user's choice to fix a CI baseline failure, the task pull request confined to that
-  repair is the sole target. Skip the other target-selection routes below, including the prompt about
-  other open pull requests.
-- An explicit pull-request URL or recognized identifier in the user's own message is the sole set,
-  verified and resolved directly, apart from the task's open pull requests confined to deferral
-  records, which join every run's set since the GitHub rule's **Merge Authorization** already grants
-  their merge. Any other pull request the message does not name is never added, apart from one the
-  user adds under the next bullet: not one mentioned earlier as awaiting merge, not a dependency,
-  and not one a bare "yes" beside the request might answer.
-- **For the explicit-target prompt below, a pull request is done** when the session's ledger holds
-  no step or part whose status is `next`, `active` or `blocked`, in a plan that is not `complete` or
-  `withdrawn` and whose steps change that
-  pull request; no question whose status is `open` or `evidence_pending` and whose dependent work is
-  that pull request, and no decision or question entry whose `work` is open for it; no active worker
-  pushing to it. Any other is in progress.
-- **The session's other done pull requests are shown before the run starts.** With explicit targets,
-  ask `list-prs` for every open pull request created in the current session, across its
-  repositories. A pull request still in progress is never offered or asked about. When any done ones
-  are left out of the set, send them first as a message the user sees before the question, each as a
-  link with one plain sentence on what it changes, then ask through the question tool about each one
-  as its own decision, numbered in the sequence, with the options to add it or leave it out. Only
-  the user's answer adds one, and discovery stays incomplete until every such question is answered.
-- With no explicit target, ask `list-prs` for the whole current session, reconciled through
-  `session-ledger` across earlier tasks and other repositories. Before starting any individual
-  review, select every open pull request the session created or worked on, including drafts and
-  units with open work or dependencies. A current checkout, recently discussed pull request, or
-  singular wording does not narrow the set. Open work determines the next action under **Workflow**;
-  **Dependent Pull Requests** sets the review order where possible.
-- When `list-prs` returns no open pull request, inspect every repository carrying reviewable
-  task-local changes, commit each one's task changes to a branch under the GitHub rules' branch
-  rules, create one draft pull request per repository, and record every returned canonical URL with
-  `session-ledger`. An empty list ends the run only after that inspection finds no reviewable task
-  work. The deferral-record pull requests join the set either way.
-- Before starting any individual review, record every selected canonical URL as a pending unit in
-  the run's target inventory through `session-ledger`. Keep the task and ledger provenance for
-  each unit. Read its applicable task ledgers for open work and prior evidence before calling
-  `review-pass`, and pass those records in. If discovery is incomplete, also record discovery as
-  pending and recover the missing records. Add all recovered targets before marking discovery
-  complete; known units can proceed while recovery runs.
-- Verify each target's branch, head and state on the host. A target stays draft through its work
-  and review: `merge-gate` marks it ready, as the last step before the merge, once `review-pass`
-  has accepted its head, unless **Merge Holds** needed an earlier ready transition.
-- Apply the GitHub rule's **Branches and Pull Requests** to source follow-ups, review fixes and
-  check fixes. When an addition changes a selected target, refresh that pull request's intent
-  before reviewing its resulting head. The **Targets** above still determine which pull requests
-  this invocation may merge.
-- **Open recorded work `review-pass` returns is built on the target before its review starts**;
-  review and merge keep their order under **Workflow**; a repoint follows **Dependent Pull Requests**.
-
-Each target is an independent unit with its own range, intent, threads, validation, acceptance, and
-exact-head merge gate; **Workflow**'s combined review reads together, before the first of them
-merges, the units whose changes meet. A compact agent-configuration unit may run right after its related
-source unit in another repository only when its complete diff changes one non-executable `.agents`
-Markdown file and documents behavior the source unit introduces: review it before the combined
-review as any unit, merge the source unit first, then complete the guidance unit's merge gate.
-
-## Dependent Pull Requests
-
-When pull requests consume another branch, review the dependency first when it is a selected target
-and ready, and review the consumer against the head it uses. Review and CI decide whether that
-consumer can merge; `merge-gate` does not apply its delivery-dependency admission gate in this run. If a dependency merges before the
-consumer, repoint the consumer through `merge-gate`'s delivery-dependency procedure, review that
-delta and revalidate the affected CI. Do not bypass an actual host-enforced merge requirement.
-
-## Self-Improvement Pull Requests
-
-A target labeled `self-improvement` has had no review, gate or skill test, as the GitHub rule's
-**Merge Authorization** holds it. This run starts them: the `guidance_correction` entries marked
-for that pull request, rebuilt from their backups where another session recorded them, as `session-ledger`'s
-**Storage** counts them, go to
-`edit-skill`'s **Guidance Delivery** route as one batch over the pull request's whole diff, in
-that route's order, any skill test it runs beside its review. That route's review stands
-as **Workflow**'s **Review the whole pull request** when the diff holds only guidance. For a mixed
-side pull request, review its source under **Workflow** as well. Remove the label once the
-applicable gates pass, before its merge.
+- Pull request links or identifiers in the user's message are the whole set, plus the task's open
+  pull requests holding only deferral records. Never add one mentioned earlier, a dependency, or one
+  a bare "yes" might answer. When the session has other done pull requests (no open plan step,
+  question or active worker on them), send them first as links with one sentence each, then ask
+  through the question tool, one per pull request, whether to add it. Never offer in-progress ones.
+- With no explicit target, take every open pull request the session created or worked on
+  (`list-prs`), drafts and ones with open work included; the checkout or singular wording never
+  narrows it. With none open, commit reviewable task changes per repository and open a draft each.
+- Record every target in the task notes and verify its head and state on the host. Targets stay
+  draft until `merge-gate` readies them. Build open recorded work before reviewing.
 
 ## Workflow
 
-Process each eligible unit through these steps, preserving their order within that unit. A held unit
-does not delay starting another independent unit; hold only the unit that needs the unresolved
-review or CI result, recording its gate and saved next action;
-**Review the combined set** alone waits, and only for the whole-pull-request review of the units
-in its set.
-Follow the active task's recorded priorities when choosing the next eligible unit.
+Before starting, follow `stop-gates`' **Asking While Paused** once for the whole selection. Each
+target is its own unit; a held unit holds only itself.
 
-Before the first step, follow `stop-gates`' **Asking While Paused** once for the whole selection.
+1. **Review.** Run `review-pass` over the whole pull request — complete merge-base diff, touched
+   files, related code, siblings — with its intent and the task notes' open work and evidence. When
+   targets meet, its several-pull-requests review runs before any merges. Review a dependency first
+   and its consumer against the head it uses.
+   - A `self-improvement` target has had no review or test: run `test-skill` over its whole diff
+     instead (it ends in `review-pass`), plus `review-pass` on any source it holds, and remove the
+     label before merging.
+2. **Merge.** Unless merge is withheld, run `merge-gate` with the accepted head, its requirements,
+   local check results with command and head, exclusions with evidence, and the delivery-dependency
+   step skipped (review and CI judge those references). Its fix rule: each fix it makes — a check
+   fix, conflict resolution or someone else's commit — gets `review-pass` over its delta, intent
+   refreshed if scope changed; a style fix closes with its author's re-read and checks. If a
+   dependency merges first, the consumer is repointed and that delta reviewed.
+3. **Record** the merge commit and checkout head, or the holding gate.
 
-**Own CI failures wherever they surface in the run.** Read the native result of a failed check found
-at selection, during review, or at the merge gate. Apply `merge-gate`'s check classification and
-documented exclusions at every stage. Each remaining failure is open repair work: fix its cause on
-the owning pull request, revalidate the corrected head, and resume the unit at the affected review
-or gate. Keep the run active through repairs and authorized retries. A failing check alone never
-supplies a terminal disposition. For an external blocker, identify the unavailable action, the
-evidence that it prevents further progress, and the step that resumes the run. Continue every
-independent repair the blocker leaves available.
+## Checks
 
-1. **Review the whole pull request.** Invoke `review-pass` on the pull request, or once on a bulk
-   set as its **Targets** names one, with its intent statement, asking for the whole pull request:
-   its complete merge-base diff, the full contents of every touched file, related code and sibling
-   modules. Its **Range** decides what earlier evidence still covers by comparing the head, intent,
-   and governing requirements. It returns the accepted head and the requirements it was judged against.
-2. **Review the combined set.** When the selected units hold more than one member of the set
-   `review-pass`'s **Set and timing** defines, invoke its **Combined Review** over those members
-   once **Review the whole pull request** has returned for each. A member goes on only at a head
-   that round accepted; a unit outside the set goes on from its own review.
-3. **Gate and merge.** When merge is withheld, the unit ends at that head with its pull request
-   left draft. Otherwise invoke `merge-gate` with:
-   - the pull request, its accepted head or a dependent unit's repointed head, and the requirements
-     that review judged it against;
-   - its **Checks** results, with their commands and head, as the behaviors local tests already cover;
-   - that this caller owns the primary checkout refresh after applicable CI writes and Agent Sync;
-   - every exclusion it returned, with its evidence;
-   - the fix rule for every fix `merge-gate` makes — a check fix, a conflict resolution, a commit
-     someone else pushed: refresh the target's intent if its scope changed, then `review-pass`
-     runs again over the fix's delta, apart from a style fix `acceptance-gate`'s **Bounds** closes
-     with its author's checks. Carry the completion receipt for a style-only fix forward as
-     `review-pass`'s **Range** says. The fix is pushed through the GitHub rule's **Pre-Push Gate**, whose
-     verdict is its gate. A fix counts only once both have passed, a style fix once its author's
-     re-read and checks have.
-4. **Refresh the checkout.** After a verified merge, run **Local Checkout**. Record the merge and checkout outcome, or the
-   gate that holds the merge, with `session-ledger`, and continue to the next unit.
+- Merge only when the accepted head's applicable CI finished with no failure the pull request
+  introduced or worsened. A failure established on the default branch is excluded with comparison
+  evidence, without a question or repair unless the user assigned it; pass the exclusion to both
+  skills.
+- Own every other CI failure wherever it surfaces: fix its cause on the owning pull request,
+  revalidate, and resume at the affected step.
+- Unavailable or failed local setup, Docker included (its resources are disposable), never holds
+  review or merge; report the missing evidence. A defect a local check reveals goes to the review.
+- Never bypass branch protection or an unresolved conflict.
+- An assigned baseline repair goes on the task pull request in the owning repository, with a test
+  (`test-fixture`), and runs the failing check by manual dispatch. A pull request holding only that
+  repair may go ready early or enable the check temporarily; restore the workflow, verify coverage
+  at the final head, and restore draft if merge is withheld.
 
-Before concluding, require discovery to be complete and reconcile the recorded target inventory
-with its verified dispositions. Resume each unit without a verified disposition at its first
-unfinished step. If a guidance correction interrupted a source unit, resume that step in the same
-turn under the existing authorization, even if the guidance pull request already merged. Work
-through all open work and gates the run can resolve within its scope. Waiting for an active worker changing the pull request or a required review or CI result keeps the
-unit pending. Other verification follows **Merge Holds**.
+## Done
 
-A unit is terminal when `merge-gate` verifies its merge, it reaches its accepted head with merge
-explicitly withheld, or a verified external blocker prevents every remaining action this run can
-take on it. Before treating a unit as blocked, trace each remaining finding or dependency to its
-owning action and perform the repairs, retries, and verification the run already authorizes.
-Reporting the findings, opening a dependency pull request, or saving the next step does not
-satisfy that check. For a remaining blocker, record the exact outside action, the evidence that it
-is unavailable, and the step that resumes when it clears. Keep the unit draft if the gate held
-it before `merge-gate` marked it ready. A failed readiness transition requires the host's
-terminal refusal before it can hold the unit. GitHub head lag and retryable rate limits keep the
-unit pending.
-
-Once every unit has its disposition, merged or not, and before the **Report**, run the end-of-task
-look-over, as `self-improvement-protocol`'s **End Of Task** says, over this run's own process and
-any of the task's work no recorded end-of-task outcome already covers, reusing that outcome.
-
-## Local Checkout
-
-Refresh the primary checkout after every verified merge. Use `merge-gate`'s **CI Commits To The
-Target Branch** result to include CI-generated commits. For agent configuration, carry over its
-**After Agent Sync** result as well.
-
-Use its **Refresh The Primary Checkout** procedure and record the resulting local commit.
+A unit is terminal only on a verified merge, an accepted head with merge withheld, or a verified
+external blocker. Before calling it blocked, trace each finding to its owning action and do the
+authorized repairs and retries. Record the outside action, its evidence and the resume step, and
+keep the unit draft. A readiness failure counts only on the host's terminal refusal; head lag and
+rate limits keep it pending, as does an active worker or a required result. Before reporting,
+reconcile targets with dispositions and resume any without one.
 
 ## Report
 
-Every terminal report includes a clickable Markdown link for every pull request created, updated,
-reviewed, or merged during the run; never replace links with repository names, numbers, counts, or
-bare URLs. For each unit, report `review-pass`'s **Output** in full, its combined review line
-included, and the merge commit or the gate that holds it. For a merged unit, include the local checkout outcome and resulting commit,
-or the reason it could not be refreshed. For an explicit-target run, name each session pull request
-left out as in progress, one line each with its link and what keeps it in progress. End with the
-end-of-task look-over's result in `self-improvement-protocol`'s **Output** shape; a report without
-it is not the terminal report.
+Link every pull request touched as clickable Markdown, never a bare number or URL. Per unit:
+`review-pass`'s output in full, the merge commit or holding gate, and the checkout outcome. List
+in-progress session pull requests left out, with link and reason.
