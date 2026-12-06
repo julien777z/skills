@@ -78,12 +78,13 @@ Deployment size or traffic is never a design argument, and a defect is never wei
 A pre-existing defect outside the diff that is not a security issue is reported, never a reason to
 reject the change.
 
-**Poke holes before accepting.** For each behavior the change alters, cuts or replaces, ask what it
-used to catch or guarantee and what does so now; for each new behavior, the input or case where it
-fails. Settle what reading the code and tree can settle. What only an experiment can settle (whether
-a cut step regresses catches, a rewrite drops a case, a fix holds under load) is an `ask`: name the
-suspected failure and the evidence that would rule it out, and don't accept until the answer shows
-it. Answers are evidence, not the author's confidence.
+**Poke holes before accepting.** List each behavior the change alters, cuts or replaces, and for
+each ask what it used to catch or guarantee and what does so now; for each new behavior, the input
+where it fails. Settle what the code and tree can settle. A claim you could only settle by reasoning
+about outcomes (that a cut step, reader, round or check loses no catches, a rewrite drops no case, a
+fix holds under load) is an `ask` unless the author supplied measured evidence: name the suspected
+failure and the experiment that would rule it out. Calling it a judgment call, covered elsewhere or
+what the user asked for does not settle it. Answers are evidence, not the author's confidence.
 
 Flag a concern that leaves you unconvinced even without a named rule: the shape, why it seems
 wrong, and the smallest repair or investigation. "Looks reasonable" is not acceptance.

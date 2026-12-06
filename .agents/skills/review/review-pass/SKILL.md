@@ -38,24 +38,23 @@ ready, merge or deploy.
 3. **Review rounds.** One read-only reviewer (`subagent-matrix`: standard tier for a finished pull
    request or a change that can lose data or race; cheap tier otherwise) gets the request quoted,
    the intent, the diff against the merge base, the touched files and `acceptance-gate`'s rubric
-   reference, and returns the gate's Output, Reuse line included.
-   Split round 1 by area only when one reader can't hold the change; later rounds go to the same
-   reviewer, or after a split only to reviewers with open findings or a changed area. When the diff
-   adds a module or more than a few functions, a `code-simplify` agent (cheap tier) reviews it
-   beside round 1 for duplication and needless layers.
+   reference, and returns the gate's Output, Reuse line included. Split round 1 by area only when
+   one reader can't hold the change; later rounds go only to reviewers with open findings or a
+   changed area. When the diff adds a module or more than a few functions, a `code-simplify` agent
+   (cheap tier) reviews it beside round 1 for duplication and needless layers.
    - Fix real findings with the smallest change using the existing owner; answer the rest with
-     evidence. Fix a nit yourself only when it is one line on a touched line; never send one to a
-     worker. Only the reviewer closes findings.
+     evidence. Fix a nit yourself only when it is one line on a touched line. Only the reviewer
+     closes a `defect`; a style flag closes as `acceptance-gate` says.
    - A finding that is the user's decision goes to them. Never edit during a round; a timeout is not
      approval.
    - Answer a reviewer's `ask` with evidence, running any test it needs (`acceptance-gate`). Stop
      when a round leaves no `defect` or question; after 3 rounds with either open, ask `council`.
 4. **Accept.** When round 1 was a fresh standard-tier reviewer reading the whole diff and it left
-   no `defect` or question, that round is the acceptance. Otherwise ask `acceptance-gate` the
-   final-acceptance question over the complete diff at the current head. Fixes between rounds and gates run only the
-   fast checks, never a suite. Then run the test suites once on the accepted head if this code
-   hasn't passed them yet; a failure's fix reruns the suites covering it and goes back to the
-   accepting reviewer.
+   no `defect` or question, and nothing but a style fix changed the head since, that round is the
+   acceptance. Otherwise ask `acceptance-gate` the final-acceptance question over the complete diff
+   at the current head, with the PR text refreshed. Then run the test suites once on the accepted
+   head if this code hasn't passed them yet; a failure's fix reruns the suites covering it and goes
+   back to the accepting reviewer.
 5. **Record** the accepted head and its suites in the task notes. A later pass reviews only what
    changed since (compare patches, not trees) while the request, intent and guidance are unchanged;
    otherwise the whole diff again.

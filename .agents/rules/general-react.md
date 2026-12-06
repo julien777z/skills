@@ -97,8 +97,8 @@ paths:
 
 - Every list item has a stable `key`; an array index only for a static list. Extract complex items
   to components.
-- A textual link signals navigation at rest and has a visible hover change (color or underline) with
-  sufficient contrast that shifts no layout, owned by the shared link primitive or the product's
+- A textual link signals navigation at rest and has a visible, non-layout-shifting hover change
+  (color or underline) with sufficient contrast, owned by the shared link primitive or the product's
   link tokens.
 - Text on a clickable card, row or label stays selectable, and a drag, double- or triple-click that
   selects it never toggles the control; disabling selection is the defect. The shared label

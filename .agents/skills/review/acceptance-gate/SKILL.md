@@ -55,6 +55,7 @@ Verdict: accept | flag | ask | fix | close | defer | do
 - <per acceptance: why each notable addition is sound>
 Greps: <five-grep hits, or "no hit">
 Guards: <each added guard with the writers it read, or "none added">
+Holes: <each altered, cut or replaced behavior: what now covers it — settled by <evidence> | ask>
 Reuse: <each function, helper, validator, component or type added: terms searched across the repository and its shared packages, and the owner found or "none">
 Product choices: <each with the user's words that settle it, or "none">
 Workarounds: <each, or "none">
