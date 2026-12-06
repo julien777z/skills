@@ -54,7 +54,8 @@ understanding the code, finding the existing owner, and an independent review at
   write mode, another tool version) is not the CI check.
 - Run test suites once when the changes are complete, choosing every suite that covers the change —
   never skipping one because it looks unaffected, slow or needs services (start them); after a fix,
-  rerun only what covers the fix. Stop a run a known change will supersede.
+  rerun only what covers the fix. Between review rounds and gates a fix runs only the fast checks;
+  suites run again once, on the accepted head. Stop a run a known change will supersede.
 - A change a reader sees rendered is inspected rendered (`run-site`).
 - Verify the requested behavior itself on the branch, not just that checks pass.
 

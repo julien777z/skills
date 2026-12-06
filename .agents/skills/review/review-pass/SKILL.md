@@ -49,7 +49,8 @@ accepted. Never ready, merge or deploy.
      `council` (Ask mode) and follow the ruling.
 4. **Accept.** Ask `acceptance-gate` the final-acceptance question over the complete diff at the
    current head, with a fresh reviewer. Then run the test suites once on that head if this code
-   hasn't passed them yet; a failure's fix goes to one acceptance-gate Diff question.
+   hasn't passed them yet; a failure's fix goes to one acceptance-gate Diff question. Fixes between
+   rounds and gates run only the fast checks, never a suite.
 5. **Record** the accepted head SHA in the task notes. A later pass reviews only what changed since
    that head (compare patches, not trees), and only while the request, intent and governing
    guidance are unchanged; otherwise it reviews the whole diff again.
