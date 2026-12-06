@@ -2,6 +2,8 @@ import type { Change, Tone } from "@dashboard/types";
 
 export type ChangeState = Change | "unchanged";
 
+export type ToneStyle = { color: string; badge: string; text: string; fill: string };
+
 export const CHANGE_TONES: Record<ChangeState, Tone> = {
   added: "good",
   changed: "sky",
@@ -9,125 +11,26 @@ export const CHANGE_TONES: Record<ChangeState, Tone> = {
   unchanged: "neutral",
 };
 
-export const TONE_COLOR: Record<Tone, string> = {
-  critical: "destructive",
-  warning: "warning",
-  good: "success",
-  accent: "info",
-  done: "done",
-  neutral: "muted-foreground",
-  sky: "tone-sky",
-  fuchsia: "tone-fuchsia",
-  cyan: "tone-cyan",
-  teal: "tone-teal",
-  lime: "tone-lime",
-  yellow: "tone-yellow",
-  brown: "tone-brown",
-  olive: "tone-olive",
-  indigo: "tone-indigo",
-  plum: "tone-plum",
-  forest: "tone-forest",
-  violet: "tone-violet",
-  magenta: "tone-magenta",
-  tan: "tone-tan",
-  slate: "tone-slate",
+export const TONES: Record<Tone, ToneStyle> = {
+  critical: { color: "destructive", badge: "bg-destructive/15 text-destructive", text: "text-destructive", fill: "bg-destructive" },
+  warning: { color: "warning", badge: "bg-warning/15 text-warning", text: "text-warning", fill: "bg-warning" },
+  good: { color: "success", badge: "bg-success/15 text-success", text: "text-success", fill: "bg-success" },
+  accent: { color: "info", badge: "bg-info/15 text-info", text: "text-info", fill: "bg-info" },
+  done: { color: "done", badge: "bg-done/15 text-done", text: "text-done", fill: "bg-done" },
+  neutral: { color: "muted-foreground", badge: "bg-secondary text-secondary-foreground", text: "text-muted-foreground", fill: "bg-muted-foreground" },
+  sky: { color: "tone-sky", badge: "bg-tone-sky/15 text-tone-sky", text: "text-tone-sky", fill: "bg-tone-sky" },
+  fuchsia: { color: "tone-fuchsia", badge: "bg-tone-fuchsia/15 text-tone-fuchsia", text: "text-tone-fuchsia", fill: "bg-tone-fuchsia" },
+  cyan: { color: "tone-cyan", badge: "bg-tone-cyan/15 text-tone-cyan", text: "text-tone-cyan", fill: "bg-tone-cyan" },
+  teal: { color: "tone-teal", badge: "bg-tone-teal/15 text-tone-teal", text: "text-tone-teal", fill: "bg-tone-teal" },
+  lime: { color: "tone-lime", badge: "bg-tone-lime/15 text-tone-lime", text: "text-tone-lime", fill: "bg-tone-lime" },
+  yellow: { color: "tone-yellow", badge: "bg-tone-yellow/15 text-tone-yellow", text: "text-tone-yellow", fill: "bg-tone-yellow" },
+  brown: { color: "tone-brown", badge: "bg-tone-brown/15 text-tone-brown", text: "text-tone-brown", fill: "bg-tone-brown" },
+  olive: { color: "tone-olive", badge: "bg-tone-olive/15 text-tone-olive", text: "text-tone-olive", fill: "bg-tone-olive" },
+  indigo: { color: "tone-indigo", badge: "bg-tone-indigo/15 text-tone-indigo", text: "text-tone-indigo", fill: "bg-tone-indigo" },
+  plum: { color: "tone-plum", badge: "bg-tone-plum/15 text-tone-plum", text: "text-tone-plum", fill: "bg-tone-plum" },
+  forest: { color: "tone-forest", badge: "bg-tone-forest/15 text-tone-forest", text: "text-tone-forest", fill: "bg-tone-forest" },
+  violet: { color: "tone-violet", badge: "bg-tone-violet/15 text-tone-violet", text: "text-tone-violet", fill: "bg-tone-violet" },
+  magenta: { color: "tone-magenta", badge: "bg-tone-magenta/15 text-tone-magenta", text: "text-tone-magenta", fill: "bg-tone-magenta" },
+  tan: { color: "tone-tan", badge: "bg-tone-tan/15 text-tone-tan", text: "text-tone-tan", fill: "bg-tone-tan" },
+  slate: { color: "tone-slate", badge: "bg-tone-slate/15 text-tone-slate", text: "text-tone-slate", fill: "bg-tone-slate" },
 };
-
-export type BadgeVariant =
-  | "destructive"
-  | "warning"
-  | "success"
-  | "info"
-  | "done"
-  | "secondary"
-  | "tone-sky"
-  | "tone-fuchsia"
-  | "tone-cyan"
-  | "tone-teal"
-  | "tone-lime"
-  | "tone-yellow"
-  | "tone-brown"
-  | "tone-olive"
-  | "tone-indigo"
-  | "tone-plum"
-  | "tone-forest"
-  | "tone-violet"
-  | "tone-magenta"
-  | "tone-tan"
-  | "tone-slate";
-
-export const TONE_BADGE: Record<Tone, BadgeVariant> = {
-  critical: "destructive",
-  warning: "warning",
-  good: "success",
-  accent: "info",
-  done: "done",
-  neutral: "secondary",
-  sky: "tone-sky",
-  fuchsia: "tone-fuchsia",
-  cyan: "tone-cyan",
-  teal: "tone-teal",
-  lime: "tone-lime",
-  yellow: "tone-yellow",
-  brown: "tone-brown",
-  olive: "tone-olive",
-  indigo: "tone-indigo",
-  plum: "tone-plum",
-  forest: "tone-forest",
-  violet: "tone-violet",
-  magenta: "tone-magenta",
-  tan: "tone-tan",
-  slate: "tone-slate",
-};
-
-export const TONE_TEXT: Record<Tone, string> = {
-  critical: "text-destructive",
-  warning: "text-warning",
-  good: "text-success",
-  accent: "text-info",
-  done: "text-done",
-  neutral: "text-muted-foreground",
-  sky: "text-tone-sky",
-  fuchsia: "text-tone-fuchsia",
-  cyan: "text-tone-cyan",
-  teal: "text-tone-teal",
-  lime: "text-tone-lime",
-  yellow: "text-tone-yellow",
-  brown: "text-tone-brown",
-  olive: "text-tone-olive",
-  indigo: "text-tone-indigo",
-  plum: "text-tone-plum",
-  forest: "text-tone-forest",
-  violet: "text-tone-violet",
-  magenta: "text-tone-magenta",
-  tan: "text-tone-tan",
-  slate: "text-tone-slate",
-};
-
-export const TONE_FILL: Record<Tone, string> = {
-  critical: "bg-destructive",
-  warning: "bg-warning",
-  good: "bg-success",
-  accent: "bg-info",
-  done: "bg-done",
-  neutral: "bg-muted-foreground",
-  sky: "bg-tone-sky",
-  fuchsia: "bg-tone-fuchsia",
-  cyan: "bg-tone-cyan",
-  teal: "bg-tone-teal",
-  lime: "bg-tone-lime",
-  yellow: "bg-tone-yellow",
-  brown: "bg-tone-brown",
-  olive: "bg-tone-olive",
-  indigo: "bg-tone-indigo",
-  plum: "bg-tone-plum",
-  forest: "bg-tone-forest",
-  violet: "bg-tone-violet",
-  magenta: "bg-tone-magenta",
-  tan: "bg-tone-tan",
-  slate: "bg-tone-slate",
-};
-
-export function toneBadge(tone: Tone | undefined): BadgeVariant {
-  return tone ? TONE_BADGE[tone] : "secondary";
-}

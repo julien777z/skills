@@ -5,7 +5,7 @@ import { Text, TextLink, linkReferencesIn, useReferenceLinks } from "@dashboard/
 import { useDiagramFrames, type DiagramFrame } from "@dashboard/extensions";
 import { isWebUrl } from "@dashboard/lib/links";
 import { badgeVariants } from "@dashboard/components/ui/badge";
-import { CHANGE_TONES, TONE_COLOR, TONE_TEXT, toneBadge, type ChangeState } from "@dashboard/lib/tones";
+import { CHANGE_TONES, TONES, type ChangeState } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type { DiagramSection } from "@dashboard/types";
 
@@ -53,7 +53,7 @@ const CHANGE_STYLES: Record<ChangeState, ChangeStyle> = {
 const STATES = Object.keys(CHANGE_STYLES) as ChangeState[];
 
 function stateColor(state: ChangeState, alpha?: number): string {
-  const color = `var(--${TONE_COLOR[CHANGE_TONES[state]]})`;
+  const color = `var(--${TONES[CHANGE_TONES[state]].color})`;
 
   return alpha === undefined ? `hsl(${color})` : `hsl(${color} / ${alpha})`;
 }
@@ -147,7 +147,7 @@ function paintStates(svg: SVGSVGElement, section: DiagramSection) {
     if (badge && slot) {
       const pill = document.createElement("span");
 
-      pill.className = cn(badgeVariants({ variant: toneBadge(badge.tone) }), "rounded px-1 py-0.5 text-[0.85em] leading-none not-italic");
+      pill.className = cn(badgeVariants(), "border-transparent", TONES[badge.tone ?? "neutral"].badge, "rounded px-1 py-0.5 text-[0.85em] leading-none not-italic");
       pill.dataset.pill = "";
       pill.textContent = badge.label;
       document.body.append(pill);
@@ -272,7 +272,7 @@ function Legend({ section }: { section: DiagramSection }) {
         <span key={state} className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <span
             data-state={state}
-            className={cn("size-3 rounded-[3px] border-[1.5px] border-current", TONE_TEXT[CHANGE_TONES[state]], CHANGE_STYLES[state].dashed && "border-dashed")}
+            className={cn("size-3 rounded-[3px] border-[1.5px] border-current", TONES[CHANGE_TONES[state]].text, CHANGE_STYLES[state].dashed && "border-dashed")}
             style={{ background: state === "unchanged" ? undefined : stateColor(state, 0.1) }}
           />
           {CHANGE_STYLES[state].label}

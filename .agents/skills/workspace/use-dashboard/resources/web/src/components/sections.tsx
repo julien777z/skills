@@ -37,7 +37,7 @@ import { cellValue, distinctValues, entryValues, filterFields, isActive, matches
 import { isWebUrl } from "@dashboard/lib/links";
 import { useStoredState } from "@dashboard/hooks/use-stored-state";
 import { SectionScope } from "@dashboard/lib/storage";
-import { CHANGE_TONES, TONE_BADGE, TONE_FILL, TONE_TEXT, toneBadge, type BadgeVariant } from "@dashboard/lib/tones";
+import { CHANGE_TONES, TONES } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type {
   BoardSection,
@@ -63,14 +63,10 @@ import type {
 
 const DEFAULT_TREE_OPEN_DEPTH = 1;
 const NARROW_CELL_LENGTH = 40;
-const CHANGE_BADGES: Record<Change, { label: string; variant: BadgeVariant }> = {
-  added: { label: "Added", variant: TONE_BADGE[CHANGE_TONES.added] },
-  changed: { label: "Changed", variant: TONE_BADGE[CHANGE_TONES.changed] },
-  removed: { label: "Removed", variant: TONE_BADGE[CHANGE_TONES.removed] },
-};
+const CHANGE_LABELS: Record<Change, string> = { added: "Added", changed: "Changed", removed: "Removed" };
 
 function ToneDot({ tone }: { tone?: Tone }) {
-  return <span className={cn("size-2 shrink-0 rounded-full", tone ? TONE_FILL[tone] : "bg-muted-foreground/50")} />;
+  return <span className={cn("size-2 shrink-0 rounded-full", tone ? TONES[tone].fill : "bg-muted-foreground/50")} />;
 }
 
 export function BoardView({ section }: { section: BoardSection }) {
@@ -105,7 +101,7 @@ export function BoardView({ section }: { section: BoardSection }) {
                   {(card.tag || card.meta) && (
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                       {card.tag ? (
-                        <Badge variant="outline" className="font-normal">
+                        <Badge outline className="font-normal">
                           <Text value={card.tag} />
                         </Badge>
                       ) : (
@@ -273,7 +269,7 @@ export function FindingsView({ section }: { section: FindingsSection }) {
         {section.items.map((item, index) => {
           const resolved = item.tone === "good" || item.tone === "done";
           const Icon = resolved ? CircleCheck : TriangleAlert;
-          const toneText = item.tone ? TONE_TEXT[item.tone] : "text-muted-foreground";
+          const toneText = item.tone ? TONES[item.tone].text : "text-muted-foreground";
 
           return (
             <div key={index} className="flex gap-3">
@@ -319,7 +315,7 @@ function LinkMeta({ item }: { item: LinkItem }) {
 
 function LinkStatus({ status, tone }: { status: string; tone?: Tone }) {
   return (
-    <Badge variant={toneBadge(useLabelTone(status, tone))} data-label="" className="shrink-0">
+    <Badge tone={useLabelTone(status, tone)} data-label="" className="shrink-0">
       <Text value={status} />
     </Badge>
   );
@@ -648,8 +644,8 @@ export function ChangesView({ section }: { section: ChangesSection }) {
               </span>
             ) : (
               item.change && (
-                <Badge variant={CHANGE_BADGES[item.change].variant} className="shrink-0">
-                  {CHANGE_BADGES[item.change].label}
+                <Badge tone={CHANGE_TONES[item.change]} className="shrink-0">
+                  {CHANGE_LABELS[item.change]}
                 </Badge>
               )
             )}

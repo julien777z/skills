@@ -10,13 +10,12 @@ import { SegmentedTabs } from "@dashboard/components/segmented-tabs";
 import { Text, WebLink } from "@dashboard/components/text";
 import { useStoredState } from "@dashboard/hooks/use-stored-state";
 import { SectionScope } from "@dashboard/lib/storage";
-import { toneBadge } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type { DiffItem, DiffLine, DiffSection, Label } from "@dashboard/types";
 
 function DiffTag({ tag }: { tag: Label }) {
   return (
-    <Badge variant={toneBadge(useLabelTone(tag.label, tag.tone))} data-label="">
+    <Badge tone={useLabelTone(tag.label, tag.tone)} data-label="">
       <Text value={tag.label} />
     </Badge>
   );

@@ -2,13 +2,12 @@ import * as React from "react";
 
 import { InlineBadgesProvider, Text, WithoutReferences } from "@dashboard/components/text";
 import { Badge } from "@dashboard/components/ui/badge";
-import { toneBadge } from "@dashboard/lib/tones";
 import type { Label, Tone } from "@dashboard/types";
 
 export function Pill({ pill }: { pill: Label }) {
   return (
     <Badge
-      variant={toneBadge(pill.tone)}
+      tone={pill.tone}
       data-pill=""
       className="inline-block shrink-0 whitespace-nowrap rounded px-1 py-0.5 align-middle text-[0.85em] leading-none"
     >

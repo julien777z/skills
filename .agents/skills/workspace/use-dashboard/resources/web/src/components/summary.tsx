@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@dashboard/components/ui/card";
 import { Text, WebLink } from "@dashboard/components/text";
 import { useEntryIcon } from "@dashboard/extensions";
-import { TONE_FILL, TONE_TEXT } from "@dashboard/lib/tones";
+import { TONES } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type { Heading, Metric, Progress } from "@dashboard/types";
 
@@ -19,7 +19,7 @@ export function HeadingBlock({ heading, updatedAt }: { heading: Heading; updated
       {(heading.notice || heading.subtitle) && (
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
           {heading.notice && (
-            <span className={cn("min-w-0 font-semibold text-foreground", heading.notice.tone && TONE_TEXT[heading.notice.tone])}>
+            <span className={cn("min-w-0 font-semibold text-foreground", heading.notice.tone && TONES[heading.notice.tone].text)}>
               <Text value={heading.notice.label} />
             </span>
           )}
@@ -45,7 +45,7 @@ export function Metrics({ metrics }: { metrics: Metric[] }) {
             <p className="text-sm text-muted-foreground">
               <Text value={metric.label} />
             </p>
-            <p className={cn("text-2xl font-semibold tabular-nums", metric.tone && TONE_TEXT[metric.tone])}>
+            <p className={cn("text-2xl font-semibold tabular-nums", metric.tone && TONES[metric.tone].text)}>
               <Text value={metric.value} />
             </p>
             {metric.detail && (
@@ -92,7 +92,7 @@ export function ProgressCard({ progress }: { progress: Progress }) {
               <span
                 key={index}
                 title={segment.label}
-                className={cn("h-full rounded-sm", segment.tone ? TONE_FILL[segment.tone] : "bg-secondary")}
+                className={cn("h-full rounded-sm", segment.tone ? TONES[segment.tone].fill : "bg-secondary")}
                 style={{ flexGrow: segment.weight ?? 1, flexBasis: 0 }}
               />
             ))

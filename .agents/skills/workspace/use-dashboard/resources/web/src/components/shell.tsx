@@ -6,7 +6,7 @@ import { useLabelTone } from "@dashboard/components/pill";
 import { SEGMENTED_TABS_CLASS, segmentedTabClass } from "@dashboard/components/segmented-tabs";
 import { Text, WithoutReferences } from "@dashboard/components/text";
 import { Badge } from "@dashboard/components/ui/badge";
-import { TONE_FILL, TONE_TEXT, toneBadge } from "@dashboard/lib/tones";
+import { TONES } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type { Label } from "@dashboard/types";
 
@@ -24,7 +24,7 @@ export type SidebarEntry = {
 export function StatusBadge({ status, className }: { status: Label; className?: string }) {
   return (
     <Badge
-      variant={toneBadge(useLabelTone(status.label, status.tone))}
+      tone={useLabelTone(status.label, status.tone)}
       data-label=""
       className={cn("shrink-0 rounded-full px-2.5 py-1", className)}
     >
@@ -86,7 +86,7 @@ function SidebarBadge({ badge }: { badge: Label }) {
   const tone = useLabelTone(badge.label, badge.tone);
 
   return (
-    <span data-label="" className={cn("shrink-0 text-xs tabular-nums", tone ? TONE_TEXT[tone] : "text-muted-foreground")}>
+    <span data-label="" className={cn("shrink-0 text-xs tabular-nums", tone ? TONES[tone].text : "text-muted-foreground")}>
       <WithoutReferences>
         <Text value={badge.label} />
       </WithoutReferences>
@@ -101,7 +101,7 @@ function TabStatus({ status }: { status?: Label }) {
 
   return (
     <span title={status.label.split("`").join("")} className="flex items-center">
-      <span className={cn("size-2 rounded-full", tone ? TONE_FILL[tone] : "bg-muted-foreground/50")} />
+      <span className={cn("size-2 rounded-full", tone ? TONES[tone].fill : "bg-muted-foreground/50")} />
       <span className="sr-only">
         <WithoutReferences>
           <Text value={status.label} />

@@ -59,7 +59,7 @@ export function PrIcon({ state, className }: { state: PullRequestState; classNam
 export function PrBadge({ pr }: { pr: PullRequestRef }) {
   const style = PR_STYLES[pr.state];
   const badge = (
-    <Badge variant="outline" className="rounded px-1 py-0.5 align-text-bottom font-mono text-[0.85em] font-medium leading-none hover:bg-accent">
+    <Badge outline className="rounded px-1 py-0.5 align-text-bottom font-mono text-[0.85em] font-medium leading-none hover:bg-accent">
       <PrIcon state={pr.state} className="size-3.5" />
       <span className={cn(pr.state === "closed" && "line-through")}>
         {pr.state !== "open" && <span className="font-sans text-muted-foreground">{`${style.name} `}</span>}

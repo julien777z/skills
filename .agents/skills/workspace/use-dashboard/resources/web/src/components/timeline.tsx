@@ -6,7 +6,7 @@ import { anchorOf, FloatingTip, type TipAnchor } from "@dashboard/components/flo
 import { SectionCard } from "@dashboard/components/section-card";
 import { Text } from "@dashboard/components/text";
 import { Badge } from "@dashboard/components/ui/badge";
-import { TONE_FILL } from "@dashboard/lib/tones";
+import { TONES } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type { TimelineBar, TimelineGap, TimelineLane, TimelineSection, Tone } from "@dashboard/types";
 
@@ -224,7 +224,7 @@ function LaneBars({ lane, laneIndex, segments, setHovered }: {
                 aria-label={`${lane.label}${bar.label ? `, ${bar.label}` : ""}: ${formatDuration(time(bar.end) - time(bar.start))}`.split("`").join("")}
                 className={cn(
                   "absolute top-1.5 h-5 rounded-[3px] outline-none ring-offset-1 ring-offset-card transition-opacity focus-visible:ring-2 focus-visible:ring-ring",
-                  tone ? TONE_FILL[tone] : "bg-[hsl(var(--series-1))]",
+                  tone ? TONES[tone].fill : "bg-[hsl(var(--series-1))]",
                 )}
                 style={{
                   left: `${((start - segment.start) / spanWeight(segment)) * 100}%`,
@@ -247,13 +247,13 @@ function LaneBars({ lane, laneIndex, segments, setHovered }: {
 function LaneLabel({ lane, onOpen }: { lane: TimelineLane; onOpen: () => void }) {
   const body = (
     <>
-      <span className={cn("size-2 shrink-0 rounded-full", lane.tone ? TONE_FILL[lane.tone] : "bg-muted-foreground/50")} />
+      <span className={cn("size-2 shrink-0 rounded-full", lane.tone ? TONES[lane.tone].fill : "bg-muted-foreground/50")} />
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
         <span className="min-w-0 font-medium">
           <Text value={lane.label} />
         </span>
         {lane.tag && (
-          <Badge variant="outline" className="shrink-0 font-normal">
+          <Badge outline className="shrink-0 font-normal">
             <Text value={lane.tag} />
           </Badge>
         )}

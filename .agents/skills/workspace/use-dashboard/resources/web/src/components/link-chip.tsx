@@ -10,7 +10,7 @@ export function LinkChip({ link }: { link: LabeledLink }) {
 
   return (
     <WebLink href={link.url} className="hover:no-underline">
-      <Badge variant="outline" className="font-normal hover:bg-accent">
+      <Badge outline className="font-normal hover:bg-accent">
         {link.label && <span className="text-muted-foreground">{link.label} ·</span>}
         {link.text}
         <ExternalIcon className="text-muted-foreground" />

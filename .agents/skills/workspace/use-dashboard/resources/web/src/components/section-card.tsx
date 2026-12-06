@@ -5,7 +5,7 @@ import { DialogTitle } from "@dashboard/components/ui/dialog";
 import { CountChip } from "@dashboard/components/count-chip";
 import { Fold } from "@dashboard/components/fold";
 import { Text } from "@dashboard/components/text";
-import { TONE_FILL } from "@dashboard/lib/tones";
+import { TONES } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import { useFoldHash } from "@dashboard/hooks/use-filter-hash";
 import type { Tone } from "@dashboard/types";
@@ -36,7 +36,7 @@ export function SectionCard({ title, count, total, countNote, tone, icon: Icon, 
   const fold = useFoldHash(title, !collapsed);
   const lead = (
     <>
-      {tone && <span className={cn("size-2 shrink-0 rounded-full", TONE_FILL[tone])} />}
+      {tone && <span className={cn("size-2 shrink-0 rounded-full", TONES[tone].fill)} />}
       {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" />}
     </>
   );

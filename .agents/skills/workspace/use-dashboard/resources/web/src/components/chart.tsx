@@ -4,7 +4,7 @@ import { DetailsDialog } from "@dashboard/components/details-dialog";
 import { FloatingTip, type TipAnchor } from "@dashboard/components/floating-tip";
 import { SectionCard } from "@dashboard/components/section-card";
 import { Text } from "@dashboard/components/text";
-import { TONE_COLOR } from "@dashboard/lib/tones";
+import { TONES } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type { ChartItem, ChartSection, Tone } from "@dashboard/types";
 
@@ -31,7 +31,7 @@ function hueDistance(first: number, second: number): number {
 
 function seriesFor(items: ChartItem[]): string[] {
   const toneHues = items.flatMap((item) => {
-    const color = item.tone ? themeColor(TONE_COLOR[item.tone]) : null;
+    const color = item.tone ? themeColor(TONES[item.tone].color) : null;
 
     return color && color.saturation >= GRAY_SATURATION ? [color.hue] : [];
   });
@@ -48,7 +48,7 @@ function seriesFor(items: ChartItem[]): string[] {
 }
 
 function toneFill(tone: Tone): string {
-  return `hsl(var(--${TONE_COLOR[tone]}))`;
+  return `hsl(var(--${TONES[tone].color}))`;
 }
 
 function itemColors(section: ChartSection): string[] {
