@@ -15,7 +15,6 @@ from guidance_tree import (
     source_files,
     third_party_skill_names,
 )
-
 from models import Budgets
 
 BUDGETS_PATH: Final[Path] = Path(__file__).parent / "budgets.json"
@@ -69,7 +68,9 @@ def find_budget_problems(agents_dir: Path) -> list[str]:
     for relative, limit in budgets["files"].items():
         path = agents_dir / relative
 
-        if path.exists() and (count := word_count(path.read_text(encoding="utf-8"))) > limit:
+        if not path.exists():
+            problems.append(f"{relative}: listed in budgets.json but missing")
+        elif (count := word_count(path.read_text(encoding="utf-8"))) > limit:
             problems.append(f"{relative}: {count} words, budget {limit}")
 
     for rule in sorted((agents_dir / RULES_DIRNAME).glob("*.md")):

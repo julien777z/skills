@@ -28,23 +28,40 @@ SKILL_CONTEXT_AFTER_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"^(?:['’]s\b|[\"')]?\s+skills?\b)", re.IGNORECASE
 )
 
+SKILL_REFERENCE_BEFORE_PATTERN: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:skills?|invok(?:e|es|ed|ing)|hand(?:s|ing)? off to)\s+[\"'(]?$", re.IGNORECASE
+)
+
+SKILL_REFERENCE_AFTER_PATTERN: Final[re.Pattern[str]] = re.compile(
+    r"^(?:['’]s\s+(?:\*\*|rubric|references?|workflow|checklist|template|protocol)|\s+skills?\b)",
+    re.IGNORECASE,
+)
+
 CONTEXT_BEFORE_CHARS: Final[int] = 30
 CONTEXT_AFTER_CHARS: Final[int] = 10
+REFERENCE_AFTER_CHARS: Final[int] = 20
 
 
-def is_in_skill_context(
-    text: str,
-    match: re.Match[str],
-    before_pattern: re.Pattern[str] = SKILL_CONTEXT_BEFORE_PATTERN,
-    after_pattern: re.Pattern[str] = SKILL_CONTEXT_AFTER_PATTERN,
-    after_chars: int = CONTEXT_AFTER_CHARS,
-) -> bool:
-    """Report whether the words around a matched name show it names a skill."""
+def is_in_skill_context(text: str, match: re.Match[str]) -> bool:
+    """Report whether the words around a matched known name show it names a skill."""
 
     before = text[max(0, match.start() - CONTEXT_BEFORE_CHARS) : match.start()]
-    after = text[match.end() : match.end() + after_chars]
+    after = text[match.end() : match.end() + CONTEXT_AFTER_CHARS]
 
-    return bool(before_pattern.search(before) or after_pattern.search(after))
+    return bool(
+        SKILL_CONTEXT_BEFORE_PATTERN.search(before) or SKILL_CONTEXT_AFTER_PATTERN.search(after)
+    )
+
+
+def is_skill_reference(text: str, match: re.Match[str]) -> bool:
+    """Report whether the words around any quoted name leave no doubt that it names a skill."""
+
+    before = text[max(0, match.start() - CONTEXT_BEFORE_CHARS) : match.start()]
+    after = text[match.end() : match.end() + REFERENCE_AFTER_CHARS]
+
+    return bool(
+        SKILL_REFERENCE_BEFORE_PATTERN.search(before) or SKILL_REFERENCE_AFTER_PATTERN.search(after)
+    )
 
 
 def skill_mentions(text: str, skill_names: set[str]) -> Iterator[re.Match[str]]:

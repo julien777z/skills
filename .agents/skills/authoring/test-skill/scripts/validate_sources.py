@@ -20,14 +20,13 @@ from guidance_size import (
     word_count,
 )
 from guidance_tree import (
-    CONTEXT_AFTER_CHARS,
     EXTERNAL_RESOURCES_FILENAME,
     GENERATED_DIRNAME,
     REFERENCES_DIRNAME,
     RULES_DIRNAME,
     SKILL_ENTRY_FILENAME,
     SKILLS_DIRNAME,
-    is_in_skill_context,
+    is_skill_reference,
     skill_mentions,
     skill_packages,
     source_files,
@@ -47,13 +46,6 @@ INSTALL_MARKER_FILENAME: Final[str] = "installed"
 REPOSITORY_URL_TEMPLATE: Final[str] = "https://github.com/{repository}"
 QUOTED_NAME_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"(?<![\w/.-])`(?P<name>[a-z0-9]+(?:-[a-z0-9]+)+)`(?![\w-])"
-)
-SKILL_REFERENCE_BEFORE_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"\b(?:skills?|invok(?:e|es|ed|ing)|hand(?:s|ing)? off to)\s+[\"'(]?$", re.IGNORECASE
-)
-SKILL_REFERENCE_AFTER_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"^(?:['’]s\s+(?:\*\*|rubric|references?|workflow|checklist|template|protocol)|\s+skills?\b)",
-    re.IGNORECASE,
 )
 GLOBAL_RULES_FILENAME: Final[str] = "global.md"
 GLOBAL_RULES_NAME: Final[str] = "global"
@@ -313,15 +305,8 @@ def find_reference_problems(skills_dir: Path) -> list[str]:
 
         for match in QUOTED_NAME_PATTERN.finditer(text):
             name = match.group("name")
-            names_skill = is_in_skill_context(
-                text,
-                match,
-                SKILL_REFERENCE_BEFORE_PATTERN,
-                SKILL_REFERENCE_AFTER_PATTERN,
-                CONTEXT_AFTER_CHARS * 2,
-            )
 
-            if name in known or not names_skill:
+            if name in known or not is_skill_reference(text, match):
                 continue
 
             location = path.relative_to(skills_dir.parent.parent).as_posix()
@@ -755,7 +740,7 @@ def run_command(arguments: argparse.Namespace) -> SyncOutcome:
                 listed = find_readers(root / agents_dirname, arguments.name, arguments.section)
             case SourceCommand.WORDING:
                 listed = wording_report(root / agents_dirname)
-            case _:
+            case SourceCommand.GROWTH:
                 listed = growth_report(root, agents_dirname, arguments.base)
 
         for line in listed:
