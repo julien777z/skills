@@ -23,7 +23,7 @@ CACHE: Final[TemplateCache] = TemplateCache(
     retention=timedelta(days=30),
 )
 BUILD: Final[NodeBuild] = NodeBuild(
-    minimum_node=16,
+    minimum_node=20,
     version_pattern=re.compile(r"v(\d+)\."),
 )
 TIMEOUTS: Final[dict[ToolStep, timedelta]] = {
