@@ -37,7 +37,7 @@ Return specific file paths. Be exhaustive.
 ```
 
 Collect the outputs and synthesize them into an architecture summary, saved in the task notes
-so a resumed run reads it rather than mapping again:
+(`session-ledger`) as a `records` entry of kind `architecture`, so a resumed run reads it rather than mapping again:
 - 1-2 page structured summary covering application type, tech stack, trust model, input surfaces, and baseline comparable
 - Include the key file paths from all agents — these become the reviewers' starting points
 - This summary is copied verbatim into every reviewer's brief as the map of the target

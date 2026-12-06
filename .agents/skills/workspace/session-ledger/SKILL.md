@@ -30,16 +30,19 @@ The notes file, not a chat summary, is the source of truth for task state.
 
 ```yaml
 task: "<one line>"
-plan:
-  status: proposed | shown | approved | complete
-  approved_by: "<the user's words and when, only if they approved it>"
-  steps:
-    - title: "<what the step changes>"
-      origin: user | agent
-      status: next | active | done | blocked | skipped
-      estimate: "<wall-clock>"
-      started: "<time>"
-      finished: "<time>"
+plans:
+  - title: "<what the plan delivers>"
+    goal: "<one line>"
+    status: proposed | shown | approved | complete | withdrawn
+    shown: "<time>"
+    approved_by: "<the user's words and when, only if they approved it>"
+    steps:
+      - title: "<what the step changes>"
+        origin: user | agent
+        status: next | active | done | blocked | skipped
+        estimate: "<wall-clock>"
+        started: "<time>"
+        finished: "<time>"
 questions:
   - question: "<text>"
     options: ["<option>"]
@@ -56,6 +59,10 @@ pull_requests:
   - url: "<canonical URL>"
     relation: created | touched | reference
     accepted_head: "<sha>"
+records:
+  - kind: "<what the record is, such as dashboard, pause, lock or architecture>"
+    summary: "<one line>"
+    data: {}   # the fields the skill that writes this kind names
 next_action: "<one line>"
 ```
 
@@ -66,6 +73,9 @@ next_action: "<one line>"
 - `created` needs this task's creation receipt and `touched` needs work this task did on it; finding
   or watching a pull request makes it only a `reference`. Before acting on a recorded pull request,
   check its current state on the host; leave out references and closed or merged ones unless asked.
+- A plan the user drops, or one a later plan replaces, is `withdrawn`, never deleted.
+- A skill that keeps its own state in the notes writes it as a `records` entry of its own `kind`,
+  updating that entry rather than adding a second for the same subject.
 - Only the user's own words make a plan `approved` or a question `answered`. A shown plan and steps
   you added proceed under the task's authorization but are never recorded as approved. When
   rebuilding, summaries, worker reports and task lists show what was done, never what the user

@@ -19,7 +19,7 @@ Run only when the user asks for the pause in their own words.
    work: wait for its push, or copy its worktree's changes to the task's working-files folder first.
 3. Cancel every running review, acceptance gate, council round, security reviewer, test suite,
    walkthrough and merge gate.
-4. Write a pause note in the task notes (`session-ledger`): start time, the user's words, the task's
+4. Write a pause note in the task notes (`session-ledger`), a `records` entry of kind `pause`: start time, the user's words, the task's
    saved step, and per stopped item its pull request or scope, head, stage, unpushed files, brief and
    next action. A result that arrives after the stop is kept there and not acted on.
 5. Report one line per stopped item, then answer what the user raised.

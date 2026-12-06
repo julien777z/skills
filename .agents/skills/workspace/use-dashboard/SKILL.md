@@ -93,8 +93,8 @@ replaces the harness's route.
   route with its own output path, `.version.js` file and first-render check.
 - **Built-in routes first.** Use what the harness renders itself (an inline renderer, its theme)
   before a published page or a browser.
-- **One page per purpose.** Each published or opened page is a `dashboard` artifact in the task notes
-  (`session-ledger`) holding its `purpose` (a short phrase, such as `weekly release review`), `link`
+- **One page per purpose.** Each published or opened page is a `records` entry of kind `dashboard` in
+  the task notes (`session-ledger`) whose `data` holds its `purpose` (a short phrase, such as `weekly release review`), `link`
   and `publish_target` (the route, and for a hosted copy its tool or repository, branch and
   directory). Before publishing, look the purpose up and update that entry's page and target; only a
   new purpose gets a new page. New looks, data or inputs keep the purpose, link and target.

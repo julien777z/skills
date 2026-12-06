@@ -24,9 +24,9 @@ marker and a deploy the user reported are the only record, and a revision with n
    repository: `chore(migrations): lock revisions <ids>`.
 5. **Report** each locked revision by chain and file and the pushed commit to deploy, and state as
    a notice (not a question) that revision changes stay local until the user unlocks, since one
-   pushed before the deploy would ride into it. Record the lock in the task notes; once a held
-   local branch exists, record its name and head.
+   pushed before the deploy would ride into it. Record the lock in the task notes (`session-ledger`)
+   as a `records` entry of kind `lock`; once a held local branch exists, add its name and head.
 
 The hold is the one `database-migrations` defines and the exception the Pre-Push Gate allows. Only
 the user's own words unlock; then rebase the held local branch onto the pull request's branch,
-validate, push, and record the unlock.
+validate, push, and record the unlock in that entry.
