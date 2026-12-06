@@ -101,6 +101,7 @@ paths:
 - Leave an unavailable action out when another beside it is available. Show it disabled only when
   nothing else in its group is available, when a plan locks a paid control, or while its
   prerequisite can still be met (incomplete input, unchanged values, already running).
+- A form's save stays disabled until a value differs from what was loaded.
 - Never show a form the product would refuse in full. Show why, the way forward and one action to
   leave, and have the server refuse that submission too.
 - A page that edits saved values (settings, a profile, a record's edit page) saves through one shared

@@ -30,7 +30,8 @@ paths:
   without shifting the reader's position. End-user pages have no Refresh control; retrying a failed
   action or load, state-changing controls and staff tools are fine.
 - Tabs, disclosures and row actions load with the page, after visible data, and are reused on open;
-  an action opening another window hands it the data. Verify starting on another tab, caches empty.
+  row actions preload only shared or inexpensive data, costly per-row reads following the next
+  bullet. An action opening another window hands it the data. Verify starting on another tab, caches empty.
 - A navigating click shows the destination at once. Load it ahead on pointer rest, focus or a cheap
   link in view; for costly destinations, only the signaled row. After about 200 ms its frame and
   skeleton replace the page: a preloaded destination never flashes a skeleton, and the old page
@@ -43,7 +44,7 @@ paths:
   decision; other information is a slim notice (one line, soft tint, no border). Success shows at
   most a toast; delete dismissible "done" banners and their stored dismissal.
 - A toast reports a result the page doesn't show, or a flow's completion; none between steps, never
-  repeating on-screen text or claiming what didn't happen. Save stays disabled until a value differs.
+  repeating on-screen text or claiming what didn't happen.
 - Account and workspace banners show only on top-level pages, decided by navigation level in one
   place; one explaining why this page's actions are refused shows wherever they are.
 - At most two non-error banners per surface; errors may coexist. Fix states that shouldn't coexist at

@@ -49,7 +49,7 @@ paths:
   content.
 - Align paired editable and read-only values on the same row.
 - An overflowing frame always shows its scrollbar, overlay platforms included (shared scroll
-  component).
+  component), over general advice to hide scrollbars.
 - A stacked table row left-aligns each value under its label; only "⋯" takes the right edge.
 
 ## Navigation and Access
@@ -92,7 +92,8 @@ paths:
 ## Dialogs and Flows
 
 - A flow starts at its first question; intro steps go, their needed context becoming one or two
-  sentences in the first step's description. A one-step flow is a page without a stepper.
+  sentences in the first step's description. A one-step flow is a page without a stepper. This holds
+  over onboarding advice to open with a welcome screen or concept tour.
 - Multi-step flow steps are pages in the flow's chrome, never dialogs; one form serves both the page
   and the dialog.
 - A short-form record is created in a dialog from its list; a create page is for document-like
@@ -102,12 +103,14 @@ paths:
 - A dialog holds one form; choosing between forms happens on the trigger menu, never tabs inside. A
   field the form submits (a type selector) stays inside the dialog.
 - Step footers put "Back" at the start and the forward action at the end, or a lone forward action at
-  the start, labeled "Next", then "Submit" on the last step, never by content ("Save address").
+  the start, labeled "Next", then "Submit" on the last step, never by content ("Save address"),
+  whether or not each step saves as it advances, and over general advice to name a button for its
+  action.
 - "Next" only moves on. A required action (linking, uploading) gets its own button in the step, with
   "Next" disabled until done; steps never auto-advance.
 - Every page, state pages included, renders in the product layout with headed, described sections
   holding what the reader needs next (the record, its status, and the action in the section footer);
   never a lone centered label and button, or a card under stale chrome. A confirmation thanks the
-  reader, says what they have and what comes next (never "appears here"), and ends on one action
+  reader, marks the success (never a neutral status panel), says what they have and what comes next (never "appears here"), and ends on one action
   back to where they started, or home. The unknown-address page is a centered message outside the
   navigation with one action home.

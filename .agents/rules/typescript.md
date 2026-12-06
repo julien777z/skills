@@ -30,14 +30,14 @@ type Status = (typeof Status)[keyof typeof Status];
   role-suffixed names (`*Action.ts`, `*Lookup.ts`, `*Watcher.ts`, `*Extractor.ts`, `*Url.ts`,
   `*Collections.ts`); the folder conveys the role. Cross-domain helpers go in a generic `utils` or
   `lib` module.
-- A component module is the exception: it exports one component (`general-react.md`), and its domain
-  becomes the folder those files share. A component that is another's variant or a hook's wrapper
-  merges like any other fragment.
 - Split a domain module into a subfolder (named for the domain, files for subareas) only past about
   1,000 lines.
 - Fewer files and functions is the default. A module whose public surface is one function, small
   type or constant merges into the module that owns its concern; several one-symbol modules of one
   shape are one module.
+- A component module is the exception to the broad-domain, subfolder and fewer-files bullets: it
+  exports one component (`general-react.md`), and its domain becomes the folder those files share. A
+  component that is another's variant or a hook's wrapper merges like any other fragment.
 - A function with one caller lives in that caller unless it is reused, recursive, or long enough that
   inlining would bury the caller's shape.
 - A module whose every function is one call to the module beneath with the same arguments is deleted;

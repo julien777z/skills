@@ -127,8 +127,8 @@ async def pay_invoice(invoice_id: UUID) -> Payment:
   quiet them; delete any you find.
 - Instead, turn the category off once in the tool's configuration (or filter it once in the lint
   gate), with the reason beside it, for every package and file — only when it reports third-party
-  missing or unknown types, or misreads a construct the codebase relies on everywhere. Checks on our
-  own code stay on. Generator-emitted directives stay.
+  missing or unknown types, or misreads a construct the codebase relies on everywhere. It applies to
+  our code too, and every other check stays on. Generator-emitted directives stay.
 - A package the user owns is not third-party wherever it lives: publish its types at its source
   (`py.typed` and the annotations its public surface needs).
 
