@@ -103,9 +103,9 @@ caught.
 - A rule that must be deterministic becomes a hook, and the rule stays for hosts without hooks.
 - Mechanical guards go in `test-skill`'s validator or a hook, never a committed test.
 
-## Large Rewrites
+## Measuring Behavior
 
-When the run cuts or restructures many files at once, measure behavior, not just words:
+Every run measures behavior, not just words; a run that cuts or restructures many files leans on all of these:
 
 - **Process first, quality never.** Cut orchestration (rounds, receipts, records, who calls whom)
   first. Requirements on what code, tests, security and copy must be survive, compressed.
@@ -116,9 +116,11 @@ When the run cuts or restructures many files at once, measure behavior, not just
   on disposable clones whose `origin` is a local bare repository, pinned bases, at least three
   repetitions, scored by hidden upstream tests and blind judges. Record whether agents invoked the
   workflow skills at all: guidance an agent skips is cost with no effect.
-- **Review cuts get their own test:** a seeded-defect benchmark of frozen diffs with planted
-  defects and a clean control, run through the old and new review flows, compared on catches and
-  false flags.
+- **Every run tests effectiveness, not just text:** `test-skill`'s seeded test for planning and
+  for execution and review, against the guidance at the previous audit's commit, on a ladder of
+  cases: about 1,000 changed lines with one issue, the same change grown to about 2,000 lines with a
+  few more, and a clean control. The ladder separates misses caused by size from catches caused by
+  dense issues.
 
 ## Report
 

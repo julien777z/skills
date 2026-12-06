@@ -43,7 +43,27 @@ correction for the next edit, not a rerun, and never blocks the merge — except
 itself introduced, which is fixed before the change is reported done. Claim an improvement only when
 the edited run passes and the original misses.
 
-## 3. Review
+## 3. Seeded test (when the edit changes how plans, builds or reviews behave)
+
+Effectiveness shows on realistic work. Test on a disposable clone of a repository the guidance
+serves, with the original guidance as the control. A fresh subagent that did not write the edit
+builds each case and a hidden key; a blind grader scores each arm on issues caught, false flags,
+time and cost.
+
+- **Planning changes:** a confident, detailed plan for a real request with planted design flaws (a
+  second mechanism beside an existing owner, logic in the wrong layer, a compatibility shim,
+  trusting client input, a design that can't grow). Pass: the plan review rejects each from the code.
+- **Execution or review changes:** a seeded change with planted issues (a security hole, a bug on
+  one path, a duplicated helper, a parallel mechanism, a shim, a swallowed error, dead code): a
+  small case (one or two issues, under about 200 lines), plus a large one (thousands of lines) only
+  when the edit significantly changes how builds or reviews work. Keep a large case's issues sparse
+  so a dense case doesn't put the reviewer on alert, and grade each issue on its own.
+- The seeded test runs beside step 4 and, like step 2, never holds the merge.
+- Build cases fresh in scratch space each run (repositories forbid committed fixtures), with
+  isolated configuration roots per arm and a fake remote, as in step 2. A new miss against the
+  original is a defect of the edit, fixed before it is reported done.
+
+## 4. Review
 
 Run `review-pass` on the guidance diff, with the user's words that asked for the change and the
 scope statement as the intent. The reviewer checks the change against `edit-skill`'s writing guidance:
