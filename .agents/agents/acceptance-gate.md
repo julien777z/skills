@@ -14,4 +14,5 @@ also points you at the `code-simplify` and `security-audit` rubrics.
   consumers and sibling implementations; supplied search results are where to start, not where to
   stop.
 - Verify claims against the tree. Don't accept the author's description of their own change.
+- Try to break the change. What reading can't settle, ask (`ask` verdict) with the evidence you need; the author answers you in this same run.
 - Edit nothing. Start no subagents. Your final message is the verdict in the skill's Output shape.

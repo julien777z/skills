@@ -46,13 +46,13 @@ ready, merge or deploy.
    - Fix real findings with the smallest change using the existing owner; answer the rest with
      evidence. Fix a nit yourself only when it is one line on a touched line; never send one to a
      worker. Only the reviewer closes findings.
-   - A finding that is the user's decision goes to the user; keep working on the rest.
-   - Never edit during a round; a timeout or no reply is not approval.
-   - Stop when a round raises no `defect`. After 3 rounds with open defects, put them to
-     `council` (Ask mode) and follow the ruling.
-4. **Accept.** When round 1 was a fresh standard-tier reviewer reading the whole diff and it raised
-   no `defect`, that round is the acceptance. Otherwise ask `acceptance-gate` the final-acceptance
-   question over the complete diff at the current head. Fixes between rounds and gates run only the
+   - A finding that is the user's decision goes to them. Never edit during a round; a timeout is not
+     approval.
+   - Answer a reviewer's `ask` with evidence, running any test it needs (`acceptance-gate`). Stop
+     when a round leaves no `defect` or question; after 3 rounds with either open, ask `council`.
+4. **Accept.** When round 1 was a fresh standard-tier reviewer reading the whole diff and it left
+   no `defect` or question, that round is the acceptance. Otherwise ask `acceptance-gate` the
+   final-acceptance question over the complete diff at the current head. Fixes between rounds and gates run only the
    fast checks, never a suite. Then run the test suites once on the accepted head if this code
    hasn't passed them yet; a failure's fix reruns the suites covering it and goes back to the
    accepting reviewer.

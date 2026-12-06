@@ -37,7 +37,10 @@ judges by [the rubric](references/rubric.md).
 - A `style` flag closes with its fix plus the author's re-read and fast checks; no new gate.
 - A `defect` flag on a state that no real writer path reaches is answered with that evidence, never
   repaired.
-- If a gate asks only for missing evidence, send the evidence to the same gate.
+- An `ask` verdict is the gate poking a hole it cannot settle by reading: answer each question to the
+  same gate with evidence, never assertion. When the answer needs an experiment (a test, a seeded or
+  scenario run, a measurement, a trace through the code), run it first and send what it showed. The
+  gate then accepts, flags or asks again; each exchange counts as a round.
 - After 3 failed rounds on the same change, put it to `council` (Ask mode) and follow the ruling. A
   ruling never accepts a confirmed defect, exploitable vulnerability or failing required check.
 - Record the accepted head SHA in the task notes; a later merge re-gates only if the patch changed.
@@ -46,7 +49,8 @@ judges by [the rubric](references/rubric.md).
 
 ```markdown
 Gate: <question> — <item>
-Verdict: accept | flag | fix | close | defer | do
+Verdict: accept | flag | ask | fix | close | defer | do
+- <per question: what the change could break, why reading can't settle it, the evidence that would>
 - <per flag: [defect|style], quoted line, what's wrong, the rule or intent it breaks, the remedy>
 - <per acceptance: why each notable addition is sound>
 Greps: <five-grep hits, or "no hit">
