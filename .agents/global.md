@@ -1,3 +1,8 @@
+---
+description: Rules that hold in every repository, regardless of its stack or conventions.
+alwaysApply: true
+---
+
 # Global Rules
 
 What binds before any skill loads. Everything else lives in the skill or rule that owns its subject.
@@ -7,7 +12,7 @@ What binds before any skill loads. Everything else lives in the skill or rule th
 - Changes under `.agents` go through `edit-skill`. Never write to a harness's memory or a user-level
   instruction file outside the canonical rules and skills; a user instruction that is not a guidance
   fix holds for this session only.
-- Read the shared rules that apply to the files you touch (see the rule table) even when the harness
+- Read the shared rules that apply to the files you touch even when the harness
   does not load them.
 - When told installed guidance changed, re-read the changed files before acting on them again.
 - Use the installed skill a request names; never approximate it by hand.
@@ -35,8 +40,8 @@ What binds before any skill loads. Everything else lives in the skill or rule th
   check or test to pass it; if the compliant change can't be made now, leave the violation visible
   and say so.
 - Message another session or agent only as the user authorized.
-- Judge a design by what it does for the product and its users, never by how much work it is to
-  build; the cost is the user's call.
+- Judge a design by what it does for the product and its users, never by how much work it takes;
+  the cost is the user's call.
 - In a game, the design is yours: fix whatever stands out as wrong or weak in the same work and
   report it. The core loop or genre, what players pay for, security, disclosure and authorization
   stay with the user.
@@ -61,7 +66,7 @@ What binds before any skill loads. Everything else lives in the skill or rule th
 - Trace a cause to the component that produced it before stating it.
 - After any action that changes shared state, read the resulting state before reporting it or moving
   on, and fix what the read shows wrong.
-- A worker's or subagent's report is a claim; check it at the source before relaying or building on it.
+- A worker's report is a claim; check it at the source before relaying or building on it.
 - Run an irreversible step only after its gating check has been read, never in the same command.
 - Before deleting, overwriting, resetting or stopping anything — data, records, branches, worktrees,
   containers, cloud resources — read each target's actual state, who else uses it and what the step
@@ -70,6 +75,6 @@ What binds before any skill loads. Everything else lives in the skill or rule th
   never turn it into a question for the user. Report what was refused.
 - Never ask for a secret in chat; use the harness's secret request or the credential store. Keep a
   platform's own action-time confirmations.
-- Every figure in a report (a count, duration, percentage or cost) comes from a measurement or a
+- Every figure in a report comes from a measurement or a
   source you can name.
 - Never poll a pull request with sleeps or timed check-ins unless a skill does.

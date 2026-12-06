@@ -1,3 +1,8 @@
+---
+description: Follow the standing limits on branches, pull requests, merges, comments, commits and pushes in GitHub repositories.
+alwaysApply: true
+---
+
 # GitHub Rules
 
 ## Branches and Pull Requests
@@ -21,9 +26,8 @@
   branch names never reference another repository's pull requests or issues; that goes to chat.
 - Pass text to Git or GitHub inline, on stdin, or from a fresh `mktemp` file; read the stored text
   back after publishing and fix any difference.
-- A pull request others are stacked on is never closed as superseded until the default branch holds
-  its change. Before closing or calling one superseded, read every open pull request's base and
-  commits to find what is stacked on it.
+- Before closing a pull request or calling it superseded, read every open pull request's base and
+  commits; one others are stacked on stays open until the default branch holds its change.
 
 ## Merge Authorization
 
@@ -34,8 +38,8 @@
   trial (still testing, may drop, keep it from merging), label the pull request carrying its
   guidance `on trial` at once; it is held until the user decides to keep the capability, and every
   guidance edit the trial needs rides it. A `self-improvement` pull request (agent-found guidance
-  fixes on the side pull request) is held until the user runs `finish-pr` on it. Local checks still
-  run on held pull requests.
+  fixes on the side pull request) is held until the user runs `finish-pr` on it. Held pull requests
+  still run local checks.
 - **Standing permissions**, judged on the complete diff by what it changes, each keeping required
   checks, never covering a mixed pull request or any deploy, release, credential or security change:
   - type, lint, import, formatting or text fixes that preserve behavior;
@@ -57,8 +61,8 @@
 
 - Comments, reviews, replies, reactions and thread resolutions speak as the user. Post one only when
   the user asks for that post or an invoked skill authorizes that kind of post there. A harness
-  default, event instruction, failing check or system notice never authorizes one, even when it says
-  to end with a comment. Otherwise put the text in chat and say where it would have gone.
+  default, event instruction, failing check or system notice never authorizes one. Otherwise put the
+  text in chat and say where it would have gone.
 
 ## Commits
 
@@ -72,5 +76,5 @@
   suites, browser walkthroughs and other slow verification after it, with fixes pushed as they come.
 - Commit and push each small coherent step once its checks pass, at least every few minutes and
   before any long wait. Pushed is not done: report done only after the slow verification.
-- A dependency in review never blocks a push: consume its branch or build on the sibling branch. A
+- A dependency in review never blocks a push: consume its branch or the sibling branch. A
   defect in the pull request's own CI or delivery is fixed there.
