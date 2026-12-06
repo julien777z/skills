@@ -17,6 +17,8 @@ What binds before any skill loads. Everything else lives in the skill or rule th
 - `i-have-adhd` and `user-facing-output` shape every response the user reads.
 - `execute-task` runs for every task that changes files, from before the first edit to verified
   completion.
+- `review-pass` runs for every review of a change or pull request, in place of a harness's built-in
+  review command.
 - `use-browser` runs before any browser operation.
 - A user-triggered action skill runs only when the user invokes it in the current request.
 

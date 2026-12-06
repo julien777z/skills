@@ -1,6 +1,6 @@
 ---
 name: review-pass
-description: Review a change through an independent reviewer, fix what it finds, and finish with a fresh reviewer's acceptance of the whole diff. Use when the user asks for a code review, a review loop or "sol loop", or to watch or babysit a pull request for review feedback, and as the review step before a pull request is reported done or merged. Never merges.
+description: 'The review for every code change or pull request, used in place of any built-in review command: an independent reviewer, fixes, and fresh acceptance of the whole diff. Use whenever the user asks for a code or pull-request review, a review loop or "sol loop", or to watch or babysit a pull request, and as the review before a pull request is reported done or merged. Never merges.'
 short_description: 'Independent review loop, then fresh acceptance of the whole change.'
 ---
 
