@@ -35,15 +35,14 @@ a page title that converts to nothing and two titles in one subject that convert
 page's text color for emphasized work, `done`, a purple for finished or merged work, or `neutral`,
 gray for what calls for no action; blue marks links only. Pills, which name categories rather than
 states, also take `sky`, `fuchsia`, `cyan`, `teal`, `lime`, `yellow`, `brown`, `olive`, `indigo`,
-`plum`, `forest`, `violet`, `magenta`, `tan` or `slate`, a palette the check keeps apart by hue and clear of red and gray, assigned one
-per label. In both themes the check also requires every tone but `neutral` to reach a 4.5:1 contrast
-between a pill's text and its tinted fill, so no pill fades into the page. Category tones stay muted rather than neon:
-the check refuses a dark-theme tone above 85% saturation at more than 50% lightness.
+`plum`, `forest`, `violet`, `magenta`, `tan` or `slate`, a palette kept apart by hue and clear of
+red and gray, assigned one per label.
 A page names each repository in one form throughout, its full owner/name, in tabs, section titles,
 pills, labels and prose alike; a bare name stays only where two repositories on the page share it.
 The check collects every repository the page's GitHub links name by owner/name and refuses a title,
 tab or label naming one bare, by its owner alone or abbreviated, and prose naming a hyphenated
 repository name bare.
+
 ## Sections
 
 Each section is a card titled with its `title` and, apart from a diagram, an image, a Markdown
