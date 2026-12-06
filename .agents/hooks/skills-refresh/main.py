@@ -54,6 +54,9 @@ def previous_run_failed(outcome: Path) -> bool:
     except (OSError, JSONDecodeError):
         return False
 
+    if not isinstance(recorded, dict):
+        return False
+
     return recorded.get("exit_code") != 0
 
 
