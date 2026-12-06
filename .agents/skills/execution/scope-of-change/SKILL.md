@@ -170,13 +170,14 @@ authorizes compatibility with an obsolete owned contract or revision.
   that step.
   - A dependency that itself calls deprecated code is upgraded to a release that stops it, and a
     package its owner deprecated moves to its supported replacement.
-  - **Our rules govern only what the user controls.** An issue raised inside a third-party package
-    that no release of it fixes, such as a warning, a type or lint finding, or a fault that changes
-    nothing the product does, is recorded with its source and the work goes on: a warnings-as-errors
-    run passes through a narrow ignore matching that package's module and message alone, and the
-    issue is not investigated further, posted to the package's project or raised with the user. A
-    security advisory stays under the security bullet below, mitigated on the side the user
-    controls.
+  - A warning raised inside a third-party package that no release fixes follows the next bullet.
+- **Our rules govern only what the user controls.** An issue raised inside a third-party package
+  that no release of it fixes, such as a warning, a type or lint finding, or a fault that changes
+  nothing the product does, is noted in the run's report with its source and the work goes on. A
+  warnings-as-errors run passes through a narrow ignore matching that package's module and message
+  alone; a type or lint finding is handled as the language rule's bullet on third-party types says.
+  The issue is not investigated further, posted to the package's project or raised with the user. A
+  security advisory stays under the security bullet below, mitigated on the side the user controls.
 - **A defect the work notices is always fixed.** The hop limit above does not bound it, and neither
   does its home: a shared component, an owned library or another owned repository. Use the GitHub
   rule's **Branches and Pull Requests** to place the fix in each affected repository. A defect the

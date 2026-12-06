@@ -239,9 +239,10 @@ format transition or recovery mechanism for data explicitly declared disposable 
   validation covers startup and affected operations for each component version on the schema it
   actually encounters at each stage, including while a contract migration is deferred. Final-schema
   replay alone misses failures at these stages. Every row a running version reads is valid for it
-  at every moment of the rollout: the release procedure converts retained rows before the code that
-  needs them serves, and again for rows the previous version writes meanwhile, and a value derivable
-  from what is stored is derived where it is read, as `pre-production`'s **Retained Data** says. A
+  at every moment of the rollout: the release procedure finishes converting retained rows, those
+  the previous version wrote while the conversion ran included, after that version stops writing
+  and before the code that needs them serves, and a value derivable from what is stored is derived
+  where it is read, as `pre-production`'s **Retained Data** says. A
   design that still needs a gap, a pause or a second release is changed, as `scope-of-change`'s
   workaround bullet says.
 - **A rollback test must target its own revision, not `"-1"`.** Relative downgrades are resolved
