@@ -38,7 +38,7 @@ function probe({ lineSlack, spread, wide }) {
     return false;
   };
 
-  for (const pill of document.querySelectorAll("[data-pill], .inline-flex.rounded-md.border")) {
+  for (const pill of document.querySelectorAll("[data-pill], [data-badge]")) {
     const box = pill.getBoundingClientRect();
 
     if (box.width && pill.getClientRects().length > 1) {
