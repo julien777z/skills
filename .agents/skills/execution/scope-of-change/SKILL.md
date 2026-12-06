@@ -1,6 +1,6 @@
 ---
 name: scope-of-change
-description: "What a change takes on: the problems it fixes, how far it reaches, the pull request it rides, and the decisions it makes rather than asks. Read before planning, fixing, reviewing or gating a change, when a check fails or work turns up a problem, and before putting a decision to the user. Covers classifying a failing check against the default branch, which checks must pass, a lint or formatting check red on unwritten code, a hosted attempt a runner interrupted, what a defect is and how far its fix reaches, repairing the design behind a defect, a limit with no evidenced requirement, why today's deployment size never sets the design, side work and its pull request, a package consumed through a branch reference, the cleanup size budget, deferral grounds and widening it when the user says \"widen scope\" or \"clean up what you find\", a better shape than the repository's, a correction to one screen against a rule, product choices against routine details, restoring intended behavior, and surfacing trade-offs."
+description: "What a change takes on: the problems it fixes, how far it reaches, the pull request it rides, and the decisions it makes rather than asks. Read before planning, fixing, reviewing or gating a change, when work turns up a problem, and before putting a decision to the user. Covers classifying a failing check against the default branch, which checks must pass, a lint or formatting check red on unwritten code, what a defect is and how far its fix reaches, repairing the design behind a defect instead of a workaround, an issue inside a third-party package, a limit with no evidenced requirement, why today's deployment size never sets the design, side work and its pull request, a package consumed through a branch reference, the cleanup size budget, deferral grounds and widening it when the user says \"widen scope\" or \"clean up what you find\", a better shape than the repository's, product choices against routine details, restoring intended behavior, and surfacing trade-offs."
 short_description: 'Decide what a change fixes, carries and leaves, and which of its choices go to the user.'
 user-invocable: false
 ---
@@ -160,7 +160,7 @@ authorizes compatibility with an obsolete owned contract or revision.
   security finding, because what the system does includes what an attacker can make it do.
 - **Deprecated usage and printed warnings are defects.** An API, setting, default, input or
   dependency its owner has deprecated, and any warning a test run, build, install or CI log prints,
-  is fixed where the next bullet places a noticed defect's fix: move to the supported replacement, or turn on the default the
+  is fixed where the noticed-defect bullet below places its fix: move to the supported replacement, or turn on the default the
   owner says is coming. A check a library warns it will start enforcing is deprecated usage when
   left off, never a missing safeguard. The replacement changing behavior, such as a stricter check,
   a refused token or a different sign-in, is part of the fix, never a reason to keep the deprecated
@@ -168,16 +168,14 @@ authorizes compatibility with an obsolete owned contract or revision.
   rows convert as `pre-production`'s **Product State** says. Only a step the move needs that the
   user alone can take, such as supplying an identifier the session cannot read, goes to them, as
   that step.
-  - A dependency that itself calls deprecated code is upgraded to a release that stops it, and a
-    package its owner deprecated moves to its supported replacement.
-  - A warning raised inside a third-party package that no release fixes follows the next bullet.
-- **Our rules govern only what the user controls.** An issue raised inside a third-party package
-  that no release of it fixes, such as a warning, a type or lint finding, or a fault that changes
-  nothing the product does, is noted in the run's report with its source and the work goes on. A
-  warnings-as-errors run passes through a narrow ignore matching that package's module and message
-  alone; a type or lint finding is handled as the language rule's bullet on third-party types says.
-  The issue is not investigated further, posted to the package's project or raised with the user. A
-  security advisory stays under the security bullet below, mitigated on the side the user controls.
+  A dependency calling deprecated code is upgraded to a release that stops it, a package its owner
+  deprecated moves to its replacement, and a warning no release fixes follows the next bullet.
+- **Our rules govern only what the user controls.** An issue inside a third-party package that no
+  release of it fixes, such as a warning, a type or lint finding, or a fault that changes nothing the
+  product does, is noted in the run's report and the work goes on: a narrow ignore matching that
+  package's module and message keeps a warnings-as-errors run passing, and a type or lint finding
+  follows the language rule's bullet on third-party types. It is not investigated further, posted
+  upstream or raised with the user. A security advisory stays under the security bullet below.
 - **A defect the work notices is always fixed.** The hop limit above does not bound it, and neither
   does its home: a shared component, an owned library or another owned repository. Use the GitHub
   rule's **Branches and Pull Requests** to place the fix in each affected repository. A defect the
@@ -262,13 +260,18 @@ authorizes compatibility with an obsolete owned contract or revision.
   one in the same pass even though its look changes with it: it takes the look the rest of the
   product already has, which is no new choice about that page, unless the task's record or the
   conversation shows the user decided that page's look, in which case the move goes to the user.
-- **Repair the design that causes the defect.** Trace the operation from its entry point to the
-  component that decides the outcome. Check which constraints are real product or external
-  requirements and which are choices the repository already made. If an owned contract, model,
-  or flow cannot express the intended behavior directly, change it and its callers. The number of
-  callers is a cost to verify, not a reason to preserve the old design. Never invent an entity,
-  identity, scope, or state to satisfy the old shape. A guard, fallback, or special case needs to
-  represent a supported case at the boundary that owns it.
+- **Repair the design that causes the defect, never work around it.** Trace the operation from its
+  entry point to the component that decides the outcome. Check which constraints are real product
+  or external requirements and which are choices the repository already made. If an owned
+  contract, model, flow, configuration or release procedure cannot express the intended behavior
+  directly, change it and its callers; their number is a cost to verify, not a reason to keep the
+  old design. Never invent an entity, identity, scope, or state to satisfy the old shape. A guard,
+  fallback, or special case represents a supported case at the boundary that owns it. A need for a
+  workaround — a pause that refuses or stops requests, a rollout or migration gap, a second release,
+  a reader tolerating a value an owned writer should supply, a shim or a flag — shows such a flaw,
+  fixed where it lives, since a workaround keeps the flaw and adds a mechanism to remove. It is never
+  offered to the user; they are asked only between designs that need none, for the fix's scope or
+  authority, or for a product choice it makes.
 - **Operational safeguards enforce evidenced requirements.** Before adding an execution limit,
   preservation step, or restriction to authorized work, identify the user or repository requirement,
   service contract, or observed resource risk it enforces. A remote environment, a large dataset, or
@@ -471,15 +474,6 @@ Surfaced, Never Enforced** says; never ask whether the issue should be ignored.
 - **Never quietly narrow the work to avoid the conversation.** Choosing the option that changes nothing
   is choosing the sloppier result on the user's behalf while hiding that a choice existed. Silence
   reads as "there was no decision to make".
-- **A workaround is a design flaw to fix, never an option to offer.** When a requirement can be met
-  only by a workaround — a pause that refuses or stops requests, a gap during rollout or migration, a second release, a reader that
-  tolerates a value an owned writer should supply, a shim or a flag — find the design that forces
-  it, in the change or in anything it builds on: code, an owned contract, configuration or the
-  release procedure. Fix it there, widening the work to the owner that holds the flaw, because a
-  workaround keeps the flaw and adds a mechanism someone must later remove. The workaround is never
-  put to the user as an option or a recommendation; a question goes to them only between designs
-  that need none, for the scope or authority the fix needs, or for a product choice the fix makes,
-  as **Product Choices** says.
 - When a genuine fork appears, present it as options, state each consequence concretely, and **say
   which one removes the most duplication and leaves the fewest mechanisms behind**. Recommend that one.
   The user may take the trade-off or refuse it; they cannot weigh what they were not told.

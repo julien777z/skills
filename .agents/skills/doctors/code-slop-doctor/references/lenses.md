@@ -285,8 +285,8 @@ to fix keeps its numbers in the record.
   passes two thirds of its instance memory;
 - every library, SDK, client or model loaded at startup that serves only some routes or jobs, such
   as a PDF renderer only an export job uses;
-- every cost a request pays on first use, such as a template or validator compiled on the first
-  call, and above all one that blocks an event loop while it builds;
+- every build a first request pays for that blocks the event loop or every request while it runs,
+  such as a validator compiled over every type a payload could carry when the handler reads one;
 - every artifact built at startup that is only served on request, such as a sitemap;
 - every import made only for type hints that loads at runtime;
 - every image that ships source without its precompiled form, so each start compiles it again;

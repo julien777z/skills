@@ -244,7 +244,8 @@ format transition or recovery mechanism for data explicitly declared disposable 
   the new code and the release needs no hold. A conversion that cannot be derived finishes inside
   the release switch's bounded hold, where incoming requests wait and none is refused: the previous
   version drains, a final pass converts the rows it wrote while the conversion ran, and the new code
-  then serves. A design that still needs a refused request, a gap or a second release is changed,
+  then serves; a hold that reaches its bound cancels the switch cleanly, and the previous version
+  serves the waiting requests. A design that still needs a refused request, a gap or a second release is changed,
   as `scope-of-change`'s workaround bullet says.
 - **A rollback test must target its own revision, not `"-1"`.** Relative downgrades are resolved
   against the current head, so any later migration silently redirects them at the wrong revision.
@@ -384,7 +385,7 @@ or
 - [ ] Corrections to auto-generated revisions follow **Applied Is What Makes History**
 - [ ] Destructive operations, rewrites, and backfills are declared in
       the project's survivorship policy registry with per-row verifiers and exact acknowledgments
-- [ ] Every inserted background job has the declared migration contract; a phased release holds it until a compatible worker activates it
+- [ ] Every inserted background job has the declared migration contract; a job enqueued before the release's worker activates stays unclaimable by the previous worker
 - [ ] Data scope is established; every discarded retained value is converted or recoverable through a tested downgrade path
 - [ ] Retained stored-format changes test old-to-new upgrade and new-to-old downgrade with raw stored values
 - [ ] Resumable or mixed-format rewrites recognize already-converted rows and pass retry coverage

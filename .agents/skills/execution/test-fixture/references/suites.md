@@ -49,9 +49,10 @@ For Python suites; another language keeps test configuration where its runner re
 - Access these values through the production typed settings object when one exists; otherwise use `os.environ` in test code.
 - **Test runs treat warnings as errors**, through the runner's own setting, such as pytest's
   `filterwarnings = ["error"]`. Every warning is fixed as `scope-of-change`'s deprecated-usage bullet
-  says. The one ignore allowed is for an issue inside a third-party package that no release fixes
-  and nothing the repository passes or configures resolves, as that bullet says: it matches that
-  package's module and message alone, with a comment naming the package. A warning about how the repository calls or configures a package, such as an unset
+  says. The one ignore allowed is for an issue inside a third-party package that `scope-of-change`'s
+  bullet on what the user controls leaves alone, where nothing the repository passes or configures
+  resolves it: it matches that package's module and message alone, with a comment naming the
+  package. A warning about how the repository calls or configures a package, such as an unset
   setting or a deprecated argument, never qualifies.
 
 ## Time Budgets
