@@ -69,8 +69,10 @@ and do not accept.
 12. **Every changed line meets its rules.** Check each changed line against the rules for its file
     type and the project guidance; flag a violation with the rule it breaks.
 13. **Text matches code.** The PR title, description and commit messages describe what the diff does.
-14. **Guidance changes:** trace each requirement through the package, alternate paths and examples;
-    for a prohibition, walk a case where breaking it would be useful and flag any path that allows it.
+14. **Guidance changes:** read each touched skill or rule whole at the head beside its prior version;
+    each requirement it no longer states is either cut by the request or a defect. Trace each
+    requirement through the package, alternate paths and examples; for a prohibition, walk a case
+    where breaking it would be useful and flag any path that allows it.
 
 Product state (who the users are, whether production exists) comes from project guidance only.
 Deployment size or traffic is never a design argument, and a defect is never weighed against cost.
