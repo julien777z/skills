@@ -111,10 +111,10 @@ pages, in order:
   as that skill builds them from the same plans, so both dashboards show the same cards; Active also
   holds each running agent no plan step holds, saying what it does.
 - **Activity**. Charts of the same working time cut other ways, each a whole as a pie
-  or a comparison as bars, the two summed over every agent titled as agent time and setting no
-  `total`: time by kind of activity — the model thinking and writing, running
+  or a comparison as bars. The charts of time by kind of activity and of time by role are summed
+  over every agent: each is titled as agent time and sets no `total`. The charts: time by kind of activity — the model thinking and writing, running
   tests, waiting on other commands, Git and the hosting service, lint and type checks, reading
-  files, editing — summed over every agent, with the main agent's waits on its children left out
+  files, editing — with the main agent's waits on its children left out
   so no time counts twice, and each command counted under the program it runs, never under a path
   or word it names, so a lint run over test files is lint, not running tests; time by role, such as implementation, review, gate, council and skill
   test, with each role's agent count as its `detail`; how many times each gate, review or council
