@@ -99,7 +99,11 @@ def check_timeline_gaps(timeline: JsonObject, path: str) -> None:
         )
 
     spans = sorted(
-        (datetime.fromisoformat(gap["start"]), datetime.fromisoformat(gap["end"]), index)
+        (
+            datetime.fromisoformat(gap["start"]),
+            datetime.fromisoformat(gap["end"]),
+            index,
+        )
         for index, gap in enumerate(gaps)
     )
 

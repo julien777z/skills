@@ -13,7 +13,9 @@ DECISION_TITLE: Final[re.Pattern[str]] = re.compile(
     r"\b(?:decision|verdict)s?\b", re.IGNORECASE
 )
 SENTENCE_END: Final[re.Pattern[str]] = re.compile(r"[.!?;](?=\s+[A-Z`(\[])")
-OUTCOME_POINT: Final[re.Pattern[str]] = re.compile(r"^\s*(approved|recommended|decided)\b", re.IGNORECASE)
+OUTCOME_POINT: Final[re.Pattern[str]] = re.compile(
+    r"^\s*(approved|recommended|decided)\b", re.IGNORECASE
+)
 WORD: Final[re.Pattern[str]] = re.compile(r"[\w`'-]+")
 
 
@@ -25,7 +27,8 @@ def words(text: str) -> set[str]:
 
 def check_settled_outcome(section: JsonObject, path: str) -> None:
     """Require a resolved question to show its outcome once: the question, or one recommendation that adds to it,
-    never restated as an option, a recommendation the question already says or an approval point in its context."""
+    never restated as an option, a recommendation the question already says or an approval point in its context.
+    """
 
     for index, item in enumerate(section["items"]):
         if item.get("status") == QuestionStatus.OPEN:
@@ -34,7 +37,9 @@ def check_settled_outcome(section: JsonObject, path: str) -> None:
         where = f"{path}.items[{index}]"
         recommendation = item.get("recommendation")
 
-        if recommendation and words(str(recommendation)) <= words(str(item["question"])):
+        if recommendation and words(str(recommendation)) <= words(
+            str(item["question"])
+        ):
             raise DashboardSpecError(
                 f"{where}.recommendation restates the question; a resolved question shows its outcome once"
             )
