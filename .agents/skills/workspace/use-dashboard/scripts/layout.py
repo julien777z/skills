@@ -14,7 +14,7 @@ from template import TIMEOUTS, cache_dir, run, tool
 LAYOUT_TOOL: Final[Path] = (
     Path(__file__).resolve().parent.parent / "resources" / "layout"
 )
-PLAYWRIGHT: Final[str] = "playwright-core@1.65.1"
+PLAYWRIGHT: Final[str] = "playwright-core@1.65.2"
 BROWSER: Final[str] = "chromium-headless-shell"
 WIDTHS: Final[tuple[int, ...]] = (1440, 390)
 PAGE_SCRIPT: Final[re.Pattern[str]] = re.compile(r"https://[\w.-]+/[\w@./-]+\.js")
