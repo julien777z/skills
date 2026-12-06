@@ -68,10 +68,11 @@ def main() -> int:
         lock = agents / "skills/workspace/agent-lock/resources/main.py"
 
         log_dir = Path(environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "agent-hooks"
-        log_dir.mkdir(parents=True, exist_ok=True)
-        receipt = log_dir / f"skills-refresh-{getpid()}.json"
+        log_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
 
-        with (log_dir / "skills-refresh.log").open("a") as log:
+        receipt = log_dir / "skills-refresh.json"
+
+        with (log_dir / "skills-refresh.log").open("w") as log:
             Popen(
                 [
                     executable, "-B", str(lock), "consume", "skills-install",

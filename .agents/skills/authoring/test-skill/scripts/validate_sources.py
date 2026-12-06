@@ -447,7 +447,8 @@ def find_budget_problems(agents_dir: Path) -> list[str]:
         if name in budgets["workflow_skills"] and package > budgets["workflow_package"]:
             problems.append(f"{name}: {package} words with references, budget {budgets['workflow_package']}")
 
-        description = FRONTMATTER_FIELD_PATTERN.search(FRONTMATTER_PATTERN.search(entry.read_text()).group(0))
+        frontmatter = FRONTMATTER_PATTERN.search(entry.read_text())
+        description = FRONTMATTER_FIELD_PATTERN.search(frontmatter.group(0)) if frontmatter else None
         descriptions += len(description.group("value").split()) if description else 0
 
         for reference in references:
