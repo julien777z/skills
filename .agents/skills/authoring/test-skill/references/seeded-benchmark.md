@@ -60,10 +60,11 @@ false flags, cost and time; a new miss against the original arm is a defect of t
 
 ## Report
 
-Show the results as `use-dashboard`'s summary page: `stats` for issues caught, false flags, cost and
-time per arm with the change; a `table` per test (each case's catches, false flags, cost and time,
-old beside new, a pill for better, same or worse); a `list` of what hardening fixed and what still
-misses; and `flows` when the edit changed a flow's steps.
+Show the results as a `use-dashboard` summary page (**Summary pages**): `metrics` for issues caught,
+false flags, cost and time per arm with the change; a `paired` `chart` per measure compared across
+arms; a `table` per test (each case's catches, false flags, cost and time, old beside new, a pill
+for better, same or worse); `notes` on what hardening fixed and what still misses; and `flows` when
+the edit changed a flow's steps.
 
 Never commit a case or key: build them fresh in scratch space for each run. When the run ends,
 delete every clone, worktree, branch and scratch file it made; only the graded numbers go in the

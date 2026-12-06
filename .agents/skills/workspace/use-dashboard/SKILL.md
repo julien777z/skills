@@ -18,25 +18,11 @@ concerns its own data. Split one that does both.
 
 ## Summary pages
 
-A single-scroll summary (results, a report, a before-and-after comparison) uses its own renderer
-instead of the shared page, in every harness, taking the theme of a harness that renders it inline:
-run `python3 -B scripts/render_summary.py --input <spec.json> --output <page.html>`. The spec has
-`title`, optional `eyebrow` and `lede`, and `sections`, each with a `type`, `title` and optional
-`description`:
-
-- `stats`: headline figures (`value` such as "−79%", `label`, `detail` such as "9,218 → 1,968");
-- `bars`: `rows` of `label`, `before`, `after`, drawn to one scale with each row's change (`new` for
-  one growing from zero), optional `before_label`, `after_label` and `note`;
-- `flows`: `columns` of `label` and `steps` (`text`, `note`, `state` `kept`, `removed` struck
-  through, or `conditional` dashed);
-- `table`: `columns` and `rows`, a cell being text or `{pill, tone, text}` with a state tone
-  (`good`, `warning`, `critical`, `accent`, `done`, `neutral`), optional `note`;
-- `list`: `items` of `lead` and `text`.
-
-Include a section only where it has something to show. Values render as text; a bad spec fails
-naming the field path. **Render**'s review applies. T3 Code shows it through `html_render`
-([its harness file](references/harnesses/t3-code.md)); elsewhere it is a standalone file delivered
-by the harness file's route. Multi-page dashboards use the shared page.
+A summary (results, a report, a before-and-after comparison) is a shared page built from these
+sections, delivered by the harness route (T3 Code: `html_render`): `metrics` for headline figures
+with their change, a `chart` of kind `paired` for before-and-after amounts drawn to one scale with
+each row's change, `flows` for steps kept, removed or conditional, a `table` with pills, and `notes`.
+Include a section only where it has something to show; **Render**'s review applies.
 
 ## Making a dashboard
 
@@ -57,8 +43,8 @@ subtitle names the made-up task.
 ## Render
 
 1. Write the spec in the shape [the spec](references/spec.md) and [its sections](references/sections.md)
-   define, under the task's `.agent_sources/`; a dashboard of a subject that outlives the session
-   keeps it in its own folder under `$XDG_STATE_HOME` (default `~/.local/state`). A large spec is a
+   define, in the task directory the calling skill names, else the session's scratch directory,
+   outside every repository checkout, at a page path the delivery route can read. A large spec is a
    folder, one file per page or section and a rows file per long table (**Spec Files**), so a change
    to a few rows is a few lines in one file.
 2. Note whether a page is already at the output path (delivery opens a page on its first render
@@ -103,6 +89,8 @@ or a changed record. Every render shown to the user goes through this section af
 review, previews included; a screenshot is a capture, never delivery, and a local file never
 replaces the harness's route.
 
+- A calling skill may also name a local page beside the route's page, opened through the browser
+  route with its own output path, `.version.js` file and first-render check.
 - **Built-in routes first.** Use what the harness renders itself (an inline renderer, its theme)
   before a published page or a browser.
 - **One page per purpose.** Each published or opened page is a `dashboard` artifact in the task notes

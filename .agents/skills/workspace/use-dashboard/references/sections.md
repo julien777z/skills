@@ -5,9 +5,8 @@ top level is in [the spec](spec.md).
 
 ## Section Types
 
-Each section is a card titled with its `title` and, apart from a diagram, an image, a Markdown
-section, a `notes` section, whose items are prose, and a tabs section, whose tabs are controls rather than
-entries, a count of its entries. Section types:
+Each section is a card titled with its `title` and, except a diagram, image, Markdown, `notes`,
+`flows` or tabs section, a count of its entries. Section types:
 
 | `type` | Fields | Item fields |
 | --- | --- | --- |
@@ -25,7 +24,8 @@ entries, a count of its entries. Section types:
 | `markdown` | `title`, `text?`, `source?`, `folds?: [{title, text}]` | none: `text` is one Markdown document, and each fold is a panel titled `title` that starts open and closes when the viewer selects its title, and whose `text` is a Markdown document; a section needs `text`, `folds`, or both |
 | `tree` | `title`, `items`, `open_depth?`, `open_all?`, `filters?` | `label`, `note?`, `struck?`, `url?`, `detail?`, `meta?`, `tone?`, `facets?`, `children?`: nested entries for a whole made of parts, counted by the leaves or the entries carrying `facets`. A `label` (at most 140 characters) names the entry; longer text goes in `detail` or `children`. An entry with `children` opens in place from a chevron; the first `open_depth` levels (default 1) start open, or every level with `open_all: true`, and each entry the viewer toggles is kept in the URL hash. Parents are bold; leaves below the top level are muted body-size bullets, never more prominent than their parent. `meta` shows small beside the label, `note` (at most 100 characters, a short qualifier such as an earlier name) directly under it, then `detail`. `struck: true` strikes the label only, for an entry the change removes. `url` links the label, written without backticks; every label on one level links or none does. A tree entry opens no dialog: the check refuses `details` on one |
 | `timeline` | `title`, `lanes`, `gaps?: [{start, end, label}]` | lane: `label`, `tag?`, `tone?`, `details?`, `bars: [{start, end, tone?, label?}]`: one Gantt row per lane on a shared axis in the viewer's local time, dated where the span crosses days; `start` and `end` are ISO 8601 times with an offset, `end` not before `start`; a bar takes its own `tone`, else its lane's, and shows its lane, label, times and duration on hover or focus; a lane's `details` opens a dialog as a table row's does; each gap (a stretch with nothing to show, such as an idle night) draws as a labeled hatched break across every lane; the check refuses repeated lane labels, a lane without bars, overlapping or zero-length gaps and more than 10 gaps; a narrow screen scrolls it sideways |
-| `chart` | `title`, `kind` (`pie` or `bar`), `items`, `total?` | `label`, `value`, `figure`, `detail?`, `tone?`, `details?`: `value`, a number of at least 0, sizes the item and `figure` is its shown text, such as `42 min`; a `pie` draws a ring with `total` in its middle and a legend of each item's figure and share, a `bar` chart one bar per item scaled to the largest; an untoned pie item takes its own series color, distinct from the chart's tones, and untoned bars share one; hovering or arrowing through items dims the others, a pie slice showing its label, figure and share; `details` opens a dialog as a table row's does; labels are unique, at least one value is above 0, and a pie holds at most 8 items |
+| `chart` | `title`, `kind` (`pie`, `bar` or `paired`), `items`, `total?`, `before_label?`, `after_label?` | `label`, `value`, `figure`, `detail?`, `tone?`, `details?`: `value`, a number of at least 0, sizes the item and `figure` is its shown text, such as `42 min`; a `pie` draws a ring with `total` in its middle and a legend of each item's figure and share, a `bar` chart one bar per item scaled to the largest; an untoned pie item takes its own series color, distinct from the chart's tones, and untoned bars share one; hovering or arrowing through items dims the others, a pie slice showing its label, figure and share; `details` opens a dialog as a table row's does; labels are unique, at least one value is above 0, and a pie holds at most 8 items; `paired` items take `before` and `after` for `value`, `figure` optional, drawn as two bars on one scale with the change (`−67%`, `new` from 0, none for 0 → 0), the bars named by `before_label` and `after_label` |
+| `flows` | `title`, `columns: [{label, steps}]` | `text`, `note?`, `state?`: `kept` (default), `removed` struck through, or `conditional` dashed; columns of steps side by side, joined by arrows |
 | `tabs` | `title`, `active?`, `tabs` | `title`, `badge?: {label, tone?}`, `sections`: one tab of sections, which may not hold tabs themselves, though a `details` dialog opened from a tab may; the check refuses a badge every tab in the set shares |
 
 A section held in a table row's `details` opens in a dialog and ignores `wide`, `weight` and
@@ -42,7 +42,7 @@ combine; the title's count becomes `3 of 14`, and a tree keeps each match's pare
 tree entries' `facets`, an object of field names and text values, or a list of them for an entry
 that holds several, written in title case, and `kind` is `values`, a dropdown, by default, or
 `range`, from–to boxes for a field of numbers or ISO dates. A filter's options are the values of the
-field it names, so a Repository filter lists only repositories. `values` declares the values a
+field it names. `values` declares the values a
 dropdown's field may hold, and the check refuses an entry whose value for that field is not one of
 them, naming the entry. The options of one filter share one casing. `filters: false` turns the
 search off. A table or tree of more than ten entries must declare filters while any column or facet
@@ -67,8 +67,8 @@ badges and diff lines alike: added green, changed blue, removed red and unchange
 a warning only. One diagram draws one subject, such as one repository or service, and content
 spanning several gets one diagram per subject, each in its own tab titled with that subject. No
 edge may cross a node's box other than its two ends; the layout check refuses one that does, so
-reorder or split the nodes until every edge runs clear. A node with a `url` draws its label as a link and opens the URL in a new tab when selected,
-and its name links in the connection list shown when Mermaid cannot load. Every `pr`, `from` and
+reorder or split the nodes until every edge runs clear. A node's `url` links its label, opening in a new tab, and its name in the connection list shown
+when Mermaid cannot load. Every `pr`, `from` and
 `to` names a listed `ref` or node `id`, and every `step` a position in `steps`.
 
 ## Diffs
@@ -97,9 +97,8 @@ session; one with no added or context line opens on `Diff`.
 A Markdown section renders `text`, and each fold's `text`, as CommonMark with GitHub's tables, task
 lists, strikethrough and autolinks. With `source: true` it shows each under `Preview` and `Markdown`
 tabs, `Preview` first and keeping the viewer's choice for the browser session: the rendered
-document, and the source exactly as written. The rendering covers headings sized under the card
-title, paragraphs, emphasis, inline code, lists, task-list items as read-only checkboxes, block
-quotes, rules, tables that scroll sideways, and fenced code blocks in monospace under their
+document, and the source exactly as written. Headings sit under the card title,
+tables scroll sideways, task-list items are read-only checkboxes and fenced code shows its
 language. A link opens only when its URL is `http` or `https`, an image shows as a link to its
 source, and raw HTML shows as its literal text. A `repo#123` mention used as a Markdown link's label
 counts as linked.
@@ -110,5 +109,5 @@ A tabs section shows its tabs as buttons in one row, each title with its badge, 
 tab's sections; a row wider than the card scrolls sideways. `active` must name one of its tabs, and
 the check refuses any other; the section opens on that tab, or the first without one, and remembers
 the viewer's selection for the browser session until a render names a different `active` tab. Use it
-to compare alternatives side by side inside one page, such as one tab per proposal. Tab titles
+for alternatives side by side, such as one tab per proposal. Tab titles
 within one section are unique.

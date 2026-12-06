@@ -192,7 +192,22 @@ export type TimelineGap = { start: string; end: string; label: string };
 export type TimelineSection = { type: "timeline"; title: string; lanes: TimelineLane[]; gaps?: TimelineGap[] };
 
 export type ChartItem = { label: string; value: number; figure: string; detail?: string; tone?: Tone; details?: Section };
-export type ChartSection = { type: "chart"; title: string; kind: "pie" | "bar"; items: ChartItem[]; total?: string };
+export type AmountChart = { type: "chart"; title: string; kind: "pie" | "bar"; items: ChartItem[]; total?: string };
+export type PairedItem = { label: string; before: number; after: number; figure?: string; detail?: string; tone?: Tone; details?: Section };
+export type PairedChart = {
+  type: "chart";
+  title: string;
+  kind: "paired";
+  items: PairedItem[];
+  before_label?: string;
+  after_label?: string;
+};
+export type ChartSection = AmountChart | PairedChart;
+
+export type StepState = "kept" | "removed" | "conditional";
+export type FlowStep = { text: string; note?: string; state?: StepState };
+export type FlowColumn = { label: string; steps: FlowStep[] };
+export type FlowsSection = { type: "flows"; title: string; columns: FlowColumn[] };
 
 export type SectionTab = { title: string; badge?: Label; sections: Section[] };
 
@@ -216,6 +231,7 @@ export type Section = SectionFlags &
     | TreeSection
     | TimelineSection
     | ChartSection
+    | FlowsSection
   );
 
 export type SectionFlags = { wide?: boolean; hide_count?: boolean; weight?: number; collapsed?: boolean };

@@ -12,6 +12,8 @@ PAGE_RULES: Final[PageRules] = PageRules(
     sidebar_exclusive_fields=frozenset({"heading", "metrics", "progress"}),
     page_slug_separator=re.compile(r"[\W_]+"),
 )
+AMOUNT_FIELDS: Final[tuple[str, ...]] = ("value", "before", "after")
+PAIRED_LABELS: Final[frozenset[str]] = frozenset({"before_label", "after_label"})
 
 
 def page_slug(title: str) -> str:
@@ -121,11 +123,36 @@ def check_timeline_gaps(timeline: JsonObject, path: str) -> None:
 
 
 def check_chart_items(chart: JsonObject, path: str) -> None:
-    """Require a chart to size at least one item above 0, and a pie to hold at most the limit."""
+    """Require each item to carry its kind's amounts, at least one above 0, and a pie to hold at most the limit."""
 
     items = objects(chart["items"])
+    kind = chart["kind"]
+    paired = kind == ChartKind.PAIRED
+    required, forbidden = (
+        (("before", "after"), ("value",))
+        if paired
+        else (("value", "figure"), ("before", "after"))
+    )
 
-    if not any(item["value"] > 0 for item in items):
+    for index, item in enumerate(items):
+        if missing := [field for field in required if field not in item]:
+            raise DashboardSpecError(
+                f"{path}.items[{index}].{missing[0]} is required in a {kind} chart"
+            )
+
+        if extra := [field for field in forbidden if field in item]:
+            raise DashboardSpecError(
+                f"{path}.items[{index}].{extra[0]} cannot be used in a {kind} chart"
+            )
+
+    if not paired and (labels := PAIRED_LABELS & set(chart)):
+        raise DashboardSpecError(
+            f"{path}.{sorted(labels)[0]} is used only in a paired chart"
+        )
+
+    if not any(
+        item[field] > 0 for item in items for field in AMOUNT_FIELDS if field in item
+    ):
         raise DashboardSpecError(f"{path}.items must hold a value above 0")
 
     if chart["kind"] == ChartKind.PIE and len(items) > PAGE_RULES["max_pie_items"]:
