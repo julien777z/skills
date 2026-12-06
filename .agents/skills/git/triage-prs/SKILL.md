@@ -172,7 +172,8 @@ For a `REVIVE` this run is authorized to push:
 
 Every run delivers its result as a dashboard through `use-dashboard`, titled `PR Triage
 Dashboard`, as session work, one page per run updated in place as the run's answers arrive. Each
-pull request is named `repository#number` wherever the page names it:
+pull request is named `owner/repo#number`, its repository by its full owner/name, wherever the page
+names it:
 
 - **Overview**: the group counts in `use-dashboard`'s metrics, `HELD` in a metric's `detail` when
   five groups have pull requests, then a table with one row per pull request set,
@@ -188,8 +189,13 @@ pull request is named `repository#number` wherever the page names it:
   happens`, `What should happen`, `What moves, and where` and `Close it`, giving the run's
   recommendation in plain words, each row opening the same write-up. A sweep adds a `Repository`
   column and a page listing each repository in scope with its count per group.
-- **A row's write-up**: an outline holding the fields below, in this order, with `None` for an empty
-  one, and each pull request and base change in `links`.
+- **Filters**: while the sets fall in more than one group, both tables declare `filters` Group, the
+  Pull requests table adding a `Group` column after `Pull requests` for it; on a sweep they also
+  declare Repository while more than one repository is in scope. A filter, and the `Group` column,
+  is left out while its field holds one value.
+- **A row's write-up**: an outline titled with what the set does, never its `owner/repo#number`,
+  which a dialog title cannot link, holding the fields below, in this order, with `None` for an
+  empty one, and each pull request and base change linked through a `references` entry.
 
 | Field | Holds |
 | --- | --- |

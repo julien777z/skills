@@ -6,15 +6,16 @@ such as a lighthouse adventure whose keeper sends the player along the coast aft
 
 ## Pages
 
-- **Story.** A `tree` of chapter, then quest, then step: a quest entry carries its kind as a tag
-  (talk, duel, collect, use), its experience as a figure, its district as meta and a status pill
-  where the audit found something; its children are what the quest asks, such as each piece to
-  collect with the district it lies in, or the foe a duel fields and the companion each further
-  player brings. A `diagram` named for the story map draws every quest in order, each side quest
-  from the quest or side quest that unlocks it, and each dungeon or area from the step that opens it,
-  toned and given a legend for side quests and places. A setups-and-payoffs `outline` follows when
-  the story's design document lists them, with design ids replaced by the quests' names.
-- **Each quest's dialog**, opened from its name anywhere on the page, holds in one section:
+- **Story.** A `tree` of chapter, then quest, then step: a quest entry's `meta` carries its kind
+  (talk, duel, collect, use), its experience and its district, such as "duel · 120 XP · Harbor", and
+  where the audit found something, its `tone` is `warning` and its `note` names the finding; its
+  children are what the quest asks, such as each piece to collect with the district it lies in, or
+  the foe a duel fields and the companion each further player brings. A `diagram` named for the
+  story map draws every quest in order, each side quest from the quest or side quest that unlocks
+  it, and each dungeon or area from the step that opens it, each side quest's and place's node
+  saying what it is in its `detail`. A setups-and-payoffs `outline` follows when the story's design
+  document lists them, with design ids replaced by the quests' names.
+- **Each quest's dialog**, opened from its row in the table of quests, holds in one section:
   - the quest staged in the game;
   - what happens, from the story document's summary where one exists, and the quest's own text;
   - who gives it and who is on stage while it is current, read from the staging that places
@@ -25,21 +26,22 @@ such as a lighthouse adventure whose keeper sends the player along the coast aft
   - the audit's findings for it;
   - a source link to the quest's definition;
   - a small `diagram` of the quest between the one before and the one after, with every side quest,
-    spell or place it unlocks; each node is named for its quest, so it opens that quest's dialog.
+    spell or place it unlocks; each node is named for its quest and links to its source.
 - **Worlds.** A `tree` of world, then district, then place: rooms, shops and dungeons behind doors,
-  landmarks the story uses, and lore spots with their text. A district's dialog
+  landmarks the story uses, and lore spots with their text. A district's dialog, from its table row,
   holds its view from above and lists the characters standing there, the quests and side quests met
   there and the creatures that roam there; a place's dialog holds its interior and, for a shop, its
   stock, for a dungeon its rooms, weekly reward and chest.
-- **Side quests.** A `tree` by district, then chain, then step. The chain's dialog carries its
-  picture, giver, unlock, steps, final reward and what it opens; each step's dialog carries the same
-  facts as a main quest's, with its own picture where one was staged for it.
-- **Characters.** A `tree` by district, each name opening a dialog with a portrait, role, look and
-  voice from the cast list, where they stand, how many places the story moves them to, any shop
-  they keep, and the quests they give or appear in.
+- **Side quests.** A `tree` by district, then chain, then step, with a table row per chain and per
+  step. The chain's dialog carries its picture, giver, unlock, steps, final reward and what it
+  opens; each step's dialog carries the same facts as a main quest's, with its own picture where one
+  was staged for it.
+- **Characters.** A `tree` by district, each character's table row opening a dialog with a portrait,
+  role, look and voice from the cast list, where they stand, how many places the story moves them
+  to, any shop they keep, and the quests they give or appear in.
 - **Creatures.** A `tree` of roaming species, rare variants and unique foes, each with its rank or
-  tier as a tag and its health as a figure; its dialog holds its picture in a fight, where it
-  fights, its levels, each move it uses with damage, target and accuracy, any signature move, and
+  tier and its health in `meta`; its dialog, from its table row, holds its picture in a fight, where
+  it fights, its levels, each move it uses with damage, target and accuracy, any signature move, and
   what a win pays.
 
 ## Consistency
