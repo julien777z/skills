@@ -2,10 +2,10 @@ import re
 from collections.abc import Iterator
 from typing import Final
 
-from scripts.checks import DashboardSpecError, entries
-from scripts.file_mentions import linked_spans
-from scripts.models import JsonObject, JsonValue, SectionType
-from scripts.text_scan import entry_texts, reference_scopes
+from checks import DashboardSpecError, entries
+from file_mentions import linked_spans
+from models import JsonObject, JsonValue, SectionType
+from text_scan import entry_texts, reference_scopes
 
 PLACEHOLDERS: Final[frozenset[str]] = frozenset(
     {"—", "–", "-", "n/a", "none", "(none)", "empty", "nil", "null", "tbd"}

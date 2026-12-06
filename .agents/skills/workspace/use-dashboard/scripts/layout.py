@@ -9,7 +9,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Final
 
-from scripts.template import run, tool
+from template import run, tool
 
 LAYOUT_TOOL: Final[Path] = (
     Path(__file__).resolve().parent.parent / "resources" / "layout"

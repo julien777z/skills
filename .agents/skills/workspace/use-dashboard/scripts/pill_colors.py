@@ -5,8 +5,8 @@ from json import dumps
 from pathlib import Path
 from typing import Final
 
-from scripts.checks import DashboardSpecError, objects
-from scripts.models import JsonObject, JsonValue, Tone
+from checks import DashboardSpecError, objects
+from models import JsonObject, JsonValue, Tone
 
 STYLESHEET: Final[Path] = (
     Path(__file__).resolve().parent.parent / "resources" / "web" / "src" / "index.css"

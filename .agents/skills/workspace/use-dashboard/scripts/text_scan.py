@@ -2,8 +2,8 @@ import re
 from collections.abc import Iterator
 from typing import Final
 
-from scripts.checks import objects
-from scripts.models import (
+from checks import objects
+from models import (
     DisplayedText,
     JsonObject,
     JsonValue,

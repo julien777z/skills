@@ -3,8 +3,8 @@ from functools import partial
 from json import dumps
 from typing import Final
 
-from scripts.checks import DashboardSpecError, check_choice, check_text, objects
-from scripts.models import (
+from checks import DashboardSpecError, check_choice, check_text, objects
+from models import (
     JsonObject,
     JsonValue,
     ObjectShape,
@@ -12,7 +12,7 @@ from scripts.models import (
     PullRequestShapes,
     PullRequestState,
 )
-from scripts.text_scan import displayed_texts, entry_texts, reference_scopes
+from text_scan import displayed_texts, entry_texts, reference_scopes
 
 PULL_REQUEST_MENTIONS: Final[PullRequestMentions] = PullRequestMentions(
     data_fields=frozenset({"pr", "prs", "pull_requests"}),

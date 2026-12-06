@@ -3,8 +3,8 @@ from json import JSONDecodeError, loads
 from pathlib import Path
 from typing import Final
 
-from scripts.checks import DashboardSpecError, check_choice, check_text
-from scripts.models import (
+from checks import DashboardSpecError, check_choice, check_text
+from models import (
     AssembledSpec,
     JsonObject,
     JsonValue,

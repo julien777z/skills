@@ -3,9 +3,9 @@ from functools import cache
 from json import dumps
 from typing import Final
 
-from scripts.checks import DashboardSpecError
-from scripts.models import FileMentions, JsonObject
-from scripts.text_scan import displayed_texts, reference_scopes
+from checks import DashboardSpecError
+from models import FileMentions, JsonObject
+from text_scan import displayed_texts, reference_scopes
 
 FILE_MENTIONS: Final[FileMentions] = FileMentions(
     reference=re.compile(

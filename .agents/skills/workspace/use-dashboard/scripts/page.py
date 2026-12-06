@@ -8,7 +8,7 @@ from json import dumps
 from pathlib import Path
 from typing import Final
 
-from scripts.models import FilledPage, JsonValue, PagePlaceholders, VersionStamp
+from models import FilledPage, JsonValue, PagePlaceholders, VersionStamp
 
 PLACEHOLDERS: Final[PagePlaceholders] = PagePlaceholders(
     data="__DASHBOARD_DATA__",

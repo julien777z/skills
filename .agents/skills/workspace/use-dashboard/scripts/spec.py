@@ -1,7 +1,7 @@
 from functools import partial
 from typing import Final
 
-from scripts.checks import (
+from checks import (
     DashboardSpecError,
     check_amount,
     check_choice,
@@ -20,15 +20,15 @@ from scripts.checks import (
     check_whole_number,
     objects,
 )
-from scripts.decisions import check_decisions
-from scripts.file_mentions import check_linked_files
-from scripts.filters import (
+from decisions import check_decisions
+from file_mentions import check_linked_files
+from filters import (
     check_facets,
     check_filters,
     check_implies,
     check_section_filters,
 )
-from scripts.models import (
+from models import (
     Change,
     ChartKind,
     ChoiceChecks,
@@ -44,13 +44,13 @@ from scripts.models import (
     SpecShapes,
     Tone,
 )
-from scripts.pill_colors import check_pill_colors
-from scripts.pull_requests import (
+from pill_colors import check_pill_colors
+from pull_requests import (
     PULL_REQUEST_SHAPES,
     check_diagram_frames,
     check_linked_pull_requests,
 )
-from scripts.relations import (
+from relations import (
     PAGE_RULES,
     check_active_tab,
     check_chart_items,
@@ -63,8 +63,8 @@ from scripts.relations import (
     check_tree_node_target,
     page_slug,
 )
-from scripts.table_cells import check_table_cells
-from scripts.wording import check_wording
+from table_cells import check_table_cells
+from wording import check_wording
 
 CHOICE_CHECKS: Final[ChoiceChecks] = ChoiceChecks(
     tone=partial(check_choice, choices=Tone),

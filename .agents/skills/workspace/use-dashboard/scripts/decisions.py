@@ -1,8 +1,8 @@
 import re
 from typing import Final
 
-from scripts.checks import DashboardSpecError, check_list, check_whole_number
-from scripts.models import (
+from checks import DashboardSpecError, check_list, check_whole_number
+from models import (
     JsonObject,
     JsonValue,
     QuestionStatus,

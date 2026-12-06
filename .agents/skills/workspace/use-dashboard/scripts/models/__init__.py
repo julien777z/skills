@@ -1,11 +1,11 @@
-from scripts.models.assembly import AssembledSpec, SpecOrigin, SpecSources
-from scripts.models.pages import FilledPage, PagePlaceholders, VersionStamp
-from scripts.models.pull_requests import (
+from models.assembly import AssembledSpec, SpecOrigin, SpecSources
+from models.pages import FilledPage, PagePlaceholders, VersionStamp
+from models.pull_requests import (
     PullRequestMentions,
     PullRequestShapes,
     PullRequestState,
 )
-from scripts.models.spec import (
+from models.spec import (
     Change,
     ChartKind,
     DiffMarker,
@@ -15,8 +15,8 @@ from scripts.models.spec import (
     SectionType,
     Tone,
 )
-from scripts.models.template import NodeBuild, TemplateCache, TemplateSources
-from scripts.models.validation import (
+from models.template import NodeBuild, TemplateCache, TemplateSources
+from models.validation import (
     ChoiceChecks,
     DisplayedText,
     FieldCheck,

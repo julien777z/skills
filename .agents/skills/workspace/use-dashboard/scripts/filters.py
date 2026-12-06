@@ -3,15 +3,15 @@ from collections.abc import Iterator
 from datetime import date
 from typing import Final
 
-from scripts.checks import (
+from checks import (
     DashboardSpecError,
     check_choice,
     check_text,
     entries,
     objects,
 )
-from scripts.models import FilterKind, JsonObject, JsonValue, SectionType
-from scripts.table_cells import is_placeholder
+from models import FilterKind, JsonObject, JsonValue, SectionType
+from table_cells import is_placeholder
 
 UNFILTERED_LIMIT: Final[int] = 10
 MAX_FILTERS: Final[int] = 4

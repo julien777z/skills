@@ -2,9 +2,9 @@ import re
 from collections.abc import Iterator
 from typing import Final
 
-from scripts.checks import DashboardSpecError, objects
-from scripts.models import JsonObject, JsonValue, SectionType
-from scripts.text_scan import TEXT_SCAN, displayed_texts
+from checks import DashboardSpecError, objects
+from models import JsonObject, JsonValue, SectionType
+from text_scan import TEXT_SCAN, displayed_texts
 
 LINK_LEAD: Final[re.Pattern[str]] = re.compile(r"\s*(?:\[[^\]]*\]\(|<?https?://)")
 CODE_LEAD: Final[re.Pattern[str]] = re.compile(r"\s*`[^`]+`")

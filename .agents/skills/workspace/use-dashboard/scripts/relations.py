@@ -2,8 +2,8 @@ import re
 from datetime import datetime
 from typing import Final
 
-from scripts.checks import DashboardSpecError, entries, objects
-from scripts.models import ChartKind, JsonObject, PageRules
+from checks import DashboardSpecError, entries, objects
+from models import ChartKind, JsonObject, PageRules
 
 PAGE_RULES: Final[PageRules] = PageRules(
     max_metrics=4,

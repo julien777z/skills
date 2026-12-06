@@ -2,7 +2,7 @@ import re
 from enum import StrEnum
 from typing import TypedDict
 
-from scripts.models.validation import FieldCheck, ObjectShape
+from models.validation import FieldCheck, ObjectShape
 
 
 class PullRequestState(StrEnum):

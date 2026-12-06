@@ -9,8 +9,8 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Final
 
-from scripts.models import NodeBuild, TemplateCache, TemplateSources
-from scripts.page import VERSION_STAMP
+from models import NodeBuild, TemplateCache, TemplateSources
+from page import VERSION_STAMP
 
 SOURCES: Final[TemplateSources] = TemplateSources(
     spec_app="app",
