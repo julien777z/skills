@@ -156,8 +156,8 @@ language.
   of each route or job that loads code on first use, beside the instance memory its deployment
   declares, and its module-load profile ranked by memory (Python: a `tracemalloc` snapshot after
   startup grouped by file, with `python -X importtime` only for load order; Node: a heap snapshot
-  after startup). It runs for every deployable, a light one
-  included, whose numbers the run records.
+  after startup). It runs for every deployable, a light one included, and the run records its
+  numbers.
 
 ```sh
 ruff check --select SIM,RET,C90,PLR,ARG --no-fix <source roots>
