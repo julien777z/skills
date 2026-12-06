@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 
 const [page_file, output_dir, widths_json, scripts_json] = process.argv.slice(2);
@@ -7,6 +8,7 @@ const LINE_SLACK = 1.35;
 const SPREAD = 2.5;
 const WIDE = 1024;
 const SHOT_HEIGHT = 8000;
+const PAGE_URL = pathToFileURL(page_file).href;
 
 function probe({ lineSlack, spread, wide }) {
   const problems = [];
@@ -438,16 +440,27 @@ async function shoot(page, name) {
   }
 }
 
-async function shootDark(browser, width, target, name) {
-  const page = await browser.newPage({ viewport: { width, height: 1000 }, colorScheme: "dark" });
+async function openPage(browser, width, colorScheme, target) {
+  const page = await browser.newPage({ viewport: { width, height: 1000 }, colorScheme });
 
   for (const [url, path] of Object.entries(scripts)) {
     await page.route(url, (route) => route.fulfill({ path, contentType: "text/javascript" }));
   }
 
-  await page.goto(`file://${page_file}${target}`);
+  await page.goto(`${PAGE_URL}${target}`);
   await page.waitForSelector("#root *", { timeout: 120000 });
   await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+
+  return page;
+}
+
+function shotName(width, index, target) {
+  return `${output_dir}/${width}-${String(index).padStart(2, "0")}${target ? `-${target.slice(1).replace(/[^\w-]+/g, "_")}` : ""}`;
+}
+
+async function shootDark(browser, width, target, name) {
+  const page = await openPage(browser, width, "dark", target);
+
   await settleDiagrams(page);
   await shoot(page, `${name}-dark`);
   await openAll(page);
@@ -460,15 +473,7 @@ const results = [];
 
 try {
   for (const width of widths) {
-    const page = await browser.newPage({ viewport: { width, height: 1000 } });
-
-    for (const [url, path] of Object.entries(scripts)) {
-      await page.route(url, (route) => route.fulfill({ path, contentType: "text/javascript" }));
-    }
-
-    await page.goto(`file://${page_file}`);
-    await page.waitForSelector("#root *", { timeout: 120000 });
-    await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+    const page = await openPage(browser, width, "light", "");
 
     const targets = ["", ...(await pages(page)).filter((href) => !href.includes("/") || href.split("/").length === 2)];
 
@@ -480,7 +485,7 @@ try {
 
       await settleDiagrams(page);
 
-      const name = `${output_dir}/${width}-${String(index).padStart(2, "0")}${target ? `-${target.slice(1).replace(/[^\w-]+/g, "_")}` : ""}`;
+      const name = shotName(width, index, target);
 
       await shoot(page, name);
       await openAll(page);
@@ -502,9 +507,7 @@ try {
     await page.close();
 
     for (const [index, target] of targets.entries()) {
-      const name = `${output_dir}/${width}-${String(index).padStart(2, "0")}${target ? `-${target.slice(1).replace(/[^\w-]+/g, "_")}` : ""}`;
-
-      await shootDark(browser, width, target, name);
+      await shootDark(browser, width, target, shotName(width, index, target));
     }
   }
 } finally {
