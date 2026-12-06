@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import type { NavTab, Page } from "@dashboard/types";
+
 export type HashLocation = { subject: string; page: string };
 
 function decoded(part: string | undefined): string {
@@ -37,6 +39,16 @@ export function locationHref(prefix: string, subject: string | null, pageTitle: 
   const page = encodeURIComponent(slug(pageTitle));
 
   return `#${prefix}${subject === null ? "" : `${encodeURIComponent(subject)}/`}${page}`;
+}
+
+export function pageTabs(pages: Page[], prefix: string, subject: string | null): NavTab[] {
+  return pages.map((page) => ({
+    title: page.title,
+    href: locationHref(prefix, subject, page.title),
+    disabled: page.disabled,
+    status: page.status,
+    highlight: page.highlight,
+  }));
 }
 
 export function useHashLocation(prefix = ""): HashLocation {

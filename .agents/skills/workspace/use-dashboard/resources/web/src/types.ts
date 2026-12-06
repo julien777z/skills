@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export type Tone =
   | "good"
   | "warning"
@@ -252,3 +254,7 @@ export type PagesDashboard = DashboardBase & {
 export type SidebarDashboard = DashboardBase & { sidebar: Sidebar; pages?: never };
 
 export type DashboardSpec = PagesDashboard | SidebarDashboard;
+
+export type NavTab = { title: string; href: string; count?: number; disabled?: string; status?: Label; highlight?: boolean };
+
+export type SidebarEntry = { title: string; href: string; icon?: ReactNode; badge?: Label };

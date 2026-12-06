@@ -27,7 +27,7 @@ function isPlaceholder(cell: string): boolean {
   return !text.startsWith("`") && PLACEHOLDERS.has(text.toLowerCase());
 }
 
-function pillLabels(cell: string, labels: Map<string, unknown>): string[] | null {
+function pillLabels(cell: string, labels: ReadonlyMap<string, unknown>): string[] | null {
   if (!PILL.test(cell.trim())) return null;
 
   const found = [...cell.matchAll(PILL_LABEL)].map((match) => match[1]);
@@ -37,7 +37,7 @@ function pillLabels(cell: string, labels: Map<string, unknown>): string[] | null
 
 export type FacetCell = string | string[];
 
-function pillCells(cells: FacetCell[], labels: Map<string, unknown>): string[] | null {
+function pillCells(cells: FacetCell[], labels: ReadonlyMap<string, unknown>): string[] | null {
   const filled = cells.flat().filter((cell) => !isPlaceholder(cell));
   const found = filled.map((cell) => pillLabels(cell, labels));
 
@@ -47,7 +47,7 @@ function pillCells(cells: FacetCell[], labels: Map<string, unknown>): string[] |
 export function filterFields(
   cells: Record<string, FacetCell[]>,
   declared: FilterSpec[] | false | undefined,
-  labels: Map<string, unknown>,
+  labels: ReadonlyMap<string, unknown>,
 ): FilterField[] {
   const listed = new Map((Array.isArray(declared) ? declared : []).map((filter) => [filter.field, filter.kind ?? "values"]));
 

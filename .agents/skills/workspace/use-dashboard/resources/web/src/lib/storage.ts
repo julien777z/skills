@@ -1,7 +1,3 @@
-import { createContext } from "react";
-
-export const SectionScope = createContext("");
-
 export type StorageArea = "sessionStorage" | "localStorage";
 
 export function readStored(area: StorageArea, key: string): string | null {
