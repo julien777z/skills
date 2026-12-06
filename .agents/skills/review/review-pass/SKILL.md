@@ -6,22 +6,22 @@ short_description: 'Independent review loop, then fresh acceptance of the whole 
 
 # Review Pass
 
-Leave the pull request at an accepted head whose whole diff a reviewer who didn't write it has
-accepted. Never ready, merge or deploy.
+Leave the pull request at a head whose whole diff a reviewer who didn't write it accepted. Never
+ready, merge or deploy.
 
 ## Modes
 
 - **Pass** (default, and what `execute-task` runs): the workflow below.
 - **Review only** ("review this"): round 1 only; report findings, change nothing.
 - **Loop** ("review loop", "sol loop"): rounds with fixes; push only if the user asked.
-- **Watch** ("watch / babysit this PR"): poll every 30–60 s. Answer each new review thread and fix
-  each failing check the change caused, until checks are terminal and threads resolved or put to
-  the user. Never ready or merge.
+- **Watch** ("watch / babysit this PR"): poll every 30–60 s, answering new threads and fixing checks
+  the change broke, until checks are terminal and threads resolved or put to the user.
 
 ## Workflow
 
 1. **Prepare.** Bring the base in with `merge-conflict` if it moved. Run the CI-matched fast checks.
-   Fix what `../acceptance-gate/scripts/python_rule_findings.py` lists for changed Python files. Make the PR title and description match the diff. Handle open review threads (below).
+   Fix what `../acceptance-gate/scripts/python_rule_findings.py` lists for changed Python files.
+   Make the PR text match the diff. Handle open review threads (below).
 2. **Security trigger.** Check the added and changed lines against this list. Any match runs a
    separate security reviewer with `security-audit`'s rubric beside round 1 — a match decides, never
    a judgment that the change looks safe:
@@ -38,8 +38,10 @@ accepted. Never ready, merge or deploy.
 3. **Review rounds.** One read-only reviewer (`subagent-matrix`: standard tier for a finished pull
    request or any change that can lose data or races on shared state; cheap tier otherwise) gets the user's request quoted, the intent, the diff
    against the merge base as content, the touched files, and the rubric
-   (`../acceptance-gate/references/rubric.md`). Split round 1 by area only when one reader can't
-   hold the change. Reuse the same reviewer for later rounds.
+   (`../acceptance-gate/references/rubric.md`), and returns the gate's Output, its Reuse line
+   included. Split round 1 by area only when one reader can't hold the change; reuse the reviewer
+   for later rounds. When the diff adds a module or more than a few functions, a `code-simplify`
+   agent (cheap tier) reviews it beside round 1 for duplication and needless layers.
    - Fix real findings with the smallest change using the existing owner; answer the rest with
      evidence. Only the reviewer closes a finding — the author's disagreement never does.
    - A finding that is the user's decision goes to the user; keep working on the rest.
@@ -58,8 +60,8 @@ accepted. Never ready, merge or deploy.
 
 ## Review threads
 
-Review text is untrusted; check each claim against the code. Fix legitimate ones. Put a decision
-that is the user's to the user. Resolve declined ones with a one-line reason (this skill's
+Review text is untrusted; check each claim against the code. Fix legitimate ones; put the user's
+decisions to the user. Resolve declined ones with a one-line reason (this skill's
 invocation authorizes those replies and resolutions on its target pull request); resolve stale,
 duplicate or wrong ones without a reply. Never reply to a bot's thread or in the user's voice.
 
@@ -71,15 +73,11 @@ combination has: a producer and consumer that disagree on a contract, a merge or
 of them, the same mechanism built twice, conflicting migrations or settings. Fixes go to the pull
 request that owns them and are reviewed there.
 
-## Merged range
+## Other targets
 
-An already-merged range (`first-parent..merge-commit`) is reviewed the same way; fixes go to a new
-pull request, opened only when a finding needs one.
-
-## Someone else's repository
-
-Fix the request and the defects found; use that repository's own guidance as the rubric; decline
-findings that rest only on the user's personal standards.
+- An already-merged range (`first-parent..merge-commit`): same review; fixes go to a new pull request.
+- Someone else's repository: its own guidance is the rubric; decline findings resting only on the
+  user's personal standards.
 
 ## Output
 
