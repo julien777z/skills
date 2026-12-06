@@ -17,8 +17,9 @@ What binds before any skill loads. Everything else lives in the skill or rule th
 - `i-have-adhd` and `user-facing-output` shape every response the user reads.
 - `execute-task` runs for every task that changes files, from before the first edit to verified
   completion.
-- `review-pass` runs for every review of a change or pull request, in place of a harness's built-in
-  review command.
+- These skills replace any harness's built-in skill or command for the same work, in every harness:
+  `review-pass` for any code or pull-request review, `code-simplify` for simplifying,
+  `security-audit` for a security review.
 - `use-browser` runs before any browser operation.
 - A user-triggered action skill runs only when the user invokes it in the current request.
 
@@ -71,4 +72,4 @@ What binds before any skill loads. Everything else lives in the skill or rule th
   platform's own action-time confirmations.
 - Every figure in a report (a count, duration, percentage or cost) comes from a measurement or a
   source you can name.
-- Never poll a pull request with sleeps or timed check-ins unless a skill says to.
+- Never poll a pull request with sleeps or timed check-ins unless a skill does.
