@@ -1,7 +1,7 @@
 # App Exports
 
 What a custom page imports from `@dashboard/*`, which resolves to this skill's
-`resources/web/src/*`. Each module exports one component or one hook; import it from its own path,
+`resources/web/src/*`. Each component module exports one component; import it from its own path,
 such as `@dashboard/components/sections/table-view`.
 
 - **Layout and text:** `Flex`, `Stack`, `Grid` and `Box` in `components/layout/<name>`, which set
