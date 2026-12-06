@@ -91,7 +91,8 @@ pages, in order:
   as the detail, and a fourth, Now and next, with "<n> active" from the Active column on the Now
   and next page as its value and "<n> up next · ~<total>" from its Up next column as its
   detail. A `table` of where the time went:
-  one row per top-level workflow, with its time and its state, as **States** names it — each row
+  one row per top-level workflow, with the columns Workflow, State, as **States** names it, and
+  Minutes, its time as a bare number, and `filters` State, where it holds more than one value, and Minutes as a `range`, each row
   opening a short write-up of that workflow in a dialog: what it did, its outcome and its largest
   stages, as **What happened** names them.
   A `chart` of working time by top-level workflow, a `tone` of `warning` on Rework, Detour and Avoidable,
@@ -132,7 +133,9 @@ pages, in order:
   per pull request of files changed per concern, titled with the pull request's title rather than its
   `repository#number`, which a section title cannot link, the last two kinds in `warning`, each item
   opening its commits; and
-  a `table` of the concerns with both counts, each row opening its commits. Then what the agents read: files read per agent, as its median and its largest with
+  a `table` of the concerns with the columns Concern, Source, what put it there, "Request",
+  "Standing requirement", "Guidance" or "Not asked", Files and Unrequested files, each count a bare
+  number, and `filters` Source, where it holds more than one value, and Files as a `range`, each row opening its commits. Then what the agents read: files read per agent, as its median and its largest with
   who read it, and reads by repository and by area as charts, so a reader sees whether reviewers
   read the change or the whole tree.
 - **Loops**. One `tree`: each workflow, then its rounds or groups, then the agents or
@@ -140,8 +143,9 @@ pages, in order:
   time, or for work up next its estimate; its `tone` and any `note` are as **States** says; an
   agent's `meta` follows its time with the model it ran on, named as `use-dashboard` names a model,
   and its label names its role without that model. Each workflow and agent carries `facets` for its
-  State and, for an agent, its Model, declared as `filters` where the field holds more than one
-  value, so a reader can slice the tree.
+  State, its Minutes, its time as a bare number, and, for an agent, its Role and Model, so a reader
+  can slice the tree: `filters` declare State, Role and Model each only where the field holds more
+  than one value, and Minutes as a `range` always, so a tree of more than ten entries keeps one.
 - **Timeline**. First a `timeline` of when the work ran: one lane per top-level
   workflow, a repeated workflow labeled apart by its target, such as each review pass by its pull
   request, tagged with its model when one agent ran it, a bar per stretch it worked toned as its
