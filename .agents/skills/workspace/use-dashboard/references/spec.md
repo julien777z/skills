@@ -87,8 +87,10 @@ holds several, written in title case, and `kind` is
 A filter's options are the values of the field it names, so a Repository filter lists only
 repositories. `values` declares the values a dropdown's field may hold, and the check refuses an
 entry whose value for that field is not one of them, naming the entry.
-The options of one filter share one casing. `filters: false` turns the search off, and does not
-exempt a section of more than ten entries from declaring a filter. `implies`,
+The options of one filter share one casing. `filters: false` turns the search off. A table or tree
+of more than ten entries must declare filters while any column or facet groups its entries, holding
+more than one value and fewer than one per entry; one whose fields are each constant or unique per
+entry needs none. `implies`,
 on the dashboard or a table, is `{<pill label>: {<column>: <value>}}`: the check refuses a row that
 shows a value its own pill already implies, and it refuses a pill column that holds one value on
 every row or entry.

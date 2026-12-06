@@ -274,6 +274,19 @@ def entry_count(section: JsonObject) -> int:
     return len(entries(section["rows"]))
 
 
+def groups_entries(cells: list[tuple[str, str]], labels: set[str]) -> bool:
+    """Return whether a field's values sort its entries into groups, neither one value nor one per entry."""
+
+    filled = [cell for cell, _ in cells if not is_placeholder(cell)]
+    values = {
+        value
+        for cell in filled
+        for value in (pill_labels(cell, labels) or [cell_value(cell)])
+    }
+
+    return 1 < len(values) < len(filled)
+
+
 def filter_problems(section: JsonObject, path: str, labels: set[str]) -> Iterator[str]:
     """Yield each declared filter that names no field or cannot place a value, and a long section without filters."""
 
@@ -342,10 +355,14 @@ def filter_problems(section: JsonObject, path: str, labels: set[str]) -> Iterato
                 "write every option of one filter in one casing"
             )
 
-    if entry_count(section) > UNFILTERED_LIMIT and not filters:
+    grouping = sorted(
+        field for field, cells in fields.items() if groups_entries(cells, labels)
+    )
+
+    if entry_count(section) > UNFILTERED_LIMIT and not filters and grouping:
         yield (
-            f"{path} shows {entry_count(section)} entries with no filter; declare filters on the fields a reader would "
-            "slice it by, such as status, owner, repo or date, adding them as columns or facets when the entries lack them"
+            f"{path} shows {entry_count(section)} entries with no filter while {', '.join(grouping)} groups them; "
+            "declare filters on the fields a reader would slice it by"
         )
 
 
