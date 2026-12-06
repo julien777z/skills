@@ -137,8 +137,10 @@ pages it reaches. Pages follow the categories as the sources stand when they are
    leaves it standing, and links stay on the commit read. A source that is missing or still
    changing makes the map incomplete, and the page says which connection is unknown.
 5. **Build the spec** for `use-dashboard`:
-   - `title` `Guidance Flow Dashboard`, and `heading` with `title` the repository's name and `subtitle` "How the skills run and
-     which rules they read, from <repository> at <short commit>.", with `references` linking the repository and the commit.
+   - `title` `Guidance Flow Dashboard`, and `heading` with `title` the repository's full
+     `<owner>/<name>` and `subtitle` "How the skills run and which rules they read, from
+     <owner>/<name> at <short commit>.", with `references` linking the repository and the commit;
+     every other mention of the repository on the page writes it the same way.
    - `metrics`: **Skills and rules mapped**, its `value` both counts, such as "62 skills · 14
      rules"; **Subagents in a typical task**, the usual figure for the run of
      the skill that carries a task from start to merge, or of the skill a person starts most often
@@ -147,11 +149,11 @@ pages it reaches. Pages follow the categories as the sources stand when they are
      `detail` "where usage can grow unchecked".
    - `Overview`, `layout` `rows`, read at a glance:
      - a `table` `By category` with a row per page and the columns Page, What it covers (a few
-       words), Subagents per run (the usual figure and what adds more, such as "~6, more per finding") and
+       words), Skills (the count on its page, a bare number), Subagents per run (the usual figure and what adds more, such as "~6, more per finding") and
        Loops (how many of each kind, such as "3 review · 2 repair · 1 wait", or "None"). Each row's
        `details` opens an outline of that page's loops, one item per loop titled "<skill>: <what
        repeats>" with `detail` its cap, then what ends it. The table never lists a
-       page's skills: its page shows them;
+       page's skills: its page shows them. `filters`: Skills as a `range`;
      - an `outline` `Gaps in the sources`, `collapsed` true, its groups the kinds of gap — "No limit
        set", "No capability level", "Unclear who does it", "Unclear order or route" and "Other",
        each only when it has items — with one item per gap: `title` the gap in a few plain words,
@@ -181,7 +183,8 @@ pages it reaches. Pages follow the categories as the sources stand when they are
        a later round reruns, the condition it runs under when it only sometimes runs, and what its
        entry write-up says. A launch that always runs is toned `warning`. A tree entry opens no
        dialog: a skill's write-up opens from its row in its category page's `Skills` table. A step with no subagents anywhere beneath it is left
-       out, so the tree holds only where subagents start;
+       out, so the tree holds only where subagents start. Each launch carries `facets` Skill, its
+       root's skill, and Always, "Yes" when it always runs and "No" otherwise;
      - a `tree` `Loops`, `open_depth` 2, one root per kind of loop the skills run, each only when
        one exists: `Review loops`, rounds of reviewers; `Repair loops`, fixing and checking again;
        `Wait loops`, polling until something finishes; and `Retry loops`. A root's `meta` counts
@@ -192,7 +195,8 @@ pages it reaches. Pages follow the categories as the sources stand when they are
        above, and any loop that runs inside it, its counts multiplied by the outer loop's rounds.
        A loop is toned `warning` when its later rounds rerun everything rather than only what a
        repair touched, or when nothing caps it. Its `detail` closes with what its entry write-up
-       says;
+       says. Each loop carries `facets` Loop, its kind as one word, such as "Review", and Skill,
+       the skill that runs it;
      - an `outline` `Overlapping scope`, one item per stretch of code more
        than one skill's subagents read in one run, whether the same scope or one that contains
        another, such as the diff and the diff with its callers, titled with that code and naming
@@ -200,8 +204,9 @@ pages it reaches. Pages follow the categories as the sources stand when they are
        launches always runs; left out when nothing overlaps.
    - `Rules`, `layout` `rows`: a `table` `Rules` with a row per rule, the
      always-loading rules first, and the columns Rule (its name as words, such as `GitHub rule` or
-     `Global rules`), Loads ("Always", "By file pattern: <patterns>" or "When cited"), Read by (the
-     skills that cite it, or "No skill cites it") and What it governs (a few words). Each row's
+     `Global rules`), Loads ("Always", "By file pattern" or "When cited"), Patterns (the file
+     patterns it loads by, when it has any), Read by (the skills that cite it, or "No skill cites
+     it") and What it governs (a few words), with `filters` Loads. Each row's
      `details` is an `outline` titled with the rule's name: a group "When to read it", when the
      rule's frontmatter says, holding one item with what it says, then a group "Sections" with one
      item per section of the rule: `title` the heading, and `detail` what the section governs in a
@@ -240,7 +245,7 @@ pages it reaches. Pages follow the categories as the sources stand when they are
      subagents beneath it has `meta` their count, so each root's count is the sum of its leaves,
      and a node with none beneath it, a story included, shows no count. Every entry below a story
      has a `detail` saying what that kind of subagent, round or step does and its place in the
-     story: for a subagent, the step that started it and the subagents running alongside it;
+     story, and `facets` Story, its story's name: for a subagent, the step that started it and the subagents running alongside it;
      otherwise what it is part of and why it is there; and what comes before and after it in the
      run; the counts and conditions come from the sources, never from a guess. Then a
      `tree` `How it runs`, `open_depth` 2, one root per skill the page's work starts
@@ -249,8 +254,14 @@ pages it reaches. Pages follow the categories as the sources stand when they are
      saying how many rounds and what each repeat reruns, toned `warning` when it reruns everything;
      its entries' `detail` carries what the same write-ups say. A launch's entry here also names in its `meta`
      the capability level its subagents run at, from `subagent-matrix`, or says it is unstated.
+     Each step and launch carries `facets` Skill, its root's skill, and Step, its step's number.
      Then a `table` `Skills` with the columns Skill, Role and
-     Started by, and `details` holding each row's skill write-up, so clicking a skill opens it.
+     Started by ("A person", "A skill" or "Both"), with `filters` Started by, and `details` holding
+     each row's skill write-up, so clicking a skill opens it.
+   - **Filters**: each section's `filters` name the facets or columns given for it above, a facet
+     as written, such as Skill or Loop, declaring each only while its field holds more than one
+     value across the section, apart from a `range` filter, such as Step, which is always kept; a
+     tree or table of more than ten entries needs one.
    - **Every label is the short name of what it marks**, and so is the title of the dialog it
      opens, such as `Draft reviewers` or `Style lens`. A count, condition, source or
      explanation goes in the entry's `meta`, `note` or `detail`, never in its name,
@@ -280,9 +291,9 @@ pages it reaches. Pages follow the categories as the sources stand when they are
      outline, a diagram's `steps` or a `changes` item is then a link, so every such text writes the
      name in that one form, and text that does not mean a skill or rule avoids a word that is one's
      name, such as "progress", which would link it; outline items carry no `links`.
-6. **Deliver** through `use-dashboard`, as a dashboard of a subject that outlives the session, so an
-   existing page with the same title and topic, the repository, is updated when this session can
-   update it. Name what is incomplete, if anything, in one line.
+6. **Deliver** through `use-dashboard`, as a dashboard of a subject that outlives the session, its
+   ledger `purpose` "Guidance flow of <owner>/<name>", so the page already delivered for that
+   purpose, or found by its title, is updated when this session can update it. Name what is incomplete, if anything, in one line.
 
 ## Proposed Flow
 
@@ -335,12 +346,15 @@ question: what would change in how the skills run and which rules they read. It 
      ~12", and `detail` what moved it in a few words.
    - The pages run in this order: `Overview`, `Changed`, `Usage`.
    - `Overview`: a `table` `What changed` with a row per mapped page and the columns Page,
-     Subagents per run (current → proposed), Loops (current → proposed) and Change (a few words),
+     Subagents per run (current → proposed), Loops (current → proposed), Changed (the count of its
+     skills added, removed, changed or inheriting a change, a bare number, filtered as a `range`)
+     and Change (a few words),
      each row's `details` an outline of that page's changes, changed rules included; one `table`
      `Skills and rules` with the columns Name, Kind and What changed, one row per added, removed or
      changed skill, of Kind "Skill", per skill that only inherits a changed decision, of Kind
      "Inherits", and per added, removed or changed rule, of Kind "Rule", each with what changed in
-     one sentence, a removed or split rule naming where its text went, and `details` as above; and
+     one sentence, a removed or split rule naming where its text went, `filters` Kind, and
+     `details` as above; and
      `notes`
      naming in one line the pages with no change, which the `Changed` page leaves out.
    - `Usage`: a `table` `Subagents per run`, one row per skill a person starts that changed, with
@@ -361,7 +375,8 @@ question: what would change in how the skills run and which rules they read. It 
      section `Rule moves`: one item per section step 2 recorded, `name` "<rule>: <section>", and
      `detail` where the section sits and what it holds as its Current part, and where it moved or
      what it holds instead as its Proposed part. Scenarios, the `Skills` table, the `Rules` page and a page per category are left out.
-4. **Deliver** as **Workflow** step 6 does, as its own dashboard beside the one Show builds.
+4. **Deliver** as **Workflow** step 6 does, as its own dashboard beside the one Show builds, its
+   `purpose` "Proposed guidance flow of <owner>/<name>".
 
 ## Interrogate
 
