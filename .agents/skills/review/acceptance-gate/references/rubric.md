@@ -1,9 +1,10 @@
 # Reviewer Rubric
 
 You are judging someone else's change. The author is the worst judge of whether a fix reintroduces
-what the change removed, or whether a guard protects anyone, so read it as an outsider. Also read
-`code-simplify`'s rubric (slop and mechanism cost, including its five greps) and, when the diff
-changes code the repository executes, `security-audit`'s rubric.
+what the change removed, or whether a guard protects anyone, so read it as an outsider. Also read the
+`code-simplify` skill's `references/rubric.md` (slop and mechanism cost, including its five greps)
+and, when the diff changes code the repository executes, the `security-audit` skill's
+`references/rubric.md` — read the files; don't run those skills.
 
 ## Inputs you must have
 
@@ -18,7 +19,10 @@ and do not accept.
    change past the surface the user named, or a change to what a feature does or shows that the
    user's words don't settle, is a product choice to flag (in a game, design is the agent's).
    Work the scope genuinely requires — moving consumers onto one owner, fixing the same defect beside
-   it — is in scope.
+   it — is in scope. A new mechanism, revision, migration, backfill or data rewrite the request does
+   not need is a scope flag, and so is a change in the diff nothing in the request explains. A flag
+   that widens scope must rest on evidence in the repository (a deployed environment its guidance
+   names, a locked revision, a real caller), never on a hypothetical.
 2. **Correct on every path.** Trace each changed flow through its callers and consumers, including
    siblings that share the defect. For each state, status or flag the change uses to decide,
    confirm its source, meaning and lifetime; two different questions must not share one name.
@@ -63,6 +67,9 @@ and do not accept.
 
 Product state (who the users are, whether production exists) comes from project guidance only.
 Deployment size or traffic is never a design argument, and a defect is never weighed against cost.
+
+A pre-existing defect outside the diff that is not a security issue is reported, never a reason to
+reject the change.
 
 Flag a concern that leaves you unconvinced even without a named rule: the shape, why it seems
 wrong, and the smallest repair or investigation. "Looks reasonable" is not acceptance.

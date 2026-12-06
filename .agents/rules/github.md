@@ -32,9 +32,12 @@
 - A merge needs the user's explicit authorization naming it, an invoked skill that grants it, or a
   standing permission below. A fix request, an approved plan, a passing check or a review grants
   none. Without one, never merge or enable auto-merge, and report the pull request without asking.
-- **Holds beat standing permissions.** A pull request labeled `on trial` (guidance for something the
-  user is still trying out) or `self-improvement` (agent-found guidance fixes on the side pull
-  request) is held until the user decides or runs `finish-pr` on it. Its local checks still run.
+- **Holds beat standing permissions.** When the user says a capability, tool or way of working is on
+  trial (still testing, may drop, keep it from merging), label the pull request carrying its
+  guidance `on trial` at once; it is held until the user decides to keep the capability, and every
+  guidance edit the trial needs rides it. A `self-improvement` pull request (agent-found guidance
+  fixes on the side pull request) is held until the user runs `finish-pr` on it. Local checks still
+  run on held pull requests.
 - **Standing permissions**, judged on the complete diff by what it changes, each keeping required
   checks, never covering a mixed pull request or any deploy, release, credential or security change:
   - type, lint, import, formatting or text fixes that preserve behavior;

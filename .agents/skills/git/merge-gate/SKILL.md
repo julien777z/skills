@@ -9,15 +9,15 @@ short_description: 'Take a reviewed pull request out of draft, gate its exact he
 ## Authorization
 
 - Runs only for a merge the caller may perform (`github.md`); otherwise the pull request stays
-  draft. A bare "yes" beside another request authorizes no merge it doesn't name; one authorization
-  covers one action on one change. Naming what remains and its skill (`/finish-pr`) is no offer.
+  draft. One authorization covers one named action on one change; a bare "yes" beside another
+  request authorizes nothing it doesn't name.
 - With authorization, never ask to merge; only a gate stops it: a relevant check not green, a head
   other than the accepted one, an unresolved conflict.
 - While gates are paused, follow `stop-gates`' **Asking While Paused** first.
 - A release or deployment needs its own authorization (a CI-test request covers test workflows
   only; read a workflow's jobs first). Run it through the existing entrypoint; fix an auth failure
   at its identity or grants, never with a bypass input, wrapper or alternate workflow.
-- A moved source head alone never rebuilds a validated artifact; report its actual commit.
+- A moved source head never rebuilds a validated artifact; report its commit.
 
 ## Inputs
 
@@ -71,12 +71,13 @@ Never bypass branch protection.
 1. **Consumers.** Search open pull requests in every repository for the merged branch and SHA;
    repoint each pin to the maintained target until green, or name another session's.
    Never delete the branch while pinned.
-2. **CI commits.** Poll jobs that push generated commits to the target branch to terminal, fetch,
-   and verify the tip holds the merge and their commits.
+2. **CI commits.** Poll jobs that push generated commits to the target to terminal; verify the
+   fetched tip holds the merge and their commits.
 3. **Agent configuration.** After Agent Sync succeeds, run `update-skills` and verify installed links.
 4. **Refresh the primary checkout** unless the caller owns it. Wait out any in-progress Git
    operation. Drop a local edit only when the fetched tree holds it exactly; stash the rest by path
-   under a name and verify it; a detached or diverged start gets a preservation branch. Then
+   under a name and verify it; a detached or diverged start, or a target another worktree has checked out (switch that worktree),
+   gets a preservation branch at its commit. Then
    `git switch --no-overwrite-ignore <target>`,
    `git merge --ff-only --no-autostash --no-overwrite-ignore <tip>`; require a clean
    `git status --porcelain --untracked-files=all`.

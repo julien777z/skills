@@ -17,7 +17,8 @@ understanding the code, finding the existing owner, and an independent review at
   `scope-of-change` for every change.
 - Trace the requested behavior through its real runtime path to the code that owns it. For a bug,
   establish the intended behavior and the root cause, and search for the same defect at its
-  siblings — fix them all, not only the line named.
+  siblings — fix them all, not only the line named. Siblings are the same defect elsewhere, not
+  related improvements.
 - Before adding a function, component, type, helper or file, search for an existing owner and
   extend it (`code-simplify`'s "Before Choosing A Design").
 - Before an edit that crosses a trust boundary, read `security-audit`'s "While Writing Code".
@@ -61,7 +62,8 @@ understanding the code, finding the existing owner, and an independent review at
 
 ## 5. Review and deliver
 
-- Run `review-pass` on the pull request. Its accepted head is the deliverable.
+- Run `review-pass` on the pull request; for a change under `.agents`, run `test-skill` instead,
+  which includes the review. The accepted head is the deliverable.
 - Merge only with authorization, through `merge-gate`.
 - Report what now works, what you verified and what you could not, decisions you made for the user,
   and the pull request link. Before the final reply, finish everything you said you would do next or

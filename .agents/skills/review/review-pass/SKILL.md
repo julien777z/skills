@@ -21,8 +21,7 @@ accepted. Never ready, merge or deploy.
 ## Workflow
 
 1. **Prepare.** Bring the base in with `merge-conflict` if it moved. Run the CI-matched fast checks.
-   Run `../acceptance-gate/scripts/python_rule_findings.py` on changed Python files and fix what it
-   lists. Make the PR title and description match the diff. Handle open review threads (below).
+   Fix what `../acceptance-gate/scripts/python_rule_findings.py` lists for changed Python files. Make the PR title and description match the diff. Handle open review threads (below).
 2. **Security trigger.** Check the added and changed lines against this list. Any match runs a
    separate security reviewer with `security-audit`'s rubric beside round 1 — a match decides, never
    a judgment that the change looks safe:
@@ -36,22 +35,24 @@ accepted. Never ready, merge or deploy.
    - a query, template or markup built from input;
    - an outbound request whose host, URL or headers come from input, or a redirect target;
    - cryptography, hashing or security randomness, or security configuration such as CORS or CSP.
-3. **Review rounds.** One read-only reviewer (`subagent-matrix`, cheap tier during implementation,
-   standard tier for a finished pull request) gets the user's request quoted, the intent, the diff
+3. **Review rounds.** One read-only reviewer (`subagent-matrix`: standard tier for a finished pull
+   request or any change that can lose data or races on shared state; cheap tier otherwise) gets the user's request quoted, the intent, the diff
    against the merge base as content, the touched files, and the rubric
    (`../acceptance-gate/references/rubric.md`). Split round 1 by area only when one reader can't
    hold the change. Reuse the same reviewer for later rounds.
    - Fix real findings with the smallest change using the existing owner; answer the rest with
      evidence. Only the reviewer closes a finding — the author's disagreement never does.
    - A finding that is the user's decision goes to the user; keep working on the rest.
-   - Don't edit while a round runs. A timeout or no reply is not approval.
-   - Stop when a round raises nothing above `nit`. After 3 rounds with open findings, put them to
+   - Never edit while a round runs; a timeout or no reply is not approval.
+   - Stop when a round raises no `defect` finding. After 3 rounds with open defects, put them to
      `council` (Ask mode) and follow the ruling.
-4. **Accept.** Ask `acceptance-gate` the final-acceptance question over the complete diff at the
-   current head, with a fresh reviewer. Then run the test suites once on that head if this code
-   hasn't passed them yet; a failure's fix goes to one acceptance-gate Diff question. Fixes between
-   rounds and gates run only the fast checks, never a suite.
-5. **Record** the accepted head SHA in the task notes. A later pass reviews only what changed since
+4. **Accept.** When round 1 was a fresh standard-tier reviewer reading the whole diff and it raised
+   no `defect`, that round is the acceptance. Otherwise ask `acceptance-gate` the final-acceptance
+   question over the complete diff at the current head. Fixes between rounds and gates run only the
+   fast checks, never a suite. Then run the test suites once on the accepted head if this code
+   hasn't passed them yet; a failure's fix reruns the suites covering it and goes back to the
+   accepting reviewer.
+5. **Record** the head that passed acceptance and its suites in the task notes. A later pass reviews only what changed since
    that head (compare patches, not trees), and only while the request, intent and governing
    guidance are unchanged; otherwise it reviews the whole diff again.
 
@@ -72,9 +73,8 @@ request that owns them and are reviewed there.
 
 ## Merged range
 
-A caller can hand over an already-merged range (`first-parent..merge-commit`). Review it as an
-immutable target with the same rounds; fixes go to a new pull request opened only once a finding
-needs one.
+An already-merged range (`first-parent..merge-commit`) is reviewed the same way; fixes go to a new
+pull request, opened only when a finding needs one.
 
 ## Someone else's repository
 

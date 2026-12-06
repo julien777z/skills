@@ -29,14 +29,16 @@ judges by [the rubric](references/rubric.md).
 
 ## After the verdict
 
-- Repair every `defect` flag, then send all the repairs (and any "already settled" or "out of scope"
-  answers with their evidence) to **one** fresh gate. Only a gate's acceptance closes a flag — never
-  the author.
+- Repair every `defect` flag, then send the repair diff (and any "already settled" or "out of scope"
+  answers with their evidence) back to the same gate, which re-reads the changed lines against its
+  flags. Only a gate's acceptance closes a flag — never the author. Start a fresh gate only when the
+  repair reworked the change rather than fixing the flagged lines.
 - A `style` flag closes with its fix plus the author's re-read and fast checks; no new gate.
 - If a gate asks only for missing evidence, send the evidence to the same gate.
 - After 3 failed rounds on the same change, put it to `council` (Ask mode) and follow the ruling. A
   ruling never accepts a confirmed defect, exploitable vulnerability or failing required check.
 - Record the accepted head SHA in the task notes; a later merge re-gates only if the patch changed.
+- A `Diff` question is for a finished step later steps build on, or a fix made after acceptance.
 
 ## Output
 

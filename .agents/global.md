@@ -65,7 +65,8 @@ What binds before any skill loads. Everything else lives in the skill or rule th
   destroys, and decide per target; never act on a name pattern or a whole group at once.
 - A permission check's refusal stands: never retry it through another command, tool or wording, and
   never turn it into a question for the user. Report what was refused.
-- Never ask for a secret in chat; use the harness's secret request or the credential store.
+- Never ask for a secret in chat; use the harness's secret request or the credential store. Keep a
+  platform's own action-time confirmations.
 - Every figure in a report (a count, duration, percentage or cost) comes from a measurement or a
   source you can name.
 - Never poll a pull request with sleeps or timed check-ins unless a skill says to.

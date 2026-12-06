@@ -1,6 +1,6 @@
 ---
 name: database-migrations
-description: "Apply before changing persisted database schema or stored representations, including how values are normalized or canonicalized before they are stored, in a pre-production product as in a released one, and in repositories without a migration runner or with startup schema reconciliation. Versioned Alembic revisions only, never ad hoc runtime migrations. Covers authoring, rebasing and fixing the chain, retained-data conversion, locked revisions, and online rollout and recovery."
+description: "Apply before changing persisted database schema or stored representations, including how values are normalized before storage, at any product stage, with or without a migration runner. Versioned Alembic revisions only, never ad hoc runtime migrations. Covers authoring, rebasing and fixing the chain, retained-data conversion, locked revisions, and online rollout and recovery."
 short_description: 'Author, rebase and validate Alembic migrations, convert retained data, and keep rollouts online.'
 user-invocable: false
 ---
@@ -105,7 +105,7 @@ and CI failure causes.
   go into a new revision, and no push hold starts.
 - For a revision the pull request did not add, "unapplied" needs the real `alembic_version` row in
   every environment that may have applied it, or an explicit user or repository fact that none
-  exists. Disposable data alone never establishes it.
+  exists (disposable data never does); without those rows, ask the user before a follow-up revision.
 - Once applied, only a later revision follows, and it cannot repair a destructive body: that
   database lost the values; recovering them is an operational restore.
 - **Lock marker** — a locked revision's first line, and nothing else changes:

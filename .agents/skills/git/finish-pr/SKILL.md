@@ -43,9 +43,9 @@ target is its own unit; a held unit holds only itself.
    files, related code, siblings — with its intent and the task notes' open work and evidence. When
    targets meet, its several-pull-requests review runs before any merges. Review a dependency first
    and its consumer against the head it uses.
-   - A `self-improvement` target has had no review or test: run `test-skill` over its whole diff
-     instead (it ends in `review-pass`), plus `review-pass` on any source it holds, and remove the
-     label before merging.
+   - Guidance under `.agents` goes through `test-skill` (it ends in `review-pass`) instead, once
+     per head, its source reviewed in that pass. Remove a
+     `self-improvement` label before merging.
 2. **Merge.** Unless merge is withheld, run `merge-gate` with the accepted head, its requirements,
    local check results with command and head, exclusions with evidence, and the delivery-dependency
    step skipped (review and CI judge those references). Its fix rule: each fix it makes — a check
