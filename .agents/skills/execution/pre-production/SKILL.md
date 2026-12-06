@@ -48,6 +48,11 @@ Build the clean target contract instead of preserving transitional behavior.
   question for the user, asked before the design.
 - Verify that the selected target versions of affected owned services work together, including
   across pull requests. Keep dependency order and migration sequencing in the release procedure.
+  A plan that changes a stored shape or a cross-component contract states how the target
+  environment rolls a release out, such as rolling, blue-green, or migrations before or after the
+  new code, and the order that follows, so the in-flight states below are known before building;
+  a value derivable at read from what records already hold is derived there, never stored as a
+  backfilled copy.
   The presence of a running predecessor does not add a mixed-version compatibility check, a
   release blocker, or runtime support for an obsolete contract. Run ordinary recovery on the
   target contract after required transitions complete. Handle only in-flight states that can
