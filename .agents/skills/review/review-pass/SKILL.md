@@ -19,9 +19,9 @@ ready, merge or deploy.
 
 ## Workflow
 
-1. **Prepare.** Bring the base in with `merge-conflict` if it moved. Run the CI-matched fast checks.
-   Fix what `../acceptance-gate/scripts/python_rule_findings.py` lists on changed Python lines.
-   Make the PR text match the diff. Handle open review threads (below).
+1. **Prepare.** Bring the base in with `merge-conflict` if it moved. Run CI-matched fast checks.
+   Fix what `acceptance-gate`'s rule-findings script lists on changed Python lines.
+   Make the PR text match the diff. Handle open review threads.
 2. **Security trigger.** Check the added and changed lines against this list. Any match runs a
    separate security reviewer with `security-audit`'s rubric beside round 1 — a match decides, never
    a judgment that the change looks safe:
@@ -37,8 +37,8 @@ ready, merge or deploy.
    - cryptography, hashing or security randomness, or security configuration such as CORS or CSP.
 3. **Review rounds.** One read-only reviewer (`subagent-matrix`: standard tier for a finished pull
    request or a change that can lose data or race; cheap tier otherwise) gets the request quoted,
-   the intent, the diff against the merge base, the touched files and the rubric
-   (`../acceptance-gate/references/rubric.md`), and returns the gate's Output, Reuse line included.
+   the intent, the diff against the merge base, the touched files and `acceptance-gate`'s rubric
+   reference, and returns the gate's Output, Reuse line included.
    Split round 1 by area only when one reader can't hold the change; later rounds go to the same
    reviewer, or after a split only to reviewers with open findings or a changed area. When the diff
    adds a module or more than a few functions, a `code-simplify` agent (cheap tier) reviews it
