@@ -87,10 +87,13 @@ or `~3h 10 min`.
   requests", for one, runs repository by repository, the repositories in the order their first pull
   request merges, or by `<owner>/<repo>` when no merge order is set, and each repository's pull
   requests in merge order, then by number.
-- **Pull request names.** The page names each pull request "<repository>#<number> - <short title>":
-  a few words saying what it does, not necessarily its title, such as
-  `garden-api#1337 - Add bulk export`, apart from the `links` "Pull requests" item, whose own
-  bullet below sets its label and `detail`.
+- **Pull request names.** The page names each pull request "<owner>/<repo>#<number> - <short
+  title>": its repository by its full owner/name, never bare, and a few words saying what it does,
+  not necessarily its title, such as `acme/garden-api#1337 - Add bulk export`, apart from the
+  `links` "Pull requests" item, whose own bullet below sets its label and `detail`.
+- **Filters.** A `filters` entry is declared only while its field holds more than one value across
+  the section, apart from a `range` filter, whose numbers or dates the check never counts as one
+  value, which is always kept, so a section of more than ten entries keeps a filter.
 - **Pages.** The dashboard's pages run in this order:
   - `Overview`, `layout` `rows`: the pull requests and the `table` "Plans", in that order.
   - `Proposals`: the `questions` "Open" and "Answered"; until the task has a question it is
@@ -110,8 +113,10 @@ or `~3h 10 min`.
   `user-facing-output`'s rule for deploy-only steps makes a reader-owned action — and is left out
   once nothing does.
 - **`table` "Plans"**: one row per plan that is not withdrawn, with the columns Plan, Steps done
-  ("<done> of <n>"), Active, Waiting on you and Time left, the summary of what the board shows step
-  by step, and `details` holding each row's plan write-up, so a row opens the plan.
+  ("<done> of <n>"), State, the plan's state as the Plan tree's `tone` gives it, such as "Done" or
+  "Active", Active, Waiting on you, Time left and Shown, the date the plan was first shown, as
+  `YYYY-MM-DD`, the summary of what the board shows step by step, and `details` holding each row's
+  plan write-up, so a row opens the plan. `filters`: State, and Shown as a `range`, always kept.
 - **`tree` "Plan tree"**, with `open_depth` 2: one entry per plan that is not withdrawn, in
   the order they were shown or approved, `label` the plan's title, `tone` its state's, from its
   steps as `use-dashboard` gives a group's, `meta` "<done> of <n> steps · ~<n> min left", and
@@ -122,7 +127,9 @@ or `~3h 10 min`.
   "Skipped", `meta` "~<n> min" while it is not done or its measured duration once it is, none for
   a done step whose start or finish the ledger lacks, followed by "· <done> of <n> parts" for a
   step with parts, counting parts not skipped; and under such a step one entry per part, `label`
-  its title, with `tone` and `note` set as for a step.
+  its title, with `tone` and `note` set as for a step. Each step and part carries `facets` Plan,
+  its plan's title, State, its status as its tone names it, such as "Done" or "Up next", and Step,
+  its step's number; `filters`: Plan, State, and Step as a `range`, always kept.
 - **Plan write-up**: the plan as a reader who missed the conversation needs it, from the ledger's
   `plan` entry: an `outline`, `title` the plan's title, whose first group, "Goal", holds one item
   titled "Shown · ~<total> min" for a plan shown with no open decision, "Approved · ~<total> min"
@@ -158,16 +165,17 @@ or `~3h 10 min`.
   the change works, in order, one sentence each, with each step's number on the arrows it describes.
   Keep to the boxes the explanation needs, a dozen at most.
 - **`table` "Ready to merge"**: one row per open or draft pull request, in merge order, with the
-  columns Pull request, Checks, Conflicts, Open threads, Waits on and Ready. Checks is "Passing",
-  "Failing: <check>" or "Running", over the checks the change answers for, including CI baseline
+  columns Pull request, Repository, its `<owner>/<repo>`, Checks, Conflicts, Threads, Waits on and
+  Ready, with `filters` Repository, Ready, and Threads as a `range`, always kept. Checks is
+  "Passing", "Failing: <check>" or "Running", over the checks the change answers for, including CI baseline
   failures and their disposition while leaving out local-only baseline failures as
-  `scope-of-change`'s **Encountered Issues** says; Conflicts "None" or "With <base>"; Open threads the count of
+  `scope-of-change`'s **Encountered Issues** says; Conflicts "None" or "With <base>"; Threads the count of
   unresolved review threads; Waits on the pull requests, each by its name, or actions it needs
   first, or "Nothing".
   Ready is "Yes" only when its checks pass, it has no conflict or open thread, and nothing it waits
   on is left; otherwise it names the first thing missing.
 - **`diagram` "Merge and deploy order"**: each open or draft pull request as a node, `label` its
-  name, which `references` makes a link, and `detail` its repository, with no `prs` frames; a merged
+  name, which `references` makes a link, and `detail` its `<owner>/<repo>`, with no `prs` frames; a merged
   pull request another still depends on joins with `change` `removed`, labeled as merged; and each
   environment a merge deploys to, such as a staging or production deployment, as a node with
   `detail` "deploys on merge" or "deployed by hand". `edges` run from a pull request to the one that
@@ -176,7 +184,7 @@ or `~3h 10 min`.
   order, one sentence each, what to merge or deploy and what that sets off, each number on the
   arrows it releases; pull requests with no order between them share a step.
 - **`outline` "Between merges"**: each action a merge needs done before the next one can go, grouped
-  by the step it follows, such as `After garden-api#119 merges`: repointing a dependency to the branch it
+  by the step it follows, such as `After acme/garden-api#119 merges`: repointing a dependency to the branch it
   merged into, regenerating the lock, publishing a build. Its `tone` is `critical` when skipping the
   item breaks the next step and `warning` otherwise.
 - **`outline` "Deploy"**: per environment, what reaching it needs that the pull requests do not
@@ -190,7 +198,7 @@ or `~3h 10 min`.
   Work** says, so its items carry no `tone`.
 - **`links` "Pull requests"**: each open and draft pull request, leaving out merged and closed
   ones, which need nothing more from the reader, in the order above, so each repository's pull
-  requests stand together. `label` its `<repository>#<number>`, `url`, `detail` its short title, then the
+  requests stand together. `label` its `<owner>/<repo>#<number>`, `url`, `detail` its short title, then the
   checks and review state just read, `state` its
   `open` or `draft`, and, only when the head's checks fail, read the way the Ready to merge table's
   Checks column reads them, `status` Failing checks toned `critical`; the `state` icon already
@@ -208,7 +216,10 @@ or `~3h 10 min`.
   its items, followed by "Config" and "Migrations" entries when its config or migration changes
   hold anything; and under each area one entry per change, `label` the item's title, or for config
   and migrations the `name` with `meta` its `change`, Added, Changed or Removed, and `tone` `good`,
-  `accent` or `critical` to match. The tree is the map; the details are in "Change details".
+  `accent` or `critical` to match. Each change carries `facets` Pull Request, its pull request's
+  `<owner>/<repo>#<number>`, Area, its area's title, and Change, its `change` for config and
+  migrations or "Code" for the rest, with `filters` Pull Request, Area and Change. The tree is the
+  map; the details are in "Change details".
 - **`tabs` "Change details"**:
   the tabs "Code", holding an `outline` "What changed in <short title>" per pull request the
   page covers, in the tree's order; "Config", holding the `changes` "Config changes"; and
@@ -241,8 +252,8 @@ or `~3h 10 min`.
   restates how the work is delivered, such as that a pull request waits for the user's approval,
   stays a draft or runs its checks. `tone` is `critical` for what breaks something if missed and
   `warning` for what needs an action.
-- **`references`**: each pull request in every form the page writes it — its name,
-  "<owner>/<repo>#<number>" and "<repository>#<number>" — with its `url`, so every mention of it is a link.
+- **`references`**: each pull request in every form the page writes it, its name and
+  "<owner>/<repo>#<number>", one entry per form, with its `url`, so every mention of it is a link.
 
 Leave out withdrawn plans and questions, and a section with nothing in it, except the board,
 which keeps its columns.
