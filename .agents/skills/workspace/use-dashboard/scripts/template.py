@@ -187,6 +187,16 @@ def build_template(target: Path, app_dir: Path, icon: str) -> None:
             workspace,
             TIMEOUTS[ToolStep.BUILD],
         )
+        run(
+            [
+                node,
+                str(Path("node_modules") / "@biomejs" / "biome" / "bin" / "biome"),
+                "check",
+                ".",
+            ],
+            workspace,
+            TIMEOUTS[ToolStep.BUILD],
+        )
         run([node, "build.mjs", str(output), icon], workspace, TIMEOUTS[ToolStep.BUILD])
 
         output.replace(target)
