@@ -174,8 +174,10 @@ Build the clean target contract instead of preserving transitional behavior.
   no source is deleted by the migration. Never overwrite a known retained value, fabricate a
   placeholder in runtime code, or keep a permanent schema default solely to make a migration
   convenient.
-- **A value computable at read from fields every record already holds is computed there**, never
-  stored as a backfilled copy; only a value that needs a new stored field takes the backfill rule above.
+- **A value computable from fields every record already holds is computed where it is read**, or
+  by a generated column or expression index the database maintains where a constraint or query
+  needs it, never stored as a copy the application writes and a migration backfills; only a value
+  that needs a new stored field takes the backfill rule above.
 - **A backfill writes each row's value under the new contract, never one chosen so existing rows
   keep behaving as before.** A flag set on every pre-change row so it keeps the old outcome, such as
   staying exempt from a new check, closed to a new path, or treated as the old kind, is a legacy

@@ -261,10 +261,12 @@ until it returns; a quiet interval or a yielded wait is not completion.
 These run in the order below, in process unless a pass says otherwise.
 
 - **Python rules:** for the delta's changed Python files, run `acceptance-gate`'s
-  `scripts/python_rule_findings.py` over them and act only on what it lists on lines the delta
-  adds or changes: each finding gets its fix, each paragraph candidate `engineering-conventions`'
+  `scripts/python_rule_findings.py` over them and act on what it lists on lines the delta adds or
+  changes: each finding gets its fix, each paragraph candidate `engineering-conventions`'
   **Code Layout** makes a boundary gets its blank line, and each standard citation candidate the
-  shared Python formatting rule's comment bullets rule out is removed. Read the comments added by
+  shared Python formatting rule's comment bullets rule out is removed. What it lists elsewhere in
+  those files is incidental cleanup under `engineering-conventions`' **Code Layout**, which the
+  push-time spacing check owns, and this pass does not act on it again. Read the comments added by
   the delta even when the script finds nothing. For each, identify the external constraint it
   explains or refactor the owned code so its intent is visible. For owned
   behavior described in a comment, point to an assertion on the observed result that fails when
@@ -297,7 +299,8 @@ that answer real findings, and push back on the rest.
   requirement in briefs to `council` and other independent review steps this pass starts.
   Use **Harness Compatibility** where it applies. One reviewer carries every round of a pass
   where the host can continue an agent, so it re-reads nothing it already holds; a later round starts a new one only where the
-  host cannot continue it. A split or panel round 1 is the exception, and no reviewer starts
+  host cannot continue it. A split or panel round 1, and the later rounds **After a split round
+  1** sends to each continuing area reviewer, are the exception, and no reviewer starts
   subagents of its own. Do not edit the reviewed files while a round runs; a timeout, an error or
   no reply is not approval.
 - **Split round 1 by area** when the delta spans several areas, such as packages, services or apps,
@@ -410,8 +413,8 @@ review.
 
 - **T3 Code:** call `orchestrator_capabilities` once to resolve a model for the reviewer selection
   above. Start round 1 with a new `delegate_task` (`role: "review"`). Send each later
-  round to that reviewer's thread; start a new `delegate_task` only when the thread cannot be
-  continued.
+  round to the thread of each reviewer it goes to; start a new `delegate_task` only when that
+  thread cannot be continued.
 
 ## Output
 

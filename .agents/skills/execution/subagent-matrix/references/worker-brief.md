@@ -11,7 +11,7 @@ brief never copies or trims them.
 Protocol: read <installed path of subagent-matrix's references/worker-brief.md> whole, its Worker Protocol and Turn End sections first, before starting; report in its Report shape.
 Task: <implement | fix> <one line naming the outcome>
 Intent: <the user's words for this work, each decision recorded on it, and what is out of scope>
-Scope: <the plan step, or the coupled steps in order, with the invariant the work keeps; for a consumer of a contract another pull request changes, that producer's head to regenerate at and the rules it owns, read through the contract, never copied>
+Scope: <the plan step, or the coupled steps in order, with the invariant the work keeps; for a consumer of a contract another pull request changes, that producer's head to regenerate at and the rules it owns>
 Files: <exact paths to change; they bound the scope, not the design>
 Repo: <abs path> Worktree: <abs path> Branch: <the pull request's branch> Head: <sha> (one line per pull request of a bulk set)
 Rules: <project guidance and scoped rules that govern this work and its verification, with sources; the repository's `.agents/tools/` folder>
@@ -45,6 +45,10 @@ packages by what it does and by its key operation, and write its receipt. Reuse 
 or extend it with the one parameter or condition it lacks; write new code only with the search
 that found no owner, and add no parameter, option or branch for a condition nothing uses.
 
+A consumer of a contract another pull request changes regenerates it at the producer head the
+Scope names and reaches the rules that producer owns through that contract, never through a copy
+of them.
+
 Fix every defect you meet where `scope-of-change`'s **Scope Follows The Defect, Not The Request**
 places it. Hand up work outside your assignment so the coordinator can apply that placement rule.
 Leave alone only cleanup past the repository's incidental size budget and a choice that is the
@@ -52,11 +56,11 @@ user's, and report each.
 
 Push: commit each coherent step and push it once its Push checks pass, at least every five minutes
 of work: run the checks, read their result, then push as a separate command, never chained after
-them. Run the Suites once, when your assignment's changes are complete, then rerun only the
-suites covering each fix; in a worktree of your own, first confirm the suites import that
-worktree's code, not another checkout's. Fetch and rebase unpushed commits onto the remote branch
-before each push; never amend or rebase a pushed commit. End with nothing uncommitted and nothing
-unpushed.
+them. In a worktree of your own, before the first Push check or Suite run, confirm the checks
+resolve that worktree's code, not another checkout's. Run the Suites once, when your assignment's
+changes are complete, then rerun only the suites covering each fix. Fetch and rebase unpushed
+commits onto the remote branch before each push; never amend or rebase a pushed commit. End with
+nothing uncommitted and nothing unpushed.
 
 A review, gate or further worker your step needs and you cannot launch is handed up to the agent
 that briefed you, never done in process. Your turn ends as **Turn End** says, the Report being your
