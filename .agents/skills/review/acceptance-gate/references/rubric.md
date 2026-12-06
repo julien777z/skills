@@ -45,7 +45,8 @@ and do not accept.
    path has and its siblings lack is a gap. A defect flag on a mishandled state names the real
    writer path that reaches it, after checking the domain's invariants; a state only a factory,
    fixture or test builds is no defect. Input crossing a trust boundary comes from any client the
-   boundary admits, judged as security, never by those invariants. An added check is never a security gain on its face.
+   boundary admits, judged as security, never by those invariants. An added check is never a
+   security gain on its face.
 6. **Security** (executable code only). A finding names the attacker, what they send and what they
    get. A missing second layer, where a remaining layer stops the attack on every path, is a note,
    not a flag. An exploitable finding on a surface the diff touches is flagged whether or not the

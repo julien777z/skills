@@ -53,20 +53,22 @@ paraphrase. Implementation and fix workers get:
 
 ```text
 Goal: <outcome, the user's words, decisions, what is out of scope>
-Files: <paths to change; for a consumer of a contract another pull request changes, the producer
-head to regenerate at and the rules the producer owns>
-Repo / worktree / branch / head: <values; the worker pushes to that branch>
-Requirements: <governing rules and guidance, with paths>
+Files: <paths to change>
+Repo / worktree / branch / head: <values; the worker pushes to that branch; for a consumer of a
+contract another pull request changes, also the producer head to regenerate at>
+Requirements: <governing rules and guidance, with paths, the producer's rules included>
+Worker rules: <the paragraph below, word for word>
 Checks: <fast checks before each push; suites to run once at the end, or none>
 Findings (fix only): <each finding verbatim with its remedy>
 ```
 
 The worker reuses an existing owner before writing new code; never drops a check, behavior or test
-the base carries to apply a remedy the finding doesn't name; hands up out-of-scope work and any
-subagent step it can't launch; confirms its checks run against its own worktree's code; runs checks, reads the result, then pushes
-in a separate command; waits on background jobs it
-needs; stops what it started; ends with nothing unpushed; and reports branch, head, files and
-check results.
+the base carries to apply a remedy the finding doesn't name; regenerates a changed contract at the
+named producer head and follows the producer's rules through that contract, never a copy; hands up
+out-of-scope work and any subagent step it can't launch; confirms its checks run against its own
+worktree's code; runs checks, reads the result, then pushes in a separate command; waits on
+background jobs it needs; stops what it started; ends with nothing unpushed; and reports branch,
+head, files and check results.
 
 Verify that head and those results at the source before using them. Only the top-level agent
 runs an assignment in process, when no launch works; that result lacks independence and never

@@ -2,6 +2,10 @@
 
 - For a requiredness change, establish the data's retention scope under `pre-production`'s Product State before
   deciding what the revision keeps or clears; required columns don't oblige keeping disposable rows.
+- **A value computable from fields every record already holds is computed where it is read**, or by a
+  generated column or expression index where a constraint or query needs it, never stored as a copy
+  the application writes and a migration backfills; only a value that needs a new stored field
+  takes the backfill rule below.
 - **A value a design needs that existing records lack is required and backfilled, never optional**,
   where its absence is no domain state and it can be derived or the records are disposable. This
   includes a value read at request time from a related record some records lack. Make it required

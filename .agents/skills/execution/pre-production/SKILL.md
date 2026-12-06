@@ -11,13 +11,6 @@ Build the clean target contract instead of preserving transitional behavior. Bef
 change, a backfill, or building anything that needs a value some stored records lack, read
 [retained data](references/retained-data.md).
 
-- A plan that changes a stored shape or a cross-component contract states how the target
-  environment rolls a release out (rolling, blue-green, migrations before or after the new code)
-  and the order that follows, so the in-flight states are known before building.
-- A value computable from fields every record already holds is computed where it is read, or by a
-  generated column or expression index where a constraint or query needs it, never stored as a copy
-  the application writes and a migration backfills.
-
 ## Product State
 
 - Apply this in every repository. Project guidance says which contracts have outside users, which
@@ -44,8 +37,11 @@ change, a backfill, or building anything that needs a value some stored records 
   question before designing.
 - Verify the selected target versions of affected owned services work together, across pull requests
   too. Dependency order and migration sequencing go in the release procedure; a running predecessor
-  adds no mixed-version check, release blocker or runtime support for an old contract. Ordinary
-  recovery runs on the target contract, handling only in-flight states those prerequisites allow.
+  adds no mixed-version check, release blocker or runtime support for an old contract. A plan that
+  changes a stored shape or a cross-component contract states how the target environment rolls a
+  release out (rolling, blue-green, migrations before or after the new code) and the order that
+  follows. Ordinary recovery runs on the target contract, handling only in-flight states those
+  prerequisites allow.
 - Release versioning is a reason to cut over cleanly: ship the break in a new version, after finding
   which mutable aliases resolve to what. It never justifies an opt-in, fallback or old contract in new
   code, and an unversioned owned contract can change with its owned consumers.
