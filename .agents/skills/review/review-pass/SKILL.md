@@ -44,11 +44,11 @@ ready, merge or deploy.
    adds a module or more than a few functions, a `code-simplify` agent (cheap tier) reviews it
    beside round 1 for duplication and needless layers.
    - Fix real findings with the smallest change using the existing owner; answer the rest with
-     evidence. Fix a nit yourself only when it is one line on a touched line; never send one to a worker. Only the reviewer closes a
-     finding.
-   - A finding that is the user's decision goes to them; keep working.
-   - Never edit while a round runs; a timeout or no reply is not approval.
-   - Stop when a round raises no `defect` finding. After 3 rounds with open defects, put them to
+     evidence. Fix a nit yourself only when it is one line on a touched line; never send one to a
+     worker. Only the reviewer closes findings.
+   - A finding that is the user's decision goes to the user; keep working on the rest.
+   - Never edit during a round; a timeout or no reply is not approval.
+   - Stop when a round raises no `defect`. After 3 rounds with open defects, put them to
      `council` (Ask mode) and follow the ruling.
 4. **Accept.** When round 1 was a fresh standard-tier reviewer reading the whole diff and it raised
    no `defect`, that round is the acceptance. Otherwise ask `acceptance-gate` the final-acceptance
