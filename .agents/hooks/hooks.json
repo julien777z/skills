@@ -1,5 +1,5 @@
 {
-  "description": "Start a background repair of drift in the installed shared skills at startup and resume, load the i-have-adhd and user-facing-output skills at session start, and tell a running session on its next prompt when the installed guidance changed, keeping that record no longer than the session's transcript.",
+  "description": "Start a background repair of drift in the installed shared skills at startup and resume, load the i-have-adhd and user-facing-output skills at session start, and tell a running session on its next prompt when the installed guidance changed, keeping that record no longer than the session's transcript, and remind the agent to schedule check-ins right after it starts background work.",
   "hooks": {
     "SessionStart": [
       {
@@ -57,6 +57,18 @@
             "type": "command",
             "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/hooks/guidance-changes/main.py\"",
             "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Agent|Task|mcp__.*delegate_task|mcp__.*t3_thread_launch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/hooks/background-checks/main.py\"",
+            "timeout": 5
           }
         ]
       }

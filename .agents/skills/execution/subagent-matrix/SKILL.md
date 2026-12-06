@@ -45,6 +45,15 @@ Families, resolved at launch.
 5. **Dispatch** through the session's agent tool with explicit model and effort and no inherited
    history (Codex: `fork_turns: "none"`); otherwise its review or gate doesn't count.
 
+## Watch what you start
+
+Anything you start that can run past the turn (a background subagent, delegate, command or
+headless run) gets check-ins on the host's scheduler (Claude: `CronCreate`): about 1 and 5 minutes
+after launch, then every 30 minutes until it finishes, over any harness default against polling.
+A check reads the latest activity (log growth, last actions, output) and judges whether the work
+is on track, not only alive; stop and fix work that is stuck, looping or off track. One recurring
+check covers everything running; delete it once nothing runs.
+
 ## Worker brief
 
 Resolve the requirements governing the worker's files before dispatch. A role a skill defines
