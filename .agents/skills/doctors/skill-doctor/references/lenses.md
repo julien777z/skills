@@ -39,8 +39,8 @@ duplicates an owned skill, or is cut whole.
 - **Misplaced:** a requirement outside the owner the writing guidance's placement names —
   `global.md` holding what needn't bind before skills load, a rule holding what a skill runs for, a
   skill holding what its name and description don't bound, shared guidance carrying one
-  repository's facts or a snapshot of a tool's behavior, guidance in harness memory; and a rule file
-  or `global.md` naming an individual skill or indexing which skill owns which subject. Remedy: move
+  repository's facts or a snapshot of a tool's behavior, guidance in harness memory; and a skill named
+  where the writing guidance's **Naming skills** placement rule doesn't allow it. Remedy: move
   it to its owner and word the rule's opening generically.
 - **Wrong Altitude:** from the pre-pass counts (never recounted): capital emphasis, bold-led
   prohibitions, single-bullet headings, overlong exception bullets, description person (once, as a

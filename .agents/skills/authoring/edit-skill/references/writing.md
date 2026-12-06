@@ -23,27 +23,23 @@ the budgets and references; `skill-doctor` audits the rest.
    a flow pays for itself by removing something of the same kind, or carries a recorded reason the
    review accepts (`edit-skill` step 5).
 
-## Budgets (words, enforced by the validator)
+## Budgets
 
-| File | Budget |
-| --- | --- |
-| `global.md` | 800 |
-| `rules/github.md` | 900 |
-| A workflow skill's `SKILL.md` | 900 |
-| A rubric or knowledge skill's `SKILL.md` | 1,500; detail in `references/` |
-| A reference file | 2,500 |
-| A path-scoped rule | 1,800 |
-
+Every guidance file has a word budget; `test-skill`'s validator enforces the limits and the list of
+workflow skills in its `budgets.json`. A rubric or knowledge skill keeps its detail in `references/`.
 A budget is a ceiling: a file under it is still too long if a sentence can go without changing what
-a reader does. Workflow skills are listed in `test-skill/scripts/budgets.json`.
+a reader does.
 
 ## Placement
 
 - **Skills** carry how a kind of work is done; they load when that work starts.
 - **Rules** (`rules/*.md`, with `description` and `paths` frontmatter) carry what holds for a
-  language, framework, tool or host that no skill runs for. A rule never names a skill. One general
-  file per subject (`general-<subject>.md`), topic files as `<subject>-<topic>.md`.
+  language, framework, tool or host that no skill runs for. One general file per subject
+  (`general-<subject>.md`), topic files as `<subject>-<topic>.md`.
 - **`global.md`** carries only what must bind before any skill loads.
+- **Naming skills:** `global.md` and the always-loaded `rules/github.md` may name the skills that
+  always run and the skills their authorization rules route to. A path-scoped rule names none, and
+  no rule or `global.md` indexes which skill owns which subject.
 - **Project guidance** (`.agents/project.md` or the repository's own rules) carries facts that hold
   only for that repository.
 - Never write guidance into a harness's memory.
