@@ -11,19 +11,13 @@ from models import JsonObject, JsonValue, Tone
 STYLESHEET: Final[Path] = (
     Path(__file__).resolve().parent.parent / "resources" / "web" / "src" / "index.css"
 )
-TONE_COLORS: Final[dict[Tone, str]] = {
-    Tone.CRITICAL: "destructive",
-    Tone.WARNING: "warning",
-    Tone.GOOD: "success",
-    Tone.ACCENT: "info",
-    Tone.DONE: "done",
-    Tone.NEUTRAL: "secondary-foreground",
-} | {
-    tone: f"tone-{tone.value}"
-    for tone in Tone
-    if tone.value not in {"critical", "warning", "good", "accent", "done", "neutral"}
-}
-UNTONED_COLOR: Final[str] = "secondary-foreground"
+TONE_MODULE: Final[Path] = STYLESHEET.parent / "lib" / "tones.ts"
+TONE_STYLES: Final[re.Pattern[str]] = re.compile(
+    r"\bTONES\b[^{]*\{(.*?)\n\};", re.DOTALL
+)
+BADGE_TEXT: Final[re.Pattern[str]] = re.compile(
+    r"(\w+):\s*\{[^}]*\bbadge:\s*\"[^\"]*?\btext-([\w-]+)"
+)
 VARIABLE: Final[re.Pattern[str]] = re.compile(r"--([\w-]+):\s*([^;]+);")
 MIN_SATURATION: Final[float] = 0.2
 MIN_DISTANCE: Final[float] = 0.15
@@ -80,10 +74,15 @@ def resolve(name: str, variables: dict[str, str]) -> HSL:
     return hue / 360, saturation / 100, lightness / 100
 
 
-def rendered(tone: str | None, variables: dict[str, str]) -> HSL:
-    """Return the HSL a pill's text renders in for its tone, or the untoned badge color without one."""
+def badge_text_colors() -> dict[Tone, str]:
+    """Return the color variable each tone's badge text renders in, read from the page's tone module."""
 
-    return resolve(TONE_COLORS[Tone(tone)] if tone else UNTONED_COLOR, variables)
+    styles = TONE_STYLES.search(TONE_MODULE.read_text(encoding="utf-8"))
+
+    if styles is None:
+        raise DashboardSpecError(f"{TONE_MODULE.name} does not define TONES")
+
+    return {Tone(tone): color for tone, color in BADGE_TEXT.findall(styles.group(1))}
 
 
 def is_gray(color: HSL) -> bool:
@@ -193,7 +192,11 @@ def check_pill_colors(dashboard: JsonObject) -> None:
     pills = objects(dashboard.get("pills"))
     tones = {str(pill["label"]): pill.get("tone") for pill in pills}
     variables = light_theme()
-    colors = {label: rendered(tone, variables) for label, tone in tones.items()}
+    badge_colors = badge_text_colors()
+    colors = {
+        label: resolve(badge_colors[Tone(tone or Tone.NEUTRAL)], variables)
+        for label, tone in tones.items()
+    }
 
     for label, tone in tones.items():
         if label.strip().lower() in NO_ACTION_LABELS and tone != Tone.NEUTRAL:
