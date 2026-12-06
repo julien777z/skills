@@ -261,7 +261,8 @@ until it returns; a quiet interval or a yielded wait is not completion.
 These run in the order below, in process unless a pass says otherwise.
 
 - **Python rules:** for the delta's changed Python files, run `acceptance-gate`'s
-  `scripts/python_rule_findings.py` over them; each finding it lists gets its fix, and each
+  `scripts/python_rule_findings.py` over them; each finding it lists on a line the delta adds or
+  changes gets its fix, and each
   paragraph candidate `engineering-conventions`' **Code Layout** makes a boundary gets its blank line, and
   each standard citation candidate the shared Python formatting rule's comment bullets rule out is
   removed. Read the comments added by the delta even when the script finds nothing. For each, identify the
@@ -270,9 +271,11 @@ These run in the order below, in process unless a pass says otherwise.
   the behavior regresses.
 - **Simplification:** run `code-simplify` over every delta that holds executable lines or changes
   guidance under `.agents`, with the intent statement, whatever the delta looks like to its author:
-  in process when one reader can hold the delta, its touched files and their siblings, and by slice
-  as its **Review** says when it cannot. Its rubric holds the prose-duplication checks a guidance
-  change needs.
+  in process when one reader can hold the delta, its touched files and their siblings. When it
+  cannot, the **Review Loop**'s reviewers, who apply the same rubric under the reviewer protocol,
+  carry it, and no slice agents start over that delta; only where no review round reads the delta,
+  as in **Watch**, does it run by slice as its **Review** says. Its rubric holds the
+  prose-duplication checks a guidance change needs.
 - **Tests:** when the delta adds or changes tests, fixtures or test support, run `test-fixture`'s
   **Sweep** over them in process.
 
@@ -300,14 +303,16 @@ that answer real findings, and push back on the rest.
 - **Split round 1 by area** when the delta spans several areas, such as packages, services or apps,
   and is too large for one careful read: up to five reviewers, one per area group, each briefed with
   its group's paths and the whole diff as context, so a finding that crosses groups is still seen.
-  Merge their findings into one ledger before answering. Later rounds go back to one reviewer over
-  the following round's scope.
+  Merge their findings into one ledger before answering.
 - **Panel round 1 for risky deltas:** when the delta touches security, permissions, auth, data loss
   or concurrency, round 1 goes to `council` in **Ask** mode with the round's brief, in place of the
   single reviewer, and its findings become the ledger. When round 1 is also split, the risky area
   group goes to `council` and the other groups share the remaining two of the five reviewers.
   **Workflow**'s **Diff Review** is a separate check that neither replaces the panel nor is
   replaced by it: it runs beside round 1, whoever reads that round, on a line-pattern match.
+- **After a split or panel round 1**, a later round goes only to each reviewer with a blocker or
+  should still open and to each whose area the fixes changed beyond style; one that approved an
+  area nothing since touched reads nothing again.
 - **Protocol and brief:** the reviewer reads [the reviewer protocol](references/reviewer-protocol.md)
   whole as its protocol: the checks the final gate makes on code, by reference to their owners'
   rubrics, the severity scale and the reply shape. Send it [the reviewer
@@ -332,8 +337,8 @@ that answer real findings, and push back on the rest.
   - disagree: say why, with evidence such as a file and line, a test or output; the finding stays
     open until the reviewer marks it resolved or a ruling below settles it, so a reply never ends
     the loop;
-  - nit: fix it when it is a one-line change in a line the change already touches, otherwise decline
-    it in one line;
+  - nit: fix it yourself when it is a one-line change in a line the change already touches,
+    otherwise decline it in one line; a nit is never dispatched to a worker;
   - outside the change: fix every bug as `scope-of-change`'s **Scope Follows The Defect, Not The Request**
     requires. Use its size budget and `defer-scope` for cleanup.
 - **Next round** only while budget remains and a blocker or should is open, or the code, guidance
