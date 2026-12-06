@@ -207,7 +207,7 @@ An agent reaches for these on its own whenever the work calls for them.
 - [`triage-prs`](.agents/skills/git/triage-prs/SKILL.md) — Decide what happens to open pull requests — finish, revive, rework, close or hold — judging each idea against the current base, and bring the revived ones up to date.
 - [`update-skills`](.agents/skills/workspace/update-skills/SKILL.md) — Refresh installed skills to the latest default branch, keeping pending skill changes in effect.
 - [`use-browser`](.agents/skills/workspace/use-browser/SKILL.md) — Operate a browser or show the user the page in its current browser.
-- [`use-dashboard`](.agents/skills/workspace/use-dashboard/SKILL.md) — Turn a dashboard spec into the shared HTML page and deliver it.
+- [`use-dashboard`](.agents/skills/workspace/use-dashboard/SKILL.md) — Turn a dashboard spec or a custom page into the shared HTML page and deliver it.
 - [`user-facing-output`](.agents/skills/execution/user-facing-output/SKILL.md) — Keep open decisions visible, ask through the question tool, and word every reply for its reader.
 - [`vercel-composition-patterns`](.agents/skills/web/vercel-composition-patterns/SKILL.md) — React composition patterns that scale.
 - [`vercel-react-best-practices`](.agents/skills/web/vercel-react-best-practices/SKILL.md) — React and Next.js performance optimization guidelines from Vercel Engineering.
