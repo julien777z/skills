@@ -188,8 +188,9 @@ pull request is named `repository#number` wherever the page names it:
   happens`, `What should happen`, `What moves, and where` and `Close it`, giving the run's
   recommendation in plain words, each row opening the same write-up. A sweep adds a `Repository`
   column and a page listing each repository in scope with its count per group.
-- **A row's write-up**: an outline holding the fields below, in this order, with `None` for an empty
-  one, and each pull request and base change in `links`.
+- **A row's write-up**: an outline titled with what the set does, never its `repository#number`,
+  which a dialog title cannot link, holding the fields below, in this order, with `None` for an
+  empty one, and each pull request and base change linked through a `references` entry.
 
 | Field | Holds |
 | --- | --- |
