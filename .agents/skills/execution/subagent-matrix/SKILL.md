@@ -19,7 +19,7 @@ user's authorization or relaxes safety requirements.
 - At most five execution workers at once (reviewers and gates aside), sized by load, not per
   item. A follow-up after a worker finished goes to a fresh worker.
 - An independent step (gate, finding validator, skill-test reader) gets a fresh subagent per
-  question, even to judge the repair of its own flag. A review loop may keep its reviewer.
+  question. A gate re-reads the repairs of its own flags, and a review loop may keep its reviewer.
 
 ## Tiers
 
