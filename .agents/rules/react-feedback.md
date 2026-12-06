@@ -31,7 +31,8 @@ paths:
   action or load, state-changing controls and staff tools are fine.
 - Tabs, disclosures and row actions load with the page, after visible data, and are reused on open;
   row actions preload only shared or inexpensive data, costly per-row reads following the next
-  bullet. An action opening another window hands it the data. Verify starting on another tab, caches empty.
+  bullet. An action opening another window hands it the data. Verify starting on another tab,
+  caches empty.
 - A navigating click shows the destination at once. Load it ahead on pointer rest, focus or a cheap
   link in view; for costly destinations, only the signaled row. After about 200 ms its frame and
   skeleton replace the page: a preloaded destination never flashes a skeleton, and the old page

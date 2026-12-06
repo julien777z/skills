@@ -111,6 +111,6 @@ paths:
 - Every page, state pages included, renders in the product layout with headed, described sections
   holding what the reader needs next (the record, its status, and the action in the section footer);
   never a lone centered label and button, or a card under stale chrome. A confirmation thanks the
-  reader, marks the success (never a neutral status panel), says what they have and what comes next (never "appears here"), and ends on one action
-  back to where they started, or home. The unknown-address page is a centered message outside the
+  reader, marks the success (never a neutral status panel), says what they have and what comes next
+  (never "appears here"), and ends on one action back to where they started, or home. The unknown-address page is a centered message outside the
   navigation with one action home.
