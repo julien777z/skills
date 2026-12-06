@@ -1,4 +1,4 @@
-from models.assembly import AssembledSpec, SpecOrigin, SpecSources
+from models.assembly import AssembledSpec, ColumnPill, SpecOrigin, SpecSources
 from models.layout import (
     BadgeColor,
     DiagramColors,
@@ -44,6 +44,7 @@ __all__ = [
     "Change",
     "ChartKind",
     "ChoiceChecks",
+    "ColumnPill",
     "DiagramColors",
     "DiagramPart",
     "DiffMarker",

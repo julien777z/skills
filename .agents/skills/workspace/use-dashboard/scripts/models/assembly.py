@@ -17,6 +17,14 @@ class SpecOrigin(TypedDict):
     row: str | None
 
 
+class ColumnPill(TypedDict):
+    """A pill a rows-file table column declares, with the column it came from."""
+
+    label: str
+    tone: str
+    origin: str
+
+
 class AssembledSpec(TypedDict):
     """A spec put together from its files, with the file each part came from by its validation path."""
 

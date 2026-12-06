@@ -6,6 +6,7 @@ from typing import Final
 from checks import DashboardSpecError, check_choice, check_text
 from models import (
     AssembledSpec,
+    ColumnPill,
     JsonObject,
     JsonValue,
     SpecOrigin,
@@ -30,7 +31,7 @@ class Assembly:
         self.root = root.resolve()
         self.origins: dict[str, SpecOrigin] = {}
         self.pill_origins: dict[str, str] = {}
-        self.added_pills: list[JsonObject] = []
+        self.added_pills: list[ColumnPill] = []
         self.opening: list[Path] = []
 
     def name(self, file: Path) -> str:
@@ -210,27 +211,17 @@ class Assembly:
 
             for label, tone in pills.items():
                 check_choice(tone, f"{where}[{index}].pills.{label}", Tone)
-                self.pill(label, tone, f"{self.name(file)} {path}.columns[{index}]")
+                origin = f"{self.name(file)} {path}.columns[{index}]"
+
+                self.added_pills.append(
+                    ColumnPill(label=label, tone=str(tone), origin=origin)
+                )
+                self.pill_origins.setdefault(label, origin)
 
         if len({column["key"] for column in value}) != len(value):
             raise DashboardSpecError(f"{where} must not repeat the same key")
 
         return value
-
-    def pill(self, label: str, tone: JsonValue, origin: str) -> None:
-        """Add a pill a column declares, refusing a label two columns give different tones."""
-
-        known = next(
-            (pill for pill in self.added_pills if pill["label"] == label), None
-        )
-
-        if known is None:
-            self.added_pills.append({"label": label, "tone": tone})
-            self.pill_origins[label] = origin
-        elif known["tone"] != tone:
-            raise DashboardSpecError(
-                f"{origin}: pill {label} is {tone} here and {known['tone']} in {self.pill_origins[label]}"
-            )
 
     def cell(self, row: JsonObject, column: JsonObject, where: str) -> str:
         """Return one cell's text: the value as written, or as its pill's inline code in a pill column."""
@@ -281,7 +272,7 @@ class Assembly:
         return [(f"row {number}", entry) for number, entry in enumerate(value, start=1)]
 
 
-def merge_pills(spec: JsonValue, added: list[JsonObject]) -> None:
+def merge_pills(spec: JsonValue, added: list[ColumnPill]) -> None:
     """Add the pills table columns declare to the dashboard's own, refusing a label given two tones."""
 
     if not added or not isinstance(spec, dict):
@@ -292,16 +283,21 @@ def merge_pills(spec: JsonValue, added: list[JsonObject]) -> None:
     if not isinstance(pills, list):
         return
 
-    tones = {
-        pill.get("label"): pill.get("tone") for pill in pills if isinstance(pill, dict)
+    declared = {
+        pill.get("label"): (pill.get("tone"), "dashboard.pills")
+        for pill in pills
+        if isinstance(pill, dict)
     }
 
     for pill in added:
-        if pill["label"] not in tones:
-            pills.append(pill)
-        elif tones[pill["label"]] != pill["tone"]:
+        known = declared.get(pill["label"])
+
+        if known is None:
+            pills.append({"label": pill["label"], "tone": pill["tone"]})
+            declared[pill["label"]] = (pill["tone"], pill["origin"])
+        elif known[0] != pill["tone"]:
             raise DashboardSpecError(
-                f"pill {pill['label']} is {pill['tone']} in a table column and {tones[pill['label']]} in dashboard.pills"
+                f"{pill['origin']}: pill {pill['label']} is {pill['tone']} here and {known[0]} in {known[1]}"
             )
 
 
