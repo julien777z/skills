@@ -196,11 +196,11 @@ only when no verified source exists. Give board cards and diff items their verif
 
 In every text field but a diff line's `text`, a backtick span such as `` `name` `` renders as inline
 code, and every whole-word occurrence of a `references` `text`, the longest first, becomes a link,
-inside code spans too, including a table row's first cell and a tree entry's label that open a
-dialog. Text that is itself a link or a control, such as a `links` item, a sidebar entry, a tab, an
-outline headline, a fold title, a section's title, a badge, or a linked title, keeps its
-own behavior instead and shows a `pull_requests` code span as plain code, so a mention there is not
-linked, and a diagram's node and edge labels drop the backticks.
+inside code spans too, including a table row's first cell that opens a dialog. Text that is itself a
+link or a control, such as a `links` item, a sidebar entry, a tab, an outline headline, a fold
+title, a section's title, a badge, or a linked title, keeps its own behavior instead and shows a
+`pull_requests` code span as plain code, so a mention there is not linked, and a diagram's node and
+edge labels drop the backticks.
 
 Titles of the same kind read alike: on one tree level, and in one table column of names, every title
 links or none does, whether by `url`, a Markdown link or a `references` match, so a reader never

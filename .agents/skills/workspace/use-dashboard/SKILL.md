@@ -45,7 +45,9 @@ these hold for every dashboard:
   split, or how do amounts compare? `chart`, never a table of numbers to compare by eye. One
   subject in several kinds, read one kind at a time? `tabs`.
 - **A figure is a real quantity in a unit the reader knows.** A duration is clock time, and a total
-  over work that ran in parallel counts overlapping time once. Every elapsed or estimated time,
+  over work that ran in parallel counts overlapping time once, so no total is longer than the clock
+  time it spans. A figure summed over parallel work instead is agent time: its chart's `title`
+  says so, and it sets no `total`. Every elapsed or estimated time,
   in text as in figures, reads in its two largest units, starting from the largest that is not
   zero, such as `2d 7h`, `5h 42 min` and `12 min`, never `55h` or `2d 7h 12 min`; a one-letter
   unit sits against its number and a longer one follows a space.
