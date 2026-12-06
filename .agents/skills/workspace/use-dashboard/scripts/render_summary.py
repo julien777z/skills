@@ -1,7 +1,6 @@
 import argparse
 import json
 import logging
-from collections.abc import Callable
 from functools import partial
 from html import escape
 from pathlib import Path
@@ -19,7 +18,7 @@ from models import (
     SummarySpec,
     Tone,
 )
-from render import (
+from spec_checks import (
     AMOUNT,
     TEXT,
     TEXTS,
@@ -28,7 +27,9 @@ from render import (
     check_choice,
     check_list,
     check_object,
-    check_objects,
+    check_table_rows,
+    objects_field,
+    section_shape,
 )
 
 logger = logging.getLogger(__name__)
@@ -85,7 +86,6 @@ TONE_COLORS: Final[dict[Tone, str]] = {
     Tone.NEXT: "var(--next, #7a3fc4)",
 }
 
-SECTION_CONTENT_FIELDS: Final[frozenset[str]] = frozenset({"stats", "rows", "columns", "items"})
 TONE_STYLE: Final[str] = "".join(f".summary .pill.{tone} {{ --tone: {color}; }}\n" for tone, color in TONE_COLORS.items())
 
 
@@ -96,39 +96,6 @@ def check_summary_cells(value: object, path: str) -> None:
         for cell_index, cell in enumerate(check_list(row, f"{path}[{row_index}]")):
             if not isinstance(cell, str):
                 check_object(cell, f"{path}[{row_index}][{cell_index}]", PILL_SHAPE)
-
-
-def check_summary_table(table: dict[str, object], path: str) -> None:
-    """Require every table row to hold one cell per column."""
-
-    width = len(cast(list[str], table["columns"]))
-
-    for index, row in enumerate(cast(list[list[object]], table["rows"])):
-        if len(row) != width:
-            raise DashboardSpecError(f"{path}.rows[{index}] must hold {width} cells, one per column")
-
-
-def objects_field(shape: ObjectShape) -> Field:
-    """Return a field holding a list of objects of one shape."""
-
-    return Field(check=partial(check_objects, shape=shape), typescript=f"{shape['name']}[]", shape=shape)
-
-
-def summary_section_shape(
-    section_type: SummarySectionType,
-    fields: dict[str, Field],
-    relations: Callable[[dict[str, object], str], None] | None = None,
-) -> ObjectShape:
-    """Return the shape of a summary section type, whose content fields other than `note` and labels are required."""
-
-    section_fields: dict[str, Field] = {"type": TEXT, "heading": TEXT, "text": TEXT} | fields
-    required = frozenset({"type", "heading"}) | frozenset(name for name in fields if name in SECTION_CONTENT_FIELDS)
-    name = f"{section_type.value.capitalize()}SummarySection"
-
-    if relations is None:
-        return ObjectShape(name=name, fields=section_fields, required=required)
-
-    return ObjectShape(name=name, fields=section_fields, required=required, relations=relations)
 
 
 STAT_SHAPE: Final[ObjectShape] = ObjectShape(
@@ -162,18 +129,28 @@ LIST_ITEM_SHAPE: Final[ObjectShape] = ObjectShape(
 )
 
 SECTION_SHAPES: Final[dict[SummarySectionType, ObjectShape]] = {
-    SummarySectionType.STATS: summary_section_shape(SummarySectionType.STATS, {"stats": objects_field(STAT_SHAPE)}),
-    SummarySectionType.BARS: summary_section_shape(
+    SummarySectionType.STATS: section_shape(
+        SummarySectionType.STATS, "SummarySection", {"stats": objects_field(STAT_SHAPE)}, frozenset({"stats"})
+    ),
+    SummarySectionType.BARS: section_shape(
         SummarySectionType.BARS,
+        "SummarySection",
         {"rows": objects_field(BAR_ROW_SHAPE), "before_label": TEXT, "after_label": TEXT, "note": TEXT},
+        frozenset({"rows"}),
     ),
-    SummarySectionType.FLOWS: summary_section_shape(SummarySectionType.FLOWS, {"columns": objects_field(FLOW_COLUMN_SHAPE)}),
-    SummarySectionType.TABLE: summary_section_shape(
+    SummarySectionType.FLOWS: section_shape(
+        SummarySectionType.FLOWS, "SummarySection", {"columns": objects_field(FLOW_COLUMN_SHAPE)}, frozenset({"columns"})
+    ),
+    SummarySectionType.TABLE: section_shape(
         SummarySectionType.TABLE,
+        "SummarySection",
         {"columns": TEXTS, "rows": Field(check=check_summary_cells, typescript="(string | Pill)[][]"), "note": TEXT},
-        check_summary_table,
+        frozenset({"columns", "rows"}),
+        check_table_rows,
     ),
-    SummarySectionType.LIST: summary_section_shape(SummarySectionType.LIST, {"items": objects_field(LIST_ITEM_SHAPE)}),
+    SummarySectionType.LIST: section_shape(
+        SummarySectionType.LIST, "SummarySection", {"items": objects_field(LIST_ITEM_SHAPE)}, frozenset({"items"})
+    ),
 }
 
 
@@ -232,7 +209,8 @@ def render_bars(rows: list[BarRow], before_label: str, after_label: str) -> str:
         y = CHART_TOP + index * ROW_HEIGHT
         before_width = plot_width * row["before"] / maximum
         after_width = plot_width * row["after"] / maximum
-        change = f'{round((row["after"] - row["before"]) / row["before"] * 100):+d}%' if row["before"] else "new"
+        change = f'{round((row["after"] - row["before"]) / row["before"] * 100):+d}%' if row["before"] else "new" if row["after"] else ""
+
         parts.append(f'<text x="0" y="{y + BAR_HEIGHT + 3}" style="font-family:var(--font-sans, system-ui, sans-serif);font-size:13px">{escape(row["label"])}</text>')
         parts.append(f'<rect x="{LABEL_WIDTH}" y="{y}" width="{before_width:.1f}" height="{BAR_HEIGHT}" rx="2" style="fill:var(--chart-3, #b9a58a)"/>')
         parts.append(f'<rect x="{LABEL_WIDTH}" y="{y + BAR_HEIGHT + 2}" width="{after_width:.1f}" height="{BAR_HEIGHT}" rx="2" style="fill:var(--chart-1, #2f5bd3)"/>')
@@ -281,7 +259,7 @@ def render_cell(cell: str | Pill) -> str:
 def render_section(section: SummarySection) -> str:
     """Return one section's markup."""
 
-    body = f"<p>{escape(section['text'])}</p>" if "text" in section else ""
+    body = f"<p>{escape(section['description'])}</p>" if "description" in section else ""
 
     match SummarySectionType(section["type"]):
         case SummarySectionType.STATS:
@@ -307,7 +285,7 @@ def render_section(section: SummarySection) -> str:
                 f"<li><strong>{escape(item['lead'])}</strong> {escape(item['text'])}</li>" for item in section["items"]
             ) + "</ul>"
 
-    return f"<section><h2>{escape(section['heading'])}</h2>{body}</section>"
+    return f"<section><h2>{escape(section['title'])}</h2>{body}</section>"
 
 
 def render_summary(spec: SummarySpec) -> str:
@@ -342,7 +320,7 @@ def main() -> int:
     try:
         spec = check_object(json.loads(arguments.input.read_text(encoding="utf-8")), "spec", SUMMARY_SHAPE)
     except (OSError, json.JSONDecodeError, UnicodeError, DashboardSpecError) as error:
-        logger.error("render_summary: %s", error)
+        logger.exception("render_summary: %s", error)
 
         return 1
 

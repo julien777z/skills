@@ -24,7 +24,8 @@ concerns its own data. Split a correction that does both.
 A single-scroll summary (results, a report, a before-and-after comparison) uses its own renderer
 instead of the shared app, in every harness: write a JSON spec and run
 `python3 -B scripts/render_summary.py --input <spec.json> --output <page.html>`. The spec has
-`title`, optional `eyebrow` and `lede`, and `sections`, each with a `type` and `heading`:
+`title`, optional `eyebrow` and `lede`, and `sections`, each with a `type`, a `title` and an
+optional `description`:
 
 - `stats`: headline figures (`value` such as "−79%", `label`, `detail` such as "9,218 → 1,968");
 - `bars`: `rows` of `label`, `before`, `after`, drawn to one scale with each row's change;

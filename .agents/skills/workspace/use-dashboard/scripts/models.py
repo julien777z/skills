@@ -204,8 +204,8 @@ class SummarySection(TypedDict):
     """One section of a summary page; the fields it uses depend on its type."""
 
     type: SummarySectionType
-    heading: str
-    text: NotRequired[str]
+    title: str
+    description: NotRequired[str]
     note: NotRequired[str]
     stats: NotRequired[list[Stat]]
     before_label: NotRequired[str]
