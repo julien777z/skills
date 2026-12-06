@@ -37,7 +37,7 @@ Run only when the user asks for the pause in their own words.
 - A scope the user resumed alone (one pull request, or the task's execution) runs normally and is
   listed in the pause note; everything else stays paused.
 
-## Asking while paused
+## Asking While Paused
 
 Before finishing or merging a pull request or resuming execution, read the task notes. If an open
 pause does not list that scope as resumed, ask through the question tool before starting, naming the

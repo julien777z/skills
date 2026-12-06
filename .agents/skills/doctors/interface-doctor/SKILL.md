@@ -51,7 +51,7 @@ own interface rules are the standard the lenses apply.
 
 Measures, before and after: copy rows; search hits; pages walked and unwalked; captures;
 sideways-scrolling pages; hand-built shapes; two-name and two-way items. Each fix lens reads zero at
-the end apart from instances the ledger retains.
+the end apart from instances with a recorded `retained` disposition (`doctor-protocol`).
 
 ## Reviewers
 
@@ -59,9 +59,9 @@ Partitions follow app areas (their pages, the components only they render, their
 15 walked rows each; a shared UI package is its own partition, audited through the component-use
 table. The cross-cutting reviewer owns Two Names, Drawn Two Ways and the whole-repository half of
 Uneven Surfaces. The final review challenges kept and changed texts; fit fixes that squeezed,
-shrank, truncated or hid instead; rows whose second capture differs with no ledger entry; retained
-truncations, fixed widths and hidden elements; and findings rejected because a rule's example
-differed.
+shrank, truncated or hid instead; rows whose second capture differs with no recorded disposition;
+retained truncations, fixed widths and hidden elements; and findings rejected because a rule's
+example differed.
 
 ## Findings
 

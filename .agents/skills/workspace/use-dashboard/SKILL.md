@@ -21,9 +21,8 @@ concerns its own data. Split a correction that does both.
 
 ## Summary pages
 
-A single-scroll summary (results, a report, a before-and-after comparison) in a harness with its
-own inline HTML renderer and theme variables, such as T3 Code's `html_render`, uses that built-in
-route instead of the shared app: write a JSON spec and run
+A single-scroll summary (results, a report, a before-and-after comparison) uses its own renderer
+instead of the shared app, in every harness: write a JSON spec and run
 `python3 -B scripts/render_summary.py --input <spec.json> --output <page.html>`. The spec has
 `title`, optional `eyebrow` and `lede`, and `sections`, each with a `type` and `heading`:
 
@@ -35,8 +34,12 @@ route instead of the shared app: write a JSON spec and run
   `warning` or `critical`;
 - `list`: `items` of `lead` and `text`.
 
-Include a section only where it has something to show. Every value renders as text. The shared app
-stays for multi-page dashboards a reader navigates and for harnesses without an inline renderer.
+Include a section only where it has something to show. Every value renders as text. **Render**'s
+look-over applies before delivery. In T3 Code, deliver the page through `html_render` as
+[its harness file](references/harnesses/t3-code.md) says. In a harness without an inline renderer
+(Claude Code, Codex), the page is a standalone file delivered by that harness file's route, without
+`--fragment` or `--compress`, which apply only to the shared app. The shared app stays for
+multi-page dashboards a reader navigates.
 
 ## Making a dashboard
 

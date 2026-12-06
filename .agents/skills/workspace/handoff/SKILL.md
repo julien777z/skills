@@ -37,8 +37,7 @@ finding or lint report goes into the queue.
    "report as remaining", never asked for. Never name or link another repository — write "a consumer
    of this API repoints once it merges"; cross-repository facts, secrets and the notes' contents
    stay out.
-8. Transfer the task notes through `session-ledger` and verify the receiver's complete file and
-   ownership; keep the source until verified.
+8. Hand off the task notes by their task id as `session-ledger`'s **Storage** says.
 9. Release every subscription, watch, wake-up and monitor, confirming each by a listing; arm none.
 10. Never merge, mark ready or re-request review. Verify every URL and check state with a read.
     Report done only after every step succeeded; otherwise report the blocker.
@@ -47,7 +46,7 @@ finding or lint report goes into the queue.
 ## Hand-off
 
 Head `<sha>` on `<branch>` → `<base>`. Checks: <state> · Mergeable: <yes|conflict> · Threads: <n>
-Task: `<task token>`
+Task: `<task id>`
 
 ### Queue
 1. <item> — <exact files> — <the user's words, where from the user>
@@ -71,8 +70,8 @@ Final reply: one line per pull request, closed-as-stale, released, then the past
 
 1. Without arguments, ask "Which pull requests should this session continue?" and wait. Attach or
    clone a missing repository. Skip and report merged or closed pull requests.
-2. Resolve the task notes through `session-ledger`, take over ownership, and record each pull
-   request taken over as touched; never start an empty one.
+2. Resolve the `Task:` id and take over the notes as `session-ledger`'s **Storage** says; record
+   each pull request taken over as touched; never start empty notes.
 3. Per pull request: fetch, check out tracking the remote, pull fast-forward only, and confirm the
    local head equals the pull request's head. A dirty or diverged checkout gets a separate worktree
    on the remote head — never stash, discard, reset or force.

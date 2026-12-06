@@ -44,10 +44,12 @@ rubric; this file is the run, carried out inside `execute-task`.
 - The doctor's boundary limits what may change, not what may be read. Cleanup outside it is named
   in the report with its doctor (`get-doctors`).
 - The run decides every call its findings raise — removing a feature, a product or scope choice,
-  rewording correct text — and records the reason; one it can't settle goes to `council`.
+  rewording correct text; one it can't settle goes to `council`.
   Security, disclosure and authorization choices (who may see a record) are the user's, asked
   together; only dependent entries wait. Fixing a vulnerability so the product enforces access it
   already intends is not such a choice.
+- Record each finding's disposition (fixed, retained, deferred, declined) and reason in
+  `session-ledger`'s `decisions`.
 - Where a shape a rule prescribes is judged worse than a departure, the code keeps the rule's form
   and the rule change goes on the session's side pull request.
 
@@ -65,11 +67,11 @@ rubric; this file is the run, carried out inside `execute-task`.
 ## 5. Verify and review
 
 - On the final head run the CI-matched checks and every repository-native check that applies
-  (format, static analysis, tests, builds, codegen, contracts); never invent a missing category.
-- Retake the measures and rerun the pre-pass: every remaining candidate must match an entry that
-  retains it with a reason, or it is a missed fix.
-- Run `review-pass` with the rubric and plan; its reviewer checks every disposition landed and
-  tries to disprove the decisions.
+  (format, static analysis, tests, builds, codegen, contracts); invent no missing category.
+- Retake the measures and rerun the pre-pass: a remaining candidate without a recorded `retained`
+  disposition is a missed fix.
+- Run `review-pass` with the rubric and recorded dispositions; its reviewer checks each landed
+  and tries to disprove them.
 - Record leftover cleanup and user-declined findings with `defer-scope`.
 - Never merge or auto-merge a doctor pull request, whatever standing permission exists, until the
   user names it: the merge is where they read the run's decisions.

@@ -10,12 +10,16 @@ The notes file, not a chat summary, is the source of truth for task state.
 
 ## Storage
 
-- One file per task, outside any checkout: `$XDG_STATE_HOME/agent-ledgers/<task>.yaml` (default
-  `~/.local/state`). Directory mode 0700, file 0600.
-- Carry its absolute path in every handoff note. Move it to another machine only through an
-  authorized private channel.
-- The task owner is the only writer; workers return records to it. Write a temporary file beside
-  the notes and rename it over them, so an interrupted write never corrupts the previous copy.
+- One file per task, outside any checkout: `$XDG_STATE_HOME/agent-ledgers/<task-id>.yaml`
+  (default `~/.local/state`). Directory mode 0700, file 0600. The task id, the file's stem, is a
+  slug chosen when the file is created, unique in that directory.
+- A hand-off carries only the task id. A receiver resolves it to that path under its own state
+  directory; on another machine the file first arrives there through an authorized private channel.
+  Absolute paths go only in private channels, never on the host.
+- The task owner is the only writer; workers return records to it. On hand-off the receiver becomes
+  owner once it confirms it holds the complete file; until then the sender keeps its copy, then
+  stops writing. Write a temporary file beside the notes and rename it over them, so an interrupted
+  write never corrupts the previous copy.
 - A missing or unreadable file for an established task is lost state, never an empty task: rebuild
   it from verified evidence (git, the host's pull requests, the user's messages) and say what
   couldn't be recovered.
@@ -43,7 +47,7 @@ questions:
     answer: "<the user's words and when>"
 decisions:
   - surface: "<what it governs>"
-    words: "<the user's words and when>"
+    words: "<the user's words and when, or the agent's reason for its own call>"
     work: open | done
 pull_requests:
   - url: "<canonical URL>"

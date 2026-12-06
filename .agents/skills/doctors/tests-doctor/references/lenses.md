@@ -106,8 +106,8 @@ fewer than two words takes a hand-chosen label.
 Run `test-fixture`'s doubles audit over the doubles table and name each double left with its
 reason. Doubles of repository-owned code run the real code; those needing the database follow the
 coverage disposition; a fault the real path can't produce keeps its double at the declared seam,
-the fault named in the ledger. A test-only production seam with no non-test caller goes once its
-contract has a keeper.
+the fault named in its recorded disposition (`doctor-protocol`). A test-only production seam with no
+non-test caller goes once its contract has a keeper.
 
 ## Factories
 
