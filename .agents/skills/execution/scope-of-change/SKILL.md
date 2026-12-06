@@ -161,9 +161,11 @@ authorizes compatibility with an obsolete owned contract or revision.
 - **Deprecated usage and printed warnings are defects.** An API, setting, default, input or
   dependency its owner has deprecated, and any warning a test run, build, install or CI log prints,
   is fixed where the next bullet places a noticed defect's fix: move to the supported replacement, or turn on the default the
-  owner says is coming; a dependency that itself calls deprecated code is upgraded or replaced,
-  apart from a narrow ignore for a defect inside a third-party package that nothing the
-  repository controls resolves. A check a library warns it will start
+  owner says is coming; a dependency that itself calls deprecated code is upgraded to a release
+  that stops it. Our rules govern only what the user controls: a warning raised inside a
+  third-party package that no release of it fixes is left as it is once its source is identified,
+  never investigated further, worked around by replacing the package, posted to its project or
+  raised with the user. A check a library warns it will start
   enforcing is deprecated usage when left off, never a missing safeguard. The replacement changing
   behavior, such as a stricter check, a refused token or a different sign-in, is part of the fix,
   never a reason to keep the deprecated form, call it pre-existing, or put the move to the user;
