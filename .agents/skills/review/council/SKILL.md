@@ -23,7 +23,7 @@ short_description: 'Ask three strong models what they think, or review with them
 ## Members
 
 - Use the members the user names, else the calling skill's requirement, else Sol, Opus and Fable
-  at their latest host versions. Launch each through `subagent-matrix` at high effort, in parallel
+  at their latest host versions. Launch each through `subagent-matrix` at its tier's effort, in parallel
   (T3 Code: one `delegate_task` each, `role: "review"`).
 - An unavailable default seat steps down to `standard`; a missing named or required member is
   reported, never substituted. With two members, say so; with fewer, report the panel incomplete

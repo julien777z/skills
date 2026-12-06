@@ -1,6 +1,6 @@
 ---
 name: subagent-matrix
-description: Apply when deciding whether to delegate and before every subagent launch, reviewers and gates included. Covers the capability tier and model, reasoning effort (medium by default), the worker brief and reporting a launch that cannot start.
+description: Apply when deciding whether to delegate and before every subagent launch, reviewers and gates included. Covers the capability tier and model, reasoning effort per tier, the worker brief and reporting a launch that cannot start.
 short_description: 'Decide whether to delegate, pick the tier and model, and brief the worker.'
 user-invocable: false
 ---
@@ -25,16 +25,16 @@ user's authorization or relaxes safety requirements.
 
 Families, resolved at launch.
 
-| Tier | Codex | Claude | Use for |
-| --- | --- | --- | --- |
-| `cheap` | Terra | Sonnet | Bounded tasks, captures, reviewers during implementation |
-| `standard` | Sol | Opus | Default; final pull-request review, acceptance gates |
-| `advanced` | Astra | Fable | Only when the calling skill selects it |
-| `specialist` | — | Mythos | Only when the calling skill selects it; else `advanced` |
+| Tier | Codex | Claude | Effort | Use for |
+| --- | --- | --- | --- | --- |
+| `cheap` | Terra | Sonnet | high | Bounded tasks, captures, reviewers during implementation |
+| `standard` | Sol | Opus | medium | Default; final pull-request review, acceptance gates |
+| `advanced` | Astra | Fable | medium | Only when the calling skill selects it |
+| `specialist` | — | Mythos | medium | Only when the calling skill selects it; else `advanced` |
 
 1. **Tier:** the user's choice, then the calling skill's, then the table; never your own model.
    Nothing raises an assignment above its tier.
-2. **Effort:** medium unless the user or invoking skill says otherwise.
+2. **Effort:** the tier's, unless the user or invoking skill says otherwise.
 3. **Model ID:** from the host's selector or catalog (T3 Code: `orchestrator_capabilities`, then
    `delegate_task` when the native tool lacks the family), else the provider's official catalog.
    Never hard-code or guess IDs.
