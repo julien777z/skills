@@ -80,21 +80,19 @@ matching entries, and a Clear control. Filters combine, so `merge` under State w
 Owner shows Alice's merged rows; the count in the title becomes `3 of 14`, and a tree keeps the
 parents of each matching entry open. The choices are kept in the address after the page, such as
 `#main?items.state=merge`, so a link opens the same view. Only declared fields are filtered.
-`filters`, `[{field, kind?, values?}]`, at most four: `field` is a column title, or a key of the tree
-entries' `facets`, an object of field names and text values, or a list of them for an entry that
-holds several, written in title case, and `kind` is
-`values`, a dropdown, by default, or `range`, from–to boxes for a field of numbers or ISO dates.
-A filter's options are the values of the field it names, so a Repository filter lists only
-repositories. `values` declares the values a dropdown's field may hold, and the check refuses an
-entry whose value for that field is not one of them, naming the entry.
-The options of one filter share one casing. `filters: false` turns the search off. A table or tree
-of more than ten entries must declare filters while any column or facet groups its entries, holding
-more than one value and fewer than one per entry; one whose fields are each constant, unique per
-entry, or a measure, every value a number, ISO date or duration such as `4 min`, needs none.
-`implies`,
-on the dashboard or a table, is `{<pill label>: {<column>: <value>}}`: the check refuses a row that
-shows a value its own pill already implies, and it refuses a pill column that holds one value on
-every row or entry.
+`filters`, `[{field, kind?, values?}]`, at most four: `field` is a column title, or a key of the
+tree entries' `facets`, an object of field names and text values, or a list of them for an entry
+that holds several, written in title case, and `kind` is `values`, a dropdown, by default, or
+`range`, from–to boxes for a field of numbers or ISO dates. A filter's options are the values of the
+field it names, so a Repository filter lists only repositories. `values` declares the values a
+dropdown's field may hold, and the check refuses an entry whose value for that field is not one of
+them, naming the entry. The options of one filter share one casing. `filters: false` turns the
+search off. A table or tree of more than ten entries must declare filters while any column or facet
+groups its entries, holding more than one value and fewer than one per entry; one whose fields are
+each constant, unique per entry, or a measure, every value a number, ISO date or duration such as `4
+min`, needs none. `implies`, on the dashboard or a table, is `{<pill label>: {<column>: <value>}}`:
+the check refuses a row that shows a value its own pill already implies, and it refuses a pill
+column that holds one value on every row or entry.
 
 Counts, in the title and on each option, count the entries a reader reads as items: a table's rows,
 and a tree's outermost entries that carry `facets`, each once however many of its children match,
