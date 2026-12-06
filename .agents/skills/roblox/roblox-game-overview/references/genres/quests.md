@@ -4,28 +4,32 @@ A main story in beats, side quests from characters, places to travel and foes to
 
 ## Pages
 
-- **Story.** A `tree` of chapter → quest → step; a quest entry carries its kind as a tag (talk,
-  duel, collect, use), experience as a figure, district as meta and a status pill where the audit
-  found something; children are what it asks (pieces with their districts, the foe a duel fields).
-  A story-map `diagram` draws every quest in order, each side quest from what unlocks it and each
-  dungeon or area from the step that opens it, toned with a legend. A setups-and-payoffs `outline`
-  follows when the design document lists them, design ids replaced by quest names.
-- **Quest dialog**: the staged picture; what happens (story summary and quest text); the giver and
-  who is on stage, from the staging for that progress; world, district and place from the game's
-  area lookup; asks and rewards, taught spells and items included; what unlocks it and what it
-  unlocks; its audit findings; a source link; a neighbor `diagram` with the quests before and after
-  and every side quest, spell or place it unlocks.
+- **Story.** A `tree` of chapter → quest → step; a quest entry's `meta` carries its kind (talk,
+  duel, collect, use), experience and district ("duel · 120 XP · Harbor"), and where the audit found
+  something its `tone` is `warning` and its `note` names the finding; children are what it asks
+  (pieces with their districts, the foe a duel fields). A story-map `diagram` draws every quest in
+  order, each side quest from what unlocks it and each dungeon or area from the step that opens it,
+  each side quest's and place's node saying what it is in its `detail`. A setups-and-payoffs
+  `outline` follows when the design document lists them, design ids replaced by quest names.
+- **Quest dialog**, from its row in the table of quests: the staged picture; what happens (story
+  summary and quest text); the giver and who is on stage, from the staging for that progress; world,
+  district and place from the game's area lookup; asks and rewards, taught spells and items
+  included; what unlocks it and what it unlocks; its audit findings; a source link; a neighbor
+  `diagram` with the quests before and after and every side quest, spell or place it unlocks, each
+  node linking to its source.
 - **Worlds.** A `tree` of world → district → place (rooms, shops, dungeons, story landmarks, lore
-  spots with text). A district dialog has its view from above and the characters, quests and
-  creatures found there; a place dialog has its interior, a shop's stock, a dungeon's rooms, weekly
-  reward and chest.
-- **Side quests.** A `tree` of district → chain → step. A chain dialog has its picture, giver,
-  unlock, steps, final reward and what it opens; step dialogs carry a main quest's facts.
-- **Characters.** A `tree` by district; dialogs hold portrait, role, look and voice from the cast
-  list, where they stand, how many places the story moves them, any shop, and their quests.
-- **Creatures.** A `tree` of species, rare variants and unique foes with tier as a tag and health as
-  a figure; dialogs hold a fight picture, where it fights, levels, each move with damage, target and
-  accuracy, any signature move, and the win payout.
+  spots with text). A district's dialog, from its table row, has its view from above and the
+  characters, quests and creatures found there; a place's has its interior, a shop's stock, a
+  dungeon's rooms, weekly reward and chest.
+- **Side quests.** A `tree` of district → chain → step, with a table row per chain and per step. A
+  chain dialog has its picture, giver, unlock, steps, final reward and what it opens; step dialogs
+  carry a main quest's facts.
+- **Characters.** A `tree` by district; each character's table row opens a dialog with portrait,
+  role, look and voice from the cast list, where they stand, how many places the story moves them,
+  any shop, and their quests.
+- **Creatures.** A `tree` of species, rare variants and unique foes with tier and health in `meta`;
+  dialogs, from their table rows, hold a fight picture, where it fights, levels, each move with
+  damage, target and accuracy, any signature move, and the win payout.
 
 ## Consistency
 

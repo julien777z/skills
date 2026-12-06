@@ -5,12 +5,12 @@ on rotating maps with a weapon loadout.
 
 ## Pages
 
-- **Modes.** A `tree` of each mode with its dialog: the goal, team sizes, score or time limit, the
-  respawn rule, and a `diagram` of a match from lobby to results.
-- **Maps.** A `tree` of each map with its picture staged from a spawn or objective, the modes it
-  runs and its objective points.
+- **Modes.** A `tree` of each mode, each mode's table row opening its dialog: the goal, team sizes,
+  score or time limit, the respawn rule, and a `diagram` of a match from lobby to results.
+- **Maps.** A `tree` of each map with the modes it runs and its objective points, and its picture,
+  staged from a spawn or objective, in its row's dialog.
 - **Loadout.** A `table` of each weapon or ability with damage, rate, range, ammo or cooldown and
-  how it is unlocked; a `figures` section of the loadout screen.
+  how it is unlocked; an `image` section of the loadout screen.
 - **Progression.** Levels, unlock tracks and currencies, on How to play.
 
 ## Consistency

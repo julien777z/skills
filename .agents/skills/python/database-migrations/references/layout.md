@@ -36,8 +36,8 @@ Resolve each package below through the project's own layout.
   revision metadata in the file.
 - A revision that enqueues background jobs declares their payload shape, initial status and
   handler compatibility in the project's job-migration contract, and tests the persisted payload
-  against the real job registry. When migration and worker activation ship as separate release
-  phases, keep the jobs unclaimable by the old worker and verify activation through the real
+  against the real job registry. When the revision enqueues jobs before the release's worker
+  activates, keep them unclaimable by the previous worker and verify activation through the real
   persistence boundary.
 
 ## Temporary backfill tables

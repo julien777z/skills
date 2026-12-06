@@ -31,10 +31,12 @@ Other languages follow their native runner and the repository's conventions.
   one expected value today, so a rename is one edit. Workflows supply only secrets, provider
   credentials and service-container settings pytest-env can't. Never hard-code configuration in
   `conftest.py`; read it through the production settings object, else `os.environ`.
-- **Warnings are errors** (`filterwarnings = ["error"]`); fix each one. The only ignore allowed is a
-  third-party defect no release, replacement or repository setting fixes, matching that package's
-  module and message, with a comment naming the package and the upstream fix. A warning about how
-  the repository calls or configures a package never qualifies.
+- **Warnings are errors** (`filterwarnings = ["error"]`); fix each one as `scope-of-change`'s
+  deprecated-usage bullet says. The only ignore allowed is an issue inside a third-party package that
+  `scope-of-change`'s bullet on what the user controls leaves alone, where nothing the repository
+  passes or configures resolves it: it matches that package's module and message alone, with a
+  comment naming the package. A warning about how the repository calls or configures a package never
+  qualifies.
 
 ## Time Budgets
 

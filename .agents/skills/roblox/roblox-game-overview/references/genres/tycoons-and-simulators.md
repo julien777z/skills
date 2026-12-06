@@ -11,10 +11,11 @@ faster.
   and rates, with its numbered steps. A `table` of every purchasable upgrade, machine or tool with
   its price, what it adds per second or per click, and the time a player at the previous tier needs
   to afford it.
-- **Areas or zones.** A `tree` of each zone with its picture, its unlock price or requirement,
-  what can be collected or bought there and the creatures or nodes it holds.
-- **Collectibles.** Pets, tools or eggs as a `tree` by rarity or egg, each with its picture, odds,
-  stats and where it is obtained.
+- **Areas or zones.** A `tree` of each zone with its unlock price or requirement, what can be
+  collected or bought there and the creatures or nodes it holds, and its picture in its row's
+  dialog.
+- **Collectibles.** Pets, tools or eggs as a `tree` by rarity or egg, each with its odds, stats and
+  where it is obtained, and its picture in its row's dialog.
 - **Rebirths.** What a rebirth resets, what it keeps and the multiplier each one gives, as a `table`.
 
 ## Consistency

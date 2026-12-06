@@ -66,9 +66,9 @@ choices:
 ## Show
 
 Build the spec in [the page spec](references/pages.md) and deliver it with `use-dashboard` as a
-subject that outlives the session (updating the page with the same title and topic). A request
-naming one skill or category builds Overview, Usage, Rules and only the pages it reaches. Name
-anything incomplete in one line.
+subject that outlives the session (updating the page delivered for its `purpose`, or found by its
+title). A request naming one skill or category builds Overview, Usage, Rules and only the pages it
+reaches. Name anything incomplete in one line.
 
 ## Proposed flow
 

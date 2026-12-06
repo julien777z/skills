@@ -140,7 +140,6 @@ locked head and the base's head. Fixing a fork is in the reference.
   names from the workflows.
 - A rollback test targets its own revision resolved from the graph, never `"-1"`, which later
   revisions redirect.
-- **Online rollout and recovery.** Validate startup and the affected operations of each component
-  version on the schema it meets at every rollout and rollback stage, deferred contract migrations
-  included; final-schema replay misses these. Reorder any migration or release that would need a
-  maintenance window.
+- **Online rollout and recovery.** Keep the service up at every rollout and rollback stage, without
+  a refused request, a gap or a second release; read [rollout](references/rollout.md) before
+  designing or validating a revision's release.

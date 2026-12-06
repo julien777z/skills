@@ -5,17 +5,18 @@ such as a party game that rotates through races, memory rounds and last-one-stan
 
 ## Pages
 
-- **Minigames.** A `tree` grouped the way the game rotates them — by round type, map or player
-  count — with one entry per minigame whose name opens its dialog. The dialog holds the round staged
-  in the game (players mid-round in its arena, captured from the round's own camera), then its facts:
-  the goal in one sentence, how a round starts and ends, its time limit and player range, how points
-  or eliminations are scored, its settings and their values, the map it runs on, and what it awards.
-  A `diagram` in the same dialog draws the round's flow from its phases in the source: lobby,
-  countdown, play, sudden death, results.
+- **Minigames.** A `tree` grouped the way the game rotates them — by round type, map or player count
+  — with one entry per minigame, then the table of minigames whose rows open each one's dialog, as
+  the skill's **Dialogs and text** says. The dialog holds the round staged in the game (players
+  mid-round in its arena, captured from the round's own camera), then its facts: the goal in one
+  sentence, how a round starts and ends, its time limit and player range, how points or eliminations
+  are scored, its settings and their values, the map it runs on, and what it awards. A `diagram` in
+  the same dialog draws the round's flow from its phases in the source: lobby, countdown, play,
+  sudden death, results.
 - **Rotation.** How the server chooses the next round — weights, cooldowns, player-count limits —
   as a `table` per minigame, and a `diagram` of the round cycle from lobby to results and back.
-- **Maps.** A `tree` of each arena with its picture, the minigames that use it and its spawn and
-  hazard counts.
+- **Maps.** A `tree` of each arena with the minigames that use it and its spawn and hazard counts,
+  and each arena's picture in its row's dialog.
 - **Rewards and progression.** What a round pays, what the currency buys and any level or pass
   track, on How to play.
 

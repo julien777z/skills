@@ -135,6 +135,27 @@ consumer count or writers read that prove it.
 - Leave: inline styles from saved data (a dragged column width), primitive-internal classes, what
   the React rules allow.
 
+## Memory Footprint
+
+Partitioned by deployable. Runs on every long-running deployable, a light one included, from the
+pre-pass measurements; one with nothing to fix keeps its numbers in the record.
+
+- Flag: resident memory after startup or after first use of its routes and jobs past two thirds of
+  its instance memory; a library, SDK, client or model loaded at startup that only some routes or
+  jobs use (a PDF renderer only an export job needs); a first-request build that blocks the event
+  loop or every request (a validator compiled over every type a payload could carry when the
+  handler reads one); an artifact built at startup but served only on request (a sitemap); a
+  type-only import loaded at runtime; an image shipping source without its precompiled form; a
+  worker or process count that multiplies memory without a measured need.
+- Remedy: load what only some work needs on first use, through one owned client created lazily and
+  closed at shutdown; parse only the types the handler reads; build an on-request artifact on first
+  request and keep it; keep type-only imports under the type-checking guard; ship the precompiled
+  form; move rare heavy work into the process that runs it. Measure each fix before and after in the
+  same container with the same command. A larger instance is never the remedy.
+- Leave: a library every request uses; memory a measured workload needs, reported with its numbers
+  as a capacity question; memory held inside a third-party package that no release reduces and no
+  owned call or configuration changes.
+
 ## Reads As Slop
 
 Only these checks, or a concrete named shape (the lines, the careful-author alternative, the

@@ -47,9 +47,9 @@ competition crowding, how well it fills a gap, and its design bets. Build effort
 ## Dashboard
 
 An Overview page with the ranking and why, and a Proposals page with one tab per idea in ranked
-order. Each tab opens with five or six stacked original illustrations as `figures` following a
+order. Each tab opens with five or six `image` sections of original illustrations following a
 player through the game (world map, first minute, core loop, a round or mode, progression or
-collection, a story beat), each with a one- or two-sentence description, all in one Roblox-like
+collection, a story beat), each with a one- or two-sentence `caption`, all in one Roblox-like
 style — low-poly blocky avatars and buildings, an angled map with name tags, dark rounded UI panels
 — each idea in its own palette. Below them, the full write-up: every brief field, competing games
 and evidence.

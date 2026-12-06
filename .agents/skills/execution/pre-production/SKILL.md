@@ -39,9 +39,11 @@ change, a backfill, or building anything that needs a value some stored records 
   too. Dependency order and migration sequencing go in the release procedure; a running predecessor
   adds no mixed-version check, release blocker or runtime support for an old contract. A plan that
   changes a stored shape or a cross-component contract states how the target environment rolls a
-  release out (rolling, blue-green, migrations before or after the new code) and the order that
-  follows. Ordinary recovery runs on the target contract, handling only in-flight states those
-  prerequisites allow.
+  release out and the order that follows. Ordinary recovery runs on the target contract, handling
+  only in-flight states those prerequisites allow.
+  - **Components that exchange a changed contract switch to the new release together**, which the
+    release procedure owns; a procedure that lets them run mixed versions is a design flaw fixed in
+    that procedure, never worked around in the components.
 - Release versioning is a reason to cut over cleanly: ship the break in a new version, after finding
   which mutable aliases resolve to what. It never justifies an opt-in, fallback or old contract in new
   code, and an unversioned owned contract can change with its owned consumers.

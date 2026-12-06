@@ -1,5 +1,12 @@
 # Repairs
 
+## Narrow Options
+
+- **A narrow option that adds structure is not smaller:** a derivative class, flag, parallel
+  helper or second declaration added to avoid touching something, or a config key, compiler option,
+  alias or exclusion that hides a tool's report (bundler warning, type error, lint, size limit). Fix
+  the structure: split the module, remove the unused export, move the import.
+
 ## Shared Boundaries
 
 - Before choosing a repair or standardizing behavior at a shared boundary, list the operations and

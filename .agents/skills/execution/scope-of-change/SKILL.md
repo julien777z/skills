@@ -1,6 +1,6 @@
 ---
 name: scope-of-change
-description: "What a change takes on and which of its choices go to the user. Read before planning, fixing, reviewing or gating a change, when a check fails or work turns up a problem, and before putting a decision to the user: failing checks, how far a fix reaches, side work and when to ask before it, deferrals, and product choices versus routine details."
+description: "What a change takes on and which of its choices go to the user. Read before planning, fixing, reviewing or gating a change, when a check fails or work turns up a problem, and before putting a decision to the user: failing checks, how far a fix reaches, design repairs over workarounds, third-party package issues, side work and when to ask before it, deferrals, and product choices versus routine details."
 short_description: 'Decide what a change fixes, carries and leaves, and which of its choices go to the user.'
 user-invocable: false
 ---
@@ -12,7 +12,7 @@ on the side pull request, and asks the user only the choices that are theirs.
 
 ## Encountered Issues
 
-For a failing check, read [failing checks](references/failing-checks.md) first: classify it against the default branch first, and fix every finding of a required
+For a failing check, read [failing checks](references/failing-checks.md) first: classify it against the default branch and fix every finding of a required
 check on the pull request. **Never loosen, disable, rescope or ignore a check to turn it green.**
 
 ## Scope Follows The Defect, Not The Request
@@ -29,25 +29,27 @@ check on the pull request. **Never loosen, disable, rescope or ignore a check to
   control performing it, through confirmation and result. Ask about an unclear exception or sibling.
 - **A parallel copy gets one owner**, chosen by the fewest-mechanisms test across repositories; move
   every consumer onto it and delete the copies.
-- **Repair the design that causes the defect.** Trace from the entry point to the component that
-  decides. If an owned contract, model or flow can't express the intended behavior, change it and its
-  callers; caller count is a cost, not a reason. Never invent an entity, identity, scope or state to
-  fit the old shape; a guard, fallback or special case must represent a supported case at its owning
-  boundary. The repair meets `pre-production`'s Target Contract.
+- **Repair the design that causes the defect, never work around it.** Trace from the entry point to
+  the component that decides. If an owned contract, model, flow, configuration or release procedure
+  can't express the intended behavior, change it and its callers; caller count is a cost, not a
+  reason. Never invent an entity, identity, scope or state to fit the old shape; a guard, fallback or
+  special case must represent a supported case at its owning boundary. A need for a workaround (a
+  pause that refuses or stops requests, a rollout or migration gap, a second release, a reader
+  tolerating a value an owned writer should supply, a shim, a flag) shows such a flaw, fixed where it
+  lives: a workaround keeps the flaw and adds a mechanism to remove. Never offer one; ask the user only
+  between designs needing none, about the fix's scope or authority, or a product choice it makes. The
+  repair meets `pre-production`'s Target Contract.
 - The bar is the cleanest result, not the smallest diff; effort never justifies parallel mechanisms.
   Include local refactoring that simplifies the affected owner and its consumers once its full change
   is traced, but don't chain cleanups into an unrequested redesign. A requested broad refactor gets
   its stated scope.
-- **A narrow option that adds structure is not smaller:** a derivative class, flag, parallel helper
-  or second declaration added to avoid touching something, or a config key, compiler option, alias or
-  exclusion that hides a tool's report (bundler warning, type error, lint, size limit). Fix the
-  structure: split the module, remove the unused export, move the import.
 - **Existing code earns its place by what it does.** Before editing or carrying any flag, command,
   step, setting or helper through a rewrite, read what it does and search for its uses. Remove one
   serving no requirement, with its callers and docs, and report it; never offer "keep as today". Ask
   only when its purpose stays unclear, saying what it does and what removal changes.
 - Read [repairs](references/repairs.md) before standardizing a shared boundary, removing a read of a
-  stored setting, or adding a limit, preservation step or restriction.
+  stored setting, adding a limit, preservation step or restriction, or taking a narrow option that
+  adds structure or hides a tool's report.
 
 ### What counts as a defect
 
@@ -62,11 +64,17 @@ check on the pull request. **Never loosen, disable, rescope or ignore a check to
   today; "small enough today" is never an argument. Judge whether the work grows with the data and
   what bounds it.
 - **Deprecated usage and printed warnings are defects** (tests, build, install, CI): move to the
-  supported replacement or the announced default, and upgrade or replace a dependency calling
-  deprecated code (a narrow ignore only for an unfixable third-party defect). A check a library warns
-  it will enforce is deprecated usage while off. Behavior the replacement changes (a stricter check, a
-  refused token, a new sign-in) is part of the fix, never put to the user; stored rows convert. Only a
-  step only the user can take goes to them.
+  supported replacement or the announced default, upgrade a dependency calling deprecated code to a
+  release that stops it, and move off a package its owner deprecated. A check a library warns it will
+  enforce is deprecated usage while off. Behavior the replacement changes (a stricter check, a refused
+  token, a new sign-in) is part of the fix, never put to the user; stored rows convert. Only a step
+  only the user can take goes to them. A warning no release fixes follows the next bullet.
+- **Our rules govern only what the user controls.** An issue inside a third-party package no release
+  fixes (a warning, a type or lint finding, a fault changing nothing the product does) is noted in the
+  run's report and the work goes on: a narrow ignore matching its module and message keeps
+  warnings-as-errors runs passing; a type or lint finding follows the language rule on third-party
+  types. Never investigate it further, post it upstream or raise it with the user; a security
+  advisory stays a vulnerability.
 - A missing safeguard is not a defect unless its absence is an exploitable security finding.
 
 ### Noticed defects and vulnerabilities
@@ -85,20 +93,9 @@ check on the pull request. **Never loosen, disable, rescope or ignore a check to
 
 ## Side Work And The Size Budget
 
-Read [side work](references/side-work.md) before placing, deferring or widening work. In short:
-
-- Unrequested work the task doesn't need (warnings, upgrades, cleanup, other noticed defects) goes on
-  the session's side pull request (`github.md`).
-- **Incidental cleanup** (duplication, dead code, a misplaced helper, a one-implementation
-  abstraction, layout) is done where met, one hop from the requested change.
-- **Significant unrelated cleanup is asked first** (never a defect: fix it), through the question tool with its scope: work as
-  large as the change itself, a sweep across areas the task doesn't touch, a refactor of another
-  system, or a toolchain, runtime or repository-wide dependency upgrade. Build it only on a yes;
-  record a no with `defer-scope`. Upgrade dependencies only when the task or a failing check needs
-  it, with one update command.
-- Otherwise defer only for an external blocker or the user's decision.
-- Only the user's words widen scope ("widen scope", "clean up what you find").
-- **A better shape is proposed, never swept in**; it is built only on approval.
+Read [side work](references/side-work.md) before placing, deferring or widening work: unrequested
+work the task doesn't need (warnings, upgrades, cleanup, other noticed defects) goes on the session's
+side pull request (`github.md`), and significant unrelated cleanup is asked first.
 
 ## Product Choices
 
@@ -107,9 +104,8 @@ sees: visible reach, fitting content, existing text and trade-offs.
 
 - **Fixing an issue doesn't authorize a new product experience.** A product choice changes what the
   product does or offers: what a feature does or shows, who a surface serves, the steps or quantities
-  a reader meets, a new layout, control or surface, scope, a workaround for the user's constraint,
-  anything touching security, disclosure or authorization. Find the instruction or standing guidance
-  that settles it; otherwise show alternatives with a recommendation and ask before building. Argue
+  a reader meets, a new layout, control or surface, scope, anything touching security, disclosure or
+  authorization. Find the instruction or standing guidance that settles it; otherwise show alternatives with a recommendation and ask before building. Argue
   from usefulness to the product and its users, never from the fact a behavior exists.
 - **Decide, build and report instead:** how the work is built and verified (implementation, test
   data, fixtures, seeds, walkthrough routes, tooling, a new method for a failed plan step); a routine

@@ -1,6 +1,6 @@
 ---
 name: code-slop-doctor
-description: Strip the complexity a codebase does not need and code that reads as generated slop — pass-through layers and wrappers, one-case abstractions, fragmented or unbounded use cases, duplicates, divergent siblings, legacy and dead paths, suppressions, censored logs, deprecated usage, hand-written styling in apps, tangled or padded code, prompts held in code, and surplus migrations, build and workflow files, configuration and dependencies. Use to deslop a whole repository or one of its areas, lenses or paths. Run only when the user asks for it.
+description: Strip the complexity a codebase does not need and code that reads as generated slop — pass-through layers and wrappers, one-case abstractions, fragmented or unbounded use cases, processes holding memory their work does not need, duplicates, divergent siblings, legacy and dead paths, suppressions, censored logs, deprecated usage, hand-written styling in apps, tangled or padded code, prompts held in code, and surplus migrations, build and workflow files, configuration and dependencies. Use to deslop a whole repository or one of its areas, lenses or paths. Run only when the user asks for it.
 short_description: 'Remove unneeded layers, duplicates, legacy and dead code, slop, and stale configuration and dependencies.'
 ---
 
@@ -64,12 +64,19 @@ Over the whole scope, never filtered to changed lines:
 - warnings from the baseline output (never rerun suites with warnings as errors to find them);
 - env reads outside settings modules (`os.environ|os.getenv|process.env|import.meta.env`) and
   one-machine paths (`/home/ /Users/ /tmp/ C:\`) in committed files; migration replay and drift
-  check; hand-written styling count per app.
+  check; hand-written styling count per app;
+- memory footprint (**Memory Footprint**): every long-running deployable (server, worker, frontend
+  server) started in a container from its production image and start command with example
+  configuration; resident memory after startup and again after the first request of each route or
+  job that loads code on first use, beside its declared instance memory; and the module-load profile
+  ranked by memory (Python: a `tracemalloc` snapshot after startup grouped by file, `python -X
+  importtime` only for load order; Node: a heap snapshot after startup).
 
 Measures: lines and files per project; exported symbols; dependencies declared, outdated and with
 advisories; suppressions; duplicate pairs; lint and type findings; dead, wrapper and
 single-implementation candidates; files past the size limit; warnings; env reads outside settings;
-styling counts; calls and wait per changed use case.
+styling counts; each deployable's memory after startup and after first use beside its instance
+memory; calls and wait per changed use case.
 
 ## Reviewers
 
@@ -86,7 +93,8 @@ replaced ones did, and make no use case wait longer; finds no import of a moved 
 touched chain and checks stacked corrections kept downgrade and survivorship coverage; challenges
 revisions kept as applied without version-table evidence; confirms removed config names and
 packages have no reader, retained packages have one, regenerated lockfiles resolve and styling
-counts are zero; re-reads deployment columns for fields kept as local tools; and reruns each
+counts are zero; re-measures each deployable's memory the run changed in the same container with the
+same command; re-reads deployment columns for fields kept as local tools; and reruns each
 rewrite's covering check.
 
 ## Boundary
@@ -114,4 +122,5 @@ merge decisions; duplicates and their owner; suppressions removed and the guard 
 deprecations cleared; per chain, heads, corrections and coverage; build, CI and root changes by
 broken bullet; matrix changes, environments read or unread, and each field's outcome; dependency,
 runtime, image and pin changes with lockfile commands and held-back packages; styling counts;
+each deployable's memory after startup and after first use, before and after, with each fix's saving;
 Reads As Slop rewrites by check; covering checks before and after, and tests written first.

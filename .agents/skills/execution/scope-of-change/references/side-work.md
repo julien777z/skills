@@ -4,12 +4,18 @@
   request doesn't wait for it. Batch it: the side branch gets one `review-pass` and one suite run
   once the task's own work is done, never a review, gate or suite per side commit. A consumer that tests a package through a branch reference points at
   the side branch, which holds both changes.
-- **Incidental cleanup** fixes no defect and wasn't requested. It is done wherever the work met it,
-  measured against the user's scope and the change in flight, never a file count, unless a deferral
-  ground holds. A file opened or edited only for an incidental fix sources no more incidental work,
+- **Incidental cleanup** (duplication, dead code, a misplaced helper, a one-implementation
+  abstraction, layout) fixes no defect and wasn't requested. It is done wherever the work met it,
+  one hop from the requested change, measured against the user's scope and the change in flight,
+  never a file count, unless a deferral ground holds. A file opened or edited only for an incidental fix sources no more incidental work,
   apart from check findings and defects.
 - A skill folder (`SKILL.md`, references, scripts, templates) is one unit: a rule restated between
   its files is tidied whenever either is edited, keeping every criterion either copy carries.
+- **Significant unrelated cleanup is asked first** (never a defect: fix it), through the question
+  tool with its scope: work as large as the change itself, a sweep across areas the task doesn't
+  touch, a refactor of another system, or a toolchain, runtime or repository-wide dependency upgrade.
+  Build it only on a yes; record a no with `defer-scope`. Upgrade dependencies only when the task or a
+  failing check needs it, with one update command.
 
 ## Deferral Grounds
 

@@ -49,13 +49,13 @@ In order: Overview, How to play, the genre's pages, Consistency.
 - **Overview**: headline picture, a few plain sentences, the core loop as a `diagram` with numbered
   steps, a `table` of worlds or modes, at most four stat cards (more counts go in a card's detail
   line).
-- **How to play**: rules as a stacked `outline`, drawn rule pictures as `figures`, a keyboard and
+- **How to play**: rules as an `outline`, an `image` section per drawn rule picture, a keyboard and
   touch controls `table`, then progression and economy (levels, currencies, shops, inventory, daily
   and weekly activities).
 - **Consistency**: a `table` of every check with items covered and result, each row opening its
-  findings; a findings `outline` grouped by check, each naming its quest, round or stage; a source
-  link at the commit read; short `notes` on how content was read. Page `status` in the warning tone
-  while findings exist.
+  findings; a findings `outline` grouped by check, each naming its quest, round or stage, which
+  `references` links; a source link at the commit read; short `notes` on how content was read. Page
+  `status` in the warning tone while findings exist.
 
 Genre: judge from how the game plays and how the source organizes content, and read every matching
 file:
@@ -73,12 +73,19 @@ what is met there, and what connects them.
 
 ## Dialogs and text
 
-- Each named entity (quest, side quest, character, creature, district, minigame) is defined once in
-  `references` with its dialog, so every whole-word mention opens it and its picture embeds once.
-  Entities sharing a name get inline dialogs on their tree entries with a distinguishing label.
-- A dialog is a `tabs` section with one tab: the picture as `figures`, facts as a non-collapsible
-  `outline` named for the entity type, and a small neighbor `diagram`. Its own name doesn't link;
-  others do. Leave its own node untoned (a toned border clips the label).
+- Only a `table` row opens a dialog, so each page whose `tree` lists entities (quests, side quests,
+  characters, creatures, districts, minigames, stages, maps) follows it with a `table` of the same
+  entities, one row each with key facts, whose `details` is the dialog; the tree shows nesting and
+  opens none. Each picture embeds once, in its row's dialog. Every named entity a page mentions is in
+  `references`, linked to its definition in the source at the commit read, so every whole-word
+  mention links. Entities sharing a name get their own rows and tree entries with a distinguishing
+  label.
+- Every entity table and tree declares `filters` on the fields that group its entities (chapter,
+  district, kind, world, tier), as columns and as `facets` on tree entries, in title case, each only
+  while it holds more than one value. A list of more than ten entities with no such field adds a
+  `range` filter on a number every entity has (stage number, level, price, health).
+- A dialog is a `tabs` section with one tab: the picture as an `image`, facts as an `outline` named
+  for the entity type, and a small neighbor `diagram` whose nodes link to their source through `url`.
 - A picture appears once on the page; another dialog names it in a facts row linking to it.
 - Check generated text before rendering: articles chosen from the value (a/an), counts agreeing
   with plurals ("1 other places"), doubled prefixes ("The The"), British spellings from the builder.
@@ -95,9 +102,10 @@ owed scenes, manifest, lock procedure and output folder while the page is delive
 
 ## Render and deliver
 
-Render through `use-dashboard` in the folder it gives a dashboard that outlives the session, one
-page path per dashboard so every render updates the delivered page. Title "<Game> Dashboard", topic
-"Game overview". Stop only processes this skill started in the runner and leave it idle after each
+Render through `use-dashboard` with the spec, page, pictures and manifest in the folder it gives a
+dashboard that outlives the session, one stable page path so every render updates the delivered
+page. Title "<Game> Dashboard"; it outlives the session, its `purpose` "Game overview
+of <game>". Stop only processes this skill started in the runner and leave it idle after each
 batch.
 
 ```markdown

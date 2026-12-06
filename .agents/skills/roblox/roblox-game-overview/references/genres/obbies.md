@@ -5,9 +5,10 @@ checkpoints, such as a tower climb whose floors each add a new hazard.
 
 ## Pages
 
-- **Stages.** A `tree` by world or section, then stage, each stage's dialog holding the stage staged
-  in the game from the checkpoint's view, its hazards and the skill each one asks (timed jumps,
-  moving platforms, conveyors), its checkpoint, and its difficulty as the source rates it.
+- **Stages.** A `tree` by world or section, then stage, and each stage's dialog, from its table row,
+  holding the stage staged in the game from the checkpoint's view, its hazards and the skill each
+  one asks (timed jumps, moving platforms, conveyors), its checkpoint, and its difficulty as the
+  source rates it.
 - **Route.** A `diagram` of the stages in order with every branch, shortcut and skip the game
   offers, and what a skip costs.
 - **Hazards.** A `table` of each hazard type with what it does, the stages that use it and its
