@@ -96,7 +96,9 @@ wrong, and the smallest repair or investigation. "Looks reasonable" is not accep
 ## Other questions
 
 - **Triage** (an issue, finding or proposed deferral), first test that holds wins:
-  **fix** — a confirmed defect (measured evidence counts); fixed whoever introduced it.
+  **fix** — a confirmed defect (measured evidence counts); fixed whoever introduced it, except that
+  a pre-existing one outside the change whose fix is as large as the change or sweeps areas it
+  doesn't touch is fixed only once the user agrees (`scope-of-change`).
   **close** — real but protects or serves nobody under the declared product state, or an existing
   check rediscovers it on demand; name the fact and what would reopen it.
   **defer** — worth doing but: an external blocker outside every repository the user owns; a

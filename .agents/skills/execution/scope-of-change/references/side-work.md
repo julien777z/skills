@@ -11,25 +11,27 @@
   apart from check findings and defects.
 - A skill folder (`SKILL.md`, references, scripts, templates) is one unit: a rule restated between
   its files is tidied whenever either is edited, keeping every criterion either copy carries.
-- **Significant unrelated cleanup is asked first** (never a defect: fix it), through the question
-  tool with its scope: work as large as the change itself, a sweep across areas the task doesn't
-  touch, a refactor of another system, or a toolchain, runtime or repository-wide dependency upgrade.
-  Build it only on a yes; record a no with `defer-scope`. Upgrade dependencies only when the task or a
-  failing check needs it, with one update command.
+- **Significant unrelated work is asked first**, through the question tool with its scope, a
+  pre-existing defect outside the change included; a defect the change introduced or the request
+  needs is fixed without asking. Significant is work as large as the change itself, a sweep across
+  areas the task doesn't touch, a refactor of another system, or a toolchain, runtime or
+  repository-wide dependency upgrade. Build it on the side pull request only on a yes; record a no
+  or no answer with `defer-scope`. Upgrade dependencies only when the task or a failing check needs
+  it, with one update command.
 
 ## Deferral Grounds
 
 Record a deferral with `defer-scope` only when:
 
-1. the cleanup is comparable in size to the change in flight or larger, and the user, asked first,
-   declined it or hasn't answered;
+1. the cleanup, or a pre-existing defect outside the change, is comparable in size to the change in
+   flight or larger, and the user, asked first, declined it or hasn't answered;
 2. a blocker outside every repository the user owns holds it; or
 3. it is the user's decision, such as a design choice: asked now if nobody asked, recorded if it is
    still unanswered when the run ends or they decline.
 
 List each in the report with its record and ground, and leave it out of the change. Everything else
-is done; a record costs a later run more than a small fix. A defect, a vulnerability or a suspected
-defect you can confirm never qualifies. A requested broad refactor sets its own scope.
+is done; a record costs a later run more than a small fix. A vulnerability, a defect the change introduced or
+the request needs, or a small defect never qualifies. A requested broad refactor sets its own scope.
 
 ## Widened Scope
 

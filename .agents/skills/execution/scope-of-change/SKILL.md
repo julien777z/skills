@@ -80,11 +80,11 @@ check on the pull request. **Never loosen, disable, rescope or ignore a check to
 
 ### Noticed defects and vulnerabilities
 
-- **A noticed defect is always fixed**, wherever it lives (shared component, owned library, another
-  owned repository); never deferred, noted or asked about. A suspected defect you can confirm by a run,
-  walkthrough or measurement is investigated now and fixed if confirmed. One the change introduced or
+- **A noticed defect is fixed**, wherever it lives (shared component, owned library, another
+  owned repository); never silently deferred or noted. A suspected defect a run, walkthrough or
+  measurement can confirm is investigated now. One the change introduced or
   the requested behavior needs stays on the change at any size; any other goes on the side pull
-  request.
+  request, asked first when significant ([side work](references/side-work.md)).
 - **A security vulnerability is fixed now**, whoever found it and however old the code, with a test
   reproducing the attack first where one can exist. Trace every attack path across layers; trace a
   possibly exploitable shape to an attacker or rule it out in the same run. Close it by enforcing the
