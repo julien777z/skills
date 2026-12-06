@@ -1,4 +1,11 @@
 from models.assembly import AssembledSpec, SpecOrigin, SpecSources
+from models.layout import (
+    BadgeColor,
+    DiagramColors,
+    DiagramPart,
+    LayoutProblem,
+    PageProbe,
+)
 from models.pages import FilledPage, PagePlaceholders, VersionStamp
 from models.pull_requests import (
     PullRequestMentions,
@@ -15,7 +22,7 @@ from models.spec import (
     SectionType,
     Tone,
 )
-from models.template import NodeBuild, TemplateCache, TemplateSources
+from models.template import NodeBuild, TemplateCache, TemplateSources, ToolStep
 from models.validation import (
     ChoiceChecks,
     DisplayedText,
@@ -33,9 +40,12 @@ from models.validation import (
 
 __all__ = [
     "AssembledSpec",
+    "BadgeColor",
     "Change",
     "ChartKind",
     "ChoiceChecks",
+    "DiagramColors",
+    "DiagramPart",
     "DiffMarker",
     "DisplayedText",
     "FieldCheck",
@@ -44,10 +54,12 @@ __all__ = [
     "FilterKind",
     "JsonObject",
     "JsonValue",
+    "LayoutProblem",
     "NodeBuild",
     "ObjectShape",
     "PageLayout",
     "PagePlaceholders",
+    "PageProbe",
     "PageRules",
     "PullRequestMentions",
     "PullRequestShapes",
@@ -62,6 +74,7 @@ __all__ = [
     "TemplateCache",
     "TemplateSources",
     "TextScan",
+    "ToolStep",
     "Tone",
     "VersionStamp",
 ]

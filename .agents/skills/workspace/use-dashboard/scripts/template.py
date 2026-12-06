@@ -9,7 +9,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Final
 
-from models import NodeBuild, TemplateCache, TemplateSources
+from models import NodeBuild, TemplateCache, TemplateSources, ToolStep
 from page import VERSION_STAMP
 
 SOURCES: Final[TemplateSources] = TemplateSources(
@@ -25,9 +25,13 @@ CACHE: Final[TemplateCache] = TemplateCache(
 BUILD: Final[NodeBuild] = NodeBuild(
     minimum_node=16,
     version_pattern=re.compile(r"v(\d+)\."),
-    install_timeout=timedelta(minutes=10),
-    build_timeout=timedelta(minutes=2),
 )
+TIMEOUTS: Final[dict[ToolStep, timedelta]] = {
+    ToolStep.INSTALL: timedelta(minutes=10),
+    ToolStep.BUILD: timedelta(minutes=2),
+    ToolStep.CHECK: timedelta(minutes=10),
+    ToolStep.DOWNLOAD: timedelta(minutes=1),
+}
 
 
 class TemplateError(RuntimeError):
@@ -150,7 +154,7 @@ def build_template(target: Path, app_dir: Path, icon: str) -> None:
     npm = tool("npm")
 
     version = BUILD["version_pattern"].match(
-        run([node, "--version"], web_dir(), BUILD["build_timeout"]).strip()
+        run([node, "--version"], web_dir(), TIMEOUTS[ToolStep.BUILD]).strip()
     )
 
     if version is None or int(version.group(1)) < BUILD["minimum_node"]:
@@ -172,7 +176,7 @@ def build_template(target: Path, app_dir: Path, icon: str) -> None:
         run(
             [npm, "ci", "--no-audit", "--no-fund", "--loglevel=error"],
             workspace,
-            BUILD["install_timeout"],
+            TIMEOUTS[ToolStep.INSTALL],
         )
         run(
             [
@@ -181,18 +185,18 @@ def build_template(target: Path, app_dir: Path, icon: str) -> None:
                 "--noEmit",
             ],
             workspace,
-            BUILD["build_timeout"],
+            TIMEOUTS[ToolStep.BUILD],
         )
-        run([node, "build.mjs", str(output), icon], workspace, BUILD["build_timeout"])
+        run([node, "build.mjs", str(output), icon], workspace, TIMEOUTS[ToolStep.BUILD])
 
         output.replace(target)
 
 
 def remove_unused(cache: Path) -> None:
-    """Delete templates no render has used for a while and the scratch copies of builds that were killed."""
+    """Delete templates no render has used for a while, and scratch builds and installs older than every timed step together."""
 
     now = time.time()
-    abandoned = BUILD["install_timeout"] + 2 * BUILD["build_timeout"]
+    abandoned = sum(TIMEOUTS.values(), timedelta())
 
     for template in cache.glob(f"{CACHE['prefix']}*.html"):
         try:

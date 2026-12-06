@@ -5,11 +5,11 @@ import shutil
 import tempfile
 import urllib.request
 from collections import Counter
-from datetime import timedelta
 from pathlib import Path
 from typing import Final
 
-from template import cache_dir, run, tool
+from models import PageProbe, ToolStep
+from template import TIMEOUTS, cache_dir, run, tool
 
 LAYOUT_TOOL: Final[Path] = (
     Path(__file__).resolve().parent.parent / "resources" / "layout"
@@ -21,11 +21,6 @@ PAGE_SCRIPT: Final[re.Pattern[str]] = re.compile(r"https://[\w.-]+/[\w@./-]+\.js
 SCREENSHOT: Final[re.Pattern[str]] = re.compile(
     rf"(?:{'|'.join(str(width) for width in WIDTHS)})-\d{{2}}(?:-[\w-]+)?\.png"
 )
-TIMEOUTS: Final[dict[str, timedelta]] = {
-    "install": timedelta(minutes=10),
-    "check": timedelta(minutes=10),
-    "download": timedelta(minutes=1),
-}
 
 
 class LayoutError(RuntimeError):
@@ -71,12 +66,12 @@ def tool_dir() -> Path:
                 PLAYWRIGHT,
             ],
             staging,
-            TIMEOUTS["install"],
+            TIMEOUTS[ToolStep.INSTALL],
         )
         run(
             [tool("npx"), "playwright-core", "install", BROWSER],
             staging,
-            TIMEOUTS["install"],
+            TIMEOUTS[ToolStep.INSTALL],
         )
         (staging / ".installed").write_text(PLAYWRIGHT, encoding="utf-8")
 
@@ -110,7 +105,7 @@ def page_scripts(page: Path, directory: Path) -> dict[str, str]:
 
         if not cached.exists():
             with urllib.request.urlopen(
-                url, timeout=TIMEOUTS["download"].total_seconds()
+                url, timeout=TIMEOUTS[ToolStep.DOWNLOAD].total_seconds()
             ) as response:
                 cached.write_bytes(response.read())
 
@@ -135,7 +130,7 @@ def check_layout(page: Path, screenshots: Path) -> list[str]:
 
         shutil.copyfile(LAYOUT_TOOL / "probe.mjs", probe)
 
-        results = json.loads(
+        results: list[PageProbe] = json.loads(
             run(
                 [
                     tool("node"),
@@ -146,7 +141,7 @@ def check_layout(page: Path, screenshots: Path) -> list[str]:
                     json.dumps(page_scripts(page, directory)),
                 ],
                 directory,
-                TIMEOUTS["check"],
+                TIMEOUTS[ToolStep.CHECK],
             )
         )
 
@@ -178,7 +173,7 @@ def check_layout(page: Path, screenshots: Path) -> list[str]:
     )
 
 
-def diagram_colors(results: list[dict]) -> list[str]:
+def diagram_colors(results: list[PageProbe]) -> list[str]:
     """Return a problem for each diagram whose states share a color, fall back to the unchanged color, or lack a legend entry."""
 
     problems: list[str] = []
@@ -220,7 +215,7 @@ def diagram_colors(results: list[dict]) -> list[str]:
     return problems
 
 
-def mixed_colors(results: list[dict]) -> list[str]:
+def mixed_colors(results: list[PageProbe]) -> list[str]:
     """Return a problem for each badge label that renders in more than one color anywhere on the dashboard."""
 
     seen: dict[str, dict[str, str]] = {}

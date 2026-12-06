@@ -1,5 +1,6 @@
 import re
 from datetime import timedelta
+from enum import Enum
 from pathlib import Path
 from typing import TypedDict
 
@@ -20,10 +21,17 @@ class TemplateCache(TypedDict):
     retention: timedelta
 
 
+class ToolStep(Enum):
+    """A step that runs a Node.js tool, each with its own time limit."""
+
+    INSTALL = "install"
+    BUILD = "build"
+    CHECK = "check"
+    DOWNLOAD = "download"
+
+
 class NodeBuild(TypedDict):
-    """The Node.js version a build needs and how long each build step may run."""
+    """The Node.js version a build needs and how its version is read."""
 
     minimum_node: int
     version_pattern: re.Pattern[str]
-    install_timeout: timedelta
-    build_timeout: timedelta
