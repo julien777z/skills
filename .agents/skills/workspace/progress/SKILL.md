@@ -69,9 +69,7 @@ or `~3h 10 min`.
   that is not withdrawn, where finished work is each done step's work and each done part of a step
   neither done nor skipped. `detail`: "<done> of <total> steps done", counting steps with work,
   adding "across <n> plans" when there are several.
-  `segments`: one per step with work, in plan order, labeled with the step's title, `details` its
-  status, "~<n> min estimated", then "took <n> min" once done or "<done> of <n> parts done" for a
-  step with parts, such as ["Done", "~18 min estimated", "took 21 min"],
+  `segments`: one per step with work, in plan order, labeled with the step's title,
   `weight` that work in minutes, toned `good` when done, `accent` when active, `critical` when
   blocked, and `neutral` when not yet started or skipped. A step neither done nor skipped with done parts takes them as a
   first segment, toned `good`, then its remaining work as a second, toned by the step's status as
@@ -81,9 +79,9 @@ or `~3h 10 min`.
   work, with no `detail` for anything the user owes; **Waiting on you**, the count of open
   questions; **Pull requests**, the count of open and draft pull requests, with "<n> open · <n>
   draft" in `detail`; **Elapsed**, measured from the recorded time the first plan was shown or approved.
-- **Counts.** `counted` is set on the `links` "Pull requests", the `table`s "Plans" and "Ready to
-  merge", the `changes` "Config changes" and "Migration changes", and the `notes` "Decisions and
-  notes", whose length changes as the task does; no other section is counted.
+- **Counts.** The `links` "Pull requests", the `table`s "Plans" and "Ready to merge" and the
+  `changes` "Config changes" and "Migration changes" show their count, whose length changes as the
+  task does; every other section that would show one sets `hide_count: true`.
 - **Order.** Every list and table on the page is sorted by a logical key — its group first, then
   merge order, plan order or status — never by when an entry was recorded. The `links` "Pull
   requests", for one, runs repository by repository, the repositories in the order their first pull
@@ -103,7 +101,7 @@ or `~3h 10 min`.
   - `Progress`: the board, the notes and any other table.
 
   Once step 3 gives the page a pull request to cover, `Architecture` follows, with `layout` `rows`: the diagram, then the `tree` "What each pull
-  request changes", then the `tabs` "Change details", then an `outline` "Keep in mind". While the task has an open or draft
+  request changes", then "Change details", then an `outline` "Keep in mind". While the task has an open or draft
   pull request, `Wrap up` comes last, with `layout` `rows`: the `table` "Ready
   to merge", the `diagram` "Merge and deploy order", then the `outline` sections "Between merges",
   "Deploy" and "Once live", each only when it has something in it. Its `status` is "<n> need you"
@@ -116,24 +114,25 @@ or `~3h 10 min`.
   by step, and `details` holding each row's plan write-up, so a row opens the plan.
 - **`tree` "Plan tree"**, with `open_depth` 2: one entry per plan that is not withdrawn, in
   the order they were shown or approved, `label` the plan's title, `tone` its state's, from its
-  steps as `use-dashboard` gives a group's, `figure` "<done> of <n> steps" and `meta` "~<n> min
-  left", or
-  `status` "Proposed" for a plan still waiting on a decision or an approval; under it one entry per step, in plan order, `label`
-  "<n>. <step title>", `tone` its status's tone as its progress segment is, `status` only for a
-  blocked step, naming briefly the very thing it waits on, such as "Your answer: date format",
-  never a bare "Waiting on your answer", toned `critical`, or a skipped one, Skipped, neutral, `meta`
-  "~<n> min" while it is not done or its measured duration once it is, none for a done step whose
-  start or finish the ledger lacks, and `figure` "<done> of <n>
-  parts" for a step with parts, counting parts not skipped; and under such a step one entry per
-  part, `label` its title, with `tone` and `status` set as for a step.
+  steps as `use-dashboard` gives a group's, `meta` "<done> of <n> steps · ~<n> min left", and
+  `note` "Proposed" for a plan still waiting on a decision or an approval; under it one entry per
+  step, in plan order, `label` "<n>. <step title>", `tone` its status's tone as its progress
+  segment is, `note` only for a blocked step, naming briefly the very thing it waits on, such as
+  "Waits on your answer: date format", never a bare "Waiting on your answer", or for a skipped one,
+  "Skipped", `meta` "~<n> min" while it is not done or its measured duration once it is, none for
+  a done step whose start or finish the ledger lacks, followed by "· <done> of <n> parts" for a
+  step with parts, counting parts not skipped; and under such a step one entry per part, `label`
+  its title, with `tone` and `note` set as for a step.
 - **Plan write-up**: the plan as a reader who missed the conversation needs it, from the ledger's
-  `plan` entry: an `outline` with `expanded` and `stacked` set, `title` the plan's title and `description` its
-  goal, then "Shown · ~<total> min" for a plan shown with no open decision, "Approved · ~<total> min" only for one the user's words approved, or "Proposed · ~<total> min" for one still waiting on a decision or an approval. Its groups, each only when it has something in it:
-  "Context", why the plan exists and what it starts from, one item per point; "Steps", one item per
-  step titled "<n>. <step title>", `detail` what the step changes and how, `meta` "~<n> min" and
-  `tone` its status's tone as the progress segments are, and `tag`, only when it has something to
-  say, what a blocked step waits on, named as on the Plan tree, or Skipped, with "· added by agent" after it for a step whose
-  origin is `agent`, or "Added by agent" alone;
+  `plan` entry: an `outline`, `title` the plan's title, whose first group, "Goal", holds one item
+  titled "Shown · ~<total> min" for a plan shown with no open decision, "Approved · ~<total> min"
+  only for one the user's words approved, or "Proposed · ~<total> min" for one still waiting on a
+  decision or an approval, with `detail` the plan's goal. Its other groups, each only when it has
+  something in it: "Context", why the plan exists and what it starts from, one item per point;
+  "Steps", one item per step titled "<n>. <step title> · ~<n> min", `tone` its status's tone as
+  the progress segments are, and `detail` what the step changes and how, closing, only when it has
+  something to say, with what a blocked step waits on, named as on the Plan tree, or Skipped, and
+  "Added by agent" for a step whose origin is `agent`;
   "Decisions", each choice the plan settled with the option taken and why; "Verification", how
   the result will be checked; and "After the plan", what it leaves to the user, such as reviewing
   and merging, never with a time, since the agent cannot know how long the user takes.
@@ -145,7 +144,7 @@ or `~3h 10 min`.
 
 | Column | `tone` | Cards |
 | --- | --- | --- |
-| Active | `accent` | Active and blocked steps: `detail` what the step changes, from its ledger entry, `tag` the plan's title when the task has several plans, `status` naming the very thing it waits on, as on the Plan tree, toned `critical`, when blocked, `meta` its estimate, adding "· <done> of <n> parts" for a step with parts, counting parts not skipped. Each question whose evidence is still owed: `title` the question, `detail` the evidence being gathered, `tag` "Question". |
+| Active | `accent` | Active and blocked steps: `detail` what the step changes, from its ledger entry, `tag` the plan's title when the task has several plans, `detail` opening with "Blocked:" and the very thing it waits on, as on the Plan tree, when blocked, `meta` its estimate, adding "· <done> of <n> parts" for a step with parts, counting parts not skipped. Each question whose evidence is still owed: `title` the question, `detail` the evidence being gathered, `tag` "Question". |
 | Up next | `neutral` | Steps not started, in plan order, with `meta` as above and `tag` the plan's title when the task has several plans. |
 | Done | `good` | Finished steps, `meta` their measured duration, left out when the ledger lacks its start or finish. |
 
@@ -163,7 +162,8 @@ or `~3h 10 min`.
   "Failing: <check>" or "Running", over the checks the change answers for, including CI baseline
   failures and their disposition while leaving out local-only baseline failures as
   `scope-of-change`'s **Encountered Issues** says; Conflicts "None" or "With <base>"; Open threads the count of
-  unresolved review threads; Waits on the pull requests or actions it needs first, or "Nothing".
+  unresolved review threads; Waits on the pull requests, each by its name, or actions it needs
+  first, or "Nothing".
   Ready is "Yes" only when its checks pass, it has no conflict or open thread, and nothing it waits
   on is left; otherwise it names the first thing missing.
 - **`diagram` "Merge and deploy order"**: each open or draft pull request as a node, `label` its
@@ -189,50 +189,52 @@ or `~3h 10 min`.
   link where one exists; the agent checks none of it, as `merge-gate`'s **No Verification Or Deploy
   Work** says, so its items carry no `tone`.
 - **`links` "Pull requests"**: each open and draft pull request, leaving out merged and closed
-  ones, which need nothing more from the reader, with `group_label` "Repository". `label` its
-  `<repository>#<number>`, `url`, `group` "<owner>/<repo>", `detail` its short title, then the
+  ones, which need nothing more from the reader, in the order above, so each repository's pull
+  requests stand together. `label` its `<repository>#<number>`, `url`, `detail` its short title, then the
   checks and review state just read, `state` its
   `open` or `draft`, and, only when the head's checks fail, read the way the Ready to merge table's
   Checks column reads them, `status` Failing checks toned `critical`; the `state` icon already
   shows open or draft.
 - **`questions` "Open"**: each open question, with its `recommendation`.
 - **`questions` "Answered"**: each answered question with the user's `answer` in their words and
-  `at` the time it was given, with `page_size` 5.
+  `meta` "Answered <time>", the time it was given, with `page_size` 5.
 - **`notes` "Decisions and notes"**: each recorded decision and each assumption made without the
   user, labeled as an assumption.
 - **`table`**, only when the ledger holds tabular facts worth a grid, such as checks per pull
   request head.
 - **`tree` "What each pull request changes"**, with `open_depth` 2: one entry per pull request
-  the page covers, `label` its name and `figure` "<n> changes"; under it one entry per area its "What changed
-  in" outline groups by, in that order, `label` the group's title and `figure` the count of its
-  items, followed by "Config" and "Migrations" entries when its config or migration changes hold
-  anything; and under each area one entry per change, `label` the item's title, or for config and
-  migrations the `name` with `status` its `change`: Added toned `good`, Changed `accent`, Removed
-  `critical`. The tree is the map; the details are in "Change details".
+  the page covers, `label` its name and `meta` "<n> changes"; under it one entry per area its "What
+  changed in" outline groups by, in that order, `label` the group's title and `meta` the count of
+  its items, followed by "Config" and "Migrations" entries when its config or migration changes
+  hold anything; and under each area one entry per change, `label` the item's title, or for config
+  and migrations the `name` with `meta` its `change`, Added, Changed or Removed, and `tone` `good`,
+  `accent` or `critical` to match. The tree is the map; the details are in "Change details".
 - **`tabs` "Change details"**:
-  the tabs "Code", holding an `outline` "What changed in <pull request name>" per pull request the
+  the tabs "Code", holding an `outline` "What changed in <short title>" per pull request the
   page covers, in the tree's order; "Config", holding the `changes` "Config changes"; and
-  "Migrations", holding the `changes` "Migration changes". A tab with nothing in it keeps its entry
-  with `sections` `[]`, which the renderer leaves off, so when only one kind of change is left, its
-  sections show without a tab bar.
-- **`outline` "What changed in <pull request name>"**: the pull request's changes grouped by the area
+  "Migrations", holding the `changes` "Migration changes". A tab with nothing in it is left out,
+  and when only one tab is left, its sections stand on the page in place of the `tabs` section.
+- **`outline` "What changed in <short title>"**, the short title from the pull request's name,
+  since a section title shows no link: the pull request's changes grouped by the area
   they touch, such as `Report export` or `Search page`, never the task itself, with moves and renames last under
   `No behavior change`. Each item's `title` says in a few words what now happens, and its `detail`
-  how and why it matters in one or two sentences a reader follows without the diff. Its `links`,
-  of kind `diff`, open the diff of each file that makes the change, in the pull request's Files
-  changed view.
+  how and why it matters in one or two sentences a reader follows without the diff, then the
+  files that make the change, each by its path with a `references` entry opening its diff in the
+  pull request's Files changed view.
 - **`changes` "Config changes"**: each value the application reads while it runs that a pull request
   adds, changes or removes, such as an environment variable, a settings field or its default, a
   feature flag, a secret it reads, or a key in its configuration file. A setting only CI, a workflow
   or a deployment pipeline reads stays out — a GitHub Actions input, a workflow variable, a job's
-  timeout. `name` the name a reader sets, `change`, `group` the pull request's name, and `detail`
-  "Default <value>, or New value <value> · <what the user has to do, or No action needed>", with a
-  `diff` link to the line in the pull request's diff that sets it. A secret is named, never its value.
+  timeout. `name` the name a reader sets, `change`, and `detail`
+  "Default <value>, or New value <value> · <what the user has to do, or No action needed> · <file>",
+  the file's path linked by a `references` entry to the line in the pull request's diff that sets
+  it. A secret is named, never its value.
 - **`changes` "Migration changes"**: each database migration a pull request adds, changes or
-  removes. `name` the migration's file or revision, `change`, `group` the pull request's name, and
-  `detail` "<what it does to the schema or stored data> · <what the user has to do, or No action
-  needed>", with a `diff` link to the migration file in the pull request's diff.
-- **Both `changes` sections** set `group_label` "Pull request".
+  removes. `name` the migration's file or revision, `change`, and `detail` "<what it does to the
+  schema or stored data> · <what the user has to do, or No action needed> · <file>", the file's path
+  linked by a `references` entry to the migration file in the pull request's diff.
+- **Both `changes` sections**, when their items come from more than one pull request, give each
+  item a `badge` with the short title of the pull request that makes it.
 - **`outline` "Keep in mind"**: what a reviewer or the user needs to know about the changes
   themselves before relying on them — a risk, a limit, a behavior that surprises — grouped by area as above.
   What merging and deploying needs or sets off belongs to the Wrap up page, and nothing here
@@ -243,7 +245,7 @@ or `~3h 10 min`.
   "<owner>/<repo>#<number>" and "<repository>#<number>" — with its `url`, so every mention of it is a link.
 
 Leave out withdrawn plans and questions, and a section with nothing in it, except the board,
-which keeps its columns, and the tabs of "Change details", which stay with `sections` `[]`.
+which keeps its columns.
 
 ## Guardrails
 
