@@ -15,7 +15,8 @@
 
 Record a deferral with `defer-scope` only when:
 
-1. the cleanup is comparable in size to the change in flight or larger;
+1. the cleanup is comparable in size to the change in flight or larger, and the user, asked first,
+   declined it or hasn't answered;
 2. a blocker outside every repository the user owns holds it; or
 3. it is the user's decision, such as a design choice: asked now if nobody asked, recorded if it is
    still unanswered when the run ends or they decline.

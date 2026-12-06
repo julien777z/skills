@@ -1,6 +1,6 @@
 ---
 name: scope-of-change
-description: "What a change takes on and which of its choices go to the user. Read before planning, fixing, reviewing or gating a change, when a check fails or work turns up a problem, and before putting a decision to the user: classifying a failing check against the default branch, which checks must pass, what a defect is and how far its fix reaches, side work and its pull request, the cleanup size budget, deferral grounds, widening scope, a better shape than the repository's, and product choices versus routine details."
+description: "What a change takes on and which of its choices go to the user. Read before planning, fixing, reviewing or gating a change, when a check fails or work turns up a problem, and before putting a decision to the user: failing checks, how far a fix reaches, side work and when to ask before it, deferrals, and product choices versus routine details."
 short_description: 'Decide what a change fixes, carries and leaves, and which of its choices go to the user.'
 user-invocable: false
 ---
@@ -12,8 +12,7 @@ on the side pull request, and asks the user only the choices that are theirs.
 
 ## Encountered Issues
 
-Read [failing checks](references/failing-checks.md) before diagnosing, delegating or mentioning a
-failing check: classify it against the default branch first, and fix every finding of a required
+For a failing check, read [failing checks](references/failing-checks.md) first: classify it against the default branch first, and fix every finding of a required
 check on the pull request. **Never loosen, disable, rescope or ignore a check to turn it green.**
 
 ## Scope Follows The Defect, Not The Request
@@ -25,12 +24,11 @@ check on the pull request. **Never loosen, disable, rescope or ignore a check to
   share a directory, naming or a quality rule are not one defect.
 - Fix and validate every defect remaining in the task, even one that predates it. Follow evidence
   through callers and owners, no further.
-- A reported example is evidence, not the boundary: trace the other modes, triggers and consumers of
-  the same decision. When the user says an action applies to everything, include every sibling
+- A reported example is evidence, not the boundary: trace the same decision's other modes and
+  consumers. When the user says an action applies to everything, include every sibling
   control performing it, through confirmation and result. Ask about an unclear exception or sibling.
 - **A parallel copy gets one owner**, chosen by the fewest-mechanisms test across repositories; move
-  every consumer onto it and delete the copies. Identical text, a test that copies match or a note to
-  update both keeps two mechanisms.
+  every consumer onto it and delete the copies.
 - **Repair the design that causes the defect.** Trace from the entry point to the component that
   decides. If an owned contract, model or flow can't express the intended behavior, change it and its
   callers; caller count is a cost, not a reason. Never invent an entity, identity, scope or state to
@@ -93,8 +91,12 @@ Read [side work](references/side-work.md) before placing, deferring or widening 
   the session's side pull request (`github.md`).
 - **Incidental cleanup** (duplication, dead code, a misplaced helper, a one-implementation
   abstraction, layout) is done where met, one hop from the requested change.
-- **Defer only on three grounds** (`defer-scope`): comparable in size to the change or larger, an
-  external blocker, or the user's decision. Everything else is done; a defect never qualifies.
+- **Significant unrelated work is asked first**, through the question tool with its scope: work as
+  large as the change itself, a sweep across areas the task doesn't touch, a refactor of another
+  system, or a toolchain, runtime or repository-wide dependency upgrade. Build it only on a yes;
+  record a no with `defer-scope`. Upgrade dependencies only when the task or a failing check needs
+  it, with one update command.
+- Otherwise defer only for an external blocker or the user's decision. A defect never qualifies.
 - Only the user's words widen scope ("widen scope", "clean up what you find").
 - **A better shape is proposed, never swept in**; it is built only on approval.
 

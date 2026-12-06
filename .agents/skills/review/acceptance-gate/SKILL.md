@@ -22,7 +22,8 @@ judges by [the rubric](references/rubric.md).
 ## Questions
 
 - **Final acceptance:** may this whole pull request merge? Asked once after review is clean.
-- **Diff:** should this finished step stand? Used only for a step later steps build on.
+- **Diff:** should this finished step stand? At most once per pull request, for a new foundation
+  (schema, contract, core interface) later work builds on, or a fix made after acceptance.
 - **Triage / admission:** fix, close, defer or do (admission = may this deferral be recorded).
 - **Proposal:** should this plan be built?
 - **Base incorporation:** did the merge of the base keep the better of each colliding answer?
@@ -38,7 +39,6 @@ judges by [the rubric](references/rubric.md).
 - After 3 failed rounds on the same change, put it to `council` (Ask mode) and follow the ruling. A
   ruling never accepts a confirmed defect, exploitable vulnerability or failing required check.
 - Record the accepted head SHA in the task notes; a later merge re-gates only if the patch changed.
-- A `Diff` question is for a finished step later steps build on, or a fix made after acceptance.
 
 ## Output
 

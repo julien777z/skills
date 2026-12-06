@@ -29,9 +29,9 @@ understanding the code, finding the existing owner, and an independent review at
 - Trivial or clearly specified work goes straight to step 3.
 - A decision that is the user's (product, scope, security, disclosure, authorization) is asked first,
   one per question. Decide everything else yourself and say what you decided.
-- When the plan spans subsystems, a trust boundary, persisted data or a public contract, have one
-  independent reviewer (`subagent-matrix`, standard tier) check it against the code before you show
-  it.
+- Catch design mistakes here, where they are cheapest: have one independent reviewer
+  (`subagent-matrix`, standard tier) check the plan's design against the code before you show it —
+  the owner it extends, the contract or schema it sets, what it adds.
 - Show the plan as at most five numbered steps with your own wall-clock estimates, then start in the
   same turn. Never call a shown plan "approved". Record it in the task notes (`session-ledger`).
 - A follow-up joins the same plan and pull request. A follow-up that narrows scope stops in-flight
@@ -48,6 +48,10 @@ understanding the code, finding the existing owner, and an independent review at
   repository has tests for that code.
 - Push and open the draft pull request at the first validated commit; keep its title and description
   current at each milestone.
+- Review like a person reviews a pull request: once, at the end. No review, gate or simplify pass
+  runs per push, step or milestone. The one exception, at most once per pull request: when later
+  work builds on a new foundation (a schema, contract or core interface), ask `acceptance-gate`'s
+  Diff question about that foundation's design before building on it.
 
 ## 4. Verify
 
