@@ -1,0 +1,18 @@
+name: Validate Guidance
+
+on:
+  pull_request:
+    paths:
+      - ".agents/**"
+      - ".github/workflows/validate-guidance.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate agent guidance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .agents/skills/authoring/test-skill/scripts/validate_sources.py check

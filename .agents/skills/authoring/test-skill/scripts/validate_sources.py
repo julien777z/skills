@@ -416,6 +416,7 @@ def find_budget_problems(agents_dir: Path) -> list[str]:
     registry: list[ExternalResource] = json.loads((agents_dir / EXTERNAL_RESOURCES_FILENAME).read_text())["resources"]
     external = {resource.get("skill_name_override", resource["name"]) for resource in registry}
     problems: list[str] = []
+    descriptions = 0
 
     for relative, limit in budgets["files"].items():
         path = agents_dir / relative
@@ -441,9 +442,20 @@ def find_budget_problems(agents_dir: Path) -> list[str]:
         if (count := word_count(entry)) > limit:
             problems.append(f"{name}/SKILL.md: {count} words, budget {limit}")
 
+        package = word_count(entry) + sum(word_count(reference) for reference in references)
+
+        if name in budgets["workflow_skills"] and package > budgets["workflow_package"]:
+            problems.append(f"{name}: {package} words with references, budget {budgets['workflow_package']}")
+
+        description = FRONTMATTER_FIELD_PATTERN.search(FRONTMATTER_PATTERN.search(entry.read_text()).group(0))
+        descriptions += len(description.group("value").split()) if description else 0
+
         for reference in references:
             if (count := word_count(reference)) > budgets["reference"]:
                 problems.append(f"{reference.relative_to(skills_dir).as_posix()}: {count} words, budget {budgets['reference']}")
+
+    if descriptions > budgets["descriptions_total"]:
+        problems.append(f"skill descriptions: {descriptions} words in total, budget {budgets['descriptions_total']}")
 
     return problems
 
@@ -828,6 +840,11 @@ def growth_report(root: Path, agents_dirname: str, base_reference: str | None) -
         status, *paths = change.split("\t")
         path = paths[-1]
 
+        if path.endswith(BUDGETS_FILENAME):
+            lines.append(f"budgets changed  {path}: review every raised limit or skill dropped from workflow_skills")
+
+            continue
+
         if not path.endswith(".md") or GENERATED_DIRNAME in path:
             continue
 
@@ -844,12 +861,11 @@ def growth_report(root: Path, agents_dirname: str, base_reference: str | None) -
             lines.append(f"new skill  {Path(path).parent.name}")
 
         parts = Path(path).parts
-
-        if SKILLS_DIRNAME in parts and len(parts) > parts.index(SKILLS_DIRNAME) + 2:
-            owner = parts[parts.index(SKILLS_DIRNAME) + 2]
-            before_names, after_names = references.setdefault(owner, (set(), set()))
-            before_names |= named_skills(before_text, skill_names) - {owner}
-            after_names |= named_skills(after_text, skill_names) - {owner}
+        in_skill = SKILLS_DIRNAME in parts and len(parts) > parts.index(SKILLS_DIRNAME) + 2
+        owner = parts[parts.index(SKILLS_DIRNAME) + 2] if in_skill else Path(path).name
+        before_names, after_names = references.setdefault(owner, (set(), set()))
+        before_names |= named_skills(before_text, skill_names) - {owner}
+        after_names |= named_skills(after_text, skill_names) - {owner}
 
     for owner, (before_names, after_names) in sorted(references.items()):
         for added in sorted(after_names - before_names):

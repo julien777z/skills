@@ -28,5 +28,7 @@
     "update-skills",
     "user-facing-output"
   ],
-  "harness_skills": []
+  "harness_skills": [],
+  "workflow_package": 1800,
+  "descriptions_total": 4600
 }

@@ -50,7 +50,8 @@ scope statement as the intent. The reviewer checks the change against `edit-skil
 it does what the scope says, at the right breadth, in the one owning place, without duplicating
 another file, and without leaving a reader able to repeat the miss. Unexplained growth is a finding:
 net words added where a rewrite would do, or a new step, agent, round, record, skill or dependency
-that removes nothing and whose recorded reason doesn't hold.
+that removes nothing and whose recorded reason doesn't hold. Raising a limit in `budgets.json` or
+dropping a skill from its workflow list is growth too and needs the same reason.
 
 ## Output
 
