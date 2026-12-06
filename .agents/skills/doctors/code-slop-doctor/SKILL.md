@@ -154,8 +154,9 @@ language.
   or frontend server, started in a container from its production image and start command with
   example configuration: its resident memory read after startup and again after the first request
   of each route or job that loads code on first use, beside the instance memory its deployment
-  declares, and its module-load profile ranked by memory (Python: `python -X importtime` with
-  `tracemalloc`; Node: a heap snapshot after startup). It runs for every deployable, a light one
+  declares, and its module-load profile ranked by memory (Python: a `tracemalloc` snapshot after
+  startup grouped by file, with `python -X importtime` only for load order; Node: a heap snapshot
+  after startup). It runs for every deployable, a light one
   included, whose numbers the run records.
 
 ```sh
@@ -256,7 +257,8 @@ confirms each removed configuration name and package has no surviving reader or 
 every retained package to an importer or an invocation, re-derives the matrix for every retained
 mismatch, re-reads the deployment columns for every field kept as a local-development tool, confirms
 each regenerated lockfile resolves its constraints, re-counts every app's hand-written styling and
-confirms it reads zero, and re-runs each rewrite's covering check.
+confirms it reads zero, re-measures each deployable's memory the run changed in the same container
+with the same command, and re-runs each rewrite's covering check.
 
 ## Dispositions
 
@@ -319,6 +321,8 @@ confirms it reads zero, and re-runs each rewrite's covering check.
   removed; each package held back with the failure that holds it;
 - each app's hand-written styling count before and after, and each variant or prop added to a shared
   component in its place;
+- each deployable's resident memory after startup and after first use, before and after, with each
+  fix and its own saving;
 - each shape **Reads As Slop** rewrote, by check, each rule change it made on the session's side
   pull request for a shape a rule keeps, and the test that carries each deleted comment's behavioral
   guarantee;

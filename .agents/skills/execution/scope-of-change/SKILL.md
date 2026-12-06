@@ -161,17 +161,22 @@ authorizes compatibility with an obsolete owned contract or revision.
 - **Deprecated usage and printed warnings are defects.** An API, setting, default, input or
   dependency its owner has deprecated, and any warning a test run, build, install or CI log prints,
   is fixed where the next bullet places a noticed defect's fix: move to the supported replacement, or turn on the default the
-  owner says is coming; a dependency that itself calls deprecated code is upgraded to a release
-  that stops it. Our rules govern only what the user controls: a warning raised inside a
-  third-party package that no release of it fixes is left as it is once its source is identified,
-  never investigated further, worked around by replacing the package, posted to its project or
-  raised with the user. A check a library warns it will start
-  enforcing is deprecated usage when left off, never a missing safeguard. The replacement changing
-  behavior, such as a stricter check, a refused token or a different sign-in, is part of the fix,
-  never a reason to keep the deprecated form, call it pre-existing, or put the move to the user;
-  released users move and their stored rows convert as `pre-production`'s **Product State** says.
-  Only a step the move needs that the user alone can take, such as supplying an identifier the
-  session cannot read, goes to them, as that step.
+  owner says is coming. A check a library warns it will start enforcing is deprecated usage when
+  left off, never a missing safeguard. The replacement changing behavior, such as a stricter check,
+  a refused token or a different sign-in, is part of the fix, never a reason to keep the deprecated
+  form, call it pre-existing, or put the move to the user; released users move and their stored
+  rows convert as `pre-production`'s **Product State** says. Only a step the move needs that the
+  user alone can take, such as supplying an identifier the session cannot read, goes to them, as
+  that step.
+  - A dependency that itself calls deprecated code is upgraded to a release that stops it, and a
+    package its owner deprecated moves to its supported replacement.
+  - **Our rules govern only what the user controls.** An issue raised inside a third-party package
+    that no release of it fixes, such as a warning, a type or lint finding, or a fault that changes
+    nothing the product does, is recorded with its source and the work goes on: a warnings-as-errors
+    run passes through a narrow ignore matching that package's module and message alone, and the
+    issue is not investigated further, posted to the package's project or raised with the user. A
+    security advisory stays under the security bullet below, mitigated on the side the user
+    controls.
 - **A defect the work notices is always fixed.** The hop limit above does not bound it, and neither
   does its home: a shared component, an owned library or another owned repository. Use the GitHub
   rule's **Branches and Pull Requests** to place the fix in each affected repository. A defect the
@@ -467,10 +472,13 @@ Surfaced, Never Enforced** says; never ask whether the issue should be ignored.
   reads as "there was no decision to make".
 - **A workaround is a design flaw to fix, never an option to offer.** When a requirement can be met
   only by a workaround — a pause, a gap during rollout or migration, a second release, a reader that
-  tolerates a missing value, a shim or a flag — find the design that forces it, in the change or in
-  code that predates it, and fix it there, widening the work to the owner that holds the flaw. The
-  workaround is never put to the user as an option or a recommendation; a question goes to them only
-  between designs that need none, or for the scope or authority the fix needs.
+  tolerates a value an owned writer should supply, a shim or a flag — find the design that forces
+  it, in the change or in anything it builds on: code, an owned contract, configuration or the
+  release procedure. Fix it there, widening the work to the owner that holds the flaw, because a
+  workaround keeps the flaw and adds a mechanism someone must later remove. The workaround is never
+  put to the user as an option or a recommendation; a question goes to them only between designs
+  that need none, for the scope or authority the fix needs, or for a product choice the fix makes,
+  as **Product Choices** says.
 - When a genuine fork appears, present it as options, state each consequence concretely, and **say
   which one removes the most duplication and leaves the fewest mechanisms behind**. Recommend that one.
   The user may take the trade-off or refuse it; they cannot weigh what they were not told.

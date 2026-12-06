@@ -284,10 +284,10 @@ to fix keeps its numbers in the record.
 - every deployable whose resident memory after startup or after first use of its routes and jobs
   passes two thirds of its instance memory;
 - every library, SDK, client or model loaded at startup that serves only some routes or jobs, such
-  as an AI client one feature uses or a provider SDK one webhook uses;
-- every cost a request pays on first use, such as a type union, schema or generated code built on
-  the first call, and above all one that blocks an event loop while it builds;
-- every artifact built at startup that is only served on request, such as an API schema;
+  as a PDF renderer only an export job uses;
+- every cost a request pays on first use, such as a template or validator compiled on the first
+  call, and above all one that blocks an event loop while it builds;
+- every artifact built at startup that is only served on request, such as a sitemap;
 - every import made only for type hints that loads at runtime;
 - every image that ships source without its precompiled form, so each start compiles it again;
 - every worker or process count that multiplies memory without a measured need.
@@ -299,8 +299,8 @@ precompiled form; and moves rarely used heavy work into the process that runs it
 measured before and after in the same container with the same command, and the record holds both
 numbers. A larger instance is never the remedy for memory the work does not need. Left alone: a
 library every request uses; memory a measured workload needs, reported with its numbers as a
-capacity question; and the internals of a third-party package that no release fixes, as
-`scope-of-change` says.
+capacity question; and memory held inside a third-party package that no release reduces and no
+owned call or configuration changes, which the rules leave to that package's owner.
 
 ## Reads As Slop
 
