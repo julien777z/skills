@@ -76,7 +76,8 @@ these hold for every dashboard:
   as a column or a tree entry's `facets` when the entries lack it; nothing is filtered undeclared.
   Write every option of one filter in one casing. The check refuses a table or tree of more than
   ten entries with nothing to filter by, a filter whose field holds one value, mixed-casing
-  options, and more than four filters. `filters: false` turns the search off.
+  options, and more than four filters. `filters: false` turns the search off, and does not exempt a
+  section of more than ten entries from declaring a filter.
 - **Summaries say what changes in plain words.** A tree or change entry starts with what it does,
   such as `Shows the merge state on each row`, never with a file path, link, inline code or section
   name, such as `Rewrites section X in …`; the file or link goes in its name or links. A label

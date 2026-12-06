@@ -61,9 +61,9 @@ label as text, or out, when every item in its list would carry it, when its head
 already says it, or when a neighboring pill or the text already does. Give pills that can appear in
 the same section, or on one item, different tones, so the reader tells them apart by color.
 
-Use a tone only for a status or a severity, never for a category such as the service, team, or
-layer an item belongs to; group items by category through separate sections, a column, or tabs
-instead.
+Use a state tone, `good`, `warning`, `critical`, `accent`, `done` or `neutral`, only for a status
+or a severity, never for a category such as the service, team, or layer an item belongs to; a
+category pill takes one of the palette hues the [spec](spec.md) lists for pills instead.
 
 Show every status, such as new, done or waiting, as a pill: in a status field such as `status`,
 `badge`, `tag` or `notice` where the shape has one, and otherwise as a `pills` label written as
