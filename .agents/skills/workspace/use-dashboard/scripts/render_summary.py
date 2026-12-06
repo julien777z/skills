@@ -232,11 +232,11 @@ def render_bars(rows: list[BarRow], before_label: str, after_label: str) -> str:
         y = CHART_TOP + index * ROW_HEIGHT
         before_width = plot_width * row["before"] / maximum
         after_width = plot_width * row["after"] / maximum
-        change = round((row["after"] - row["before"]) / row["before"] * 100) if row["before"] else 0
+        change = f'{round((row["after"] - row["before"]) / row["before"] * 100):+d}%' if row["before"] else "new"
         parts.append(f'<text x="0" y="{y + BAR_HEIGHT + 3}" style="font-family:var(--font-sans, system-ui, sans-serif);font-size:13px">{escape(row["label"])}</text>')
         parts.append(f'<rect x="{LABEL_WIDTH}" y="{y}" width="{before_width:.1f}" height="{BAR_HEIGHT}" rx="2" style="fill:var(--chart-3, #b9a58a)"/>')
         parts.append(f'<rect x="{LABEL_WIDTH}" y="{y + BAR_HEIGHT + 2}" width="{after_width:.1f}" height="{BAR_HEIGHT}" rx="2" style="fill:var(--chart-1, #2f5bd3)"/>')
-        parts.append(f'<text x="{LABEL_WIDTH + max(before_width, after_width) + 8:.1f}" y="{y + BAR_HEIGHT + 3}" style="fill:var(--muted-foreground, #5b6577)">{change:+d}%</text>')
+        parts.append(f'<text x="{LABEL_WIDTH + max(before_width, after_width) + 8:.1f}" y="{y + BAR_HEIGHT + 3}" style="fill:var(--muted-foreground, #5b6577)">{change}</text>')
 
     legend = (
         f'<div class="legend"><span><i style="background:var(--chart-3, #b9a58a)"></i>{escape(before_label)}</span>'

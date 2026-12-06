@@ -31,7 +31,7 @@ instead of the shared app, in every harness: write a JSON spec and run
 - `flows`: `columns` of `label` and `steps` (`text`, `note`, `state` `kept`, `removed` struck
   through, or `conditional` dashed);
 - `table`: `columns` and `rows`, a cell being text or `{pill, tone, text}` with tone `good`,
-  `warning` or `critical`;
+  `warning`, `critical`, `accent` or `next`;
 - `list`: `items` of `lead` and `text`.
 
 Include a section only where it has something to show. Every value renders as text. **Render**'s
