@@ -69,8 +69,10 @@ and do not accept.
 12. **Every changed line meets its rules.** Check each changed line against the rules for its file
     type and the project guidance; flag a violation with the rule it breaks.
 13. **Text matches code.** The PR title, description and commit messages describe what the diff does.
-14. **Guidance changes:** read each touched skill or rule whole at the head beside its prior version;
-    each requirement it no longer states is either cut by the request or a defect. Trace each
+14. **Guidance changes:** read each touched or deleted guidance file whole beside its prior version;
+    each requirement no file at the head still states is either a cut the pull request text names,
+    or a defect. A request to shrink or simplify names no particular cut, and a cut safeguard (a
+    watch, check, gate or limit) needs evidence the failure it caught no longer occurs. Trace each
     requirement through the package, alternate paths and examples; for a prohibition, walk a case
     where breaking it would be useful and flag any path that allows it.
 
