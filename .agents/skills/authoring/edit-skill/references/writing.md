@@ -67,7 +67,8 @@ a reader does. Workflow skills are listed in `test-skill/scripts/budgets.json`.
   identifiers or real data. Guidance states what holds now — no "now", "no longer", incident diaries,
   capital-letter emphasis or "CRITICAL".
 - Absolutes ("never", "always") name their scope and reason in the same sentence.
-- Everything cited (a skill, section, path, script, command) must exist under that name.
+- Everything cited (a skill, section, path, script, command) must exist under that name. Cite a
+  section by its name, never by a step number, which moves when a list is renumbered.
 
 ## Harnesses
 

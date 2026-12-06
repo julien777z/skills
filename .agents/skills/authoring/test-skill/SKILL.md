@@ -1,15 +1,15 @@
 ---
 name: test-skill
-description: The one way to test a change to agent guidance under `.agents` — validate it, exercise new behavior on realistic scenarios when the change adds a process or step, then review it with review-pass. Use for every guidance edit before it is reported done or merged.
+description: The one way to test a change to agent guidance under `.agents` — validate it, exercise a new process on realistic scenarios, measure a change to planning, building or review on seeded real-repository cases, then review it with review-pass. Use for every guidance edit before it is reported done or merged.
 short_description: 'Validate, scenario-test and review a guidance change.'
 ---
 
 # Test Skill
 
 A guidance change is done when it is valid, it makes agents do what it says, and an independent
-reviewer accepts it. Keep the test proportional: most edits need only steps 1 and 3.
+reviewer accepts it. Keep the test proportional: most edits need only **Validate** and **Review**.
 
-## 1. Validate (always)
+## Validate (always)
 
 From the repository root, run `python3 .agents/skills/authoring/test-skill/scripts/validate_sources.py check`.
 It runs the sync tool the Agent Sync workflow pins in a scratch copy, and checks that every named
@@ -19,9 +19,9 @@ new skills and new skill references against the default branch, and include its 
 review's intent. `validate_sources.py readers <skill>` lists who names a skill — run it before
 renaming or removing one, and update every reader.
 
-## 2. Scenario test (only when the edit adds a new process or step)
+## Scenario test (only when the edit adds a new process or step)
 
-A rewording, tightening or move of an existing rule skips this; the review in step 3 judges it.
+A rewording, tightening or move of an existing rule skips this; **Review** judges it.
 
 1. One fresh subagent that did not write the edit writes the scenarios: the smallest set covering
    the changed behavior, one per failure class, each a realistic task with pass criteria fixed
@@ -43,14 +43,14 @@ correction for the next edit, not a rerun, and never blocks the merge — except
 itself introduced, which is fixed before the change is reported done. Claim an improvement only when
 the edited run passes and the original misses.
 
-## 3. Seeded test (when the edit changes how plans, builds or reviews behave)
+## Seeded test (when the edit changes how plans, builds or reviews behave)
 
 Run the [seeded benchmark](references/seeded-benchmark.md) with small cases for the flow the edit
 changes, the original guidance as control; add a large case only when the edit significantly
-changes how builds or reviews work. It runs beside step 4 and never holds the merge, except that a
+changes how builds or reviews work. It runs beside **Review** and never holds the merge, except that a
 new miss against the original is a defect of the edit, fixed before it is reported done.
 
-## 4. Review
+## Review
 
 Run `review-pass` on the guidance diff, with the user's words that asked for the change and the
 scope statement as the intent. The reviewer checks the change against `edit-skill`'s writing guidance:

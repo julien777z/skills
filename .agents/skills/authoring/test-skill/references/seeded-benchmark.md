@@ -2,8 +2,8 @@
 
 Measures whether the guidance makes agents catch what matters: a bad plan, a vulnerability, a bug,
 slop. Plant known issues in realistic work on a real repository, run the flows, grade blind against
-a hidden key. Used by `test-skill` step 3 (small cases), `skill-doctor` (the ladder) and
-`self-improvement-protocol`'s Harden mode.
+a hidden key. Used by `test-skill`'s **Seeded test** (small cases), `skill-doctor` (the ladder) and
+`self-improvement-protocol`'s **Harden** mode, which owns fixing what the flows miss.
 
 ## Roles
 
@@ -57,12 +57,6 @@ and CWE Top 25 (look them up at run time) together with `security-audit`'s attac
 Per planted issue: caught, partial or missed, and whether it was rated blocking. Per run: false
 flags checked against the code, valid extra findings, noise, verdict. Compare arms on catches,
 false flags, cost and time; a new miss against the original arm is a defect of the edit.
-
-## Hardening
-
-For each miss: trace it to the skill that should have caught it and why (not loaded, not routed,
-crowded out, missing criterion); fix the cause through `edit-skill`, preferring a trigger, a
-required output line or a script to new prose; rerun only the missed cases. Stop after two rounds.
 
 ## Report
 

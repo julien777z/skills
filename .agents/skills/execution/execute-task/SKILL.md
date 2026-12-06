@@ -10,7 +10,7 @@ The goal is a correct, simple, secure change that matches what the user asked fo
 reviewed draft pull request (merged only when authorized). Spend effort where defects come from:
 understanding the code, finding the existing owner, and an independent review at the end.
 
-## 1. Understand
+## Understand
 
 - Read the project guidance and the rules for every file type you will touch. Apply
   `pre-production` before changing any contract or stored value, `engineering-conventions` and
@@ -24,9 +24,9 @@ understanding the code, finding the existing owner, and an independent review at
 - Before an edit that crosses a trust boundary, read `security-audit`'s "While Writing Code".
 - A persisted schema or stored-shape change follows `database-migrations`.
 
-## 2. Plan (only when there is a real design choice)
+## Plan (only when there is a real design choice)
 
-- Trivial or clearly specified work goes straight to step 3.
+- Trivial or clearly specified work goes straight to **Build**.
 - A decision that is the user's (product, scope, security, disclosure, authorization) is asked first,
   one per question. Decide everything else yourself and say what you decided.
 - Catch design mistakes here, where they are cheapest: have one independent reviewer
@@ -40,7 +40,7 @@ understanding the code, finding the existing owner, and an independent review at
 - A follow-up joins the same plan and pull request. A follow-up that narrows scope stops in-flight
   work on what it cut.
 
-## 3. Build
+## Build
 
 - Delegate independent work as `subagent-matrix` says; each editing worker gets its own worktree,
   the branch to push to, and the requirements that govern its files.
@@ -56,7 +56,7 @@ understanding the code, finding the existing owner, and an independent review at
   contract or core interface), or after changing course from the plan's design, ask
   `acceptance-gate`'s Diff question about that design: one reviewer read each time, never a loop.
 
-## 4. Verify
+## Verify
 
 - Before every push: the CI-matched fast checks (`github.md`). A local variant (changed files only,
   write mode, another tool version) is not the CI check.
@@ -67,7 +67,7 @@ understanding the code, finding the existing owner, and an independent review at
 - A change a reader sees rendered is inspected rendered (`run-site`).
 - Verify the requested behavior itself on the branch, not just that checks pass.
 
-## 5. Review and deliver
+## Review and deliver
 
 - Run `review-pass` on the pull request; for a change under `.agents`, run `test-skill` instead,
   which includes the review. The accepted head is the deliverable.
