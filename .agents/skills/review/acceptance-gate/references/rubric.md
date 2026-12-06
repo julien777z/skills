@@ -115,7 +115,10 @@ neither the removed shape nor a finding under the rubric; additions of other kin
 "Looks reasonable" is not acceptance. A flag names the lines, the shape they take, the intent item or
 rubric item they violate, or the independent judgment concern, and the remedy the change itself
 would take — narrow the model rather than subtract from it, derive the set from the declaration
-that carries it, extend the mechanism the change introduced. A disposition names the test that decided it and the fact it rests on.
+that carries it, extend the mechanism the change introduced. A flag on a state or input the code
+mishandles names the real writer path that produces it, after checking the domain's invariants,
+such as which account types or roles can reach it; a state only a factory, fixture or unit test
+builds is not reachable and is no defect. A disposition names the test that decided it and the fact it rests on.
 
 The existing `Also read` field carries the **Independent Judgment** comparisons, including for
 choices that do not produce flags. Name the prior, resulting and simplest viable designs, the

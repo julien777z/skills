@@ -345,7 +345,9 @@ The gate is never advisory; the rubric says what each disposition binds the call
 
 A flag blocks the flagged proposal or diff, not an ordinary repair the task already authorizes.
 Before admitting a flag, check it against the task's recorded decisions and the commit that
-introduced the behavior it names. A flag that reopens a behavior choice the user's recorded words or
+introduced the behavior it names, and a defect flag on a state against the real writer path the
+rubric's **What A Verdict Names** requires; one no real writer reaches is answered with that
+evidence, never repaired. A flag that reopens a behavior choice the user's recorded words or
 an earlier acceptance settled, or that asks for work outside the scope the user set, is answered as
 settled or out of scope with that evidence; it is never repaired and never put to the user as a
 question. Only the user's words settle a product choice: one an earlier acceptance or an
