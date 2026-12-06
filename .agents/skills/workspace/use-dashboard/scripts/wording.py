@@ -196,12 +196,7 @@ def declared_repositories(dashboard: JsonObject) -> set[tuple[str, str]]:
 
 
 def repository_label_problems(dashboard: JsonObject, path: str) -> Iterator[str]:
-    """Yield each title or label naming a repository in another form than its owner/name.
-
-    A page names each repository one way throughout: owner/name, or its bare name only on a page where two
-    repositories share that name and so no label could carry both owner/names. Prose naming a repository whose
-    name is distinctive, one with a separator, bare is refused too.
-    """
+    """Yield each title or label naming a repository in another form than its owner/name."""
 
     repos = declared_repositories(dashboard)
     names = [name.lower() for _, name in repos]

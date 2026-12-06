@@ -200,8 +200,7 @@ def objects(value: JsonValue) -> list[JsonObject]:
 def sections_of(
     value: JsonValue, path: str, types: frozenset[SectionType]
 ) -> Iterator[tuple[JsonObject, str]]:
-    """Yield every section of the given types in a value, nested ones too, with its spec path; a table only when
-    it holds rows."""
+    """Yield every section of the given types in a value, with its spec path."""
 
     if isinstance(value, list):
         for index, entry in enumerate(value):

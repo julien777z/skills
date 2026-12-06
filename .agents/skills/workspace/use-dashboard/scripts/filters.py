@@ -70,10 +70,7 @@ def is_title_case(text: str) -> bool:
 
 
 def casing_styles(text: str) -> set[str]:
-    """Return the casing styles a filter option fits: lower, upper, title or sentence case.
-
-    A repository's owner/name is a proper name written as its owner spells it, so it fits every style.
-    """
+    """Return the casing styles a filter option fits."""
 
     letters = [character for character in text if character.isalpha()]
 
@@ -98,8 +95,7 @@ def casing_styles(text: str) -> set[str]:
 
 
 def check_filters(value: JsonValue, path: str) -> None:
-    """Require false, which turns a section's search off, or a few filters, each naming a title-case field once,
-    with an optional list of the values its field may hold."""
+    """Require a section's filters setting."""
 
     if value is False:
         return
@@ -162,8 +158,7 @@ def check_filters(value: JsonValue, path: str) -> None:
 
 
 def check_facets(value: JsonValue, path: str) -> None:
-    """Require a tree entry's facets: field names, each with the text value a filter reads, or a list of
-    them when the entry holds several, such as an item two repositories hold."""
+    """Require a tree entry's facets."""
 
     if not isinstance(value, dict) or not value:
         raise DashboardSpecError(f"{path} must be an object of field names and values")

@@ -13,7 +13,7 @@ const PAGE_URL = pathToFileURL(page_file).href;
 function probe({ lineSlack, spread, wide }) {
   const problems = [];
   const describe = (element) => {
-    const card = element.closest("[data-section-title]") ?? element.closest(".rounded-xl");
+    const card = element.closest(".rounded-xl");
     const heading = card?.querySelector("h3, button")?.textContent?.trim().slice(0, 60) ?? "page";
     const text = (element.innerText ?? element.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
 
@@ -120,7 +120,7 @@ function probe({ lineSlack, spread, wide }) {
   };
 
   for (const inline of document.querySelectorAll("code, a")) {
-    if (inline.closest("pre, svg, [data-clamp], .sr-only")) continue;
+    if (inline.closest("pre, svg, .sr-only")) continue;
 
     const fold = clipper(inline);
 
@@ -142,14 +142,12 @@ function probe({ lineSlack, spread, wide }) {
 
     if (next?.nodeType !== Node.TEXT_NODE || inline.closest("pre, svg, .sr-only")) continue;
 
-    const offset = 0;
-
-    if (!/^[,.;:!?)\]}]/.test(next.nodeValue.slice(offset))) continue;
+    if (!/^[,.;:!?)\]}]/.test(next.nodeValue)) continue;
 
     const range = document.createRange();
 
-    range.setStart(next, offset);
-    range.setEnd(next, offset + 1);
+    range.setStart(next, 0);
+    range.setEnd(next, 1);
 
     const mark = range.getClientRects()[0];
     const last = [...inline.getClientRects()].at(-1);
@@ -158,7 +156,6 @@ function probe({ lineSlack, spread, wide }) {
       problems.push({ kind: "punctuation wrapped away from its chip", where: describe(inline.parentElement ?? inline) });
     }
   }
-
 
   for (const scroller of wide ? document.querySelectorAll("[data-keep-scroll]") : []) {
     if (scroller.scrollWidth > scroller.clientWidth + 1) {

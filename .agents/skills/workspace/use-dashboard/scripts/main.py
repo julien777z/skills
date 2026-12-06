@@ -117,8 +117,7 @@ def render(arguments: Namespace) -> FilledPage:
 
 
 def configure_logging() -> None:
-    """Send info records to standard output, where callers read the written path, and warnings and errors to
-    standard error."""
+    """Send info records to standard output and warnings and errors to standard error."""
 
     output = logging.StreamHandler(sys.stdout)
     problems = logging.StreamHandler(sys.stderr)

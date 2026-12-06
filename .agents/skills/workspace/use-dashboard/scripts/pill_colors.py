@@ -80,7 +80,7 @@ def badge_text_colors() -> dict[Tone, str]:
     styles = TONE_STYLES.search(TONE_MODULE.read_text(encoding="utf-8"))
 
     if styles is None:
-        raise DashboardSpecError(f"{TONE_MODULE.name} does not define TONES")
+        raise RuntimeError(f"{TONE_MODULE.name} defines no TONES record")
 
     return {Tone(tone): color for tone, color in BADGE_TEXT.findall(styles.group(1))}
 

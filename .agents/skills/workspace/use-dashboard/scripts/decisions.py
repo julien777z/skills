@@ -26,9 +26,7 @@ def words(text: str) -> set[str]:
 
 
 def check_settled_outcome(section: JsonObject, path: str) -> None:
-    """Require a resolved question to show its outcome once: the question, or one recommendation that adds to it,
-    never restated as an option, a recommendation the question already says or an approval point in its context.
-    """
+    """Require a resolved question to show its outcome once."""
 
     for index, item in enumerate(section["items"]):
         if item.get("status") == QuestionStatus.OPEN:

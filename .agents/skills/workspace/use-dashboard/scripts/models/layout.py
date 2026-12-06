@@ -10,6 +10,8 @@ class LayoutProblem(TypedDict):
     median: NotRequired[int]
     max: NotRequired[int]
     by: NotRequired[int]
+    box: NotRequired[str]
+    expected: NotRequired[str]
 
 
 class BadgeColor(TypedDict):

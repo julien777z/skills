@@ -19,7 +19,7 @@ BROWSER: Final[str] = "chromium-headless-shell"
 WIDTHS: Final[tuple[int, ...]] = (1440, 390)
 PAGE_SCRIPT: Final[re.Pattern[str]] = re.compile(r"https://[\w.-]+/[\w@./-]+\.js")
 SCREENSHOT: Final[re.Pattern[str]] = re.compile(
-    rf"(?:{'|'.join(str(width) for width in WIDTHS)})-\d{{2}}(?:-[\w-]+)?\.png"
+    rf"(?:{'|'.join(str(width) for width in WIDTHS)})-\d{{2,}}(?:-[\w-]+)?\.png"
 )
 
 
@@ -36,11 +36,7 @@ def installed(directory: Path) -> bool:
 
 
 def tool_dir() -> Path:
-    """Return the folder holding the pinned browser driver, installing it and its headless browser once.
-
-    The install runs in a private scratch folder renamed into place when it finishes, so renders running at
-    the same time never share a half-installed folder; a render that loses the race keeps the winner's install.
-    """
+    """Return the folder holding the pinned browser driver, installed once."""
 
     target = cache_dir() / "layout-check"
 
@@ -89,11 +85,7 @@ def tool_dir() -> Path:
 
 
 def page_scripts(page: Path, directory: Path) -> dict[str, str]:
-    """Return each script the page loads from the web, downloaded once with the system's trusted certificates.
-
-    The headless browser keeps its own certificate store, so serving these files to it keeps the check from
-    depending on that store trusting the network the check runs on.
-    """
+    """Return each script the page loads from the web, downloaded once."""
 
     folder = directory / "scripts"
     files: dict[str, str] = {}
@@ -104,6 +96,7 @@ def page_scripts(page: Path, directory: Path) -> dict[str, str]:
         cached = folder / f"{hashlib.sha256(url.encode()).hexdigest()[:16]}.js"
 
         if not cached.exists():
+            # The headless browser keeps its own certificate store, so it is served local copies.
             with urllib.request.urlopen(
                 url, timeout=TIMEOUTS[ToolStep.DOWNLOAD].total_seconds()
             ) as response:
@@ -149,7 +142,7 @@ def check_layout(page: Path, screenshots: Path) -> list[str]:
         f"{result['width']}px {result['page']}: {problem['kind']}: {problem['where']}"
         + "".join(
             f" {key}={problem[key]}"
-            for key in ("height", "median", "max", "by")
+            for key in ("height", "median", "max", "by", "box", "expected")
             if key in problem
         )
         for result in results
@@ -167,7 +160,7 @@ def check_layout(page: Path, screenshots: Path) -> list[str]:
             {
                 f"{result['width']}px {result['page']}: diagram not drawn, so its colors went unchecked: {title}"
                 for result in results
-                for title in result.get("undrawn", [])
+                for title in result["undrawn"]
             }
         )
     )
@@ -180,7 +173,7 @@ def diagram_colors(results: list[PageProbe]) -> list[str]:
     colors: dict[str, set[str]] = {}
 
     for result in results:
-        for diagram in result.get("diagrams", []):
+        for diagram in result["diagrams"]:
             where = f"{result['width']}px {result['page']} {diagram['diagram']}"
             states: dict[str, set[str]] = {}
 
