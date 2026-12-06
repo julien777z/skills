@@ -1,5 +1,10 @@
 # Conventions
 
+Contents: **Page Order**, **Pull Requests And Sources**, **Folding, Counts, Pills And Tones**,
+**Decisions**, **Diagrams, Filters And Diffs**, **Review Before Delivery**.
+
+## Page Order
+
 A dashboard that proposes work for the user to approve keeps one page order, adapting titles to its
 domain and leaving out a page or section its evidence cannot fill:
 
@@ -21,6 +26,8 @@ domain and leaving out a page or section its evidence cannot fill:
    decision is open, with a reason that counts them, and lists the destination and the checks that
    run before the action.
 
+## Pull Requests And Sources
+
 Show every pull request the way the code host does: list pull requests in a `links` section with
 each one's `state`, so it draws that state's pull-request icon, its review as `status`, such as
 `Approved` toned `good` or `Changes requested` toned `warning`, and its changes as `items`; give a
@@ -33,6 +40,8 @@ link, a `links` row included, takes the standard link color, never body text col
 A `Sources` section, listing what a page's content rests on, is always that page's last section,
 the way citations close a paper; on a columns page it shares the last row with the section before it
 when that section is not wide, at `weight` 1 beside that section's `weight` 2.
+
+## Folding, Counts, Pills And Tones
 
 Every section, table, tree and changes list included, folds from its header, and the fold state
 lives in the URL hash beside the filters. Sections open expanded; set `collapsed: true` on a long
@@ -64,6 +73,8 @@ only while they report state that needs the reader's attention, such as unresolv
 decision, or a blocker, and are left out otherwise. Identifiers, versions, heads, counts and other
 facts go in the page body, so a dashboard with nothing needing attention has no status badge.
 
+## Decisions
+
 A page that waits on the user's choice presents it as a decision, never as blocked or failed work.
 While any decision is open, `status` is `Decisions needed`, toned `warning`. The Proposals page
 opens with a `Decisions` `questions` section, ahead of the result, holding every decision, open
@@ -87,6 +98,8 @@ an `Option` `notes` section stating the option in full, then an
 option when the options differ in flow. A board column or metric that groups work waiting on those
 decisions is titled `Decisions needed` and toned `warning`. Keep `critical` for removals,
 exclusions, and failures no choice by the user resolves.
+
+## Diagrams, Filters And Diffs
 
 Draw a `diagram` for a flow among a handful of parts. Show a hierarchy, such as a dependency tree,
 as a `tree` section, a nested Markdown list in a `markdown` section, or an `outline`: one parent with

@@ -1,5 +1,11 @@
 # Spec
 
+Contents: **Top Level**, **Addresses, Tones And Repository Names**, **Sections**, **Filters**,
+**Spec Files**, **Diagrams**, **Diffs**, **Markdown**, **Tabs**, **Links, Names And Mentions**,
+**Example**.
+
+## Top Level
+
 Top level: `title` and `updated_at` (an ISO 8601 date and time with its offset, such as
 `2026-01-05T14:20:00Z`) are required, and so is exactly one of `pages` and `sidebar`. The page's own
 name, which a browser tab or a published link shows, is always `Dashboard - <title>`. Every other
@@ -16,6 +22,8 @@ field is optional, and an absent one leaves its part of the page out.
 | `references` | `[{text, url}]`: every whole-word occurrence of `text` in the page's text becomes a link to `url`. |
 | `pills` | `[{label, tone?}]`: every inline code span, in any text field or Markdown section, whose text is exactly a `label`, such as `` `Add` ``, renders as that label in a badge colored by its `tone` instead of as code, on one line, never wrapping. The caller picks the labels. A label has one tone across the whole dashboard, and a status `{label, tone}` anywhere must give it that tone too. `neutral` is only for a value that calls for no action, such as `skip`, `none` or `unchanged`, and `critical` only for an error, failure or blocker. The check refuses a known no-action label in any other tone than `neutral`, an untoned pill, a tone other than `critical` that renders red or one other than `neutral` that falls back to gray, judged by hue rather than exact color, and two action pills shown on one page whose tones render alike. |
 | `pull_requests` | `[{text, url, state, title?}]`: every inline code span whose text is exactly a `text`, such as `` `repo#45` ``, renders as that pull request's badge: its state's pull-request icon, the state's name unless it is `open`, and `text`, linked to `url`, with `title` on hover. Each `text`, written as that inline code span, also counts as a linked mention for the `repo#123` check; a plain-text mention needs a `references` entry. A badge does not count inside a diagram's node `label` and `detail` or edge `label`, which render without badges, so a mention there needs a `references` entry. |
+
+## Addresses, Tones And Repository Names
 
 The position is kept in the address by name: `#<page>` on a page without a sidebar, and
 `#<subject>/<page>` with the sidebar item's title as `<subject>`, URL-encoded. `<page>` is the tab's
@@ -36,6 +44,8 @@ pills, labels and prose alike; a bare name stays only where two repositories on 
 The check collects every repository the page's GitHub links name by owner/name and refuses a title,
 tab or label naming one bare, by its owner alone or abbreviated, and prose naming a hyphenated
 repository name bare.
+## Sections
+
 Each section is a card titled with its `title` and, apart from a diagram, an image, a Markdown
 section, a `notes` section, whose items are prose, and a tabs section, whose tabs are controls rather than
 entries, a count of its entries. Section types:
@@ -63,6 +73,8 @@ A section held in a table row's `details` opens in a dialog and ignores `wide`, 
 `collapsed`; `hide_count` still applies. `page_size`, a whole number of at least 1, shows a long
 table, board column or questions list that many entries at a time, with Previous and Next under it.
 
+## Filters
+
 A table or tree shows a filter bar above its entries: a search box once it holds more than ten
 entries, one dropdown per declared filter, listing All and then each value with its count of
 matching entries, and a Clear control. Filters combine, so `merge` under State with `alice` under
@@ -85,6 +97,7 @@ Counts, in the title and on each option, count the entries a reader reads as ite
 and a tree's outermost entries that carry `facets`, each once however many of its children match,
 or its leaves when no entry has facets. The check refuses a declared filter on a field with one
 value across the section.
+
 ## Spec Files
 
 `--input` takes a folder in place of one file: its `index.json` is the spec, and any object in it, or
@@ -109,6 +122,8 @@ before it checks it, and an error in an included part names its file and, for a 
 {"item": "`old-hook`", "verdict": "skip", "reason": "Removed upstream."}
 ```
 
+## Diagrams
+
 A diagram draws each node as a box inside a frame titled with the `ref` its `pr` names, and each
 edge as an arrow numbered with its `step`; the numbered `steps` are listed beside or under it.
 `change` is `added`, `changed` or `removed` and colors the box or arrow; omit it for an unchanged
@@ -120,6 +135,8 @@ edge may cross a node's box other than its two ends; the layout check refuses on
 reorder or split the nodes until every edge runs clear. A node with a `url` draws its label as a link and opens the URL in a new tab when selected,
 and its name links in the connection list shown when Mermaid cannot load. Every `pr`, `from` and
 `to` names a listed `ref` or node `id`, and every `step` a position in `steps`.
+
+## Diffs
 
 A diff item with `markdown: true` is an excerpt of a Markdown document and opens on a `Preview` tab,
 the document as its lines leave it rendered as a Markdown section renders it, the view scrolled to
@@ -142,6 +159,8 @@ excerpt; omit `number` when reliable source coordinates are unavailable. Added l
 green and removed ones red, and `text` keeps its whitespace and may be empty for a blank source
 line. A block with no numbered lines has no line-number gutter.
 
+## Markdown
+
 A Markdown section renders `text`, and each fold's `text`, as CommonMark with GitHub's tables, task
 lists, strikethrough and autolinks. With `source: true` it shows each under `Preview` and `Markdown`
 tabs, `Preview` first and keeping the viewer's choice for the browser session: the rendered
@@ -152,12 +171,16 @@ language. A link opens only when its URL is `http` or `https`, an image shows as
 source, and raw HTML shows as its literal text. A `repo#123` mention used as a Markdown link's label
 counts as linked.
 
+## Tabs
+
 A tabs section shows its tabs as buttons in one row, each title with its badge, above the selected
 tab's sections; a row wider than the card scrolls sideways. `active` must name one of its tabs, and
 the check refuses any other; the section opens on that tab, or the first without one, and remembers
 the viewer's selection for the browser session until a render names a different `active` tab. Use it
 to compare alternatives side by side inside one page, such as one tab per proposal. Tab titles
 within one section are unique.
+
+## Links, Names And Mentions
 
 Link each artifact a page names through its own link. A title or other text that names several
 artifacts, such as a skill and the repository it moves to, links each one separately through its
@@ -210,6 +233,8 @@ mention. Text that is a control, as listed above, shows no `references` link or 
 or pull request it names is refused there unless its own object's `url` links it or, for a file,
 it is inline code in such a clause; a sidebar subject that stands for one pull request through
 `pull_request` may carry its short reference as its title.
+
+## Example
 
 ```json
 {

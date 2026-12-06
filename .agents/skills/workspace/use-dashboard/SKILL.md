@@ -1,6 +1,6 @@
 ---
 name: use-dashboard
-description: Render a dashboard page from a JSON spec, or from a skill's own React page built on the shared shadcn component set, and deliver it to the user through the route the session's harness offers. Use as a dependency whenever a skill delivers a dashboard page, so every dashboard shares one look and the caller writes data or its own page from shared components, never HTML.
+description: Render a dashboard page from a JSON spec, or from a skill's own React page built on the shared shadcn component set, and deliver it to the user through the route the session's harness offers. Use as a dependency whenever a skill delivers a dashboard page, so every dashboard shares one look and the caller writes data or its own page from shared components, never HTML. Also owns every correction to a dashboard that would hold for any dashboard, such as how it looks, reads, counts or responds.
 short_description: 'Turn a dashboard spec or a custom page into the shared HTML page and deliver it.'
 ---
 
@@ -10,13 +10,17 @@ Render every dashboard as a React page built from one shared shadcn/ui component
 [resources/web/](resources/web/), written to one static file that opens offline, and deliver it to
 the user.
 
+**A correction to one dashboard that would hold for any dashboard belongs here**, never in the
+skill that built it: how a figure is written, what a chart shows on hover, what is clickable, which
+colors mean what, how text reads. The calling skill takes only what concerns its own data, such as
+which pages it has, what it counts and what its observations cover. When a correction does both,
+split it between the two.
+
 ## Dependencies
 
-- Node.js 16 or newer with npm
-- Python 3.11 or newer
 - `pages:write-page`
-- [`use-browser`](https://github.com/julien777z/skills/blob/main/.agents/skills/workspace/use-browser/SKILL.md)
-- [`session-ledger`](https://github.com/julien777z/skills/blob/main/.agents/skills/workspace/session-ledger/SKILL.md)
+- `use-browser`
+- `session-ledger`
 
 ## Making A Dashboard
 
@@ -40,7 +44,18 @@ sets the page order and the section choices; these hold for every dashboard:
   split, or how do amounts compare? `chart`, never a table of numbers to compare by eye. One
   subject in several kinds, read one kind at a time? `tabs`.
 - **A figure is a real quantity in a unit the reader knows.** A duration is clock time, and a total
-  over work that ran in parallel counts overlapping time once.
+  over work that ran in parallel counts overlapping time once. Every elapsed or estimated time,
+  in text as in figures, reads in its two largest units, starting from the largest that is not
+  zero, such as `2d 7h`, `5h 42 min` and `12 min`, never `55h` or `2d 7h 12 min`; a one-letter
+  unit sits against its number and a longer one follows a space.
+- **A piece of work's tone shows where it stands.** An entry that stands for work, such as a step
+  or a run, takes the tone of its state: `good` done, `accent` active, `critical` blocked and
+  `neutral` not started. A group's state comes from its members: active while any runs, blocked
+  while one waits and done once all are finished.
+- **A model is named exactly.** Wherever a dashboard names a model, such as the one an agent ran
+  on, it gives the model and its version as the provider names it, such as Corvid 2.4, never the
+  family alone, the raw ID or the alias a launch passed. Read the model from the run's own
+  records, and name one the records do not show as unknown rather than guess it.
 - **Text says what it means where it stands.** A line never sends the reader elsewhere to make
   sense of it, such as "see above". A label names only what it marks and never restates the
   heading above it.
@@ -116,7 +131,8 @@ page's HTML, which skips the renderer's validation.
    file per long table, as **Spec Files** in [references/spec.md](references/spec.md) lays out, so
    a change to a few rows is a few lines in one file.
 2. Note whether a page is already at the output path, since delivery opens a page on its first
-   render at that path. Then run
+   render at that path. The render needs Node.js 20 or newer with npm and Python 3.11 or newer.
+   Then run
    `python3 -B scripts/main.py --input <spec.json or folder> --output <page.html> --layout <dir>`,
    resolving `scripts/` from this skill's directory; `-B` keeps the run from writing bytecode into the skill. Add `--fragment`
    when the host wraps the page in its own document, as the publishing route below says. On success
@@ -163,7 +179,7 @@ with no version file beside it keeps checking until one appears. A diagram is dr
 loaded from jsDelivr, with its connections, and each box no arrow touches, listed as text when
 Mermaid cannot load.
 
-## Render a custom page
+## Render A Custom Page
 
 A skill whose page needs more than the [spec](references/spec.md) keeps its own web source folder
 holding `src/App.tsx`, which exports `App({ data })`, and renders it in app mode:
