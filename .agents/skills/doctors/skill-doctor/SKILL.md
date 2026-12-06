@@ -116,11 +116,9 @@ Every run measures behavior, not just words; a run that cuts or restructures man
   on disposable clones whose `origin` is a local bare repository, pinned bases, at least three
   repetitions, scored by hidden upstream tests and blind judges. Record whether agents invoked the
   workflow skills at all: guidance an agent skips is cost with no effect.
-- **Every run tests effectiveness, not just text:** `test-skill`'s seeded test for planning and
-  for execution and review, against the guidance at the previous audit's commit, on a ladder of
-  cases: about 1,000 changed lines with one issue, the same change grown to about 2,000 lines with a
-  few more, and a clean control. The ladder separates misses caused by size from catches caused by
-  dense issues.
+- **Every run tests effectiveness, not just text:** `test-skill`'s seeded benchmark ladder for
+  planning, review and security, and simplification, against the guidance at the previous audit's
+  commit, then its hardening rounds for what the flows miss.
 
 ## Report
 

@@ -183,6 +183,7 @@ An agent reaches for these on its own whenever the work calls for them.
 - [`run-site`](.agents/skills/workspace/run-site/SKILL.md) — Start the stack and inspect visible changes rendered.
 - [`scope-of-change`](.agents/skills/execution/scope-of-change/SKILL.md) — Decide what a change fixes, carries and leaves, and which of its choices go to the user.
 - [`security-audit`](.agents/skills/review/security-audit/SKILL.md) — Security guidance for writing code and reviewing a change for exploitable vulnerabilities.
+- [`self-improvement-protocol`](.agents/skills/authoring/self-improvement-protocol/SKILL.md) — Find and fix flaws in the agent's own work, process and guidance.
 - [`session-ledger`](.agents/skills/workspace/session-ledger/SKILL.md) — Keep private task notes that survive compaction and handoff.
 - [`share-media`](.agents/skills/media/share-media/SKILL.md) — Show captures, option previews, spoken replies and the material a reply relies on where the user reads.
 - [`stop-gates`](.agents/skills/workspace/stop-gates/SKILL.md) — Pause the task, its workers, reviews, gates and checks, and resume them on the corrected state.

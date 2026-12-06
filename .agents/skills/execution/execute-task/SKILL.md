@@ -72,6 +72,6 @@ understanding the code, finding the existing owner, and an independent review at
 - Report what now works, what you verified and what you could not, decisions you made for the user,
   and the pull request link. Before the final reply, finish everything you said you would do next or
   hand it back explicitly, and check `git status` in every checkout the task touched: nothing it
-  wrote is left uncommitted or unpushed.
+  wrote is left uncommitted or unpushed. Then make `self-improvement-protocol`'s end-of-task pass.
 - After a context compaction or handoff, read state from the task notes and git, never from the
   summary.

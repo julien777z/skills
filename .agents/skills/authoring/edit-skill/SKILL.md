@@ -14,10 +14,8 @@ reliably produces the behavior. Read [writing guidance](references/writing.md) b
 
 - The user asks for a guidance change, or points out how an agent worked ("why did you…", "don't do
   that again"): fix the work in front of you and the guidance that allowed the miss, in the same turn.
-- You notice a gap yourself (a skill that should have fired and didn't, a step you keep doing that
-  no skill describes, a rule that let a defect through). Fix it only if a capable agent would
-  predictably repeat the miss without the change; one-off slips, and anything the model does well
-  unprompted, get no text.
+- You notice a gap yourself: `self-improvement-protocol` decides whether it is worth fixing. One-off
+  slips, and anything the model does well unprompted, get no text.
 - A request to encode a new process (a workflow, tool or route) waits until that process has worked
   on real work; write the guidance from what actually ran, never from a failed attempt or a
   workaround. Every other correction is written now. A product or code issue raised with the
