@@ -264,9 +264,10 @@ These run in the order below, in process unless a pass says otherwise.
   `scripts/python_rule_findings.py` over them and act on what it lists on lines the delta adds or
   changes: each finding gets its fix, each paragraph candidate `engineering-conventions`'
   **Code Layout** makes a boundary gets its blank line, and each standard citation candidate the
-  shared Python formatting rule's comment bullets rule out is removed. What it lists elsewhere in
-  those files is incidental cleanup under `engineering-conventions`' **Code Layout**, which the
-  push-time spacing check owns, and this pass does not act on it again. Read the comments added by
+  shared Python formatting rule's comment bullets rule out is removed. Paragraph candidates it lists
+  elsewhere in those files are the push-time spacing check's, under `engineering-conventions`'
+  **Code Layout** incidental budget, and this pass does not act on them again; its other findings
+  elsewhere follow `scope-of-change`'s incidental size budget. Read the comments added by
   the delta even when the script finds nothing. For each, identify the external constraint it
   explains or refactor the owned code so its intent is visible. For owned
   behavior described in a comment, point to an assertion on the observed result that fails when
