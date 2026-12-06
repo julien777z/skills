@@ -45,10 +45,15 @@ the edited run passes and the original misses.
 
 ## Seeded test (when the edit changes how plans, builds or reviews behave)
 
-Run the [seeded benchmark](references/seeded-benchmark.md) with small cases for the flow the edit
-changes, the original guidance as control; add a large case only when the edit significantly
-changes how builds or reviews work. It runs beside **Review** and never holds the merge, except that a
-new miss against the original is a defect of the edit, fixed before it is reported done.
+Start from the diff: list each behavior the edit changes (who reviews, what a round re-reads, when a
+step runs, what is cut and what replaces it). For each, write a case that would expose it going
+wrong, such as a defect only a whole-diff read catches when rounds re-read just the repairs, and
+run it on the edited guidance and on the behavior it replaced. Run cases through the
+[seeded benchmark](references/seeded-benchmark.md), small by default; add a large case only when
+the edit significantly changes how builds or reviews work. The summary shows one row per changed
+behavior (catches, false flags, time and cost, before and after) and names any behavior left
+untested and why. This runs beside **Review** and never holds the merge, except that a new miss
+against the original is a defect of the edit, fixed before it is reported done.
 
 ## Review
 
