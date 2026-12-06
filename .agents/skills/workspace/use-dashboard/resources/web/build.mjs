@@ -9,10 +9,6 @@ import { icons } from "lucide-react";
 
 const [output, iconName] = process.argv.slice(2);
 
-if (!output || !iconName) {
-  throw new Error("usage: node build.mjs <output.html> <lucide icon name>");
-}
-
 const exportName = iconName.replace(/(^|-)([a-z0-9])/g, (_, __, letter) => letter.toUpperCase());
 const icon = Object.prototype.hasOwnProperty.call(icons, exportName) ? icons[exportName] : undefined;
 
