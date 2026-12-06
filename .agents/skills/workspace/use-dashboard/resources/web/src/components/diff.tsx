@@ -8,7 +8,8 @@ import { useLabelTone } from "@dashboard/components/pill";
 import { SectionCard } from "@dashboard/components/section-card";
 import { SegmentedTabs } from "@dashboard/components/segmented-tabs";
 import { Text, WebLink } from "@dashboard/components/text";
-import { SectionScope, useSessionState } from "@dashboard/lib/storage";
+import { useStoredState } from "@dashboard/hooks/use-stored-state";
+import { SectionScope } from "@dashboard/lib/storage";
 import { toneBadge } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type { DiffItem, DiffLine, DiffSection, Label } from "@dashboard/types";
@@ -80,7 +81,7 @@ function MarkdownChangePreview({ text, changed }: { text: string; changed: Reado
 
 function MarkdownDiff({ item, storageKey, children }: { item: DiffItem; storageKey: string; children: React.ReactNode }) {
   const preview = React.useMemo(() => previewOf(item), [item]);
-  const [mode, setMode] = useSessionState<DiffMode>(storageKey, preview.text ? "preview" : "diff");
+  const [mode, setMode] = useStoredState<DiffMode>("sessionStorage", storageKey, preview.text ? "preview" : "diff");
 
   return (
     <div className="space-y-3">

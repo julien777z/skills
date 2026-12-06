@@ -35,7 +35,8 @@ import { useEntryIcon } from "@dashboard/extensions";
 import { useFilterHash, useTreeHash } from "@dashboard/hooks/use-filter-hash";
 import { cellValue, distinctValues, entryValues, filterFields, isActive, matches, type FacetCell, type FilterEntry, type FilterField } from "@dashboard/lib/filters";
 import { isWebUrl } from "@dashboard/lib/links";
-import { SectionScope, useSessionState } from "@dashboard/lib/storage";
+import { useStoredState } from "@dashboard/hooks/use-stored-state";
+import { SectionScope } from "@dashboard/lib/storage";
 import { CHANGE_TONES, TONE_BADGE, TONE_FILL, TONE_TEXT, toneBadge, type BadgeVariant } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type {
@@ -678,7 +679,7 @@ export function TabsView({ section }: { section: TabsSection }) {
   const scope = React.useContext(SectionScope);
   const initial = section.active ?? section.tabs[0].title;
   const key = `tabs:${scope}:${section.title}:${initial}`;
-  const [stored, setStored] = useSessionState(key, initial);
+  const [stored, setStored] = useStoredState("sessionStorage", key, initial);
   const indexOf = (title: string) => section.tabs.findIndex((tab) => tab.title === title);
   const active = [indexOf(stored), indexOf(initial)].find((index) => index >= 0) ?? 0;
   const current = section.tabs[active];

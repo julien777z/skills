@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 
 import { Text, WithoutReferences } from "@dashboard/components/text";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@dashboard/components/ui/collapsible";
-import { useSessionState } from "@dashboard/lib/storage";
+import { useStoredState } from "@dashboard/hooks/use-stored-state";
 import { cn } from "@dashboard/lib/utils";
 
 export function Fold({ storageKey, title, lead, trail, defaultOpen = true, state, className, triggerClassName, children }: {
@@ -17,7 +17,7 @@ export function Fold({ storageKey, title, lead, trail, defaultOpen = true, state
   triggerClassName?: string;
   children: React.ReactNode;
 }) {
-  const session = useSessionState(storageKey, defaultOpen);
+  const session = useStoredState("sessionStorage", storageKey, defaultOpen);
   const [open, setOpen] = state ?? session;
 
   return (

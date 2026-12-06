@@ -6,7 +6,8 @@ import { Fold } from "@dashboard/components/fold";
 import { SectionCard } from "@dashboard/components/section-card";
 import { SegmentedTabs } from "@dashboard/components/segmented-tabs";
 import { InlineCode, Linked, ScrollTable, TextLink, useReferenceLinks, type ReferenceLinks } from "@dashboard/components/text";
-import { SectionScope, useSessionState } from "@dashboard/lib/storage";
+import { useStoredState } from "@dashboard/hooks/use-stored-state";
+import { SectionScope } from "@dashboard/lib/storage";
 import { cn } from "@dashboard/lib/utils";
 import type { MarkdownSection } from "@dashboard/types";
 
@@ -203,7 +204,7 @@ const MARKDOWN_MODES: { key: MarkdownMode; label: string }[] = [
 ];
 
 function MarkdownSource({ text, storageKey }: { text: string; storageKey: string }) {
-  const [mode, setMode] = useSessionState<MarkdownMode>(storageKey, "preview");
+  const [mode, setMode] = useStoredState<MarkdownMode>("sessionStorage", storageKey, "preview");
 
   return (
     <div className="space-y-3">
