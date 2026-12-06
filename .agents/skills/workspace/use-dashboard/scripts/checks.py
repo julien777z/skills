@@ -27,11 +27,11 @@ def check_text(value: JsonValue, path: str) -> None:
 
 
 def check_image_source(value: JsonValue, path: str) -> None:
-    """Require a base64 data URI of a PNG, JPEG, GIF or WebP image."""
+    """Require a base64 data URI of a PNG, JPEG, GIF, WebP or SVG image."""
 
     if not isinstance(value, str) or IMAGE_SOURCE.fullmatch(value) is None:
         raise DashboardSpecError(
-            f"{path} must be a base64 data URI of a PNG, JPEG, GIF or WebP image"
+            f"{path} must be a base64 data URI of a PNG, JPEG, GIF, WebP or SVG image"
         )
 
 
