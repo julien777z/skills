@@ -75,7 +75,7 @@ Consistency:
 - **Overview**: a headline picture, what the game is in a few plain sentences, the core loop as a
   `diagram` with numbered steps, a `table` of its worlds or modes, and at most four stat cards; a
   count beyond four goes in a card's detail line, such as creatures beside characters.
-- **How to play**: the rules as a stacked `outline`, a `figures` section of drawn rule pictures,
+- **How to play**: the rules as a stacked `outline`, an `image` section for each drawn rule picture,
   the controls as a `table` for keyboard and touch, then progression and the economy: levels,
   currencies, shops, inventory, daily and weekly activities.
 - **Consistency**, last: a `table` of every check with how many items it covered and its result,
@@ -109,7 +109,7 @@ what is each made of, where does each happen, who or what is met there, and what
   embedded once. An entity whose name another shares, such as two creatures called the same, gets
   its dialog inline on its tree entry instead, with a label telling them apart.
 - **A dialog holds one section, so wrap its parts in a `tabs` section with a single tab**: the
-  picture as `figures`, the facts as a non-collapsible `outline` whose group is named for what the
+  picture as an `image`, the facts as a non-collapsible `outline` whose group is named for what the
   entity is, and a small `diagram` of its neighbors. Inside a dialog its own name does not link;
   every other name does, so the neighbor diagram's nodes open the neighbors' dialogs. Leave the
   dialog's own node untoned: a toned node's thicker border clips its label.

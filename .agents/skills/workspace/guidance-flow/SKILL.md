@@ -62,7 +62,7 @@ choices:
 
 ## Pages
 
-The dashboard's `icon` is `diagram`. After `Overview` comes `Usage`, the view across every skill
+After `Overview` comes `Usage`, the view across every skill
 of where subagents start, what they read and how often review repeats, then `Rules`, every rule
 with how it loads and which skills read it, then one page per category of skills, holding the
 skills that category's flows run through and the rules they read. A skill sits on the page of its
@@ -79,9 +79,7 @@ category and appears on another only as a node that page's flow reaches.
 - A category whose skills invoke, launch and borrow nothing gets no page, and the Overview's
   `notes` name it in one line. Its skills still count in **Skills and rules mapped**, appear as
   nodes on the pages that reach them, and are named in the `Rules` table beside each rule they read.
-- Each page's `icon` is the one from `use-dashboard`'s icons that best names its category, every
-  one different and none of `diagram`, `overview`, `chart`, `legal`, `settings` or `compare`, which
-  the dashboard and its other pages use. A page's starting skills are the skills in its category that no other skill
+- A page's starting skills are the skills in its category that no other skill
   in that category starts and that a person, or a skill in another category, starts.
 
 A request that names one skill or one category builds `Overview`, `Usage`, `Rules` and only the
@@ -139,7 +137,7 @@ pages it reaches. Pages follow the categories as the sources stand when they are
    leaves it standing, and links stay on the commit read. A source that is missing or still
    changing makes the map incomplete, and the page says which connection is unknown.
 5. **Build the spec** for `use-dashboard`:
-   - `title` `Guidance Flow Dashboard`, `topic` the repository's name, `icon` `diagram`, and `subtitle` "How the skills run and
+   - `title` `Guidance Flow Dashboard`, and `heading` with `title` the repository's name and `subtitle` "How the skills run and
      which rules they read, from <repository> at <short commit>.", with `references` linking the repository and the commit.
    - `metrics`: **Skills and rules mapped**, its `value` both counts, such as "62 skills · 14
      rules"; **Subagents in a typical task**, the usual figure for the run of
@@ -147,7 +145,7 @@ pages it reaches. Pages follow the categories as the sources stand when they are
      when none does, `detail` "from start to merge, before findings add more"; **Skills that start
      subagents**, `detail` "of <n> mapped"; and **Launches with no limit**, the "No limit set" gaps,
      `detail` "where usage can grow unchecked".
-   - `Overview`, `icon` `overview` and `layout` `rows`, read at a glance:
+   - `Overview`, `layout` `rows`, read at a glance:
      - a `table` `By category` with a row per page and the columns Page, What it covers (a few
        words), Subagents per run (the usual figure and what adds more, such as "~6, more per finding") and
        Loops (how many of each kind, such as "3 review · 2 repair · 1 wait", or "None"). Each row's
@@ -162,7 +160,7 @@ pages it reaches. Pages follow the categories as the sources stand when they are
      - `notes` `How to read the flows`, one line each for an invocation arrow, a launch arrow, a
        borrowed-rubric arrow and a `reads` arrow, from a skill to a rule it reads, as their labels
        show them, then one line naming each category left without a page.
-   - `Usage`, `icon` `chart` and `layout` `rows`, across every skill the dashboard maps:
+   - `Usage`, `layout` `rows`, across every skill the dashboard maps:
      - a `tree` `Where subagents go`, `open_depth` 2, one root per skill a person starts directly,
        most subagents first. Skills a person starts that run one shared flow with the same counts,
        such as audits that each run one protocol, are one root labeled with the skill they share,
@@ -199,7 +197,7 @@ pages it reaches. Pages follow the categories as the sources stand when they are
        another, such as the diff and the diff with its callers, titled with that code and naming
        each skill and what it is doing when it reads it, toned `warning` when every one of those
        launches always runs; left out when nothing overlaps.
-   - `Rules`, `icon` `legal` and `layout` `rows`: a `table` `Rules` with a row per rule, the
+   - `Rules`, `layout` `rows`: a `table` `Rules` with a row per rule, the
      always-loading rules first, and the columns Rule (its name as words, such as `GitHub rule` or
      `Global rules`), Loads ("Always", "By file pattern: <patterns>" or "When cited"), Read by (the
      skills that cite it, or "No skill cites it") and What it governs (a few words). Each row's
@@ -321,7 +319,7 @@ question: what would change in how the skills run and which rules they read. It 
    added, removed, changed or moved, and the skill or rule each moved to; a section whose
    requirements all arrive elsewhere is a move, never a removal beside an addition.
 3. **Build the spec** as **Workflow** step 5 does, with these differences:
-   - `title` `Guidance Flow Dashboard`, `topic` "Proposed flow", `subtitle` "Current <short commit> →
+   - `title` `Guidance Flow Dashboard`, `heading` with `title` "Proposed flow" and `subtitle` "Current <short commit> →
      proposed <ref>.", and `references` linking both commits beside the entry per mapped skill and
      rule, which links to the proposed side's file, or to the current side's for one the proposed
      side removed. Each added, removed or changed
@@ -355,7 +353,7 @@ question: what would change in how the skills run and which rules they read. It 
      the columns Skill, Current, Proposed and What changed, most subagents saved first; a `changes`
      section `Loops`, one item per loop added, removed or changed, its `current` and `proposed` the
      cap and what a round reruns on each side.
-   - `Changed`, with `icon` `compare`, holds one `tabs` section `Changed flows`
+   - `Changed` holds one `tabs` section `Changed flows`
      with a tab per mapped page, labeled with the page's name and in the order the Show dashboard orders them, so the
      reader moves between the changed categories on one page. Each tab holds a `diagram` `Flow` of
      the proposed flow with the current flow's removed parts left in, each node and edge, rule
@@ -388,17 +386,18 @@ step exists to catch.
    every review loop in scope gets its own question, a launch two pages share asked once; none is
    skipped because no saving is apparent, since keeping it is then the recommended choice. Every
    step that starts no subagent and repeats nothing passes without a question, and the report lists
-   them in one line. Every question is picked before the first is asked, so the page's progress
+   them in one line. Every question is picked before the first is asked, so the progress bar
    shows the whole set from the start.
 4. **Show the questions on the dashboard.** Deliver the dashboard as **Workflow** steps 5 and 6
-   build it, with a page `Interrogation`, `icon` `settings` and `layout` `rows`, right after
-   `Overview`, its `subtitle` what the interrogation is for, such as "Deciding, step by step, which
-   subagents are worth what they cost, so the skills start fewer without missing what they catch.",
-   its `status` the count of questions still open and its `progress` how many are
-   decided, `label` "Questions decided" and `detail` "<decided> of <total> decided", with one segment per question in the order
-   they are asked, toned `good` once answered, `warning` while asked and `next` before. It holds one `diagram` per skill a
-   question concerns, the skill being asked about first so its flow sits right under the progress
-   bar, then an `outline` `Decided so far` listing each answer and what it changes once there is
+   build it, with a page `Interrogation`, `layout` `rows`, right after `Overview`. The heading's
+   `subtitle` says what the interrogation is for, such as "Deciding, step by step, which
+   subagents are worth what they cost, so the skills start fewer without missing what they catch."
+   The page's `status` is the count of questions still open, and the dashboard's `progress`, shown
+   on `Overview`, counts how many are decided: `label` "Questions decided" and `detail`
+   "<decided> of <total> decided", with one segment per question in the order they are asked,
+   toned `good` once answered, `warning` while asked and `neutral` before. The page holds one
+   `diagram` per skill a question concerns, the skill being asked about first so its flow opens
+   the page, then an `outline` `Decided so far` listing each answer and what it changes once there is
    one, then the other skills in asking order. A diagram holds that
    skill's steps in order, joined by `then` arrows, with each step's launches hanging off it and a
    `runs` arrow to a node for each skill it runs that has a diagram of its own on the page, its
@@ -407,9 +406,9 @@ step exists to catch.
    step is seen beside the rest of the run and where it hands over. Its
    description says what the skill's run does in a sentence, never how to read the colors or that
    nodes can be clicked;
-   its `legend` is `[{tone: next, label: Still to ask}, {tone: warning, label: Being asked}, {tone: good, label: Decided}]`. The node a
+   its `legend` is `[{tone: neutral, label: Still to ask}, {tone: warning, label: Being asked}, {tone: good, label: Decided}]`. The node a
    question concerns — the launch it questions — carries
-   `tone` `next` before it is asked, `warning` while it is asked and `good` once answered, and its `details`
+   `tone` `neutral` before it is asked, `warning` while it is asked and `good` once answered, and its `details`
    is an outline with `stacked` set and `collapsible` false whose groups are "What it does" (when
    the flow runs and what the step does now), "Proposed changes" (each choice, with what it saves
    and what it could miss), "Recommended" (the choice and why) and, once answered, "Decision" (the

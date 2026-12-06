@@ -61,9 +61,9 @@ and deliver the same dashboard again on every request so the user keeps one page
 Each `<n> min` and `<total> min` below stands for a duration written as `use-dashboard` writes one, such as `~18 min`
 or `~3h 10 min`.
 
-- **Header.** `title`: `Progress Dashboard`. `topic`: the task in a few words, such as "Bulk
-  export". `subtitle`: the task's goal, such as "Let admins download a month of invoices as one
-  file". It sets no `status`.
+- **Header.** `title`: `Progress Dashboard`. `heading`: `title` the task in a few words, such as
+  "Bulk export", and `subtitle` the task's goal, such as "Let admins download a month of invoices
+  as one file". It sets no `status`.
 - **Progress.** A step's work is its estimate, or for a step with parts the estimates of its parts
   not skipped; a skipped step has none. `value`: finished work over all work, across every plan
   that is not withdrawn, where finished work is each done step's work and each done part of a step
@@ -73,7 +73,7 @@ or `~3h 10 min`.
   status, "~<n> min estimated", then "took <n> min" once done or "<done> of <n> parts done" for a
   step with parts, such as ["Done", "~18 min estimated", "took 21 min"],
   `weight` that work in minutes, toned `good` when done, `accent` when active, `critical` when
-  blocked, `next` when not yet started, and neutral when skipped. A step neither done nor skipped with done parts takes them as a
+  blocked, and `neutral` when not yet started or skipped. A step neither done nor skipped with done parts takes them as a
   first segment, toned `good`, then its remaining work as a second, toned by the step's status as
   above, when any remains, so the bar fills as the percentage does.
 - **Metrics,** in this order: **Time remaining**, the work not yet finished, totaled as
@@ -93,19 +93,18 @@ or `~3h 10 min`.
   a few words saying what it does, not necessarily its title, such as
   `garden-api#1337 - Add bulk export`, apart from the `links` "Pull requests" item, whose own
   bullet below sets its label and `detail`.
-- **Pages.** The dashboard's `icon` is `progress`, and its pages run in this order:
-  - `Overview`, `icon` `overview` and `layout` `rows`: the pull requests and the `table` "Plans",
-    in that order.
-  - `Proposals`, `icon` `proposals`: the `questions` "Open" and "Answered"; it is `locked`, with
-    `sections` `[]`, until the task has a question.
-  - `Plan`, `icon` `checklist` and `layout` `rows`: the `tree` "Plan tree", then one plan write-up
-    per plan shown or approved, in that order; it is `locked`, with `sections` `[]`, until a plan is
-    shown or approved.
-  - `Progress`, `icon` `board`: the board, the notes and any other table.
+- **Pages.** The dashboard's pages run in this order:
+  - `Overview`, `layout` `rows`: the pull requests and the `table` "Plans", in that order.
+  - `Proposals`: the `questions` "Open" and "Answered"; until the task has a question it is
+    `disabled` "No questions yet", with `sections` `[]`.
+  - `Plan`, `layout` `rows`: the `tree` "Plan tree", then one plan write-up per plan shown or
+    approved, in that order; until a plan is shown or approved it is `disabled` "No plan shown
+    yet", with `sections` `[]`.
+  - `Progress`: the board, the notes and any other table.
 
-  Once step 3 gives the page a pull request to cover, `Architecture` follows, with `icon` `diagram` and `layout` `rows`: the diagram, then the `tree` "What each pull
+  Once step 3 gives the page a pull request to cover, `Architecture` follows, with `layout` `rows`: the diagram, then the `tree` "What each pull
   request changes", then the `tabs` "Change details", then an `outline` "Keep in mind". While the task has an open or draft
-  pull request, `Wrap up` comes last, with `icon` `release` and `layout` `rows`: the `table` "Ready
+  pull request, `Wrap up` comes last, with `layout` `rows`: the `table` "Ready
   to merge", the `diagram` "Merge and deploy order", then the `outline` sections "Between merges",
   "Deploy" and "Once live", each only when it has something in it. Its `status` is "<n> need you"
   (`warning`) while anything on it waits on the user — a pull request held on their review or
@@ -138,16 +137,16 @@ or `~3h 10 min`.
   "Decisions", each choice the plan settled with the option taken and why; "Verification", how
   the result will be checked; and "After the plan", what it leaves to the user, such as reviewing
   and merging, never with a time, since the agent cannot know how long the user takes.
-- **`notice`**, only while something waits on the user: `tone` `warning`, `title` "<n> question(s)
-  waiting on you" when a question is open, and `body` the first open question in a sentence and
-  the step it blocks; otherwise, while a step is blocked, `tone` `critical`, `title` "<step title> is
-  blocked" and `body` what it waits for, named as on the Plan tree.
+- **`heading.notice`**, only while something waits on the user: `tone` `warning` and `label`
+  "<n> question(s) waiting on you" when a question is open; otherwise, while a step is blocked,
+  `tone` `critical` and `label` "<step title> is blocked". The question and what a blocked step
+  waits for show on the Proposals page and the Plan tree.
 - **`board` "Work"**, three columns, with Up next and Done setting `page_size` 5 so each shows five cards at a time:
 
 | Column | `tone` | Cards |
 | --- | --- | --- |
 | Active | `accent` | Active and blocked steps: `detail` what the step changes, from its ledger entry, `tag` the plan's title when the task has several plans, `status` naming the very thing it waits on, as on the Plan tree, toned `critical`, when blocked, `meta` its estimate, adding "· <done> of <n> parts" for a step with parts, counting parts not skipped. Each question whose evidence is still owed: `title` the question, `detail` the evidence being gathered, `tag` "Question". |
-| Up next | `next` | Steps not started, in plan order, with `meta` as above and `tag` the plan's title when the task has several plans. |
+| Up next | `neutral` | Steps not started, in plan order, with `meta` as above and `tag` the plan's title when the task has several plans. |
 | Done | `good` | Finished steps, `meta` their measured duration, left out when the ledger lacks its start or finish. |
 
 - **`diagram` "Architecture diagram"**: one diagram covering every pull request the page covers, so

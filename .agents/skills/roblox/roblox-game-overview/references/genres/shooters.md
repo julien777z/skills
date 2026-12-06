@@ -10,7 +10,7 @@ on rotating maps with a weapon loadout.
 - **Maps.** A `tree` of each map with its picture staged from a spawn or objective, the modes it
   runs and its objective points.
 - **Loadout.** A `table` of each weapon or ability with damage, rate, range, ammo or cooldown and
-  how it is unlocked; a `figures` section of the loadout screen.
+  how it is unlocked; an `image` section of the loadout screen.
 - **Progression.** Levels, unlock tracks and currencies, on How to play.
 
 ## Consistency

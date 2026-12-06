@@ -80,9 +80,9 @@ that cannot be read is a gap the dashboard names, never an empty plan.
 ## Dashboard
 
 Build a `use-dashboard` spec and deliver it through that skill as a dashboard of session work, so a
-later run in the same session updates the same page. `title` is `Where Time Went Dashboard` and
-its `icon` `activity`;
-`topic` names the session's work in a few words; `subtitle` says what the dashboard shows. Its
+later run in the same session updates the same page. `title` is `Where Time Went Dashboard`;
+`heading.title` names the session's work in a few words and `heading.subtitle` says what the
+dashboard shows. Its
 pages, in order:
 
 - **Overview** (`overview`). Metrics: the session's working time, the number of agents with the

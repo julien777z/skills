@@ -8,9 +8,8 @@ below, applying `pages:write-page`.
 Publish the rendered dashboard as an executable visualization in a text Page. For a new dashboard, honor a named Page or Space; with no
 destination, create a private Page. Keep the dashboard itself in this skill's shared template.
 
-1. Read the active Page tool schemas. Render with `--fragment --compress` and measure the output's
-   UTF-8 byte size against the visualization tool's current limit. Compression preserves the
-   renderer's page and requires the viewer's `DecompressionStream` API.
+1. Read the active Page tool schemas. Render with `--fragment` and measure the output's UTF-8 byte
+   size against the visualization tool's current limit.
 2. Create the Page only when the shared delivery lookup found none to update. Read the selected
    Page and its guidance before inserting a visualization.
 3. When the HTML fits the visualization tool's limit, pass it to `create_page_visualization`, with
