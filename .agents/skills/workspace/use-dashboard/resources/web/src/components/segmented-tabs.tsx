@@ -7,7 +7,7 @@ export const SEGMENTED_TABS_CLASS = "max-w-full items-center rounded-lg bg-muted
 export function segmentedTabClass(selected: boolean): string {
   return cn(
     "inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors hover:text-foreground",
-    selected && "bg-background text-foreground shadow",
+    selected && "bg-background text-foreground shadow-sm",
   );
 }
 

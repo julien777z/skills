@@ -80,7 +80,7 @@ export function SectionLayout({ sections, layout = "columns", scope = "" }: {
                   className={cn(
                     "grid items-start gap-6",
                     weighted
-                      ? "grid-cols-1 md:[grid-template-columns:var(--run-columns)]"
+                      ? "grid-cols-1 md:grid-cols-(--run-columns)"
                       : "grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]",
                   )}
                   style={

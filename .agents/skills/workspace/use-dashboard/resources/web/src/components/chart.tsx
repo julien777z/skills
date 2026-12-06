@@ -104,7 +104,7 @@ function ItemRow({ item, active, dimmed, onActivate, onOpen, children }: {
     <button
       type="button"
       aria-haspopup="dialog"
-      className={cn(className, "cursor-pointer hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none")}
+      className={cn(className, "cursor-pointer hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-hidden")}
       onPointerEnter={onActivate}
       onFocus={onActivate}
       onClick={onOpen}
@@ -149,7 +149,7 @@ function Legend({ section, colors, sum, active, setActive, onOpen }: {
               </span>
             </span>
             {item.detail && (
-              <span className="block pl-[1.125rem] text-xs text-muted-foreground">
+              <span className="block pl-4.5 text-xs text-muted-foreground">
                 <Text value={item.detail} />
               </span>
             )}
@@ -172,7 +172,7 @@ function sliceAnchor(svg: SVGSVGElement, section: ChartSection, sum: number, ind
 }
 
 function Ring({ section, colors, sum, active, setActive, setAnchor, onOpen, svgRef }: {
-  svgRef: React.RefObject<SVGSVGElement>;
+  svgRef: React.RefObject<SVGSVGElement | null>;
   section: ChartSection;
   colors: string[];
   sum: number;
@@ -307,7 +307,7 @@ export function ChartView({ section }: { section: ChartSection }) {
         tabIndex={0}
         role="group"
         aria-label={section.title.split("`").join("")}
-        className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         onPointerMove={() => setKeyed(false)}
         onPointerLeave={() => {
           setActive(null);

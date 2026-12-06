@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { build, transform } from "esbuild";
 import postcss from "postcss";
-import tailwindcss from "tailwindcss";
+import tailwindcss from "@tailwindcss/postcss";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { icons } from "lucide-react";
@@ -27,7 +27,7 @@ const bundle = await build({
   write: false,
 });
 const source = await readFile("src/index.css", "utf8");
-const tailwind = await postcss([tailwindcss({ config: "./tailwind.config.js" })]).process(source, {
+const tailwind = await postcss([tailwindcss()]).process(source, {
   from: "src/index.css",
 });
 const css = await transform(tailwind.css, { loader: "css", minify: true });

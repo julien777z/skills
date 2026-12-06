@@ -5,7 +5,7 @@ import { Input } from "@dashboard/components/ui/input";
 import { EMPTY_FILTERS, isActive, rangeValue, valueCounts, type FilterEntry, type FilterField, type FilterState } from "@dashboard/lib/filters";
 
 const CONTROL =
-  "h-7 rounded-md border border-input bg-background px-2 text-xs shadow-none outline-none transition-colors hover:border-input focus:outline-none focus-visible:border-ring focus-visible:ring-0 focus-visible:shadow-none";
+  "h-7 rounded-md border border-input bg-background px-2 text-xs shadow-none outline-hidden transition-colors hover:border-input focus:outline-hidden focus-visible:border-ring focus-visible:ring-0 focus-visible:shadow-none";
 const OPTION = "bg-popover text-popover-foreground";
 
 function ValueSelect({ field, entries, state, fields, onChange }: {

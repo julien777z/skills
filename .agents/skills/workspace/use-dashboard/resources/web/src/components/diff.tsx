@@ -70,7 +70,7 @@ function MarkdownChangePreview({ text, changed }: { text: string; changed: Reado
   );
 
   return (
-    <div ref={container} className="relative max-h-[32rem] overflow-auto rounded-lg border px-4 py-3">
+    <div ref={container} className="relative max-h-128 overflow-auto rounded-lg border px-4 py-3">
       <MarkdownBlockAttributes attributes={markChanged}>
         <MarkdownBody text={text} />
       </MarkdownBlockAttributes>
@@ -99,7 +99,7 @@ function DiffLines({ item }: { item: DiffItem }) {
     <div
       ref={block}
       data-keep-scroll
-      className="relative max-h-[32rem] overflow-auto rounded-lg border bg-muted/40 py-1.5 font-mono text-[12.5px] leading-5"
+      className="relative max-h-128 overflow-auto rounded-lg border bg-muted/40 py-1.5 font-mono text-[12.5px] leading-5"
     >
       {item.lines.map((line, index) =>
         line.marker === "..." ? (
@@ -179,7 +179,7 @@ export function DiffView({ section }: { section: DiffSection }) {
 
   return (
     <SectionCard title={section.title} tone={section.tone} count={section.items.length}>
-      <div className="divide-y [&>*:first-child]:pt-0 [&>*:last-child]:pb-0 [&>*]:py-5">
+      <div className="divide-y [&>*:first-child]:pt-0 [&>*:last-child]:pb-0 *:py-5">
         {section.items.map((item, index) => (
           <DiffBlock key={index} item={item} storageKey={`diff:${scope}:${section.title}:${index}`} />
         ))}

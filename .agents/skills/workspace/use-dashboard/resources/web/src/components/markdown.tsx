@@ -213,7 +213,7 @@ function MarkdownSource({ text, storageKey }: { text: string; storageKey: string
       {mode === "markdown" ? (
         <pre
           data-keep-scroll
-          className="overflow-x-auto whitespace-pre-wrap rounded-lg border bg-muted/40 px-3 py-2 font-mono text-[12.5px] leading-5 [overflow-wrap:anywhere]"
+          className="overflow-x-auto whitespace-pre-wrap rounded-lg border bg-muted/40 px-3 py-2 font-mono text-[12.5px] leading-5 wrap-anywhere"
         >
           {text}
         </pre>

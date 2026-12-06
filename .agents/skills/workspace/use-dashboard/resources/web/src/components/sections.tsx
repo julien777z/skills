@@ -87,7 +87,7 @@ export function BoardView({ section }: { section: BoardSection }) {
             {column.items.length ? (
               <Paged items={column.items} pageSize={column.page_size} label={column.title}>
                 {(cards, start) => cards.map((card, offset) => (
-                <div key={start + offset} className="space-y-1 rounded-md border bg-card p-3 shadow-sm">
+                <div key={start + offset} className="space-y-1 rounded-md border bg-card p-3 shadow-xs">
                   <p className="text-sm font-medium">
                     <WebLink href={card.url}>
                       <Text value={card.title} />
@@ -323,7 +323,7 @@ function LinkStatus({ status, tone }: { status: string; tone?: Tone }) {
 
 function LinkLabel({ label, className }: { label: string; className?: string }) {
   return (
-    <span className={cn("min-w-0 break-words pr-4", className)}>
+    <span className={cn("min-w-0 wrap-break-word pr-4", className)}>
       <WithoutReferences>
         <Text value={label} />
       </WithoutReferences>
@@ -449,7 +449,7 @@ function DetailsRow({ sections, scopeKey, label, children }: {
         tabIndex={0}
         aria-label={label.split("`").join("")}
         aria-haspopup="dialog"
-        className="cursor-pointer border-b last:border-0 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+        className="cursor-pointer border-b last:border-0 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-hidden"
         onClick={(event) => {
           if (isSelecting() || (event.target as HTMLElement).closest("a, button")) {
             return;
@@ -481,7 +481,7 @@ function TableRow({ section, index, narrow }: { section: TableSection; index: nu
   const cells = row.map((cell, cellIndex) => (
     <td
       key={cellIndex}
-      className={cn("px-3 py-2 align-top", cellIndex === 0 && "font-medium", narrow[cellIndex] ? "w-px whitespace-nowrap" : "min-w-[14rem]")}
+      className={cn("px-3 py-2 align-top", cellIndex === 0 && "font-medium", narrow[cellIndex] ? "w-px whitespace-nowrap" : "min-w-56")}
     >
       {narrow[cellIndex] ? (
         <KeepWhole>
@@ -793,7 +793,7 @@ function TreeBranchEntry({ node, nodes, path, openDepth, storageKey }: {
         <TreeRow node={node}>
           <CollapsibleTrigger
             aria-label={`Toggle ${node.label.split("`").join("")}`}
-            className="group mt-0.5 shrink-0 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group mt-0.5 shrink-0 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronRight className="size-4 transition-transform group-data-[state=open]:rotate-90" />
           </CollapsibleTrigger>

@@ -22,7 +22,7 @@ const WEB_LINK_CLASS = "font-medium text-link";
 const LINK_CLASS = `${WEB_LINK_CLASS} hover:underline`;
 
 const INLINE_CODE_CLASS =
-  "rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] [overflow-wrap:normal] [word-break:keep-all]";
+  "rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] wrap-normal break-keep";
 const SEGMENT_CLASS =
   "inline-block max-w-[calc(100%-0.5rem)] overflow-hidden text-ellipsis whitespace-pre align-bottom";
 const PATH_SEPARATOR = /(?<=[/-])/;
@@ -152,7 +152,7 @@ export function InlineBadgesProvider({ badges, linked = false, children }: {
 export function ScrollTable({ children }: { children: React.ReactNode }) {
   return (
     <div data-keep-scroll className="overflow-x-auto">
-      <table className="w-full text-sm [&_code]:[overflow-wrap:normal]">{children}</table>
+      <table className="w-full text-sm [&_code]:wrap-normal">{children}</table>
     </div>
   );
 }

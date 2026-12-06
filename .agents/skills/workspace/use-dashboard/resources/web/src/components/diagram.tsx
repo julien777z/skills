@@ -25,15 +25,15 @@ type Drawing = { svg: SVGSVGElement; width: number; scale: number };
 type ChangeStyle = { label: string; width: string; dashed?: boolean };
 
 const MERMAID_SCRIPT = {
-  src: "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js",
-  integrity: "sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I",
+  src: "https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js",
+  integrity: "sha384-z0cuOi4jvuyyFKlaE/uufTDT1IuX+FasUgwIYWcQpTQbzihEruzZs4waB7YMxREO",
 };
 const COLOR_NAMES: ColorName[] = ["panel", "background", "foreground", "muted-foreground", "border", "success", "info", "link", "destructive"];
 const FIGURE_CLASS = cn(
   "grid min-h-[120px] content-start justify-items-center overflow-x-auto",
-  "[&_svg]:h-auto [&_svg]:[justify-self:safe_center] [&_.cluster-label_foreignObject]:overflow-visible",
-  "[&_.cluster-label_div]:![width:max-content] [&_.cluster-label_div]:![max-width:none] [&_.cluster-label_div]:![white-space:nowrap]",
-  "[&_.cluster-label_div]:[margin-left:50%] [&_.cluster-label_div]:[transform:translateX(-50%)]",
+  "[&_svg]:h-auto [&_svg]:justify-self-center-safe [&_.cluster-label_foreignObject]:overflow-visible",
+  "[&_.cluster-label_div]:w-max! [&_.cluster-label_div]:max-w-none! [&_.cluster-label_div]:whitespace-nowrap!",
+  "[&_.cluster-label_div]:ml-[50%] [&_.cluster-label_div]:transform-[translateX(-50%)]",
 );
 const MIN_DIAGRAM_SCALE = 0.65;
 const FIT_RATIO = 1.25;

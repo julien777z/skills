@@ -107,7 +107,7 @@ function ticksOf(segment: Span, widthPx: number): number[] {
   return ticks;
 }
 
-function useWidth(ref: React.RefObject<HTMLElement>): number {
+function useWidth(ref: React.RefObject<HTMLElement | null>): number {
   const [width, setWidth] = React.useState(0);
 
   React.useLayoutEffect(() => {
@@ -223,7 +223,7 @@ function LaneBars({ lane, laneIndex, segments, setHovered }: {
                 tabIndex={focusable ? 0 : -1}
                 aria-label={`${lane.label}${bar.label ? `, ${bar.label}` : ""}: ${formatDuration(time(bar.end) - time(bar.start))}`.split("`").join("")}
                 className={cn(
-                  "absolute top-1.5 h-5 rounded-[3px] outline-none ring-offset-1 ring-offset-card transition-opacity focus-visible:ring-2 focus-visible:ring-ring",
+                  "absolute top-1.5 h-5 rounded-[3px] outline-hidden ring-offset-1 ring-offset-card transition-opacity focus-visible:ring-2 focus-visible:ring-ring",
                   tone ? TONES[tone].fill : "bg-[hsl(var(--series-1))]",
                 )}
                 style={{
@@ -266,7 +266,7 @@ function LaneLabel({ lane, onOpen }: { lane: TimelineLane; onOpen: () => void })
     <button
       type="button"
       aria-haspopup="dialog"
-      className={cn(className, "group rounded-md hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none")}
+      className={cn(className, "group rounded-md hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-hidden")}
       onClick={onOpen}
     >
       {body}

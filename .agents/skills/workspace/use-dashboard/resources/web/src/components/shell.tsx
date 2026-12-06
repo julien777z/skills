@@ -12,7 +12,7 @@ import type { Label } from "@dashboard/types";
 
 export type NavTab = { title: string; href: string; count?: number; disabled?: string; status?: Label; highlight?: boolean };
 
-const HIGHLIGHT_TAB = "bg-foreground/[0.07] hover:bg-foreground/[0.11]";
+const HIGHLIGHT_TAB = "bg-foreground/[0.07] hover:bg-foreground/11";
 
 export type SidebarEntry = {
   title: string;
@@ -43,7 +43,7 @@ export function Navbar({ tabs, active, status, brand, trailing, wide }: {
   wide?: boolean;
 }) {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-sm supports-backdrop-filter:bg-background/70">
       <div className={cn("mx-auto flex min-h-14 flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2.5 sm:px-6", wide ? "max-w-7xl" : "max-w-6xl")}>
         {brand}
         <nav className="flex min-w-0 flex-wrap items-center gap-1">

@@ -10,8 +10,7 @@
     "noUnusedParameters": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "baseUrl": ".",
-    "paths": { "@dashboard/*": ["src/*"], "@/*": ["app/src/*"] }
+    "paths": { "@dashboard/*": ["./src/*"], "@/*": ["./app/src/*"] }
   },
   "include": ["src", "app/src"]
 }
