@@ -42,6 +42,7 @@ from models import (
     RelationCheck,
     SectionType,
     SpecShapes,
+    StepState,
     Tone,
 )
 from pill_colors import check_pill_colors
@@ -348,9 +349,20 @@ def section_type_shape(section_type: SectionType) -> ObjectShape:
                         check_objects, shape=chart_item_shape(), unique="label"
                     ),
                     "total": check_text,
+                    "before_label": check_text,
+                    "after_label": check_text,
                 },
                 frozenset({"kind", "items"}),
                 check_chart_items,
+            )
+        case SectionType.FLOWS:
+            return section_shape(
+                {
+                    "columns": partial(
+                        check_objects, shape=flow_column_shape(), unique="label"
+                    )
+                },
+                frozenset({"columns"}),
             )
 
 
@@ -404,12 +416,36 @@ def chart_item_shape() -> ObjectShape:
         fields={
             "label": check_text,
             "value": check_amount,
+            "before": check_amount,
+            "after": check_amount,
             "figure": check_text,
             "detail": check_text,
             "tone": CHOICE_CHECKS["tone"],
             "details": check_section,
         },
-        required=frozenset({"label", "value", "figure"}),
+        required=frozenset({"label"}),
+    )
+
+
+def flow_column_shape() -> ObjectShape:
+    """Return the shape of one column of steps in a `flows` section."""
+
+    return ObjectShape(
+        fields={
+            "label": check_text,
+            "steps": partial(
+                check_objects,
+                shape=ObjectShape(
+                    fields={
+                        "text": check_text,
+                        "note": check_text,
+                        "state": partial(check_choice, choices=StepState),
+                    },
+                    required=frozenset({"text"}),
+                ),
+            ),
+        },
+        required=frozenset({"label", "steps"}),
     )
 
 

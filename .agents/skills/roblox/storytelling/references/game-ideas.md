@@ -1,58 +1,55 @@
-# Game ideas
-
-The `storytelling` skill's guidance for drafting, ranking and showing three original game ideas
-from the Roblox chart study the invocation supplies.
+# Game Ideas
 
 ## What the study supplies
 
-Read the supplied study file and every game record it lists, reused records included, for three
-things. Cite each one an idea uses by its pattern or game IDs and its count, with the study's
-qualifiers.
+Read the study and every game record it lists, reused ones included. Cite each pattern or game an
+idea uses by its ID, count and the study's qualifiers.
 
-- **What is trending.** The chart categories and ranks the study drew from, each game's genre and
-  subgenre, the games that rose or changed since their previous record, and the synthesis patterns
-  that hold across many games.
-- **What players love.** The synthesis gameplay, UI and onboarding patterns with their counts, and
-  each game's observed loop, success feedback, goals and progression, social play, companions,
-  customization, strongest idea and transferable ideas.
-- **Gaps.** What the charts serve badly or not at all: repeated friction, painful failure and
-  recovery, onboarding that loses players, purchase prompts that interrupt play, weak world or
-  environmental storytelling, genre exceptions, crowded competition, and the study's own evidence
-  limits.
+- **Trends:** chart categories and ranks, each game's genre and subgenre, games that rose or changed,
+  and synthesis patterns across many games.
+- **What players love:** the gameplay, UI and onboarding patterns with counts, and each game's loop,
+  success feedback, goals, progression, social play, companions, customization, strongest and
+  transferable ideas.
+- **Gaps:** repeated friction, painful failure and recovery, onboarding that loses players,
+  interrupting purchase prompts, weak world storytelling, genre exceptions, crowded competition, and
+  the study's own evidence limits.
 
-An idea that rests on a trend no record supports names it as a design bet, never as evidence.
+An idea resting on a trend no record supports names it a design bet, never evidence.
 
 ## Draft
 
-Draft three distinct, original ideas. Each differs from the other two in its core loop, its
-audience or its genre, not only in its theme. Each is rich enough that a player can picture
-playing it:
+Three original ideas, each differing from the others in core loop, audience or genre, not only
+theme, and rich enough to picture:
 
-- a hook a child can retell, meeting the story criteria's **Concrete core** bar: who or what the
-  player acts against or toward, the stakes and how the pressure grows;
-- what the player does in the first minute, and the core loop through the game's own verbs;
-- what keeps them coming back: medium and long goals, collection, mastery, social play;
-- how the story is told through play, as the story criteria's **Where the story is told** says;
-- what it takes from the trends, what players love that it gives them, and the gap it fills.
+- a hook a child can retell that meets **Concrete core**;
+- the first minute and the core loop through the game's verbs;
+- what brings players back (medium and long goals, collection, mastery, social play);
+- the story told through play (**Where the story is told**);
+- what it takes from the trends, what players love that it gives, and the gap it fills.
 
-Write each as product facts holding every required field of `roblox-studio`'s game brief
-reference, ground each pillar in a study finding as **What the study supplies** says, and name the
-design bets the study does not cover. Borrow mechanics and conventions, never a studied game's
-name, characters, story, levels, art or look. An idea is never a recreation of a specific existing
-game, even renamed or called original, and it passes the story criteria's **Original and in the
-game's genre** gate against the genre the user fixed, or the genre the idea chooses.
+Write each as product facts holding every required field of `roblox-studio`'s game brief reference,
+with each pillar grounded in a study finding and design bets named. Borrow mechanics and
+conventions, never a studied game's name, characters, story, levels, art or look; never recreate an
+existing game, even renamed. Each passes **Original and in the game's genre**.
 
 ## Competing games
 
-List each idea's competing games from the study's records: the `competitors` of the studied games in the idea's genre and subgenre, and those studied games themselves, keeping the ones a player of the idea would otherwise play, with each one's link, what it shares with the idea and how the idea differs. Look further on the charts only when the records hold no game of the idea's genre.
+From the study's records: the `competitors` of studied games in the idea's genre and subgenre, and
+those games themselves, keeping ones a player of the idea would otherwise play — each with its link,
+what it shares and how the idea differs. Look further on the charts only when the records hold no
+game of that genre.
 
 ## Rank
 
-Give the reasons for each place: how much of the study's evidence the idea rests on, how engaging
-its hook and loop are for its audience, how well it fits that audience, how crowded its
-competition is, how well it fills a gap the study found, and its design bets. How much an idea
-takes to build is never a reason for its place.
+Give reasons: study evidence behind the idea, how engaging its hook and loop are, audience fit,
+competition crowding, how well it fills a gap, and its design bets. Build effort is never a reason.
 
 ## Dashboard
 
-An Overview page holds the ranking and why. One Proposals page holds a tab per idea, in ranked order. Each tab opens with a picture walkthrough: five or six `image` sections of original illustrations that follow a player through the game, such as its world map, the first minute, the core loop, a round or mode, progression or collection and a story beat, each with a one- or two-sentence `caption`. Draw every idea's illustrations in one Roblox-like style, with low-poly blocky avatars and buildings, an angled map with name tags, and the on-screen interface as dark rounded panels, each idea keeping its own palette and mood. Below the walkthrough the tab holds the full write-up: every brief field, then its competing games and the evidence it rests on.
+An Overview page with the ranking and why, and a Proposals page with one tab per idea in ranked
+order. Each tab opens with five or six `image` sections of original illustrations following a
+player through the game (world map, first minute, core loop, a round or mode, progression or
+collection, a story beat), each with a one- or two-sentence `caption`, all in one Roblox-like
+style — low-poly blocky avatars and buildings, an angled map with name tags, dark rounded UI panels
+— each idea in its own palette. Below them, the full write-up: every brief field, competing games
+and evidence.

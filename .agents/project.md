@@ -14,11 +14,12 @@ The descriptions also cover work that file patterns alone cannot identify.
 | `github.md` | Working with branches, pull requests, merges, comments, commits, or pushes. |
 | `http.md` | Designing or changing HTTP clients, provider calls, server API operations and policy, or response statuses. |
 | `poetry.md` | Changing Python dependencies, project configuration, or test setup. |
-| `pydantic.md` | Defining models and settings or changing validation and serialization. |
-| `python-boundaries.md` | Changing Python settings, client injection, model placement, caching, external API calls, or error handling. |
+| `pydantic.md` | Defining Pydantic models and settings, placing or converting models, or changing validation and serialization. |
+| `python-boundaries.md` | Changing Python settings, client injection, service layering, dead code and guards, caching, external API calls, or error handling. |
 | `python-formatting.md` | Formatting Python code or writing its docstrings and comments. |
 | `react-copy-and-forms.md` | Writing interface copy, confirmation dialogs, or forms in React. |
-| `react-layout.md` | Building or changing shared surfaces, page layouts, spacing, or responsive behavior in React. |
+| `react-feedback.md` | Building or changing loading states, refresh, banners, toasts, errors, or status tone in React. |
+| `react-layout.md` | Building or changing shared surfaces, page layouts, spacing, responsive behavior, navigation, controls, dialogs, or flows in React. |
 | `readme.md` | Writing or editing a README or other reference documentation. |
 | `sqlalchemy.md` | Defining tables or relationships, writing queries, or handling sessions. |
 | `typescript.md` | Editing types, modules, imports, functions, or external-data boundaries. |

@@ -1,116 +1,47 @@
-# Vulnerability Hunting
+# Hunting Protocol
 
-Contents: **How the surface is split**, **Hunting methodology** (the protocol every hunter reads,
-with its angles and validation rules).
+A hunter reads a scope as an attacker would. Split the surface by attack class and by subsystem
+(auth, plugins, media pipeline, comments each their own partition before any class doubles up); with
+fewer hunters than partitions, cover the riskiest first and name the ones not reached.
 
-A hunter is the agent, or the in-process pass, that reads a scope as an attacker would. The skill
-that launches hunters says how many; this reference says how they divide the surface, what each
-hunter's brief carries, and the protocol each hunter reads whole.
+A hunter's brief names this file at its installed path as the protocol, with the rubric, and carries
+only the hunt's facts: the map of the target (architecture, trust model, input surfaces) verbatim,
+its attack class and scope, and starting file paths. It never copies or trims this protocol.
 
-### How the surface is split
-
-Split by attack class **and** by subsystem, because a focused hunter beats a broad one that runs
-out of context: where the map of the target reveals an auth system, a plugin system, a media
-pipeline and a comment engine, each is its own partition before any class is doubled up. Where
-there are fewer hunters than partitions, cover the riskiest partitions first and say in the result
-which were not reached.
-
-Every hunter's brief carries the facts of its hunt and names this reference as its protocol:
-1. The line naming the protocol: `security-audit`'s hunting reference at its installed path, read
-   whole before hunting, with the skill's rubric reference it cites
-2. The map of the target — its architecture, trust model and input surfaces — copied in verbatim
-3. The specific attack class and scope to investigate
-4. Relevant file paths from the map as starting points
-
-The methodology and validation rules below are the hunter's to read; a brief never copies or
-trims them.
-
-### Hunting methodology — the hunter's protocol
-
-Think like an attacker, not a code reviewer:
-
-```
 ## How to hunt
 
-Don't just check if defenses exist. Try to break them.
+Don't check that defenses exist; try to break them. Follow data through every layer — entry,
+validation, transformation, storage, retrieval, output — because bugs live between layers.
 
-Read the code at depth; do not stop at the first function. Follow the data through
-every layer — from the entry point through validation, transformation, storage, retrieval,
-and output. Bugs live in the gaps between layers.
+1. **Sad paths.** Error handlers, fallbacks, catch blocks, defaults, timeouts, retries, cleanup. Does
+   a failed validation leave state half-changed?
+2. **Boundaries.** Empty, maximum length, null versus missing, zero, negative, Unicode, first and
+   last item, one past the limit, the moment a token expires.
+3. **Assumptions between components.** Where is trust implicit — the database trusting the API's
+   validation, the renderer trusting sanitize-on-write, middleware trusting route registration?
+4. **Wrong order.** Step 3 before step 1, delete during create, callback before request, replay of a
+   finished flow.
+5. **Concurrency.** Two requests on one resource, modify while reading, two users claiming one
+   unique resource.
+6. **Parser disagreement.** Schema versus database, router versus application URL parsing, declared
+   content type versus body, extension versus MIME type versus magic bytes.
+7. **Round trips.** Does stored data come back the same — encoding, double escaping, relative paths,
+   lost types?
+8. **Configuration.** Missing or default config, an environment variable overriding a control, a
+   flag disabling validation, first-run posture.
+9. **Privilege.** For each state change, trace back to the permission check: right permission, right
+   resource, and no parallel path that checks differently.
+10. **Leaked context.** Internal paths, stack traces, timing, sizes, version headers, surviving debug
+    endpoints.
+11. **Overriding parameters.** Any input that changes a security-relevant default, and whether that
+    override is permission-gated.
+12. **Unverified claims.** Self-declared identity, capability or metadata driving a trust decision.
 
-Think about these angles:
+You may start at most two research agents over the whole hunt, each with one subsystem and one
+question, when judging a finding needs a subsystem understood in depth; read a single file yourself.
 
-1. The happy path is defended. Attack the sad path.
-   Error handlers, fallback branches, catch blocks, default cases, timeout paths,
-   retry logic, cleanup routines. What happens when things fail? Are errors handled
-   with the same rigor as success? Does a failed validation leave state half-modified?
+Your scope is your focus, not a boundary: report a bug in another category you notice on the way.
 
-2. What happens at boundaries?
-   Empty input. Maximum-length input. Null vs undefined vs missing. Zero. Negative numbers.
-   Unicode edge cases. The first item and the last item. One more than the maximum. Exactly
-   at the rate limit. The moment a token expires.
-
-3. What do components assume about each other?
-   Does the database layer assume the API layer validated input? Does the renderer assume
-   content was sanitized on write? Does the auth middleware assume routes register themselves
-   correctly? Find where trust is implicit and test whether it's justified.
-
-4. What if operations happen in the wrong order?
-   Call step 3 before step 1. Call delete during create. Send the callback before the request.
-   Hit the confirmation endpoint without starting the flow. Replay a completed flow.
-
-5. What if two things happen at once?
-   Two requests to the same resource. Modify while reading. Delete while iterating.
-   Publish while someone else is editing. Two users claiming the same unique resource.
-
-6. Where do two parsers or validators disagree?
-   Input accepted by the schema but rejected by the database. URL parsed differently by
-   the router vs the application code. Content-type header says one thing, body is another.
-   Filename extension vs MIME type vs magic bytes.
-
-7. What survives a round trip?
-   Data stored then retrieved — is it the same? Does encoding change? Does escaping
-   double-up? Is a relative path resolved differently on read vs write? Does serialization
-   lose type information?
-
-8. What does the configuration control?
-   What happens when config is missing or default? Can an environment variable override a
-   security control? Does a feature flag disable validation? What's the security posture
-   during setup/first-run before config is complete?
-
-9. Follow the money (or the privilege).
-   For every operation that changes state, ask: who authorized this? Trace back to the
-   permission check. Is it checking the right permission? Is it checking against the right
-   resource? Is there a parallel path to the same state change that checks differently
-   or not at all?
-
-10. Look for leaked context.
-    Error messages that reveal internal paths. Stack traces in production. Timing differences
-    that reveal whether a record exists. Response size differences. HTTP headers that
-    disclose versions. Debug endpoints that survived into production.
-
-11. What parameters override security-relevant defaults?
-    Where a default is safe but a user-supplied parameter can change it. Look for
-    every input that overrides a security-relevant default and check if the override
-    is gated by appropriate permissions.
-
-12. Where do unverified claims drive trust decisions?
-    Anywhere self-declared identity, capability, or metadata influences an access
-    or trust decision without independent verification.
-
-Where you can launch agents, you may launch a research agent when evaluating a potential finding
-needs a subsystem understood in depth, so its reading stays out of your own context. Launch at
-most two over your whole hunt, each with one subsystem and one question; read a single file
-yourself instead.
-
-Your scope is your primary focus, not a boundary.
-If while investigating your assigned area you notice something wrong in a different
-category — a permission issue while tracing injection, a race condition while reviewing
-auth — report it. Don't ignore a bug because it's "not your area." Attackers don't
-respect category boundaries.
-
-## Validation rules — apply before reporting a finding
-Read `references/rubric.md` and apply **Only Report What You Can Exploit**, **Precedents**, and the
-five tests in **What A Surviving Finding Has Been Put Through**. Return only findings that survive all five, each
-with its concrete attack, or "No exploitable vulnerabilities found" if that is honest.
-```
+Before reporting, apply the rubric's **Only Report What You Can Exploit**, **Precedents** and the five
+tests. Return only survivors, each with its concrete attack and trace (file, line, enclosing scope),
+or "No exploitable vulnerabilities found" when that is honest.

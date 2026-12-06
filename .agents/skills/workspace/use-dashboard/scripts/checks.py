@@ -3,6 +3,7 @@ from collections.abc import Iterator
 from datetime import datetime
 from enum import StrEnum
 from json import dumps
+from math import isfinite
 from typing import Final
 
 from models import JsonObject, JsonValue, ObjectShape, SectionType
@@ -119,8 +120,13 @@ def check_whole_number(value: JsonValue, path: str) -> None:
 def check_amount(value: JsonValue, path: str) -> None:
     """Require a number of at least 0."""
 
-    if isinstance(value, bool) or not isinstance(value, int | float) or value < 0:
-        raise DashboardSpecError(f"{path} must be a number of at least 0")
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int | float)
+        or not isfinite(value)
+        or value < 0
+    ):
+        raise DashboardSpecError(f"{path} must be a finite number of at least 0")
 
 
 def check_timestamp(value: JsonValue, path: str) -> None:

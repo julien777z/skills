@@ -1,12 +1,20 @@
 # Pacing
 
-How `roblox-gameplay` designs and measures progression speed in a typical player's active play time, never
-calendar time.
+Progression speed is measured in a typical player's active play time.
 
-- **Targets.** Each level band, and each world or area, has a target play time set from the pacing of comparable games in the genre and from the game's own content length. The first area is short enough to hook a new player within a session or two, and each later area grows to span several play sessions.
-- **The model.** A pacing model or spec walks the content in the order a player meets it, adds up the time each fight, quest, round or activity takes and the progress it grants, and reports the play time to each key level and to each world or area transition against its target.
-- **Its clock.** The model's clock comes from measured play: time a real run of the opening content, record the minutes each fight, conversation and quest step takes, and check the model against that run and against any playtester's report before tuning the curve, since an estimated clock that runs slow hides a curve that runs fast.
-- **Its players.** The model's fastest player takes the fights and shortcuts a real player would risk, and every simulated player earns its rewards spread along the content as a player would, never in one jump.
-- **Content gaps.** When the curve cannot meet a time target because the content is too short, the model and the report say so, and the same work closes the gap by adding content until the target holds, never by bending the curve until it reads right.
-- **Added content.** When content joins a stretch under a fixed curve and fixed time targets, lower the progress paid per minute across that stretch, its existing rewards included, so the target level does not arrive earlier.
-- **Too fast is a defect.** A player levelling far faster than the target, such as a level band cleared in a fraction of its target time, is fixed through the curve and the rewards: more progress needed per level, less granted per action, or more content before the next transition. Never fix it with level gates on encounters or with grind walls of repeated filler.
+- **Targets.** Each level band and each world or area has a play-time target set from comparable
+  genre games and the game's own content length. The first area hooks within a session or two;
+  later ones span several sessions.
+- **Model.** Walk the content in player order, summing time and progress per fight, quest, round
+  and activity, and report play time to each key level and area transition against its target.
+- **Clock.** Time a real run of the opening content (minutes per fight, conversation, quest step)
+  and check the model against it and any playtester report before tuning; an estimated clock that
+  runs slow hides a curve that runs fast.
+- **Players.** The fastest simulated player takes the risky fights and shortcuts a real one would;
+  every simulated player earns rewards spread along the content, never in one jump.
+- **Content gaps.** When content is too short for a target, say so and close the gap by adding
+  content; never bend the curve to read right.
+- **Added content** under a fixed curve and targets lowers progress per minute across that stretch,
+  existing rewards included.
+- **Too fast is a defect**, fixed through the curve and rewards (more progress per level, less per
+  action, more content), never with encounter level gates or filler grind walls.

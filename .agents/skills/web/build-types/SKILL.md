@@ -1,33 +1,25 @@
 ---
 name: build-types
-description: Regenerate generated API types from an OpenAPI document, using the API contract this branch deploys with. Use when API request or response shapes change, including on an API branch this branch deploys with, when tsc reports a property missing on a generated schema, or when asked to refresh, rebuild, or sync the API types.
+description: Regenerate generated API types from an OpenAPI document, using the API contract this branch deploys with. Use when API request or response shapes change, including on an API branch this branch deploys with, when tsc reports a property missing on a generated schema, or when asked to refresh, rebuild or sync the API types.
 short_description: 'Regenerate generated API types from an OpenAPI document, using the API contract this branch deploys with.'
 ---
 
 # Build Types
 
-Treat generated API types as output of the canonical OpenAPI contract. Regenerate them instead of hand-editing a stale contract; read the generated-file path and its consumers from the repository's generation command and the files that import its output.
+Generated API types are output of the OpenAPI contract: regenerate them, never hand-edit them. A
+hand-written entry that typechecks hides the drift the file exists to expose.
 
-## Pick the source of the OpenAPI document
+1. Read the exporter, generator command and pinned version, generated-file path, deployed contract
+   URL and consumers from the repository's tooling, configuration and README.
+2. Take the document from the API this branch deploys with: a local export of the API branch whose
+   change it consumes, or the deployed API when it needs nothing undeployed.
+3. Regenerate the whole file with the pinned generator — never splice one schema, and never let an
+   unpinned version reformat the file.
+4. Update every consumer to the new shape, including string-based field access a type check misses.
+   Review the whole generated diff for source or version drift, then run the pre-push checks.
 
-Read the local exporter, generated-file path, deployed contract URL, and runner commands from the repository's tooling, configuration and README. The document comes from the API this branch deploys with: a checkout of the API branch whose change it consumes, exported locally, or the deployed API when this branch needs nothing that is not deployed yet.
-
-## Keep the types on the pull request that consumes the change
-
-**The pull request that consumes an API change carries its regenerated types**, whenever that change lands on the API branch: never a pull request branched off it, and never a follow-up once the API deploys. That pull request then deploys with or after the API change, and its description states the API contract it needs in its own repository's terms. Keeping it deployable on its own is never a reason to put the types anywhere else, and where they go is not a question for the user.
-
-## After generating
-
-Run the pre-push checks the GitHub rule's **Pre-Push Gate** defines. Update every consumer to the generated API shape, including string-based field access that a type check can miss. Review the complete generated diff for unintended source or version drift.
-
-## Guardrails
-
-- Never hand-edit the generated contract. A hand-written entry that happens to
-  typecheck hides drift instead of reporting it, which is the failure the
-  generated file exists to prevent.
-- Use the project's pinned generator version so a regeneration
-  does not reformat the entire file alongside the contract change.
-- Regenerate the whole file. Splicing in one schema leaves the rest describing
-  an older contract.
-- When a field is genuinely absent from both the backend and the deployed API,
-  the fix belongs in the backend contract, not in this file.
+- The pull request that consumes an API change carries its regenerated types — never a pull request
+  branched off it or a follow-up after the API deploys, and never a question for the user. Its
+  description states the API contract it needs in this repository's terms.
+- A field absent from both the backend and the deployed API is fixed in the backend contract, not
+  here.

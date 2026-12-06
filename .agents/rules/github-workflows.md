@@ -9,91 +9,70 @@ paths:
 - '**/action.yaml'
 ---
 
-# GitHub Workflow Rules
+# GitHub Workflows
 
-## Branch Runs And Dispatch
+## Branch Runs and Dispatch
 
-- Support authorized selected branches in workflows that build, test, publish, migrate or deploy
-  application code whenever the operation supports branch execution. Provide native manual dispatch
-  where needed for that branch route, and execute the selected branch's workflow and checked-in
-  entrypoint. Preserve scheduled and default-branch automatic behavior and repository, environment
-  and source authorization bindings. Default-branch-only execution or merging is never a substitute
-  for an available selected-branch route.
-- **Keep a new manual workflow and its implementation on the pull request selected by the GitHub
-  rule's Branches and Pull Requests.** GitHub offers manual dispatch once the default branch holds
-  the workflow file. Validate its configuration and entrypoint on the branch. If a live dispatch
-  requires registration on the default branch first, report that dependency and what was verified.
-  Merge and dispatch each require their applicable authorization.
+- A workflow that builds, tests, publishes, migrates or deploys application code supports running
+  an authorized selected branch wherever the operation allows, with native manual dispatch where
+  that route needs it, executing the selected branch's workflow and checked-in entrypoint.
+  Default-branch-only execution is never a substitute for an available branch route.
+- Keep scheduled and default-branch automatic behavior, and every repository, environment and source
+  authorization binding, intact.
+- A new manual workflow ships with its implementation on the task's pull request. GitHub offers
+  dispatch only once the default branch holds the file: validate configuration and entrypoint on the
+  branch, and report the registration dependency with what was verified. Merging and dispatching
+  each need their own authorization.
 
-## Steps And Inputs
+## Steps and Inputs
 
-- Keep `run` steps declarative. Invoke checked-in scripts for control flow, validation, filesystem
-  changes, or other implementation logic instead of embedding arbitrary shell or program code in
-  workflow YAML; place those scripts under `.github/scripts/` and prefer Python.
-- Do not hard-code runtime versions when a shared action, reusable workflow, or repository version
-  file supplies them; omit `python-version` when shared Python automation provides it, and use
-  `node-version-file: ".nvmrc"` for Node.js workflows. Add an explanatory comment when an edge case
-  requires an explicit version override.
-- **A required workflow or action input is declared `required: true` with no `default`**, and no
-  step is skipped when it is empty. An input is required unless it has a safe default or its owner
-  documents a supported absence. An action's checked-in script also fails, naming the input, when
-  the value is empty, since GitHub does not enforce `required` on an action's inputs.
-- Name repository-owned Boolean action and workflow inputs `use-<capability>`, so the name states
-  what the toggle enables. Update declarations, conditions and callers together; do not retain a
-  bare capability name or an old alias. Preserve external actions' input contracts.
-- **An owned package the repository depends on is part of every job's setup, never a toggle.** The
-  setup action places each one unconditionally at the path the dependency manifest declares, which
-  the local bootstrap uses too, so the project-level install picks it up, and it requires the
-  credentials that read it. Never add an input that opts a job into one, a condition that skips it
-  when credentials are absent, or a second path for CI: one layout every job shares costs less than
-  a matrix of variants, so a job that does not need the package still gets it. A `use-<capability>`
-  toggle is for a capability that genuinely varies between jobs, never for the repository's own
-  dependencies. Agent configuration is never such a package: no job, build step or manifest
-  places, installs or imports a skill, rule or agent definition, apart from the workflow that syncs
-  or validates the agent configuration itself, as the guidance on where agent configuration lives
-  says.
-- Do not add glue steps that only read versions or forward setup data. Pass repository-owned
-  version files and inputs directly to the action that uses them whenever supported.
-- Keep workflow files concise: merge related setup and dependency commands into one clearly named
-  generic step when their execution order and conditions allow it. Do not split tool or package
-  installation into separate steps merely by dependency.
-- Environment configuration that tunes a tool — retry counts, timeouts, cache locations, path
-  entries — belongs in the step that installs or runs that tool, not in a step of its own. A step
-  whose whole body writes to `$GITHUB_ENV` is named for a concern rather than an action, and the
-  reader has to look elsewhere to find out which later step it affects. Write those exports at the
-  end of the owning step so the setting and its consumer stay together.
-- **A job that runs under a GitHub environment reads each secret and variable by one plain name**,
-  and the environment supplies its value for that stage: `secrets.FEED_URL`, never
-  `FEED_URL_STAGING` and `FEED_URL_PRODUCTION` selected by an expression on an input. A job that
-  selects between such names is a defect, never a pattern to copy: it moves under `environment:`
-  and reads the plain name.
+- `run` steps stay declarative. Control flow, validation, filesystem changes and other logic go in
+  checked-in scripts under `.github/scripts/`, preferably Python.
+- Don't hard-code runtime versions a shared action, reusable workflow or version file supplies: omit
+  `python-version` when shared Python automation provides it, and use `node-version-file: ".nvmrc"`.
+  Comment any explicit override with its reason.
+- Pass version files and inputs straight to the action that uses them; no glue step that only reads
+  versions or forwards setup data.
+- Merge related setup and install commands into one clearly named generic step when order and
+  conditions allow; don't split installs per dependency.
+- Tool-tuning environment settings (retries, timeouts, cache locations, path entries) are written at
+  the end of the step that installs or runs that tool, never in a step whose whole body writes
+  `$GITHUB_ENV`.
+- A required input is `required: true` with no `default`, and no step is skipped when it is empty.
+  An input is required unless it has a safe default or a documented supported absence. GitHub does
+  not enforce `required` on action inputs, so an action's script fails, naming the input, when the
+  value is empty.
+- Repository-owned Boolean inputs are named `use-<capability>`; rename declarations, conditions and
+  callers together with no old alias. Such toggles are for capabilities that really vary between
+  jobs. Keep external actions' input contracts.
+- An owned package the repository depends on is part of every job's setup, unconditionally: placed at
+  the path the dependency manifest declares (the same one the local bootstrap uses), requiring the
+  credentials that read it. No input that opts into it, no condition that skips it without
+  credentials, no separate CI path.
+- No job, build step or manifest places, installs or imports agent configuration (skills, rules,
+  agent definitions), except the workflow that syncs or validates it.
+- A job under a GitHub environment reads each secret and variable by one plain name and lets the
+  environment supply the stage's value. Selecting `FEED_URL_STAGING` or `FEED_URL_PRODUCTION` by an
+  expression is a defect: move the job under `environment:` and read `secrets.FEED_URL`.
 
 ## Names
 
-- Keep each workflow job's `name` plain static text. Do not interpolate matrix or other GitHub
-  expressions into a job name: skipped matrix jobs display the source expression instead of a
-  resolved label. Keep matrix values in the strategy and use a concise generic job name that
-  remains readable in every job state.
-- Name a workflow and its jobs the way the owner's other repositories name the same kind, such as a
-  test workflow whose job runs over a suite matrix or a lint job, and for the role each serves
-  across the repository, never for the one language, package or suite the repository holds today.
-  Read those repositories' workflows before naming one.
+- A job `name` is plain static text. Never interpolate matrix values or other expressions into it:
+  a skipped matrix job shows the raw expression. Matrix values stay in `strategy`.
+- Name workflows and jobs as the owner's other repositories name the same kind, for the role served,
+  not the language, package or suite present today. Read those workflows first.
 
 ## Dependency Installation
 
-- Declare project dependencies used by workflows in the repository's dependency manifests and
-  commit their lockfiles.
-- Run project-level installation commands such as `poetry install` or `npm install` in workflows.
-- Do not install individual project packages or embed their versions directly in workflow commands.
+- Declare workflow dependencies in the project's manifests and commit the lockfiles.
+- Run project-level installs (`poetry install`, `npm install`); never install individual project
+  packages or embed their versions in workflow commands.
 
 ## Test Jobs
 
-- **Pull-request test jobs skip draft pull requests and run once one is marked ready for review**,
-  so the pushes a draft takes while work is in flight start no test runs. The trigger's `types` add
-  `ready_for_review` to `opened`, `synchronize`, and `reopened`, and each test job carries
-  `if: github.event.pull_request.draft == false`. When a repository's pull-request test jobs still
-  run on drafts, add this once, as a permanent workflow change in that repository's source pull
-  request; never add it and revert it within a session. Cheaper non-test checks, such as lint, may
-  keep running on drafts. This bounds what drafts cost and is never a way past a failing test: no
-  test is skipped, disabled, or quarantined to reach green.
-- A job that runs a test suite stays within the time budget set for a suite.
+- Pull-request test jobs skip drafts: trigger `types` add `ready_for_review` to `opened`,
+  `synchronize` and `reopened`, and each test job has
+  `if: github.event.pull_request.draft == false`. Add this once, as a permanent change in the
+  repository's source pull request. Cheaper checks such as lint may still run on drafts.
+- This bounds draft cost only. Never skip, disable or quarantine a test to reach green.
+- A job that runs a test suite stays within the suite's time budget.

@@ -4,6 +4,7 @@ import { Stack } from "@dashboard/components/layout/stack";
 import { DetailsDialog } from "@dashboard/components/section/details-dialog";
 import { FloatingTip } from "@dashboard/components/section/floating-tip";
 import { SectionCard } from "@dashboard/components/section/section-card";
+import { PairedChartView } from "@dashboard/components/sections/paired-chart-view";
 import { Text } from "@dashboard/components/text/text";
 import { Type } from "@dashboard/components/text/type";
 import { Fill } from "@dashboard/components/ui/fill";
@@ -13,7 +14,7 @@ import { keyed } from "@dashboard/lib/keys";
 import type { TipAnchor } from "@dashboard/lib/tips";
 import { TONES } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
-import type { ChartItem, ChartSection, Tone } from "@dashboard/types";
+import type { AmountChart, ChartItem, ChartSection, Tone } from "@dashboard/types";
 import { type RefObject, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 const SERIES_COUNT = 8;
@@ -26,7 +27,7 @@ const SLICE_SPACING = 0.8;
 
 type ChartRows = {
   optionId: (index: number) => string;
-  section: ChartSection;
+  section: AmountChart;
   colors: string[];
   active: number | null;
   setActive: (index: number) => void;
@@ -67,7 +68,7 @@ function toneFill(tone: Tone): string {
   return `hsl(var(--${TONES[tone].color}))`;
 }
 
-function itemColors(section: ChartSection): string[] {
+function itemColors(section: AmountChart): string[] {
   if (section.kind === "bar") return section.items.map((item) => (item.tone ? toneFill(item.tone) : "hsl(var(--series-1))"));
 
   const series = seriesFor(section.items);
@@ -117,7 +118,7 @@ function Legend({ optionId, section, colors, sum, active, setActive, onOpen }: C
   );
 }
 
-function sliceAnchor(svg: SVGSVGElement, section: ChartSection, sum: number, index: number): TipAnchor {
+function sliceAnchor(svg: SVGSVGElement, section: AmountChart, sum: number, index: number): TipAnchor {
   const before = section.items.slice(0, index).reduce((total, item) => total + item.value, 0);
   const angle = ((before + section.items[index].value / 2) / sum) * 2 * Math.PI - Math.PI / 2;
   const rect = svg.getBoundingClientRect();
@@ -225,6 +226,10 @@ function Bars({ optionId, section, colors, max, active, setActive, onOpen }: Cha
 }
 
 export function ChartView({ section }: { section: ChartSection }) {
+  return section.kind === "paired" ? <PairedChartView section={section} /> : <AmountChartView section={section} />;
+}
+
+function AmountChartView({ section }: { section: AmountChart }) {
   const [active, setActive] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<TipAnchor | null>(null);
   const [opened, setOpened] = useState<number | null>(null);

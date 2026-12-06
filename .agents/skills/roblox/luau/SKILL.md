@@ -1,55 +1,84 @@
 ---
 name: luau
-description: Apply whenever Roblox Luau source is opened, read, reviewed, created, or modified, including scripts, modules, builders, tests, network contracts, and tooling configuration. Enforce readable typed code, server authority and exploit-resistant remotes, lifecycle cleanup, shared spatial definitions, and the checks configured by the consuming project.
+description: Apply whenever Roblox Luau source is opened, read, reviewed, created or modified, including scripts, modules, builders, tests, network contracts and tooling configuration. Enforces readable strictly typed code, server authority and exploit-resistant remotes, safe player data and purchases, lifecycle cleanup, shared spatial definitions, and the project's configured checks.
 short_description: 'Apply Roblox Luau conventions when reading or changing game code and tooling.'
 user-invocable: false
 ---
 
 # Roblox Luau
 
-Use this skill even for reading existing Roblox Luau so proposed changes follow its ownership and contracts. Inspect the repository's current conventions and canonical implementation before editing. Reading source alone does not require changing it or running the whole validation suite. User instructions and the actual change determine scope.
+Read the repository's conventions and canonical implementation before editing. Reading code does not
+require changing it or running the whole suite.
 
-Use the required Core/Features architecture and typed server platform ports. Use Rokit, Wally, Rojo, Blink, and `just` as the required toolchain. Use React Luau with ReactRoblox for Roblox UI. Read [architecture and platform contracts](references/architecture.md) when changing ownership, composition, network contracts, environment detection, persistence, or security, and [lint and test tooling](references/tooling.md) for commands and checks.
+| Read | When |
+| --- | --- |
+| [Architecture](references/architecture.md) | Changing ownership, composition, ports, networking, environment or secrets |
+| [Client security](references/client-security.md) | Writing or reviewing a server handler for anything a client drives: remotes, prompts and detectors, Touched, movement, trades, replicated values |
+| [Player data and purchases](references/player-data.md) | Changing saved data, ProfileStore use, or a purchase |
+| [Tooling](references/tooling.md) | Running or configuring checks and tests |
 
-## Dependencies
-- `pre-production`
+The stack is Core/Features with typed server platform ports; Rokit, Wally, Rojo, Blink and `just`;
+React Luau with ReactRoblox for UI.
 
-## Readable, focused implementation
+## Readable code
 
-Follow [Roblox's style guide](https://roblox.github.io/lua-style-guide/) and the corroborating [DevForum discussion](https://devforum.roblox.com/t/roblox-lua-style-guide-keep-code-clean-and-consistent/415376). Prefer descriptive names, expanded statements, small cohesive functions, explicit dependencies, and one canonical implementation. Split startup, network dispatch, gameplay services, presentation, camera, and UI when they have independent responsibilities. Do not hide compressed or brittle code behind a framework.
+- Follow [Roblox's style guide](https://roblox.github.io/lua-style-guide/): descriptive names,
+  expanded statements, small cohesive functions, explicit dependencies, one canonical
+  implementation. Split startup, network dispatch, gameplay services, presentation, camera and UI
+  when their responsibilities are independent; never hide compressed or brittle code behind a
+  framework, and don't impose a large architecture on a small feature.
+- Use the checked-in formatter settings. Keep a repository-wide mechanical format separate from
+  behavioral changes, and avoid unrelated rewrites in a small fix.
+- Separate logical groups with one blank line (imports, module state, functions, guards,
+  construction, state changes, animation, cleanup); keep tightly related statements together, such
+  as an instance and its properties. Passing a formatter is not proof of readability.
+- `--!strict` in new and rewritten runtime modules. Define precise types for profiles, snapshots,
+  spatial definitions, props and tagged network unions; refine unknowns at boundaries. Never use
+  blanket `any`, disabled diagnostics or broad lint suppression to go green; inspect dependency
+  type exports before casting, and fix a missing contract at its owner.
 
-Use explicit Luau syntax and the checked-in formatting settings. Keep a repository-wide mechanical format separate from behavioral changes. Avoid unrelated rewrites during a small fix.
+## Server authority
 
-Separate logical groups with a single blank line: services/imports, module state, function definitions, guards, object construction, state changes, animation, and cleanup. Keep tightly related statements together, such as an instance and its property assignments; do not insert a blank line after every statement. Choose boundaries by responsibility, not a fixed line count. Passing a formatter or linter is not proof of readability: inspect the formatted result and retain intentional grouping.
+- Authoritative state and rewards live on the server; a client request is an intention. Parse
+  unknown input into bounded tagged values, reject non-finite numbers and invalid indices, and
+  validate eligibility, session and round identity, ownership, proximity, targets, costs and rate
+  limits. Static types do not validate client data.
+- Development commands require server-side authorization.
+- Separate animation and camera completion from authoritative resolution: missing assets, slow
+  rendering or canceled effects never stall gameplay. Keep content definitions, gameplay services
+  and client presentation distinct.
 
-Use `--!strict` for new and rewritten runtime modules. Define precise profiles, snapshots, spatial definitions, component props, and tagged network intent/event unions. Refine unknown values at boundaries. Do not use blanket `any`, disabled diagnostics, or broad lint suppression to make checks green. Inspect actual dependency type exports before adding casts; fix a missing contract at its owner.
+## Durable state
 
-## Authority and durable state
-
-Keep authoritative state and rewards on the server. Client requests express intentions. Parse unknown input into bounded tagged values, reject non-finite numbers and invalid indices, and validate player eligibility, session/round identity, ownership, proximity, targets, costs, and rate limits. Static types do not validate client data. Read [client security](references/client-security.md) before writing or reviewing a server handler for anything a client drives: remotes, prompts and detectors, Touched, movement, trades or replicated values.
-
-Preserve session ownership, serialized saves, failed-load protection, shutdown saves, and once-only rewards. Never overwrite a failed load with defaults. Keep the save contract unchanged unless the task changes it, migrating as **Data compatibility** says. Read [purchase integrity](references/purchases.md) before adding or changing a purchase. Use isolated Studio profiles and validation keys when testing persistence. Development commands require server-side authorization.
-
-Separate animation/camera completion from authoritative resolution. Missing assets, slow rendering, or canceled effects must not stall gameplay. Keep content definitions, gameplay services, and client presentation distinct without imposing a large architecture on a small feature.
-
-## Structured player persistence
-
-Use ProfileStore through one typed server-side owner for structured player data. Preserve session ownership, failed-load protection, cancellation during load, save/rejoin behavior, and released progress. Read [ProfileStore integration guidance](references/player-data.md) before changes.
-
-## Data compatibility
-
-**A save refers to content by a fixed save key, never by its name or code identifier.** An item, spell, quest or any other content a profile stores a reference to carries a key written once into its own definition, never computed from its name or ID at runtime, and the profile reads and writes only that key through one lookup the content's module owns. A key is never changed or reused, and a spec holds every key against a frozen list, so renaming content's display name, code identifier or catalog ID changes no save. Every change to the saved shape ships a tested, append-only migration and a guard test catches one that does not, in every game from its first saved profile, as [player data](references/player-data.md) says.
+- Preserve session ownership, serialized saves, failed-load protection, shutdown saves and
+  once-only rewards. Never overwrite a failed load with defaults. Use ProfileStore through one typed
+  server-side owner.
+- Keep the save contract unchanged unless the task changes it. A save refers to content by a fixed
+  save key written once into its definition, never computed from a name or ID, through one lookup
+  the content module owns; keys are never changed or reused, and a spec holds every key against a
+  frozen list. Every saved-shape change ships a tested append-only migration with a guard test,
+  from a game's first saved profile.
+- Test persistence with isolated Studio profiles and validation keys.
 
 ## Spatial ownership
 
-Use explicit map IDs; never infer map identity from arbitrary coordinate thresholds. Author geometry, destinations, navigation, doors, spawns, and protected areas relative to named map/model frames and share those definitions between builders and runtime consumers. Named bounds can locate a player in a combined test map, but authoritative place/map identity remains explicit.
+- Use explicit map IDs; never infer map identity from coordinate thresholds. Named bounds may
+  locate a player in a combined test map, but identity stays explicit.
+- Author geometry, destinations, navigation, doors, spawns and protected areas relative to named
+  map or model frames, shared between builders and runtime. Numeric coordinates are fine as authored
+  content; duplicated positions and implicit identity are the problem.
+- Movable anchors are named attachments or tagged instances; validate proximity against their
+  current server position. Keep stable authored quest destinations when actors move or stream out.
+- Check whole protected footprints, not centers. A spatial regression test moves a frame or anchor
+  and verifies its consumers together.
 
-Use named attachments or tagged instances for movable interaction anchors. Validate proximity against their current server position. Retain stable authored quest destinations when actors move or stream out. Numeric coordinates are valid authored content; duplicated positions and implicit identity are the problem. Check whole protected footprints, not only object centers. Focused spatial regressions should move a frame or anchor and verify its consumers together.
+## Lifecycle
 
-## Own lifecycle and cancellation
+- Connections, render callbacks, tweens, spawned and delayed work, and camera ownership each have
+  an explicit owner and cleanup path.
+- Invalidate stale work on unmount, character replacement, streaming removal, encounter exit and
+  shutdown; check generation or session identity after every async wait.
+- Restore prior state rather than guessed defaults; release held inputs even on failure.
 
-Give connections, render callbacks, tweens, spawned/delayed work, and camera ownership an explicit owner and cleanup path. Invalidate stale work on unmount, character replacement, streaming removal, encounter exit, and shutdown. Check generation/session identity after every relevant asynchronous wait. Restore prior state rather than guessed defaults; release held inputs even on failure.
-
-## Keep guidance current
-
-Record verified reusable Luau/tooling issues and solutions here or in its references. A lesson whose subject another skill owns goes there, and game-specific rules go in the project skill. Replace superseded guidance, label unresolved limits, and leave evidence/logs in the workspace. Edit canonical `.agents` content only; generated provider mirrors belong to Agent Sync.
+Record a verified reusable Luau or tooling lesson here or in a reference; game-specific rules go in
+the project's guidance.

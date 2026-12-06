@@ -6,185 +6,129 @@ paths:
 - '**/*.tsx'
 ---
 
-# TypeScript Rules
+# TypeScript
 
-## Types And Interfaces
+## Types
 
-- Enable strict mode in `tsconfig.json`.
-- Avoid `any`; use `unknown` with type guards instead.
-- Give exported functions explicit return types.
-- Use `interface` for object shapes that may be extended and `type` for unions, intersections, and utility types.
-- Mark type-only imports with `type`.
-- Give generics meaningful names and constrain them when possible.
-- Prefer built-in utility types such as `Partial`, `Required`, `Pick`, `Omit`, and `Record` over equivalent hand-written shapes.
-- Do not use `React.FC`; type props explicitly. Use `ComponentProps<typeof Component>` to extract component props and `PropsWithChildren` when a component accepts children.
-- Prefer const objects with inferred value unions over enums for tree-shaking.
+- `strict` is on in `tsconfig.json`. No `any`: use `unknown` with type guards.
+- Exported functions have explicit return types. Type-only imports use `import type`.
+- `interface` for object shapes that may be extended; `type` for unions, intersections and utility
+  types. Prefer `Partial`, `Required`, `Pick`, `Omit`, `Record` to hand-written equivalents.
+- Generics have meaningful names and constraints where possible.
+- No `React.FC`: type props explicitly, with `PropsWithChildren` for children and
+  `ComponentProps<typeof X>` to reuse a component's props.
+- Prefer a const object with a derived union to an `enum`:
 
 ```typescript
-import type { ComponentProps, PropsWithChildren } from "react";
-
-interface ButtonProps {
-  variant: "primary" | "secondary";
-  onClick: () => void;
-}
-
-function Button({ variant, onClick, children }: PropsWithChildren<ButtonProps>) {
-  // ...
-}
-
-const Status = {
-  Active: "active",
-  Inactive: "inactive",
-} as const;
-
+const Status = { Active: "active", Inactive: "inactive" } as const;
 type Status = (typeof Status)[keyof typeof Status];
 ```
 
-## Module Structure
+## Modules
 
-- A TS/TSX module must own a broad domain, not a single feature, action, watcher, or one-shot helper. Name modules after the domain (`payments.ts`), not the feature (`refundPayment.ts`).
-  **A component module is the exception, here and in the subfolder and fewer-files bullets below**:
-  it exports exactly one component, as the general React rule states, and its domain becomes the folder
-  those files share, however few lines each holds. The exception covers a component that earns its
-  place under the general React rule's **Components and Props**; a module whose component that rule calls
-  another's variant or a hook's wrapper merges like any other fragment.
-- Avoid role-suffixed file names like `*Action.ts`, `*Lookup.ts`, `*Watcher.ts`, `*Extractor.ts`, `*Url.ts`, or `*Collections.ts`; the folder already conveys the role.
-- Cross-domain helpers belong in a generic `utils` or `lib` module, not in a module named after a single feature.
-- Split a domain module into a subfolder only when the single file would exceed approximately 1000 lines. Name the folder after the domain and its files after subareas.
-- When renaming or merging a module, update every importer in the same commit. Do not leave a re-export shim at the old location.
-- **Fewer files, and fewer functions in them, is the default.** Each one is a cost every later reader
-  pays: another place to look, another name to learn. A module whose public surface is one function,
-  one small type, or one constant has not earned a file — merge it into the module that already owns
-  its concern. Several modules that each hold one symbol of one shape are one module under several
-  names.
-- A function with one caller belongs in that caller unless it is genuinely reused, genuinely
-  recursive, or long enough that inlining would bury the caller's own shape.
-- **A module that only forwards is not a layer.** When every function in it is one call to the module
-  beneath with the same arguments, delete it and let consumers reach that module.
-- Never alias a project import to a second name. A collision between two modules' exports is a naming
-  defect in one of them; rename it rather than aliasing at the import site.
+- A module owns a broad domain and is named for it (`payments.ts`, not `refundPayment.ts`). No
+  role-suffixed names (`*Action.ts`, `*Lookup.ts`, `*Watcher.ts`, `*Extractor.ts`, `*Url.ts`,
+  `*Collections.ts`); the folder conveys the role. Cross-domain helpers go in a generic `utils` or
+  `lib` module.
+- Split a domain module into a subfolder (named for the domain, files for subareas) only past about
+  1,000 lines.
+- Fewer files and functions is the default. A module whose public surface is one function, small
+  type or constant merges into the module that owns its concern; several one-symbol modules of one
+  shape are one module.
+- A component module is the exception to the broad-domain, subfolder and fewer-files bullets: it
+  exports one component (`general-react.md`), and its domain becomes the folder those files share. A
+  component that is another's variant or a hook's wrapper merges like any other fragment.
+- A function with one caller lives in that caller unless it is reused, recursive, or long enough that
+  inlining would bury the caller's shape.
+- A module whose every function is one call to the module beneath with the same arguments is deleted;
+  consumers import the module beneath.
+- Renaming or merging a module updates every importer in the same commit, with no re-export shim left
+  behind.
 
 ## Imports
 
-- **Import each name from the module that defines it**, and keep no index file that re-exports a
-  folder's modules (a barrel). Importing through a barrel makes the bundler, the dev server and the
-  test runner load every module it re-exports, which slows builds, cold starts and tests and pulls
-  unused code into a bundle, and it gives every symbol a second path to reach it by. An editor's
-  auto-import and a rename both work on the defining path, so a direct import costs no upkeep.
-- A package published to consumers outside the repository keeps the one entry point its manifest
-  declares as its public surface; nothing inside the repository imports through it.
+- Import each name from the module that defines it. No barrel (an index file re-exporting a folder):
+  it makes bundlers, dev servers and test runners load every re-exported module and gives each symbol
+  a second path.
+- A package published outside the repository keeps its one manifest entry point; nothing inside the
+  repository imports through it.
+- Never alias a project import to a second name; a collision is a naming defect to fix by renaming.
 
 ## Functions
 
-- **A function whose body is one call to the canonical function is banned**, whether it forwards its
-  arguments unchanged or supplies a fixed value for one of them. Call the canonical function at the
-  use site and name the argument there. Several call sites passing the same constant is not a defect
-  and does not earn a wrapper to hold it.
-- The same rule applies to third-party functions and constructors: call their native operation
-  directly with the required arguments. An external signature does not justify a fixed-argument
-  forwarding helper.
-- Name a guard for the condition it asserts rather than the outcome it prevents, so the call site
-  reads as the rule that must hold. Keep the name truthful to what the guard actually checks.
-- Do not rebind a parameter to a second local name when the value is unchanged; name the parameter
-  correctly in the signature instead.
-- Give domain-specific parsers, builders and formatters domain-qualified names. A generic name
-  promises that any compatible input is accepted and collides when two domains are imported together.
-- **Widen a narrow helper rather than writing a second one beside it.** Two live implementations of
-  one guard, check or transform is the defect whichever came first; a differing error type or
-  argument shape is a parameter, not a reason to keep both. A differing message is neither: a
-  function that throws owns one message for the condition it refuses, takes no error text from its
-  callers, and receives only the facts that message formats, such as a limit.
+- A function whose body is one call to another function, forwarding its arguments or fixing one of
+  them, is banned; call the target at the use site and name the argument there. This holds for
+  third-party functions and constructors too, and several call sites passing the same constant don't
+  earn a wrapper.
+- Widen a narrow helper rather than writing a second guard, check or transform beside it; a differing
+  error type or argument shape is a parameter. A function that throws owns one message for the
+  condition it refuses, takes no error text from callers, and receives only the facts it formats,
+  such as a limit.
+- Name a guard for the condition it asserts, not the outcome it prevents, and keep it truthful to
+  what it checks.
+- Don't rebind an unchanged parameter to a second local name; name the parameter right.
+- Domain-specific parsers, builders and formatters carry domain-qualified names.
 
-## Constants
+## Constants and Configuration
 
-- Declare constants at the top of the module, after the imports.
-- Every module-level declaration states its type, through `as const` or an explicit annotation. An
-  untyped module-level name is a finding on its own, whatever it holds.
-- **Several constants of one shape are a data structure, not a pile of names.** Parallel per-kind
-  values become one mapping keyed by the union that names those kinds, read at the use site.
-- A value its owner is likely to change on its own, without changing the code that reads it — an
-  endpoint, an identity, a feature switch, a timeout or poll interval the owner expects to revisit —
-  belongs in typed configuration even with a safe default; capitalization does not make it
-  invariant. Every other value — one nobody expects to change except together with the code that
-  reads it, including every value that code's correctness fixes — stays a typed constant beside
-  that code. What kind of value it is never decides which, and where the evidence settles neither
-  side, the value stays where its owner put it.
-- Read environment variables only in the owning typed configuration module. Import validated values
-  elsewhere, and keep server secrets out of modules that browser code can import.
-- That module validates every required configuration value when it loads, a value being required
-  unless it has a default a production deployment can run on with full behavior or its owner
-  documents a supported absence, through the repository's schema validator where it has one, refusing an empty
-  string as it refuses an absent one, such as `z.string().min(1)`, and throws naming the missing
-  value. A read that lets an unset value through, such as `process.env.NAME || null` or
-  `?? ''`, followed by code that skips its work on the empty value, is the defect that section names.
-- Extract a literal only when it is reused or carries domain meaning. Keep trivial single-use
-  literals inline.
-- Do not prefix a name with the area it already lives in. The module path says it; add a qualifier
-  only for a real collision, or when the name travels outside its home.
-- **Never write out a list of names as string literals when a type already declares them.** Derive
-  the set from that type, so adding a member cannot silently leave the list behind.
+- Constants go at the top of the module after the imports. Every module-level declaration states its
+  type, by `as const` or annotation; an untyped one is a finding.
+- Several constants of one shape become one mapping keyed by the union that names the kinds.
+- Never list names as string literals when a type declares them; derive the set from the type.
+- Extract a literal only when it is reused or carries domain meaning.
+- Don't prefix a name with the area it already lives in, unless there is a real collision or the
+  name travels outside its home.
+- A value its owner may change without changing the code that reads it (endpoint, identity, feature
+  switch, a timeout or poll interval they expect to revisit) goes in typed configuration, even with a
+  safe default. A value that changes only with its code stays a typed constant beside it. When
+  evidence settles neither, leave it where its owner put it.
+- Read environment variables only in the owning typed configuration module, and keep server secrets
+  out of modules browser code can import.
+- That module validates every required value at load, through the repository's schema validator,
+  refusing empty like absent (`z.string().min(1)`) and throwing with the value's name. A value is
+  required unless its default runs production with full behavior or its owner documents a supported
+  absence. `process.env.NAME || null` or `?? ''` followed by code that skips its work is the defect.
 
-## External Data And Errors
+## External Data and Errors
 
-- Implement the one contract the boundary actually has. Do not widen a type or add a branch for a
-  shape that is not part of it, and prefer fixing the call site over adding defensive conversion in a
-  shared helper.
-- Do not add speculative fallbacks for a dependency's surface — no catching a missing-method error to
-  try another call path. Call the method the contract states and update it explicitly when it
-  changes.
-- Do not wrap a canonical lookup in a `catch` that swallows the failure and continues with a guessed
-  value or a degraded mode. Handling a legitimate *state* of the data is fine; inventing a substitute
-  when the source is unavailable or malformed hides drift and turns an outage into wrong behavior.
-- Catch the specific error type, never a bare catch-all, unless the handler compensates for a durable
-  trace and then re-throws.
+- Implement the one contract a boundary has. Don't widen a type or branch for a shape outside it;
+  fix the call site rather than adding defensive conversion in a shared helper.
+- No speculative fallback for a dependency's surface, such as catching a missing method to try
+  another; call what the contract states and update it explicitly when it changes.
+- Never wrap a canonical lookup in a `catch` that continues with a guessed value or degraded mode.
+  Handling a legitimate state of the data is fine; inventing a substitute for an unavailable source
+  turns an outage into wrong behavior.
+- Catch the specific error type, never a catch-all, unless the handler undoes a durable effect it
+  made, then re-throws.
 
 ## Suppressions
 
-- **Never add a suppression.** No `@ts-ignore`, no `@ts-expect-error`, no `biome-ignore`, no
-  `eslint-disable`, no new entry in a tool's ignore list, and no lowered threshold.
-- A suppression removes the report and leaves the thing reported exactly where it was. It reads
-  identically whether its author weighed the finding and judged it wrong or never looked, so the next
-  reader cannot tell which, and the exemption outlives whoever had a reason for it.
-- Fix what the tool reports about our own code, publish types at the source when the package is
-  ours — read from whose repository it is, not from whether it lives in this one — or leave our own
-  report standing. A red run carrying known reports is a truthful record of work
-  still to do.
-- **A third-party package's missing or incomplete types are that package's gap, never ours.** Write
-  no declaration file, `declare module`, cast or wrapper to quiet them, and leave no report of
-  theirs standing: the category that reports them is turned off once in the tool's configuration,
-  or filtered once by the repository's lint gate, with its reason beside it, for every package and
-  every file, never for one named package — the one configuration entry this section admits. A category turned off for dependencies is off for our own code too; the
-  checks that stay on keep our own errors reported.
+- Never add `@ts-ignore`, `@ts-expect-error`, `biome-ignore`, `eslint-disable`, a tool ignore-list
+  entry or a lowered threshold. A suppression hides the report and leaves the problem.
+- Fix what a tool reports about our own code, publish types at the source when the package is ours
+  (judged by whose repository it is), or leave the report standing: a red run is a truthful record.
+- A third-party package's missing or incomplete types are its gap: write no declaration file,
+  `declare module`, cast or wrapper. Turn that report category off once in the tool's configuration,
+  or filter it once in the lint gate, with the reason beside it, for every package and file, never
+  one named package. This is the only configuration entry admitted; it applies to our code too, and
+  every other check stays on.
 
 ## Comments
 
-- **The code carries its own explanation, so it carries no comments.** A name, a type, and a
-  function small enough to read at once say what a sentence beside them would, and they cannot drift
-  from the code the way the sentence does. Where a line needs prose to be understood, rename it,
-  split it, or give the value a type that states what it is. That includes JSDoc on a prop, field,
-  type or component: a prop's name and type carry what the block would say.
-- The exception is a directive the compiler or a build tool reads, such as a triple-slash
-  reference, which is not prose and stays. A suppression a sweep finds is not deleted as a comment:
-  **Suppressions** governs it, and none is added.
-- **The other exception is behavior somebody else owns, which no amount of renaming can make the
-  code show.** A framework that consumes its own headers before your code runs, a browser that sends
-  a request for a document when nobody navigated, a library whose call means something other than it
-  reads: the reason lives outside this repository, so the code cannot state it and the next reader
-  cannot derive it. One or two lines, factual, about the external behavior alone.
-- A requirement behind a value the code states — a minimum length, a format, a header a standard or
-  library requires — is not that exception: the value and its test state it. Nor is a workaround
-  the code already makes evident, such as a comment naming the parser a vendor ships that the code
-  replaced.
-- Judge it by where the reason lives, never by how surprising the line looks. A branch that puzzles a
-  reader because the code around it is tangled is a refactor; the same branch puzzling them because a
-  protocol says something unexpected is the comment this exception is for.
-- **A sweep that removes comments is where this exception gets lost**, because such a comment reads
-  like every other one and its subject is the thing the sweeper cannot see. Before deleting a comment,
-  ask whether it names something outside this repository; keep it when it does.
+- Code carries no comments, JSDoc on props, fields, types and components included. Where a line
+  needs prose, rename it, split it or give it a type that says what it is.
+- Compiler and build-tool directives, such as triple-slash references, stay. A suppression found in
+  a sweep is governed by **Suppressions**, not deleted as a comment.
+- One or two factual lines are kept for behavior someone else owns that the code cannot show: a
+  framework consuming headers first, a browser requesting a document unprompted, a library call that
+  means something other than it reads. Judge by where the reason lives: a branch confusing because
+  the code is tangled is a refactor.
+- A requirement behind a value the code states (a minimum length, a format, a required header) or a
+  workaround the code makes evident is not that exception.
+- A sweep that removes comments asks of each whether it names something outside this repository and
+  keeps it when it does.
 
 ## Guardrails
 
-- Do not delete feature logic because it looks extra. Check the active request, the nearby tests, and
-  the call sites before concluding that newly added code is dead.
-- Where a cleanup instruction meets clear feature intent, preserve the behavior and ask rather than
-  removing the feature.
+- Don't delete feature logic because it looks extra: check the request, nearby tests and call sites
+  first. Where cleanup meets clear feature intent, keep the behavior and ask.

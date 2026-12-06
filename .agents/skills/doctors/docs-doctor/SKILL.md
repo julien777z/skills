@@ -1,200 +1,91 @@
 ---
 name: docs-doctor
-description: Find and fix documentation that no longer matches the code. It covers paths, commands, symbols, variables, and flags that do not exist, behavior the code no longer has, history narration, repeated explanations, descriptions of inputs and options that do not say what the value is, paths only one machine has, and README structure against the repository's README rules. Use to audit docs, READMEs, docstrings, or stale references across a repository. Run only when the user asks for it.
+description: Find and fix documentation that no longer matches the code — paths, commands, symbols, variables and flags that don't exist, behavior the code no longer has, history narration, repeated explanations, descriptions of inputs and options that don't say what the value is, one-machine paths, and README structure against the README rules. Use to audit docs, READMEs, docstrings or stale references across a repository. Run only when the user asks for it.
 short_description: 'Find and fix documentation that no longer matches the code.'
 ---
 
 # Docs Doctor
 
-Documentation describes what exists now. This doctor finds every sentence that describes something
-else.
+Documentation describes what exists now; this doctor finds every sentence that describes something
+else. Run `doctor-protocol` with this rubric, applying the repository's documentation and README
+rules (`readme.md`).
 
-## Dependencies
-- `doctor-protocol`
-- `pre-production`
-- `engineering-conventions`
-- `get-doctors`
-- `council`
+## Scope
 
-## Inventory
+- Every README and docs tree, docstring, and manifest, action, workflow or settings-model
+  description of an input, option or field, with every path, command, symbol, variable, flag, URL
+  and behavior each names, resolved against the current tree, manifest-declared commands, runner
+  targets and settings models.
+- Exclude agent guidance (the guidance doctor's), generated docs (correct their generator) and
+  vendored documents.
 
-Run `doctor-protocol`.
+## Pre-pass
 
-Apply the repository's documentation and README rules; this doctor never restates them.
+- A script in the run's files extracts every backticked token, link target and fenced command from
+  each Markdown file and docstring, classified as path, command, symbol, env name, flag or URL.
+- Resolve paths against the tree; check relative links and heading anchors with an offline link
+  checker; check each command's program and script against manifest scripts, runner targets and
+  shipped executables; env names and flags against settings models and argument declarations;
+  symbols by whole-word source search.
+- Compare each README inputs table with the declared action or workflow inputs, by name and default.
+- Search docs for history words (formerly, used to, no longer, replaces, deprecated, kept for,
+  backwards compat, previously) and one-machine paths (`/home/`, `/Users/`, `/tmp/`, drive letters).
+- A resolved reference needs no reader; reviewers judge only unresolved rows and what no step covers.
 
-Every README and documentation tree; every docstring; every description a manifest, action,
-workflow or settings model gives an input, option or field; and, for each, every path, command,
-symbol, variable, flag, URL, and described behavior it names. Agent guidance files belong to the
-doctor `get-doctors` lists for agent guidance, every lens included. Resolve each reference against
-the current tree, the commands the manifests declare, the runner's targets, and the settings models.
-Generated documentation is excluded and corrected at its generator; vendored documents are
-excluded as another owner's.
-
-**Shared index.** From the index `doctor-protocol`'s **Share The Index** keeps, this doctor reads
-the file inventory, symbol table, dependency list with each manifest's scripts, and configuration
-names. It writes the reference table: one row per reference with its document, line, kind and
-whether it resolved.
-
-### Pre-Pass
-
-These are the mechanical steps `doctor-protocol` runs once before any reviewer reads. They fill the
-reference table: a reference that resolved is read by nobody, and a reviewer judges only the rows
-that did not and the lenses no step covers. A tool the repository does not configure is handled as
-`doctor-protocol`'s **Measure Before Fan-Out** says.
-
-- **Extract** — a script kept in the run's working files lists, per Markdown file and docstring,
-  every backticked token, link target and fenced command, each classified as a path, command,
-  symbol, environment name, flag or URL.
-- **Paths and links** — each path resolved against the tree; relative links and heading anchors
-  with an offline link checker.
-- **Commands** — each command's program and script name against the manifests' scripts, the
-  runner's targets and the executables the repository ships.
-- **Environment names and flags** — each against the settings models and the commands' own
-  argument declarations.
-- **Symbols** — a whole-word search of the source for each.
-- **Inputs tables** — each README's inputs table against the inputs its action or workflow
-  declares, by name and default.
-- **History words and one-machine paths** — the searches below, over documentation and
-  descriptions.
-
-```sh
-lychee --offline --no-progress '**/*.md'
-rg -nw '<symbol>' <source roots>
-rg -ni 'formerly|used to|no longer|replaces|deprecated|kept for|backwards compat|previously' -g '*.md'
-rg -n '/home/|/Users/|/tmp/|[A-Za-z]:\\' -g '*.md'
-```
-
-### Measures
-
-The counts `doctor-protocol` takes before the audit and again after the fixes: documents and
-docstrings in scope; references extracted and unresolved, by kind; broken links and anchors;
-history-word and one-machine-path hits; and inputs-table rows that disagree with their declaration.
-The unresolved counts read zero when the run is finished.
+Measures: documents and docstrings in scope; references extracted and unresolved by kind; broken
+links and anchors; history-word and machine-path hits; inputs-table disagreements. Unresolved counts
+reach zero.
 
 ## Lenses
 
-Every finding is recorded in `doctor-protocol`'s
-finding shape: its fix is the corrected reference or the sentence to delete, and its proving check
-is the pre-pass step that listed it returning nothing for that row.
-
-### Unresolvable References
-
-Flags a path, command, symbol, variable, flag, link or anchor named in prose that the tree, a
-manifest, or the runner does not have. Reach: partition.
-
-- every unresolved row of the reference table, by kind: path, link and anchor, command, environment
-  name, flag, symbol;
-- every inputs-table row whose name or default disagrees with the declared input;
-- every fenced command whose program resolves but whose subcommand, script or flag does not.
-
-Remedy: the reference is corrected to what exists; where the thing is gone, the sentence goes with
-it, apart from a command that ought to exist, which **Dispositions** settles. Left alone: a placeholder written as one, such as a name in angle brackets; a URL outside the
-repository, which is checked only when the run has network access and is reported unchecked
-otherwise; and a reference inside generated documentation, fixed at its generator.
-
-### Retired Behavior
-
-Flags a described behavior the code no longer has, or a described default, order, or response the
-code contradicts. Reach: partition.
-
-- every sentence stating a default, a limit, an order of steps, a response or an error: read
-  against the declaration or handler that decides it;
-- every documented command's described effect, against the script or target it runs;
-- every setup or usage sequence, walked against the manifests and bootstrap it names;
-- every docstring whose summary names a behavior its body no longer has.
-
-Remedy: the sentence states what the code does, or is deleted when the behavior is gone. Left
-alone: a statement of intended behavior the code fails to meet, which is a defect in the code and
-is fixed there, as `doctor-protocol`'s **Resolve The Scope** says.
-
-### History Narration
-
-Flags documentation that recounts what changed: "formerly", "used to", "replaces", migration
-tables, upgrade notes, and deprecation prose, against `engineering-conventions`' **Documentation**
-conventions. Git history is the record of what changed. Reach: partition.
-
-- every history-word hit in a document or a description;
-- every table or section whose columns or headings are a before and an after.
-
-Remedy: the sentence is deleted rather than reworded as history, and what still holds is stated in
-the present. Left alone: a changelog or release record whose purpose is that history; and history
-narration inside code comments and docstrings, which belongs to the doctor `get-doctors` lists for
-code slop.
-
-### Structure
-
-Flags README shape against the repository's README rules, one explanation repeated across
-documents where one home and a link would do, and content whose reader is not the document's
-reader, such as a runbook or design specification in a README. Reach: whole repository.
-
-- every README against the README rule, bullet by bullet: its heading, its sections
-  and their order, its Local Development commands, and for an action or library its Features,
-  Examples and Inputs table;
-- every explanation that appears in two documents, matched by the commands, paths and headings
-  they share;
-- every section whose reader is an agent, an operator or a designer rather than the document's own.
-
-Remedy: a README is restructured to the rules rather than patched one heading at a time; a
-repeated explanation collapses to one home and a link; misplaced content moves to the document
-whose reader acts on it. Left alone: a short restatement at a point of use that links its home.
-
-### Descriptions
-
-Flags a description that does not tell its reader what the value or operation is. Reach: partition.
-
-- every description of an input, output, option, setting or field, against `engineering-conventions`'
-  **Repository Text**: one that restates the flag or variable the value becomes, stands a
-  value grammar in place of words, or lists which callers use it;
-- every route handler's docstring, against the FastAPI rules' **Route Metadata**: one that restates
-  the router's prefix, tag or guard, or names the caller, in place of the operation.
-
-Remedy: a plain sentence saying what the value is, or what the operation does, and for a value
-from a fixed set what each one does. Left alone: an external action's or library's own
-descriptions; and docstring length and style, which belong to the doctor `get-doctors` lists for
-code slop — this doctor takes a docstring only for a nonexistent thing, a retired behavior or a
-route description.
-
-### Machine And Example Values
-
-Flags prose that holds a value from one machine or one person's data, against `engineering-conventions`'
-**Examples And Paths** and **Whose Standards Apply** conventions. Reach: partition.
-
-- every one-machine-path hit: a home directory, a temporary directory, the place a checkout sits, a
-  drive letter;
-- every environment named without its full domain name;
-- every sample value in an example that is shaped like a real identifier, address or amount rather
-  than a plainly synthetic one.
-
-Remedy: a path from the repository root, or the file named for what it is and how a reader obtains
-it; the environment's full domain name; a newly invented synthetic value keeping only the trait the
-example turns on. Left alone: a literal a protocol or provider defines for every caller, and the
-same values in source code, which belong to the doctor `get-doctors` lists for code slop.
+- **Unresolvable References:** fix every unresolved path, link, anchor, command, env name, flag and
+  symbol to what exists, or delete the sentence when the thing is gone; fix inputs-table rows whose
+  name or default disagrees with the declared input and fenced commands whose subcommand, script or
+  flag doesn't resolve. Leave angle-bracket placeholders; external URLs are checked only with
+  network, otherwise reported unchecked.
+- **Retired Behavior:** check every stated default, limit, step order, response and error against its
+  declaration or handler, each documented command's effect against its script, every setup or usage
+  sequence against manifests and bootstrap, and each docstring summary against its body. Rewrite to
+  what the code does or delete what is gone. Where a document states intended behavior the code
+  fails to meet, fix the code, not the document.
+- **History Narration:** delete — not reword as history — formerly, used-to and replaces text,
+  migration tables, upgrade notes, deprecation prose and before-and-after tables, stating what still
+  holds. Keep changelogs and release records. Code-comment history is the code-slop doctor's.
+- **Structure:** restructure each README to the README rules (heading, sections and their order,
+  local development commands; for an action or library, features, examples and an inputs table)
+  rather than patching headings one at a time. Collapse an explanation repeated across documents
+  into one home plus a link, losing no distinct fact; move content whose reader is an agent,
+  operator or designer (runbooks, design specs) out of the README to a document that reader uses.
+  Short point-of-use restatements that link home stay.
+- **Descriptions:** rewrite each input, output, option, setting or field description as a plain
+  sentence saying what the value is, and what each value of a fixed set does — not the flag's name
+  restated, value grammar in place of words, or a list of callers. Route handler docstrings state the
+  operation, not the router's prefix, tag, guard or caller (`fastapi.md`). External actions' and
+  libraries' own descriptions stay; docstring length and style are the code-slop doctor's.
+- **Machine And Example Values:** replace home, temp, checkout and drive-letter paths with
+  repository-root paths or a file named for what it is and how to get it; name environments by their
+  full domain; replace sample values shaped like real identifiers, addresses or amounts with plainly
+  synthetic ones keeping only the trait the example turns on. Keep protocol- and provider-defined
+  literals; values in source code are the code-slop doctor's.
 
 ## Reviewers
 
-Reviewers are capped as `doctor-protocol`'s **Launches** sets; this doctor sets no lower cap. The
-document dictates the partition cut: a documentation tree and the docstrings of the packages it
-documents stay in one partition where the size bound allows. The cross-cutting reviewer owns
-**Structure**, working from the reference table, and compares documents with each other: one
-command, path, or behavior described differently in two places. The final reviewer
-re-resolves every retained reference against the current tree and confirms that a collapsed
-explanation lost no distinct fact.
+A partition is a docs tree plus the docstrings of the packages it documents. The cross-cutting
+reviewer owns Structure and finds one command, path or behavior described differently in two
+places. The final review re-resolves every retained reference and confirms collapsed explanations
+lost no distinct fact.
 
-## Dispositions
+## Boundary
 
-Apply `pre-production` to the target contract documented.
+- Change only documentation, docstrings and descriptions, against the target contract
+  (`pre-production`). A document that is right about what the code should do is evidence of a code
+  defect, fixed at its owner.
+- A documented command that ought to exist but doesn't: declare it in the manifest where the code
+  shows what it runs, else delete the sentence, else `council` decides; the report names the outcome.
+- Each finding's fix is the corrected reference or the sentence to delete; its proving check is the
+  pre-pass step returning nothing for that row.
 
-- This doctor changes documentation, docstrings and descriptions. A document that is right about
-  what the code should do is evidence of a code defect, fixed at its owner.
-- A documented command that ought to exist but does not is a finding about the manifest, which the
-  run settles itself: it declares the command where the code shows what it runs, deletes the
-  sentence otherwise, puts it to `council` when the code shows neither, and names the outcome in
-  the report.
-- A finding another doctor owns is not fixed here; the report names it with that doctor, found
-  through `get-doctors`.
+## Report
 
-## Report Additions
-
-- per document: references checked, fixed, and deleted, by kind;
-- structural changes made, and each explanation collapsed with its home;
-- each description rewritten, and each one-machine path or sample value replaced.
+Per document: references checked, fixed and deleted by kind; structural changes and collapsed
+explanations with their homes; descriptions rewritten; machine paths and sample values replaced.

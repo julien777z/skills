@@ -1,156 +1,180 @@
-# Source, editor, and publication constraints
-
-## Identity, source, and assets
-
-Record the intended experience (universe), place IDs, owner, local file, and build paths. Verify the active Studio title and place ID before writing or publishing from Studio. Create a new experience when requested; never copy an excluded recent project. An update loses no saved progress or authored artwork.
-
-Every place, for iteration and for delivery alike, is a `rojo build` of the repository's code, art, area and terrain files, laid out as [the project layout](#project-layout) says; test a built place's contents in a fresh session when serialization is affected. Check serializer compatibility against the installed versions and current official releases before diagnosing an asset as corrupt.
-
-Terrain is not ordinary geometry, and Rojo cannot live-sync it. Keep each map's terrain in its own file: copy it with `Terrain:CopyRegion()` and restore it with `PasteRegion()` at the recorded voxel corner. Regions use 4-stud voxel coordinates. Copy distant maps separately to avoid serializing the empty space between them. Confirm the terrain file survives a `rojo build`: verify restored cell counts and walk the actual terrain in the built place. A current Studio viewport can hide a missing terrain file.
-
-After restoring terrain, wait for a simulation step before building patrol/navigation samples with raycasts. Verify terrain readiness with representative samples before deriving navigation; part hits alone do not establish terrain readiness.
-
-Keep saved binaries separate from generated script content, and save them as [saving files through MCP](#saving-files-through-mcp) describes.
+# Source, editor and publication
 
 ## Project layout
 
-Fully managed Rojo leaves several choices open; settle them this way:
+Every place, for iteration and delivery, is a `rojo build` of the repository's code, art, area and
+terrain files. An update loses no saved progress or authored art.
 
-- **Art** is one `.rbxm` per asset in an art directory the project mounts in ServerStorage; the file's name becomes the instance's name, so every asset name must be a safe file name.
-- **An area is the unit of a level file.** An `.rbxm` has exactly one root and a Rojo node has one `$path`, so one directory cannot be merged into a folder that another also fills, and a role folder cannot be split across files. Each area file is therefore one Folder named for the area, holding that area's role folders. The world folder holds one folder per map, each mounting that map's area directory, at the same depth in every place, including a place that holds several maps, so no lookup branches on the place.
-- **Lookups go through one shared helper** that finds an object by role and name across every area, and observes role folders as they stream in on the client; no code indexes a role folder of the world directly.
-- **Area files live outside the code tree**, such as `world/<map>/<area>.rbxm` beside it, because the linters, the type checker and the Rojo sourcemap own the code tree.
-- **Every object is filed by one deterministic rule**, most specific region first: the interior a door leads into, then a named area, then a district, then the map's base area. An object named for a world point, such as an NPC's post or an encounter's arena, files at that point; any other model files at its bounding-box center. An object no area holds is refused with its name and position and the map volume widened, never silently dropped.
-- **A builder change reaches a level only once that level is rebuilt, or edited and saved.** Changing a builder changes no saved area file. Apply it by running the builder over the affected pieces in an editor opened on the built place and saving their areas as [saving files through MCP](#saving-files-through-mcp) says, so the diff holds only the builder's change.
-- **`rbx-merge`** is pinned with the project's tools (`rokit add kennethloeffler/rbx-merge`). One person runs `rbx-merge install --write-gitattributes` once and commits the `.gitattributes` block; every clone runs `rbx-merge install`, which belongs in the project's install recipe. In a git worktree it writes to the main clone's `.git/info/attributes`, which covers every worktree. Where no prebuilt binary exists, such as Linux arm64, the bootstrap builds it with `cargo install --git <rbx-merge repository> --tag <pinned tag> rbx_merge_cli`, which needs Rust 1.85 or newer. `git diff` on an area file then shows a readable instance tree.
+- **Art** is one `.rbxm` per asset in an art directory mounted in ServerStorage; the file name
+  becomes the instance name, so asset names must be safe file names.
+- **An area is the unit of a level file.** An `.rbxm` has one root and a Rojo node one `$path`, so
+  each area file is one Folder named for the area holding its role folders. The world folder holds
+  one folder per map, each mounting that map's area directory, at the same depth in every place.
+- **Lookups go through one shared helper** that finds an object by role and name across areas and
+  observes role folders streaming in on the client; no code indexes a world role folder directly.
+- **Area files live outside the code tree**, such as `world/<map>/<area>.rbxm`, because linters, the
+  type checker and the sourcemap own the code tree.
+- **Every object is filed by one deterministic rule**, most specific first: the interior a door
+  leads into, a named area, a district, the map's base area. An object named for a world point
+  (an NPC's post, an arena) files at that point; any other at its bounding-box center. An object no
+  area holds is refused with its name and position and the map volume widened, never dropped.
+- **A builder change reaches a level only once rebuilt or edited and saved.** Rerun the builder
+  over the affected pieces in an editor on the built place and save their areas.
+- **`rbx-merge`** is pinned with the project's tools (`rokit add kennethloeffler/rbx-merge`). One
+  person runs `rbx-merge install --write-gitattributes` and commits the `.gitattributes` block;
+  every clone runs `rbx-merge install` from the install recipe (in a worktree it writes the main
+  clone's `.git/info/attributes`). Without a prebuilt binary (such as Linux arm64), build with
+  `cargo install --git <rbx-merge repository> --tag <pinned tag> rbx_merge_cli` (Rust 1.85+).
+- Check serializer compatibility against installed and current official releases before
+  diagnosing an asset as corrupt.
+
+### Terrain
+
+Rojo cannot live-sync terrain. Keep each map's terrain in its own file: copy with
+`Terrain:CopyRegion()`, restore with `PasteRegion()` at the recorded 4-stud voxel corner, and copy
+distant maps separately. After restoring, wait a simulation step and check readiness with
+representative voxel samples (part hits alone prove nothing) before deriving navigation raycasts.
+Runtime pasting proves the game can restore terrain, not that the built place shows it: open the
+built place, restore the region and sample occupied voxels near the arrival. Never publish to fix a
+local build omission. `ReadVoxels` arrays include a `Size` field; iterate numeric dimensions only.
 
 ### Converting an older pipeline
 
-A pipeline that keeps whole-world archives, splices parts of them in place or exports maps by cutting a world apart converts this way:
+For whole-world archives, in-place splicing or maps exported by cutting a world apart:
 
-1. Measure the starting world from a `rojo build` of each place: how reused art is copied, which per-placement changes the copies carry, which role folders hold them, and whether every asset name is a safe file name. Where the same map's content lives in more than one source, such as a combined development place and the map's own place, compare those sources first: a fix saved to only one leaves the other stale, and the conversion reads each map from the source its published place builds from.
-2. Move the runtime first: the shared lookup helper and every consumer of the old role folders, and the server's marker swap wired into world start.
-3. Write the authoring steps that turn each copy into a marker, proving each against the copy it replaces, and that file a built world into map, area and role. The project's world builder ends with both.
-4. Run the conversion once from a script kept outside the repository: build each published place from its old project, run both steps in an Edit session, and save every area and asset file. Keep each Studio call short enough for the runner lease.
-5. Mount the art and area directories in every Rojo project, and delete what the layout supersedes: the whole-world archives, splice and export tools, and any receiver that carried files back from Studio.
-6. Verify as the testing reference's [placement and before-and-after verification](testing.md#placement-and-before-and-after-verification) says.
-
-## Multiple maps and persistence
-
-A Roblox experience is a universe containing one or more places. When using separate places in one experience for large independent maps, their DataStores are shared. If the game calls for a loader, make the start place a small loader that reads the durable profile and uses server-side `TeleportService:TeleportAsync()` to send the player to the saved map's entrance. Keep a validated map ID to place ID registry. Do not treat untrusted teleport data as inventory or progression authority.
-
-Persist map identity rather than an arbitrary exact position when entrance-based resume is intended. Save and safely release session ownership before another place acquires the profile; freeze mutations during handoff. Handle both thrown errors and `TeleportInitFailed`, bounded retries, and recovery without dropping progress or duplicating grants. A failed load must never route using a default profile that overwrites real progress. Studio cannot execute actual cross-place teleports. Report them as unverified unless a live-client test was explicitly requested or needed to investigate a reported live-only defect; do not make that test a routine delivery gate.
-
-Read current official guidance before relying on changing platform behavior:
-
-- [Teleporting](https://create.roblox.com/docs/projects/teleport)
-- [Data stores](https://create.roblox.com/docs/cloud-services/data-stores)
-- [Rojo releases](https://github.com/rojo-rbx/rojo/releases)
-
-## Editor automation
-
-Use Studio's MCP server for editor operations and for bringing files back from Studio. A receiver listening on the host's loopback never reaches a Studio running inside the runner, so do not build one; never add a code-execution endpoint or extract account cookies to work around UI limitations. Editor code runs against the editable DataModel, not the separate running server/client DataModels. Inject isolated test fixtures, keep them out of every built place, and clean them up after termination.
-
-Editor `require()` caches ModuleScript values even after source synchronization. Recreate or clone the relevant module instances before relying on changed content in an editor build operation; do not mistake stale cached values for a failed source update.
-
-## Studio's interface and native UI fallback
-
-**Anything chosen through Studio's interface is chosen from fresh accessibility state and a fresh screenshot, never from a position remembered from an earlier run**: an experience tile, a place row, an asset, a menu item or a dialog button. Studio reorders its lists by recent use, so the spot that held one game's experience last time can hold another's now. After each click, capture again and confirm that the item Studio now shows selected or opened is the intended one before the next click: Studio can register a click on a neighboring row, or move the cursor without delivering the click, so neither the coordinates sent nor the tool's success status shows what was chosen. On macOS, before the first click in Studio's main window, set and check its origin as [direct VM control](testing.md#direct-vm-control) describes. Before a destructive confirmation such as Overwrite, capture the dialog again and check that it names the intended experience and place. Native menus often expose a `Cancel` secondary action that works when a generic Escape keystroke does not.
-
-Input posted inside the runner needs no authorization, as [direct VM control](testing.md#direct-vm-control) says. On the user's own desktop, which applies only when they chose host Studio, use AppleScript/System Events or another native route only within the user's authorization and active tool policy. Before sending native input anywhere, activate and verify the exact target process immediately before sending input. Release all held keys/buttons. Identify the named main window: window 1 can be a tooltip or tiny auxiliary window. Convert downscaled screenshot coordinates to the actual window bounds before clicking. A PID-targeted event may behave differently from a foreground HID event.
-
-Opening a local place can launch a separate Studio process. An existing app-control handle may remain attached to the old DataModel. Verify the new file and process before editing. Close each task-owned editor other than [the game's warm editors](testing.md#keep-the-games-editors-warm) once its changes are saved and any publication confirmed, before opening the next place, as [leaving the shared runner as you found it](testing.md#leave-the-shared-runner-as-you-found-it) describes. Preserve unrelated user-owned instances.
-
-Multiple browser processes can have different tabs/accounts. An AppleScript browser query may reach a separate automation instance rather than the signed-in visible browser. Verify the actual page/account through the chosen surface. Do not browse unrelated user tabs to compensate.
-
-Before sending native input, check the desktop that receives it — the runner's VM, or the user's own desktop when they chose host Studio: whether the screen is locked
-(`CGSessionCopyCurrentDictionary()` reports `CGSSessionScreenIsLocked`) and whether the process
-sending input is trusted for accessibility (`AXIsProcessTrusted()`). A small Swift script run with
-`swift` reads both without extra packages. A locked screen drops synthetic input. The agent unlocks the VM itself; on the user's own
-desktop the unlock is the user's step, while the settings change it unblocks stays the agent's.
-
-For a Studio setting or permission an operation reports as missing, open the setting the error
-names in the verified Studio window, make the change, and press that page's own Save; closing it
-without saving discards the change. Confirm the change with a request that cannot create anything,
-such as an upload with an invalid asset type, which an approved directory passes to a validation
-error rather than a directory refusal, then retry the original request. Assistant MCP
-permissions are stored per place and can be managed only in a place saved to Roblox, so open a
-Roblox-saved place of the same owner — a private test place rather than the live game — when the
-current editor holds a local file.
-
-Open Cloud uploads read only from approved directories, and approving one needs the desktop. Approve
-a single Roblox-branded staging directory once per machine, `~/Roblox/Uploads`, never a checkout,
-worktree or build path that changes between sessions. Upload steps write or copy each artifact into
-a per-project subfolder there, such as `~/Roblox/Uploads/<project>/`, and upload from it; the
-repository keeps the editable source and export. Approve the directory as the setting paragraph
-above says.
-
-A locked desktop affects operations that depend on that desktop. Independent VM access follows the [testing reference](testing.md); independent file, build, and API work can continue.
-
-## Delivery
-
-**Existing places publish through Open Cloud from the project's deploy workflow**, and need no Studio runner:
-
-- **Triggers.** A push to the default branch publishes to staging; a manual dispatch takes an environment input and publishes the dispatched branch. The job runs under that GitHub environment, runs the place integrity check and nothing else that gates it, builds every place with `rojo build` as a binary `.rbxl`, and calls one checked-in script.
-- **The script** reads the universe and place IDs from the project's own configuration, and stops with a clear message for an environment that names no universe. It publishes each place, maps before the start place, with `POST https://apis.roblox.com/universes/v1/{universeId}/places/{placeId}/versions?versionType=Published`, the place file as the body and the key in the `x-api-key` header. It then reads each place's update time back through Open Cloud v2 `GetPlace` and writes a table of places and times to the run's summary.
-- **Binary builds.** The endpoint refuses a place over 10 MiB, and an XML `.rbxlx` of the same place is far larger.
-- **Key scope.** The project's Open Cloud key gets `universe-places` write on each experience the workflow publishes to, added in the Creator Dashboard. Adding a permission keeps the key's secret, so the stored secret keeps working. The Assets API's place route is never used: its key permission covers every asset the account can reach.
-- **Setting it up.** For a project without the workflow, add it as source work and apply the `github-workflows` rule's **Branch Runs And Dispatch** to its verification.
-
-Choose the experience, place and confirmation in Studio's publish dialogs as [Studio's interface and native UI fallback](#studios-interface-and-native-ui-fallback) says. To add a newly built map to an existing experience, use Studio’s Publish to Roblox As, select the verified experience, then Add as a new place. The dashboard’s Add A Place flow may list existing places to move instead. A Rojo project name does not guarantee the published place name; inspect and update the child place’s metadata after creation.
-
-Build the place from the delivery head with `rojo build`, compare expected source revisions, and confirm temporary fixtures are absent. Retain a reproducible build and editable asset originals. Publish only to the verified place, owner, and visibility. Inspect terminal publication success, destination, and version. Do not routinely launch the published client; use the narrow live-test criteria in [testing guidance](testing.md). A saved file, successful upload, Studio test, and live-client test are distinct evidence.
-
-### Spatial queries in larger maps
-
-Repeated queries with thousands of individual instances in `FilterDescendantsInstances`, plus repeated tree `GetPivot()` calls for every candidate, can turn map startup into a long stall. Use a few scene-root filters with a query collision group, cache static obstacle positions where useful, and set `RespectCanCollide` when the intent is physical clearance. A query group can ignore foliage without changing its collisions with players. Confirm the entire activity footprint against terrain and safe regions after optimizing, and measure startup again; faster queries must preserve geometry checks. See [RaycastParams](https://create.roblox.com/docs/reference/engine/datatypes/RaycastParams) and [OverlapParams](https://create.roblox.com/docs/reference/engine/datatypes/OverlapParams).
-
-## Explicit lighting in generated places
-
-Set the intended lighting properties explicitly in generated places using the current serializer
-and Studio API. For example, a Rojo 7.7 build serialized `LightingStyle: Realistic` and
-`PrioritizeLightingQuality: true`; omitting them changed the reopened scene's lighting. Inspect
-the reopened place's `LightingStyle` and visually compare it with the authored scene.
-Do not use the deprecated `Technology` property's ordinary command-context readback as proof of
-the active style. Keep ambient/exposure choices consistent with the art direction and test affected
-device behavior. See the [Lighting reference](https://create.roblox.com/docs/reference/engine/classes/Lighting).
+1. Measure the starting world from a `rojo build` of each place: how reused art is copied, what
+   per-placement changes copies carry, which role folders hold them, whether names are safe. Where
+   one map lives in several sources, compare them and read each map from the source its published
+   place builds from.
+2. Move the runtime first: the lookup helper, every consumer of old role folders, and the marker
+   swap at world start.
+3. Write the authoring steps that turn copies into markers (each proven against the copy it
+   replaces) and file a built world into map, area and role.
+4. Run the conversion once from a script outside the repository: build each published place from
+   its old project, run both steps in Edit, save every area and asset file. Keep each Studio call
+   within the runner lease.
+5. Mount the art and area directories in every Rojo project and delete what is superseded:
+   archives, splice and export tools, receivers.
+6. Verify with the verification reference's placement diff.
 
 ## Saving files through MCP
 
-Studio's Save to File menu command has no MCP equivalent. Save an asset or area to its file this
-way:
+Studio's Save to File has no MCP equivalent:
 
-1. In an Edit session, serialize the instance with `SerializationService:SerializeInstancesAsync()`,
-   base64-encode the result with `EncodingService:Base64Encode()`, and hold the string in `shared`
-   with its byte count. Do not repeatedly try an API that reports the operation is unavailable in
-   the current security context.
-2. Read the string back with `execute_luau` in chunks well under the tool's output limit: it
-   truncates a result near 100,000 characters, and 60,000-character chunks leave room. Check each
-   response's length; a `StringValue` cannot hold a large export.
-3. Reassemble and decode, then check the byte count and that the file starts with the `<roblox!`
-   signature before replacing the file. Keep the original until the check passes, and clear the
-   value in `shared` even after a failure.
+1. In Edit, serialize with `SerializationService:SerializeInstancesAsync()`, base64-encode with
+   `EncodingService:Base64Encode()`, and hold the string in `shared` with its byte count. Do not
+   retry an API that reports the wrong security context.
+2. Read it back through `execute_luau` in chunks of at most 60,000 characters (the tool truncates
+   near 100,000); a `StringValue` cannot hold a large export.
+3. Decode, check the byte count and the `<roblox!` signature before replacing the file, keep the
+   original until then, and clear `shared` even on failure.
 
-A save writes a whole file from what the editor holds, so it carries everything that differs from
-the file, not only the edit; on a branch other workers also edit, a stale or wide save silently
-overwrites their work:
+A save writes the whole file from the editor, so a stale or wide save overwrites other workers' art:
 
-- **Start from the current branch head, built apart from the working tree.** Fetch, and open a
-  fresh build of the head's committed files from a separate checkout, such as a worktree at that
-  commit; a build of an older checkout carries that checkout's copy of every area into the save.
-  Before writing a saved file into the working tree, check it has no uncommitted change: this
-  work's own is committed first, and another writer's holds the save until they commit it.
-- **Save only the area files the change touches**, never every area. An edit to one piece saves the
-  one area that holds it.
-- **Change only the intended pieces.** Select a piece by an exact identity, such as its name and
-  prior position, never by a search that can match a similar piece, and stop before saving when the
-  selection is not the one expected. A builder rerun that would rebuild more than the intended
-  pieces is narrowed to those pieces, so drift elsewhere in its area stays out of the file.
-- **Check the diff before committing.** Every area file the change does not touch is byte-identical
-  (`git diff --stat` lists only the touched files), and each touched file differs only by the
-  intended change, read through `rbx-merge`'s diff. The
-  [testing reference](testing.md#placement-and-before-and-after-verification) says when the change
-  also runs the whole-world placement diff.
+- Start from the freshly fetched branch head, built from a separate checkout such as a worktree at
+  that commit. Before writing into the working tree, confirm the file has no uncommitted change;
+  another writer's change holds the save until they commit.
+- Save only the area files the change touches.
+- Select pieces by exact identity (name and prior position), stop if the selection differs, and
+  narrow builder reruns to the intended pieces.
+- Before committing, `git diff --stat` lists only touched files, and each touched file differs only
+  by the intended change, as the `rbx-merge` diff shows.
 
-Wrap these steps in one repository helper that runs a script in an editor and saves named area and
-asset files, so a conversion, a builder rerun and an ordinary edit all save the same way.
+Wrap these steps in one repository helper used for conversions, builder reruns and ordinary edits.
+
+## Editor automation
+
+- Use Studio MCP for editor operations and for bringing files back. Never build a host-loopback
+  receiver (it never reaches Studio in the runner), a code-execution endpoint, or cookie extraction
+  to work around UI limits.
+- Editor code runs against the editable DataModel, not the running server or client. Inject
+  isolated fixtures, keep them out of every built place, clean up after termination.
+- Editor `require()` caches ModuleScript values after a sync; recreate or clone module instances
+  before relying on changed content.
+- When Rojo maps a service such as `StarterPlayer`, declare every default container
+  (`StarterPlayerScripts`, which receives the engine's `PlayerModule`, and
+  `StarterCharacterScripts`). A missing one cannot be added from a script and fails silently;
+  check the first Play's console for an infinite-yield warning on an engine module.
+- Script Source may serialize as `<string>` or `<ProtectedString>`: read the property regardless of
+  tag, reject missing Source, cover both in sync tests, and verify actual source text after an
+  update (an empty-string default makes all sources look equal).
+- Set lighting explicitly in generated places (`LightingStyle`, `PrioritizeLightingQuality`) and
+  inspect the reopened place; the deprecated `Technology` readback is not proof.
+- At scale, spatial queries use a few scene-root filters with a query collision group, cached static
+  obstacle positions, and `RespectCanCollide` for physical clearance; keep geometry checks and
+  re-measure startup.
+
+### Studio's interface
+
+- Choose every UI item (experience tile, place row, menu item, button) from fresh accessibility
+  state and a fresh screenshot, never a remembered position; Studio reorders lists by recent use.
+  Recapture after each click and confirm the intended item is selected before the next.
+- Before a destructive confirmation such as Overwrite, recapture and confirm the dialog names the
+  intended experience and place. A native `Cancel` often works where Escape does not.
+- Before native input, check the receiving desktop is unlocked (`CGSSessionScreenIsLocked` from
+  `CGSessionCopyCurrentDictionary()`) and the sender is trusted (`AXIsProcessTrusted()`); a locked
+  screen drops input. The agent unlocks the VM; the user unlocks their own desktop.
+- Activate and verify the exact target process, release held keys and buttons, find the named main
+  window (window 1 can be a tooltip), and convert downscaled screenshot coordinates to window
+  bounds. Host input applies only when the user chose host Studio.
+- Opening a local place can launch a separate process; verify the new file and process before
+  editing. Close task-owned editors other than warm ones once saved or published.
+- An AppleScript browser query may reach an automation instance rather than the signed-in browser;
+  verify the page and account, and never browse unrelated tabs.
+- A missing setting or permission: open the named setting in the verified window, change it, press
+  that page's Save, confirm with a request that cannot create anything (such as an upload with an
+  invalid asset type, which passes the directory check), then retry. Assistant MCP permissions are
+  per Roblox-saved place; use a private test place of the same owner, never the live game.
+- Open Cloud uploads read only from approved directories: approve one staging directory per
+  machine, `~/Roblox/Uploads`, and upload from a per-project subfolder, never a checkout, worktree
+  or build path.
+
+## Multiple maps and persistence
+
+Places in one experience share DataStores. A loader start place reads the durable profile and sends
+the player with server-side `TeleportService:TeleportAsync()` to the saved map's entrance, through a
+validated map ID → place ID registry. Never treat teleport data as inventory or progression
+authority. Persist map identity, not an arbitrary position. Save and release session ownership
+before another place acquires the profile, and freeze mutations during handoff. Handle thrown errors
+and `TeleportInitFailed` with bounded retries, never dropping progress or duplicating grants; a
+failed load never routes with a default profile that overwrites progress. Studio cannot run
+cross-place teleports: report them unverified unless a live test was requested or a live-only defect
+needs one. Keep test profiles separate from live data. Check current
+[teleporting](https://create.roblox.com/docs/projects/teleport),
+[data store](https://create.roblox.com/docs/cloud-services/data-stores) and
+[Rojo release](https://github.com/rojo-rbx/rojo/releases) docs before relying on them.
+
+## Delivery
+
+Existing places publish through Open Cloud from the project's deploy workflow, with no runner:
+
+- A push to the default branch publishes to staging; a manual dispatch with an environment input
+  publishes the dispatched branch. The job runs under that GitHub environment, builds every place
+  as a binary `.rbxl` with `rojo build` (the endpoint refuses over 10 MiB; XML is far larger), runs
+  the place integrity check, and calls one checked-in script.
+- The script reads universe and place IDs from project config, fails clearly for an environment
+  with no universe, publishes maps before the start place with
+  `POST https://apis.roblox.com/universes/v1/{universeId}/places/{placeId}/versions?versionType=Published`
+  (place file as body, key in `x-api-key`), reads each update time back through Open Cloud v2
+  `GetPlace`, and writes a table to the run summary.
+- The key gets `universe-places` write on each target experience only. Never use the Assets API
+  place route: its permission covers every asset the account reaches.
+- A missing workflow is added as source work under the `github-workflows` rule.
+
+To add a built map to an existing experience: Publish to Roblox As → the verified experience → Add
+as a new place, then inspect and update the child place's metadata (the Rojo project name is not
+the published name).
+
+### Delivery build checks
+
+Build from the delivery head, compare expected source revisions and confirm fixtures are absent.
+Derive expected source, module and package trees from actual builds, not a hardcoded inventory;
+compare each place and the combined build with its own closure; check every marker names an
+art-directory asset and marker counts match a fresh build. A synchronized editor's playtest counts
+for delivery when source and package equality, assets, terrain and fixture exclusion match; don't
+replay the journey to change the form of evidence. Reopen only to investigate serialization or
+verify a repair; a reopening check verifies editor and file identity, complete source equality,
+package requires, art/area/terrain presence, arrival voxels and fixture exclusion. An asset update
+reaches a place only through its own file (edit, save, rebuild); a copy in an area never relinks.
+Verify hierarchy, mesh IDs and bone rest poses in the built place. Retain a reproducible build and
+editable originals. A saved file, an upload, a Studio test and a live test are distinct evidence.

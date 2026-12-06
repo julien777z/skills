@@ -1,23 +1,18 @@
-# World-space text inspection
+# World-Space Text
 
-Use this reference for authored signs and messages rendered by SurfaceGuis,
-BillboardGuis, decals, or textures, regardless of which system creates them.
+For authored signs and messages in SurfaceGuis, BillboardGuis, decals or textures, whatever creates
+them.
 
-Before changing a message, inspect its adornee and all text-bearing descendants,
-including authored artwork and runtime writers. Give each message one presentation
-owner. Repeated updates and rejoin must replace obsolete content rather than layer
-new labels, textures, or GUIs over it. Preserve intentional artwork and separate
-simultaneous messages into readable regions.
-
-Choose surface size and orientation, canvas resolution or PixelsPerStud, font size,
-padding, line spacing, contrast, and wrapping for the intended reading distance.
-Shorten copy or enlarge the presentation when it cannot fit; TextScaled and valid
-bounds do not establish readability. Inspect the full rendered message from normal
-player height and each expected approach angle, on supported desktop and touch
-viewports. Include the longest real content, relevant lighting, oblique views,
-and scenery or character occlusion. An isolated close-up is insufficient.
-
-Inspect initial and changed states after progression, repeated updates, and rejoin.
-Record the surface, state, camera distance, and viewport. Confirm old text is gone
-and every current word can be read without zooming or relying on source text. An
-uninspected or illegible surface remains unverified or failed.
+- Before changing a message, inspect its adornee and every text-bearing descendant, authored art
+  and runtime writers included. One presentation owner per message; updates and rejoin replace old
+  content, never layering labels, textures or GUIs.
+- Keep intentional artwork; split simultaneous messages into readable regions.
+- Fit surface size and orientation, canvas resolution or PixelsPerStud, font, padding, line spacing,
+  contrast and wrapping to the reading distance; shorten copy or enlarge when it can't fit.
+  TextScaled and valid bounds don't prove readability.
+- Inspect the whole rendered message from normal player height at each approach angle on desktop
+  and touch, with the longest real content, relevant lighting, oblique views and occlusion. A
+  close-up alone is not enough.
+- Inspect initial and changed states after progression, repeated updates and rejoin; record
+  surface, state, camera distance and viewport, and confirm old text is gone. An uninspected or
+  illegible surface stays unverified or failed.

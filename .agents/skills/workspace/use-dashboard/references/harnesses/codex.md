@@ -1,35 +1,25 @@
 # Codex
 
-Delivery when the user reads the session in Codex: a Page when the session has the Pages tools, as
-below, applying `pages:write-page`.
+In Codex with the Pages tools, publish the dashboard as an executable visualization in a text Page,
+applying `pages:write-page`. Honor a named Page or Space; otherwise create a private Page.
 
-## Spaces publishing
-
-Publish the rendered dashboard as an executable visualization in a text Page. For a new dashboard, honor a named Page or Space; with no
-destination, create a private Page. Keep the dashboard itself in this skill's shared template.
-
-1. Read the active Page tool schemas. Render with `--fragment` and measure the output's UTF-8 byte
-   size against the visualization tool's current limit.
-2. Create the Page only when the shared delivery lookup found none to update. Read the selected
-   Page and its guidance before inserting a visualization.
-3. When the HTML fits the visualization tool's limit, pass it to `create_page_visualization`, with
-   `base_sequence` when the read provides it. To update, use `replace_block` with the existing
-   visualization's observed block ID and hash, preserving the Page and its other content.
-   When it exceeds that limit but fits the current `write_page_reference` upload limit, upload the
-   rendered HTML file to the selected Page. Confirm `file_access_confirmed` in the receipt and
-   compare its byte size and SHA-256 with the rendered file before inserting it. From the returned
-   `library-file:<file-id>` or `project-file:<file-id>` reference, use its exact opaque file ID unchanged in
-   a standalone `![Title](visualize:<file-id>)` block. Read the Page again and use `edit_page` with
-   fresh sequence and block guards to insert or replace that block. If access is unconfirmed or the
-   upload outcome is unknown, inspect Files or Library before another upload. If the file exceeds
-   the upload limit too, report the publishing failure and continue its repair without trimming data.
-4. Inspect the edit receipt and read the Page back. If an error returns an uploaded visualization,
-   reconcile that file and the Page before retrying; an uncertain save is read back first. Do not
-   create another Page or visualization to escape an uncertain result.
-5. Verify the saved visualization reference and, where `read_page_reference` supports its size,
-   compare the saved file's byte size and SHA-256 with the rendered file. Inspect the rendered
-   dashboard in the browser `use-browser` selects, on the full page rendered locally rather than the
-   published Page, which only the user's signed-in account opens, checking page navigation and the
-   controls the spec includes. Return the Page link, distinguishing saved content from any digest,
-   rendering or interaction that could not be verified; reading HTML source does not establish that
-   it rendered.
+1. Read the Page tool schemas. Render with `--fragment` and measure the UTF-8 size against the
+   visualization limit.
+2. Create a Page only when the **Delivery** lookup found none. Read the Page and its guidance before
+   inserting.
+3. Within the limit: `create_page_visualization` (with `base_sequence` when the read gives one); to
+   update, `replace_block` with the observed block ID and hash, keeping the rest of the Page.
+4. Over the limit but within `write_page_reference`'s: upload the HTML, confirm
+   `file_access_confirmed`, and compare byte size and SHA-256 with the rendered file. Put the
+   opaque file ID from the returned `library-file:<id>` or `project-file:<id>` reference, unchanged,
+   in a standalone `![Title](visualize:<file-id>)` block, re-read the Page, and `edit_page` with
+   fresh sequence and block guards. If access is unconfirmed or the upload
+   outcome unknown, check Files or Library before uploading again. Too large for both: report the
+   failure and keep repairing — never trim data.
+5. Inspect the edit receipt and read the Page back. After an error, reconcile any uploaded file and
+   the Page before retrying; never create another Page or visualization to escape an uncertain
+   result.
+6. Verify the saved reference and, where `read_page_reference` allows, its size and SHA-256. Check
+   navigation and controls on the locally rendered full page in the browser `use-browser` selects,
+   not the published Page. Return the link, separating what was saved from any digest, rendering or
+   interaction left unverified; reading the HTML source is not proof it rendered.

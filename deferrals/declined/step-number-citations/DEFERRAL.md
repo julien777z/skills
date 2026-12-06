@@ -7,13 +7,13 @@
 ## Problem
 
 About 19 owned guidance files cite a step by its number, such as "step 4" or "**Workflow** steps 1
-to 4", where `skill-pass`'s authoring reference asks that a section be cited by its name, so a
+to 4", where `edit-skill`'s writing guidance asks that a section be cited by its name, so a
 citation survives a list being renumbered.
 
 ## Why it is declined
 
 Every such citation checked resolves to the step it names today, so no reader is misled. The
-`skill-doctor` **Stale** lens finds each one on demand, and `skill-pass`'s **Writing** rule
+`skill-doctor` **Stale** lens finds each one on demand, and `edit-skill`'s writing guidance
 converts a skill's citations whenever that skill is next edited, so a record would only repeat
 both.
 
@@ -32,5 +32,5 @@ passage however the list is later renumbered.
 
 | Source | What it shows |
 | --- | --- |
-| `.agents/skills/authoring/skill-pass/references/authoring.md`, Writing | Cite a section by its name, never by a step number |
+| `.agents/skills/authoring/edit-skill/references/writing.md`, Shape | Cite a section by its name, never by a step number |
 | `.agents/skills/doctors/skill-doctor/SKILL.md`, Stale lens | Finds a section cited by a step number |

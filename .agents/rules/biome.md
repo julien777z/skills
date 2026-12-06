@@ -7,27 +7,14 @@ paths:
 - biome.json
 ---
 
-# Biome Conventions
+# Biome
 
-## Usage and Configuration
-
-- Use the repository's configured lint command to apply fixes. The check that gates a push is the
-  command CI runs, as the GitHub rule's **Pre-Push Gate** defines.
-- Respect any checked-in hook that runs Biome automatically.
-
-Discover the active Biome configuration from the repository. Do not change formatting or lint policy unless the task requires it.
-
-## Formatting and Imports
-
-Follow the configured import organization, typically:
-1. External packages
-2. Internal aliases (`@/`)
-3. Relative imports
-
-Let Biome own configured indentation, quote style, semicolons, trailing commas, and line width.
-
-## Suppressions
-
-Never add a `biome-ignore` or `biome-ignore-file` comment; the TypeScript rule's **Suppressions**
-section governs every report. The only category turned off in `biome.json` is the one that section admits for a
-third-party package's missing types, with its reason beside it.
+- Apply fixes with the repository's configured lint command. The check that gates a push is the
+  exact command CI runs, never a variant scoped to changed files or run in write mode.
+- Read the active Biome configuration from the repository and respect any checked-in hook that runs
+  it. Change formatting or lint policy only when the task requires it.
+- Biome owns indentation, quotes, semicolons, trailing commas and line width. Imports follow its
+  configured order: external packages, internal aliases (`@/`), then relative imports.
+- Never add `biome-ignore` or `biome-ignore-file`. The only category turned off in `biome.json` is
+  the one `typescript.md` admits for a third-party package's missing types, with its reason beside
+  it.

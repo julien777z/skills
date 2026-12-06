@@ -1,39 +1,26 @@
 # Versions
 
-What `SKILL.md` applies when a change chooses a runtime, base image, dependency release, hold or pin,
-or a reference to external code.
-
-- Reference external code and automation by a maintained version tag when available, or by a
-  maintained branch while developing or when no release tag exists. Do not pin dependency manifests,
-  shared checkouts, or workflow references to commit hashes. Lockfiles and release records may retain
-  the exact resolved commit for reproducibility and provenance.
-
-- **Every project the owner runs or consumes runs the newest stable language runtime, base image
-  and dependency releases it works with.** Which release is newest is read from its publisher's
-  release list at the time, such as the runtime's official release page or the package registry, never from
-  memory or from a version the user names, which is checked the same way. A change made for that move — one the user asks for, or
-  the upgrade pull request a warning leads to, as `scope-of-change`'s **Scope Follows The Defect, Not
-  The Request** places it — moves what the project actually runs onto them: its version file,
-  container images, CI and lockfile, with whatever code changes the new releases need, including in
-  an owned package that only widened its range to let a consumer move. Neither of these is that
-  move: a CI leg kept on the old release beside the new one, or a dependency held below its newest
-  release. A change that touches a manifest or lockfile for another purpose, such as adding one
-  dependency, takes that dependency's newest stable release and moves nothing else. Hold one back only
-  where an install or test shows the newer release failing on the project's runtime, such as
-  a dependency the owner does not control pinning it, and name that failure in a comment beside
-  the constraint; a pin in a package the owner controls is widened in that package as part of the
-  move, its release left to the owner; a
-  migration the newer release needs is part of the move, not a reason to hold. Widening a
-  supported range to admit a newer release is fine, since an owned project's range serves the
-  owner's own projects. Raise its minimum once keeping the lower release no longer makes sense,
-  such as when the formatter or the code would stay on the older release's syntax. A library
-  published for consumers outside the owner's projects keeps the range its language rule sets.
-
-- **Resolve dependencies for the target before choosing an older runtime or base image.** Set the
-  intended version in the repository's existing version source. Use it in CI, the build, and the
-  dependency resolver. When an install or build fails with an existing lockfile, refresh the
-  affected packages and their transitive dependencies for that version and the supported build
-  platforms. Install from the refreshed lock and rerun the failing check on the target. Consider
-  an older runtime or base image only when fresh resolution or verification identifies an
-  incompatible requirement the owner cannot update. Record the requirement and failing check
-  beside the hold.
+- Reference external code and automation by a maintained version tag, or a maintained branch while
+  developing or when no release tag exists. Never pin manifests, shared checkouts or workflow
+  references to commit hashes; lockfiles and release records may keep the resolved commit.
+- **Every project the owner runs or consumes runs the newest stable runtime, base image and
+  dependency releases it works with.** Read "newest" from the publisher's release list or registry at
+  the time, never from memory; check a version the user names the same way.
+- A move to newer releases updates what the project actually runs: version file, container images,
+  CI and lockfile, plus the code the new releases need, including an owned package that only widened
+  its range. A CI leg left on the old release, or a dependency held below newest, is not the move.
+- A change touching a manifest or lockfile for another reason adds its dependency at the newest
+  stable release and moves nothing else.
+- **Hold a release back only where an install or test shows it failing** on the project's runtime,
+  such as an uncontrolled dependency pinning it, and name that failure in a comment beside the
+  constraint. A pin in an owned package is widened there instead. A migration the newer release
+  needs is part of the move, never a reason to hold.
+- Widen an owned project's supported range to admit newer releases, and raise its minimum once the
+  lower release no longer makes sense (the code or formatter would stay on old syntax). A library
+  published for outside consumers keeps its language rule's range.
+- **Resolve for the target before choosing an older runtime or base image.** Set the version in the
+  repository's existing version source and use it in CI, the build and the resolver. When an install
+  fails against the lockfile, refresh the affected and transitive packages for that version and the
+  supported platforms, reinstall and rerun the failing check. Consider an older runtime only when
+  fresh resolution shows an incompatible requirement the owner can't update, recorded with its
+  failing check beside the hold.

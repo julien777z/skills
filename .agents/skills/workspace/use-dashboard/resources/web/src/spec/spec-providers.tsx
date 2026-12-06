@@ -5,6 +5,7 @@ import { ChartView } from "@dashboard/components/sections/chart-view";
 import { DiagramView } from "@dashboard/components/sections/diagram-view";
 import { DiffView } from "@dashboard/components/sections/diff-view";
 import { FindingsView } from "@dashboard/components/sections/findings-view";
+import { FlowsView } from "@dashboard/components/sections/flows-view";
 import { ImageView } from "@dashboard/components/sections/image-view";
 import { LinksView } from "@dashboard/components/sections/links-view";
 import { MarkdownView } from "@dashboard/components/sections/markdown-view";
@@ -31,6 +32,7 @@ const WIDE_SECTIONS: ReadonlySet<Section["type"]> = new Set([
   "tabs",
   "tree",
   "timeline",
+  "flows",
 ]);
 
 function renderSection(section: Section): ReactNode {
@@ -67,6 +69,8 @@ function renderSection(section: Section): ReactNode {
       return <TimelineView section={section} />;
     case "chart":
       return <ChartView section={section} />;
+    case "flows":
+      return <FlowsView section={section} />;
   }
 }
 

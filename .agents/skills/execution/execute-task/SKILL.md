@@ -1,503 +1,84 @@
 ---
 name: execute-task
-description: "Run for reports of broken behavior and at the start of every task authorized to change files — including one whose edits sub-agents make or that starts because work turned up a defect — before recommending, delegating or making edits, and keep it active until verified completion or the user stops or hands it off. Never invoke it from inside a skill it runs. Its references also govern, in any task whether or not it changes files, what an invocation or authorization covers, approval boundaries, steps only the user can take, steps that cannot be taken back, reading state after a push or merge, checking a worker's claim and tracing a cause before reporting it, where working files go, reading an installed app's version or metadata, waits and awaited results, and verification cadence and suite choice."
-short_description: 'Plan source and product changes and show the plan; validate canonical guidance changes through their delivery gates.'
+description: "Run at the start of every task that changes files, including reports of broken behavior and work done by subagents, and keep it active until the change is verified or the user stops it. Covers understanding the request, planning, implementing, verifying, review and reporting."
+short_description: 'Understand, plan, build, verify and deliver a change.'
 ---
 
 # Execute Task
 
-Plan source and product changes, show the plan, then run it the same way every time. **Plan**
-decides what will be built; canonical guidance changes enter **Execution** directly and are
-validated by the gate set `edit-skill`'s **Guidance Delivery** selects for an
-agent-configuration pull request.
-
-## Dependencies
-- `review-proposal`
-- `pre-production`
-- `scope-of-change`
-- `engineering-conventions`
-- `run-site`
-- `code-simplify`
-- `review-pass`
-- `defer-scope`
-- `acceptance-gate`
-- `merge-conflict`
-- `subagent-matrix`
-- `merge-gate`
-- `security-audit`
-- `rewrite-git-history`
-- `process-ledger`
-- `list-prs`
-- `session-ledger`
-- `stop-gates`
-- `edit-skill`
-- `skill-pass`
-- `guidance-flow`
-- `test-skill`
-- `i-have-adhd`
-- `user-facing-output`
-- `council`
-- `share-media`
-- `use-browser`
-- `test-fixture`
-- `self-improvement-protocol`
-
-## One Run Per Task
-
-Follow the explicitly selected workflow’s own declared sequence, checks and delivery holds throughout
-the task. Where it owns a stage, return its result to this run rather than starting a parallel stage.
-
-- A report of broken behavior starts a repair unless the user asks for diagnosis only. Invoke this
-  skill once at the start of each authorized change, before recommending, delegating or editing.
-  Carry defect reports through diagnosis, repair and verification within **Task Authorization**.
-  A workaround can help while repair proceeds. **Work You Have Already Named** keeps the run active
-  through reports, waits and interruptions, until verified completion or the user stops or hands it off.
-- The session agent selects independently applicable specialized skills from their descriptions once.
-  They return outcomes, pending decisions and required coordinator work to the caller.
-- A selected workflow presents its own plan through the route it declares, an approval it requires included.
-- A read-only task uses the relevant reference without running this skill. Delegating edits
-  counts as editing. A read-only turn keeps an open run active and advances its named work.
-
-## Plan
-
-Every task that changes files starts here, and so does every follow-up that arrives while one runs.
-Before reading code for a plan or selecting targets, load `pre-production`, `scope-of-change` and
-`engineering-conventions` whole, each once per task, then apply
-**Product Constraints** and **Task Authorization**.
-
-Before choosing a design, and before the first edit on a path that takes no plan, apply
-`code-simplify`'s **Before Choosing A Design** check to everything the change will add and every
-file it will split or rename, and write its receipt in the task record, even for a small follow-up,
-a bug fix or a worker's task with no plan of its own; only an edit that adds nothing and splits or
-renames no file skips it.
-
-### When A Plan Is Needed
-
-- **Every source or product change gets a plan shown to the user before its first edit, except a
-  trivial change or a small, clearly specified follow-up to active work.** A trivial change has no
-  design choice in it: a typo, a one-line fix, a rename the user named. A small follow-up directly
-  extends the active task using an established behavior or component, with the user naming the
-  desired outcome and no unresolved material product, scope, security or disclosure choice. Both
-  go straight to **Execution**: the request authorizes their ordinary implementation and
-  verification, even when more than one file or an internal dependency must change. Record the
-  added work and state the next action; do not turn its implementation outline into another
-  approval question. Ask only about a concrete unresolved choice and continue independent work.
-  Completing that choice takes no separate plan. Canonical guidance changes under `.agents` do not
-  wait for a plan or an output-format approval: their request or an encountered guidance gap
-  starts the guidance-correction workflow, and the gate set `edit-skill`'s **Guidance Delivery**
-  selects verifies it, on the timing `edit-skill`'s **Recording During A Task** sets for an active task,
-  whether the user asked for the correction directly or the run noticed it.
-- **A guidance change whose flow is affected is shown as a proposed flow.** Whenever a change's
-  ledger entry records `flow affected`, as `edit-skill`'s **Scope Statement** defines it,
-  whatever kind of guidance change it is, build `guidance-flow`'s proposed-flow comparison of its
-  pushed branch against the default branch and show it to the user; delivery proceeds unless its
-  Scope Statement lists something waiting for them. `edit-skill`'s **Guidance Changes Proceed
-  Automatically** says when one reaches the user.
-- Work a plan in execution already covers takes no new plan: an encountered issue, a gate's or a
-  review's flag, a failing check, or a guidance correction discovered during the run. `edit-skill`
-  records verified guidance corrections for delivery from the next milestone and `process-ledger` processes the rest at **Completion**.
-
-### What The Plan Holds
-
-- For a bug, establish the intended behavior and apply `scope-of-change`'s **Trade-Offs Are
-  Surfaced, Never Enforced** before choosing the remedy or presenting an alternative. Use the
-  same check when a worker, reviewer, or failed approach changes the proposed remedy.
-- Select verification before recommending it, putting it in a plan, or delegating it. Read
-  [verification](references/verification.md): its **Verification Cadence** sets when tests, builds,
-  walkthroughs and reviews run, its **Suites And Failures** which suites a run covers and how a
-  failure is read, and its **Environments** where each runs. Invoke `run-site` to apply its
-  **Principles** before selecting browser walkthroughs or rendered UI inspections, including when
-  later review or **Completion** proposes additional verification.
-- **A plan is written twice: in detail for the run, and short for the user.** The detailed plan —
-  the request restated, verified facts, evidence, each step's files and checks — is what
-  `review-proposal` reviews and what workers and gates receive; it never goes to the user. While a
-  decision the plan depends on is open, the user receives the decisions alone, each with only the
-  context it needs; the steps follow once they are answered, written for the answers, never
-  conditional on one. The plan the user reads summarizes the detailed plan, adding no step or scope
-  it lacks: at most five numbered steps, each one plain line naming one bounded action with its
-  wall-clock estimate, as `i-have-adhd` numbers steps, then the total and what the user does
-  afterwards. Keep it short enough to read at a glance.
-- **A plan's last step for repository changes is the merge**, or the reviewable pull request when
-  no merge is authorized. Every verification it needs runs before that; no step, verification, hold
-  or user action after it re-verifies the merged change, walks the deployed site, checks a rollout
-  or waits for a deploy, apart from the tasks `merge-gate`'s **No Verification Or Deploy Work**
-  excepts.
-- **An estimate is the executing agent's own wall-clock, never the effort the same work would
-  take a person.** Build each step's from [plan estimates](references/plan-estimates.md), and list
-  what the plan needs from the user — a review, a merge, a manual action — separately and
-  outside the total, with no time, since the agent cannot know how long the user takes; a step
-  only a deployment needs follows `user-facing-output`'s rule for it.
-- Schedule steps by `subagent-matrix`'s **Dispatch**: coupled work stays sequential, and
-  independent scopes with separate owners, files and resources overlap once their inputs are
-  settled. Estimate the elapsed time with that overlap, totaled as `session-ledger` totals a plan.
-- **Settle ownership before the plan is final.** When the design comparison for a shared operation,
-  contract, subsystem, runtime boundary, or independent consumer spans subsystems, delegate its
-  inventory to one read-only subagent. Invoke `subagent-matrix` at its standard
-  capability level for that reader, launch the exact resolved model, and retain its `subagent-matrix`
-  **Output** dispatch line with the plan evidence. The plan states where common
-  behavior will live and which policy or wiring stays consumer-specific; it never starts from a parallel
-  structure and leaves ownership for implementation.
-- Send each message as `user-facing-output` and `share-media` require: any open decisions first,
-  on their own, through the global rules' **Asking the user** procedure; then, once they are
-  answered and folded into both plans, or when there were none, the user's plan as a message:
-
-```markdown
-**Decision needed:**
-1. **<subject>** — <what happens today, as fact, and where>. <what each option would change>. I recommend <option>, because <reason>.
-```
-
-```markdown
-**Plan, starting now**
-
-1. <step> (~<n> min)
-2. <step> (~<n> min)
-
-**Total: ~<n> min.** Then <what the user does next, such as review or merge; never a deploy the request does not name>. Interrupt to change any of it.
-
-<**Fixed after the final review:** one line per `last_fixes` item, only when there are any>
-```
-
-### Showing The Plan
-
-- **The user sees a plan once `review-proposal` returns it ready, or, where the running workflow
-  states a plan route straight to the Proposal gate, once that gate has, and never before.** A plan
-  still being drafted or reviewed stays with the run: nothing the user reads — a report, a summary,
-  a status line, a task list, a dashboard or a question — shows its steps, estimates or an outline
-  of them, and a draft is never offered as a preview; a report says only that a plan is being
-  prepared. This holds back the plan, never its open decisions, which go first.
-- Off that route, before showing a plan, invoke `review-proposal` on the detailed plan once the
-  user's answers to its decisions are folded in, with its intent and verified ownership evidence;
-  the user's short plan consumes that receipt while it adds nothing the detailed plan lacks.
-  [Authorization](references/authorization.md)'s **Approval Boundaries** consumes the receipt, and
-  its **Choices Between Versions Of A Page** applies to a decision between versions of a page.
-- **A plan with no open decision is shown, and its work starts in the same turn.** An open decision
-  is a product, scope, security, disclosure or authorization choice that is the user's and that
-  they have not answered. A plan holding one sends those decisions first and starts only
-  independent authorized work until they are answered. Once they are, or when the plan never held
-  one, the ready plan goes to the user as a message with no approval question, **Execution**
-  starts without waiting for a reply, and the user can interrupt at any point.
-- **A plan shown this way is never called approved**: every record, report,
-  dashboard and brief says it was shown with no open decision, and when.
-- Showing a plan starts ordinary implementation and verification under the task's authorization.
-  A merge, deployment, publication or release it lists still waits for what **Task Authorization**
-  names.
-- An interruption continues the same plan. Never replace or silently revise a plan the user has
-  seen: pause the work an amendment affects, fold it into the detailed plan, ask any decision it
-  opens, take the plan through `review-proposal` again, and show the complete revised plan.
-- **Offering the next step as a choice is a stop wearing a question mark.** "Say the word and I will
-  start the next group" hands back an instruction the user gave once. Ask only for a decision that
-  is genuinely the user's, and put it in the question rather than in the plan's continuation.
-
-### Priority
-
-Record each task's priority, status and saved next action through `session-ledger`. Keep the higher
-priority task active until it completes, the user reprioritizes it or evidence establishes greater
-urgency. Record the reason and saved step before switching. [Priority](references/priority.md) sets
-the ranking and pauses. **Task Authorization** governs merges and deployments.
-
-### Follow-Ups
-
-Reclassify the work a follow-up adds before editing, even when the original task already has a
-verification plan. For every path it changes under `.agents/`, start the applicable `edit-skill`
-route and run `skill-pass` over the changed artifact unless the GitHub rule's **Merge Authorization**
-holds the self-improvement pull request. This covers every kind of file and applies
-whether the change rides a source pull request or gets its own. Record the paths and the pass or
-hold in the task's work record.
-
-Record source or product follow-ups as plan steps when requested or decided. Start them that
-turn unless **Priority** holds them. Keep them on the task's pull request and apply **When A Plan
-Is Needed** and **Showing The Plan** to the amended work. A guidance correction needs no plan.
-If a guidance batch is already in flight, follow `edit-skill`'s **Recording During A Task**.
-
-- **One that touches nothing in flight** — other files, another outcome — leaves the running work
-  going. It gets a plan only when **When A Plan Is Needed** calls for one, and runs beside that work
-  once any decision it opens is answered and **Priority** permits, under `subagent-matrix`'s
-  **Dispatch**. Send this template only for a follow-up that needs a plan:
-
-```markdown
-**Running work keeps going:** <step in flight> doesn't touch <what the follow-up changes>.
-
-<**Decision needed:** …, asked on its own first | **Plan for the follow-up, starting now**, once no decision is open>
-1. <step> (~<n> min)
-```
-
-- **One that changes what is being built** — a source or product follow-up — records the affected
-  work and its saved next step under **Work You Have Already Named**, then updates the active
-  plan record. Show an amended plan, as **Showing The Plan** says, only when **When A Plan Is
-  Needed** requires one; a small, clearly specified follow-up starts without one.
-  Pause the in-flight step it affects when **Priority** permits, fold the amendment into that step
-  or its worker's brief, and resume the step with it once any decision it opens is answered.
-  Unaffected work keeps running while the user decides.
-- **One that narrows scope reaches the work already in flight, at once.** Message every running
-  worker to stop the work the cut removes and has not yet done, keeping what it already finished,
-  and record the cut in the intent statement every later gate and review receives. A finding in
-  the cut work, a defect included, is answered as out of scope rather than fixed, unless this
-  change introduced it.
-- A follow-up on a pull request already sent for review pushes to the same draft, and its
-  **Completion** folds each change into the history under `rewrite-git-history`, never rebuilding it.
-
-### Progress Record
-
-- **The ledger holds the plan's current state, so nothing about progress depends on what the chat
-  still remembers.** When a ready plan goes to the user, record it with `session-ledger` as a
-  `plan` entry holding the fields `session-ledger` names for one, its status `shown` with that time,
-  filled from the planning work even where the plan shown to the user leaves them out. Work the user
-  adds to an active task, with or without a plan of its own, becomes a step on that plan or a plan
-  entry of its own, with the user's words and the time they added it, before the first
-  edit or dispatch it authorizes; a harness task list, the chat or a summary is never where it first
-  lives. A step the agent adds, or widens past what the user asked, is recorded as agent-originated,
-  proceeds under the task's authorization like the work **When A Plan Is Needed** says a plan in
-  execution covers, and is never shown as user-approved; one that is a product choice goes to the user
-  before it is built, as `scope-of-change`'s **Product Choices** says. Update it when the state
-  changes, not when a report is due: the plan being shown, a step starting, finishing, blocking or being
-  skipped, a follow-up's plan.
-- **A step that waits on other work records what it waits for**: the gate, merge or result whose
-  outcome lets it start. Every relayed result is checked against those records, and a result that
-  clears one starts the waiting step in that same turn, whichever stream produced it. A report that
-  lists only what is still running has not read the plan.
-- **A step estimated over 30 minutes is recorded with its parts**: bounded pieces of that step's
-  work, each with its own estimate in whole minutes, at least 1, together adding up to the step's.
-  Mark each part done as it finishes, so recorded progress moves while a long step runs. The plan
-  the user reads keeps its numbered steps; the parts live in the record.
-
-## Execution
-
-Execution starts once a required plan has been shown, or immediately when **When A Plan Is Needed** requires no plan. Canonical guidance corrections follow `edit-skill`'s **Recording During A Task** timing.
-
-### Assigning Work
-
-Before implementation and whenever new work is admitted, delegate the work `subagent-matrix`'s
-**When To Delegate** gives to a subagent, launched under its **Dispatch**; a task waiting on a worker never holds another
-independent one. Reassess ownership after each finding or follow-up. Each editing worker gets a
-worktree of its own and `subagent-matrix`'s worker brief, filled with the plan's reuse receipts. Its
-report carries a receipt for each thing it added; one without them goes back to the worker before
-its head is built on. Before writing a script or doing a check by hand, the agent
-and every worker look in the repository's `.agents/tools/` and write, run and maintain helpers
-there as [repository helpers](references/repository-helpers.md) says. While a worker runs, it is
-checked on a schedule, its output looked over and its pull requests spot-checked, as
-[worker checks](references/worker-checks.md) says.
-
-### Task Authorization
-
-Apply [authorization](references/authorization.md) throughout the run: what the task's
-authorization covers, when an intermediate step is a new approval boundary, how a step only the
-user can take and a choice between versions of a page are put to them, and which questions the
-guidance already answers.
-
-- Carry the user's authorization for the task through its ordinary work, and ask only where its
-  **What An Authorization Covers** says a new authorization is needed.
-- Merge, deployment, publication and release are separate outcomes, authorized as `merge-gate`'s
-  **Authorization** says. Without it, the task is complete at the reviewable draft pull request whose
-  local checks and **Completion** review have passed; hosted test jobs are required only at the merge.
-- With the merge authorized, the pull request stays draft through the source stream's review;
-  `merge-gate` marks it ready, as the last step before the merge, once `review-pass` has accepted
-  its head. A dedicated CI baseline fix may be ready earlier under the GitHub rule's exception.
-- A change that has failed 3 review rounds is not repaired again: put its disposition to `council`
-  in **Ask** mode as [review rounds](references/review-rounds.md) says, and follow its ruling.
-
-### Working Environment
-
-Apply [working environment](references/environment.md): its **Working Files** puts everything
-the run writes for itself or its workers in `.agent_sources/` at the worktree's root; its **Copies A
-Sync Service Left Behind** deletes each such copy before anything stages, stashes or snapshots the
-tree; its **Browser Access** runs browser work in the browser `use-browser` selects; its **Installed Apps** reads an app's version from its files, never by running it; its **Environment Refusals** treats an environment refusal as a route to find, and what a permission check refuses as not attempted again;
-and its **Steps That Cannot Be Taken Back** runs a deletion, overwrite, push, merge or post only
-after its gating check has been read, outside the command, chain or batch that runs the check.
-
-### Product Constraints
-
-`pre-production`, `scope-of-change` and `engineering-conventions` are active in every change task,
-loaded whole as **Plan** says, before the first edit. Read the product state from project guidance
-before changing a contract or stored value.
-
-Before reading code for a plan or selecting targets, as **Plan** says, and again before recommending
-an implementation, asking a question that presupposes one, or delegating its edits, apply [product
-constraints](references/product-constraints.md) and **Task Authorization**: resolve the request's
-targets in the named outcome's context, trace the requested behavior through its runtime path into
-the target receipt, and read the rules and analogous files governing every surface an edit reaches.
-A proposal failing a settled requirement is repaired before implementation; an ownership or scope
-change builds `acceptance-gate`'s owned-boundary receipt before the implementation is selected.
-
-Before an edit that crosses a trust boundary `security-audit` names, invoke it and apply its
-**While Writing Code**.
-
-### Encountered Issues
-
-Apply `scope-of-change`'s **Encountered Issues** while making the change, as [encountered
-issues](references/encountered-issues.md) says; a deprecation or warning a run prints is fixed
-during the task, as `scope-of-change`'s deprecated-usage bullet places it, on the side pull request
-when it lies outside the requested work and the change neither introduced nor needs it. Its **Disposition** says
-what is fixed in the change in flight and what is recorded with `defer-scope`, how an instruction
-one agent passes another is checked against the standing guidance before it is sent and before it is
-acted on, and when a correction is asked about, offering a fix to the user being no disposition; its
-**CI Gates And Deliberate Breaks**, how a required check that detects deliberate changes, red on an
-intentional break, is reported, never suppressed or designed around; its **Widened Scope**, the
-borderline-item triage.
-
-### Ongoing Simplification
-
-A finished plan step or worker task gets its local checks under the GitHub rule's **Pre-Push Gate**. When a later
-step builds on it — reads its schema, calls its interface, extends its code — it also gets one
-`acceptance-gate` Diff question over its diff, with the intent statement, before that later step
-starts, so a wrong foundation is caught before more is built on it. A step nothing later depends
-on gets no gate, and no simplification pass or review runs per step, per worker task or per fix.
-`review-pass`'s review loop and one final `acceptance-gate` run once over every change not yet
-reviewed at **Completion**. Before any gate over Python files, mid-task or final, its caller runs
-`acceptance-gate`'s pre-gate check, `scripts/python_rule_findings.py`, on them.
-
-Simplify a feature as it is built, owning it through integration:
-[simplification scope](references/simplification-scope.md) says who owns what and that the pass
-covers the changes, the similar code they resemble and the sibling modules around them.
-
-### Pre-Push Gate And Reported Outcomes
-
-Apply the GitHub rule's **Pre-Push Gate** to each push, read with
-[verification](references/verification.md)'s **Pre-Push Checks**, which names what this skill
-supplies for it, and [reported outcomes](references/outcomes.md) before reporting or building on a result: read the
-state an action left, at its source, and do whatever that read shows wrong next, invoking
-`merge-conflict` when a push read-back shows a conflicting base.
-
-### Pull Requests
-
-The GitHub rule's **Branches and Pull Requests** owns pull-request selection, a guidance change
-riding a source branch included: apply it before keeping a checked-out branch or updating a pull
-request, verify the selection remotely, and leave another session's branch and pull request
-untouched unless the selected route directs continuing it.
-
-**Every task that changes repository files opens or updates its draft pull request.** At the first
-validated commit, push and open the draft in the same step, then read back its URL and head. An
-open question, a later step, or a batch still collecting changes holds none of it back. If a
-required check or the host prevents delivery, keep the push and pull request as pending work.
-
-**A pull request's title and description are brought up to date at every milestone, not at every
-push.** A milestone is a finished plan step or worker task whose checks pass, and a guidance correction pushed onto the pull request carrying it. After it, add
-what the milestone changed and rewrite whatever no longer holds, as `engineering-conventions`' **Repository
-Text** says, before the milestone is reported, and the run since the last milestone is looked over
-as `self-improvement-protocol`'s **While The Task Runs** says. A push inside a step, such as a
-repair or a rebase, leaves the description for that step's milestone. `review-pass`'s
-**Description Refresh** still checks it before review.
-
-### Multi-Repository Delivery
-
-When one change spans multiple repositories, treat each repository as an independent delivery
-context, with **Pull Requests** applying inside each of them. Write each repository's artifacts and
-contents solely from its own perspective and in its own vocabulary, as
-[multi-repository delivery](references/multi-repository.md) says, and where the run touched more
-than one repository, run its sweep for borrowed names before delivering.
-
-### Resuming While Gates Are Paused
-
-When the user asks to resume the task itself — its execution or implementation, not a question
-about the change — follow `stop-gates`' **Asking While Paused** before continuing at the saved
-step. Until then the hold suspends **Work You Have Already Named**: named work stays recorded with
-its next step and is not resumed.
-
-### Work You Have Already Named
-
-**Priority** decides which named work runs now; lower-priority work retains its saved step and paused
-status until that boundary permits it. Recording a commitment never advances it ahead of active recovery.
-
-**Naming work as next is a commitment, and it stays this run's obligation across every later turn**
-— including a turn whose own request changes no files, which would otherwise not run this skill at
-all. The run that named the work owns it until it is done, and naming it is what keeps the run open
-under **One Run Per Task**.
-
-Apply [named work](references/named-work.md):
-
-- A new request, an interruption or a context summary cancels none of it. Record displaced work
-  with its next step before whatever displaced it starts, and resume it without waiting for
-  "continue".
-- After a compaction or handoff, read each step's state from `session-ledger` and the repository,
-  never from the summary, and while any worker runs, confirm the session's one worker check is
-  still scheduled.
-- Before a report goes out, compare each outstanding item against the line the last report carried
-  for it; an unchanged line means the item is finished in this turn when **Priority** permits it.
-- Before a final response leaves this task unfinished, run the unfinished-response look-back in
-  `process-ledger`'s **Workflow**; it does not close the task or stop recovery.
-- A wait blocks only the work that depends on what is awaited. Every wait applies that test to the
-  whole plan record, and an awaited result is pending, never a blocker, until it is terminal.
-- Before work is held, deferred, parked or withheld, or a user's repeated request is answered, the
-  decision is judged as `self-improvement-protocol`'s **While The Task Runs** says.
-
-### Completion
-
-Apply [Ready to Check](references/completion.md#ready-to-check) before starting either completion
-stream, including when the task is operational.
-
-When **Priority**'s broken-deployed-operation recovery applies, first reconcile it against the
-actual deployed operation. Its unmet branch checkpoint or failed default-source retry keeps this
-checkpoint paused; a completed diagnostic or implementation substep does not start either stream.
-
-Run this checkpoint before reporting a change complete. **A reply that hands the work back, such as
-one calling a pull request complete as a draft or naming the user's review as the next action, is a
-completion report**, sent only once the completion check below has accepted, its end-of-task
-look-over included; until then the reply names the completion steps still to run, and a summary or
-continuation note that lists the final reply as the next step never stands in for them. Verify that each changed repository has a
-pull request carrying the task's final commit. A local installation, configuration, or recovery
-can verify the change or restore service while its pull request is in flight. A failed local
-setup operation remains work under **Encountered Issues**. The independent gate receives the
-affected-repository map and comparison evidence along with the diff.
-
-Before the final delivery steps below, select the applicable verification route under
-[verification](references/verification.md)'s **Environments**, then verify the requested behavior
-on the change's branch within the authorized scope, including reachable dependency branches, as
-[branch verification](references/branch-verification.md) says. Missing merge approval holds
-merging, never available branch verification. Merge is delivery after verification, never a
-substitute for an available branch test, except where an invoked workflow explicitly makes that
-verification nonblocking. Record what ran and what did not.
-
-Then finish each pull request the task changed, once, with its work finished. A follow-up arriving
-after the streams ran is built, then reaches this checkpoint again when it is finished;
-`review-pass` reviews only what changed since the head it last accepted, so a small follow-up costs
-a small review and a large one a full review of the new work.
-
-Follow the selected workflow’s declared verification and delivery sequence and any hold it places on delivery.
-
-Two streams run side by side from here: the guidance stream and the source stream. When the set
-`review-pass`'s **Set and timing** defines holds more than one pull request, invoke its **Combined
-Review** once each has its accepted head.
-
-- **Guidance stream.** Invoke `process-ledger` for the task's private ledger. It sends the
-  `guidance_correction` batch it freezes to `edit-skill`'s **Guidance Delivery** route, which the
-  primary agent coordinates so its review and checks never wait on the source stream. Before a
-  source pull request's **Review the pull request**, every pending `guidance_correction` entry the
-  GitHub rule's **Branches and Pull Requests** puts on it, in the batch in flight, or in the next
-  one once `session-ledger`'s **Guidance Batches** lets its edit be written, is pushed to it and
-  passes its source check, as **Guidance Delivery**'s **Resume the batch** says, so its review pass,
-  history and ready message cover them. An entry recorded after the batch in flight froze is
-  delivered in the next batch on the selected pull request as **Guidance Batches** says, so the source stream then waits for that delivery too, and for
-  nothing else before **Review the pull request**. The skill-test round of each entry it tests runs
-  beside that review and holds nothing, as **Guidance Delivery**'s **Test the batch beside review**
-  says. Even a
-  task with no guidance batch runs `process-ledger` at completion.
-- **Source stream**, in this order for each source pull request; an agent-configuration pull
-  request belongs to the guidance stream, and a side pull request carrying both kinds to this one:
-
-1. **Review the pull request.** Invoke `review-pass` on the pull request with the
-   intent statement. It runs its review loop and one final `acceptance-gate` over the changes no
-   earlier pass reviewed, brings in a moved base, and returns the head its final acceptance passed.
-2. **Shape the history** with `rewrite-git-history`. The first time a pull request is sent for review,
-   rebuild it into one commit per material change. Each later **Completion** of the same pull
-   request, after a follow-up, folds every change into the commit it amends through that skill's
-   fixup route, or adds a new commit for a new material change, and never rebuilds it again, so the
-   commits the user already reviewed keep their shape. After a proven identical-tree rewrite, carry
-   the reviewed head and completion receipt forward as `review-pass`'s **Range** says.
-3. **Reconcile the result** as [completion](references/completion.md#reconcile-the-result) says.
-4. **Merge when authorized** as [completion](references/completion.md#merge-when-authorized) says.
-
-Before recording task completion or sending its final handoff, run the shared
-[completion check](references/completion.md). A blocked check keeps the task open. Use that
-reference's handoff format after the check accepts.
-
-**A draft still requires final acceptance.** Before reporting any pull request complete, including
-a draft held for merge authorization or a follow-up on an existing draft, read the independent
-`acceptance-gate` verdict for the delivered diff and verify that it accepts that diff. This applies
-to the source stream and to guidance delivery. A local review, passing checks, and draft status do
-not substitute for this verdict. A held self-improvement draft is reported as held under its own
-delivery rule. Its acceptance remains due before reporting that pull request complete.
-
-The run stays open until its required work and the completion check are settled. Apply the
-completion reference to an intermediate report, a retained hold, or a user-directed handoff.
-
-A workflow that already runs `review-pass` runs **Review the pull request** as its own; one that already invokes
-`merge-gate` runs **Merge when authorized** as its own.
+The goal is a correct, simple, secure change matching the request, delivered as a reviewed draft
+pull request. Spend effort where defects come from:
+understanding the code, finding the existing owner, and an independent review at the end.
+
+## Understand
+
+- Read the project guidance and the rules for every file type you will touch. Apply
+  `pre-production` before changing any contract or stored value, `engineering-conventions` and
+  `scope-of-change` for every change.
+- Trace the requested behavior through its real runtime path to the code that owns it. For a bug,
+  establish the intended behavior and the root cause, and search for the same defect at its
+  siblings — fix them all, not only the line named. Siblings are the same defect elsewhere, not
+  related improvements.
+- Before adding a function, component, type, helper or file, search for an existing owner and
+  extend it (`code-simplify`'s "Before Choosing A Design").
+- Before an edit that crosses a trust boundary, read `security-audit`'s "While Writing Code".
+- A persisted schema or stored-shape change follows `database-migrations`.
+
+## Plan (only when there is a real design choice)
+
+- Trivial or clearly specified work goes straight to **Build**.
+- A decision that is the user's (product, scope, security, disclosure, authorization) is asked first,
+  one per question. Decide everything else yourself and say what you decided.
+- Catch design mistakes here, where they are cheapest: before you show the plan, ask
+  `acceptance-gate`'s Proposal question (one standard-tier reviewer) against the code — the owner it
+  extends, the contract or schema it sets, what it adds, and that each user answer on a field or
+  name reaches every place that fact lives (columns, messages, enums, generated types). Answer each
+  `ask` to the same reviewer with evidence (the code read, a spike, a test run) and revise the plan
+  for each flag.
+- A rendered check needing a credential neither the environment nor `proton-pass` supplies is
+  requested with the plan, so the wait overlaps the build.
+- Show the plan as at most five numbered steps with your own wall-clock estimates, then start in the
+  same turn. Never call a shown plan "approved". Record it in the task notes (`session-ledger`).
+- A follow-up joins the same plan and pull request. A follow-up that narrows scope stops in-flight
+  work on what it cut.
+
+## Build
+
+- Delegate independent work as `subagent-matrix` says; each editing worker gets its own worktree,
+  the branch to push to, and the requirements that govern its files.
+- A new request or question mid-task cancels nothing: answer it, then resume without waiting for
+  "continue". Never drop a finding, fix or suite for a guessed time, context or token budget.
+- Fix defects you meet in the code you touch. Put unrelated work you choose to do on the side pull
+  request, and record what you consciously leave with `defer-scope`. Never paper over a problem with
+  a workaround, fallback or shim.
+- Tests follow `test-fixture`. A bug fix adds a test that fails without the fix wherever the
+  repository has tests for that code.
+- Push and open the draft pull request at the first validated commit; keep its title and description
+  current at each milestone.
+- Review like a person: the full review runs once at the end, never per push, step or milestone. Before building on a new foundation (a schema,
+  contract or core interface), or after changing course from the plan's design, ask
+  `acceptance-gate`'s Diff question about that design: one reviewer read each time, never a loop.
+
+## Verify
+
+- Before every push: the CI-matched fast checks (`github.md`); a changed-files, write-mode or
+  other-version variant is not the CI check. After a push, read the hosted checks before reporting
+  the pull request's state, and fix failures the change caused.
+- Run test suites once when the changes are complete, choosing every suite that covers the change —
+  never skipping one because it looks unaffected, slow or needs services (start them); after a fix,
+  rerun only what covers the fix. Between review rounds and gates a fix runs only the fast checks;
+  suites run again once, on the accepted head. Stop a run a known change will supersede.
+- A change a reader sees rendered is inspected rendered (`run-site`).
+- Verify the requested behavior itself on the branch, not just that checks pass.
+
+## Review and deliver
+
+- Run `review-pass` on the pull request; for a change under `.agents`, run `test-skill` instead,
+  which includes the review. The accepted head is the deliverable.
+- Merge only with authorization, through `merge-gate`.
+- Report what now works, what you verified and what you could not, decisions you made for the user,
+  and the pull request link. Before the final reply, finish everything you said you would do next or
+  hand it back explicitly, and check `git status` in every checkout the task touched: nothing it
+  wrote is left uncommitted or unpushed. Then make `self-improvement-protocol`'s end-of-task pass.
+- After a context compaction or handoff, read state from the task notes and git, never from the
+  summary.

@@ -1,6 +1,6 @@
 # Reconnaissance
 
-Before looking for bugs, understand what you're auditing. This requires depth, not just a directory listing. The aspects below are mapped by **three read-only agents in parallel** on the whole route, and read in one pass in process on the small route, against the same questions:
+Before looking for bugs, understand what you're auditing. This requires depth, not just a directory listing. The aspects below are mapped by **three read-only agents in parallel**, or read in one pass in process for a scope one reviewer can hold, against the same questions:
 
 **Agent 1a: Overview, tech stack, and comparable baseline**
 ```
@@ -36,10 +36,10 @@ Explore the codebase at <path>. Produce a complete inventory of where external i
 Return specific file paths. Be exhaustive.
 ```
 
-Collect the outputs and synthesize them into an architecture summary, saved with the run's records
-so a resumed run reads it rather than mapping again:
+Collect the outputs and synthesize them into an architecture summary, saved in the task notes
+(`session-ledger`) as a `records` entry of kind `architecture`, so a resumed run reads it rather than mapping again:
 - 1-2 page structured summary covering application type, tech stack, trust model, input surfaces, and baseline comparable
 - Include the key file paths from all agents — these become the reviewers' starting points
 - This summary is copied verbatim into every reviewer's brief as the map of the target
 
-If reconnaissance reveals the codebase is larger or more complex than expected (e.g., plugin system, multi-tenant architecture, complex auth chains, multiple deployment targets), map those areas before proceeding — with at most three further read-only agents on the whole route, and in process on the small route. The quality of the hunt depends entirely on the quality of this map.
+If reconnaissance reveals the codebase is larger or more complex than expected (e.g., plugin system, multi-tenant architecture, complex auth chains, multiple deployment targets), map those areas before proceeding — with at most three further read-only agents, or in process for a small scope. The quality of the hunt depends entirely on the quality of this map.

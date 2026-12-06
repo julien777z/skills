@@ -85,10 +85,20 @@ class SectionType(StrEnum):
     TREE = "tree"
     TIMELINE = "timeline"
     CHART = "chart"
+    FLOWS = "flows"
 
 
 class ChartKind(StrEnum):
-    """How a `chart` section draws its items: as slices of a ring, or as bars."""
+    """How a `chart` section draws its items: as slices of a ring, as bars, or as before-and-after pairs of bars."""
 
     PIE = "pie"
     BAR = "bar"
+    PAIRED = "paired"
+
+
+class StepState(StrEnum):
+    """What one step in a `flows` column does: kept, removed by the change, or run only under a condition."""
+
+    KEPT = "kept"
+    REMOVED = "removed"
+    CONDITIONAL = "conditional"

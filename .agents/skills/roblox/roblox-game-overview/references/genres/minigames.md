@@ -1,13 +1,13 @@
 # Minigame Collections
 
-The `roblox-game-overview` skill's pages for a game made of short rounds the server picks between,
+Pages for a game made of short rounds the server picks between,
 such as a party game that rotates through races, memory rounds and last-one-standing arenas.
 
 ## Pages
 
 - **Minigames.** A `tree` grouped the way the game rotates them — by round type, map or player count
   — with one entry per minigame, then the table of minigames whose rows open each one's dialog, as
-  the skill's **Dialogs And Text** says. The dialog holds the round staged in the game (players
+  the skill's **Dialogs and text** says. The dialog holds the round staged in the game (players
   mid-round in its arena, captured from the round's own camera), then its facts: the goal in one
   sentence, how a round starts and ends, its time limit and player range, how points or eliminations
   are scored, its settings and their values, the map it runs on, and what it awards. A `diagram` in
