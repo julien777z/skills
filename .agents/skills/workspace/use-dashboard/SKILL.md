@@ -24,8 +24,9 @@ split it between the two.
 
 ## Making A Dashboard
 
-Dashboards look alike because they are built alike. [references/conventions.md](references/conventions.md)
-sets the page order and the section choices; these hold for every dashboard:
+Dashboards look alike because they are built alike.
+[references/conventions.md](references/conventions.md) sets the page order and the section choices;
+these hold for every dashboard:
 
 - **Overview first, then one page per subject.** The first page tells the reader where things
   stand: the `progress` and `metrics`, then sections that summarize. It repeats no item another
@@ -84,9 +85,9 @@ sets the page order and the section choices; these hold for every dashboard:
   repositories on the page share that name. A page, tab or section
   showing a plan or proposed changes is titled `Proposals`. The check refuses each of these.
 - **The same thing looks the same everywhere.** A label keeps one tone on every page, tab, table,
-  tree and dialog; an item keeps one name, one format and one link, and no name reads as the folder of
-  another; within a table column every name is linked
-  or none is, and an empty cell always shows the same placeholder.
+  tree and dialog; an item keeps one name, one format and one link, and no name reads as the folder
+  of another; within a table column every name is linked or none is, and an empty cell always shows
+  the same placeholder.
 - **Scope is stated, never inferred.** A tab or section whose content spans several scopes, such
   as repos, environments or services, names the scopes it covers in its title, and each item
   shows its own scope, such as a `badge` on each change item, toned like any other label.
@@ -131,24 +132,29 @@ page's HTML, which skips the renderer's validation.
    file per long table, as **Spec Files** in [references/spec.md](references/spec.md) lays out, so
    a change to a few rows is a few lines in one file.
 2. Note whether a page is already at the output path, since delivery opens a page on its first
-   render at that path. The render needs Node.js 20 or newer with npm and Python 3.11 or newer.
-   Then run
-   `python3 -B scripts/main.py --input <spec.json or folder> --output <page.html> --layout <dir>`,
-   resolving `scripts/` from this skill's directory; `-B` keeps the run from writing bytecode into the skill. Add `--fragment`
-   when the host wraps the page in its own document, as the publishing route below says. On success
-   the script prints the written path to standard output. On failure it names the first field that
-   does not match the spec, or the build step that failed with the tool's own message, on standard
-   error and exits non-zero; fix the cause and run it again. `--check` in place of `--output` only
-   validates the spec, printing nothing on success, so a caller can vet spec content it embeds in
-   its own page.
-3. Before delivering a page, read every screenshot `--layout` saved: each page at desktop and
-   phone width, folded and fully expanded, in the light and dark themes, a page taller than 8,000
-   pixels saved as numbered parts no taller than that. The run fails on a pill or badge that wraps or cuts its label short, sideways overflow outside a
-   scrolling table or diff, clipped text or text cut off with an ellipsis, punctuation wrapped away
-   from the inline code or link it follows, a diagram node out of view when the diagram fits, a
-   diagram edge drawn across a node's box other than its own two ends or under another edge's label,
-   table rows of widely uneven height, a column mixing linked and plain cells, and a label shown in
-   two colors. Fix each failure, and anything wrong the screenshots show, then render again.
+   render at that path. The render needs Node.js 20 or newer with npm and Python 3.11 or newer. Then
+   run this, resolving `scripts/` from this skill's directory; `-B` keeps the run from writing
+   bytecode into the skill:
+
+   ```bash
+   python3 -B scripts/main.py --input <spec.json or folder> --output <page.html> --layout <dir>
+   ```
+
+   Add `--fragment` when the host wraps the page in its own document, as
+   the publishing route below says. On success the script prints the written path to standard
+   output. On failure it names the first field that does not match the spec, or the build step that
+   failed with the tool's own message, on standard error and exits non-zero; fix the cause and run
+   it again. `--check` in place of `--output` only validates the spec, printing nothing on success,
+   so a caller can vet spec content it embeds in its own page.
+3. Before delivering a page, read every screenshot `--layout` saved: each page at desktop and phone
+   width, folded and fully expanded, in the light and dark themes, a page taller than 8,000 pixels
+   saved as numbered parts no taller than that. The run fails on a pill or badge that wraps or cuts
+   its label short, sideways overflow outside a scrolling table or diff, clipped text or text cut
+   off with an ellipsis, punctuation wrapped away from the inline code or link it follows, a diagram
+   node out of view when the diagram fits, a diagram edge drawn across a node's box other than its
+   own two ends or under another edge's label, table rows of widely uneven height, a column mixing
+   linked and plain cells, and a label shown in two colors. Fix each failure, and anything wrong the
+   screenshots show, then render again.
 4. Once the checks pass, review the page yourself before any delivery; a passing check is never
    completion. Write the reader's goal in one sentence, from the caller's purpose; a caller that
    delegates rendering hands the goal to the agent that renders. View every tab top to bottom at
@@ -163,21 +169,21 @@ page's HTML, which skips the renderer's validation.
    open, and leave its version file beside it.
 
 [scripts/main.py](scripts/main.py) builds each page's template once per version with Node.js into
-`~/.cache/use-dashboard/`, which needs the machine's npm registry and takes about a minute; every
-later render fills the cached template and writes one static file, readable only by its owner, that
-opens offline. The page holds its data deduplicated and gzipped, inflated in the browser, so a
-dashboard with many diffs stays a few megabytes. The page follows the system's dark or light preference, lays out wide on a desktop
-and stacks on a phone, and renders every value as text, so data never runs as markup or script. A
-full page carries a stamp of its content, and its render also writes that stamp to
-`<page file name>.version.js` beside it. While the page is visible it loads that file as a script
-every 15 seconds, which works for a local file, and reloads only when the stamp differs and the user
-is not selecting text, typing or using a menu or dialog. So a render that changes the page shows in
-the tab already open, keeping each outline item's and Markdown fold's open or closed state and the
-sideways scroll of diffs and tables, and a page no render changed never reloads; an app page does
-the same through `useSelfReload`. A `--fragment` page carries no stamp and never checks, and a page
-with no version file beside it keeps checking until one appears. A diagram is drawn by Mermaid,
-loaded from jsDelivr, with its connections, and each box no arrow touches, listed as text when
-Mermaid cannot load.
+`use-dashboard/` under `$XDG_CACHE_HOME`, or `~/.cache` when it is unset, which needs the machine's
+npm registry and takes about a minute; every later render fills the cached template and writes one
+static file, readable only by its owner, that opens offline. The page holds its data deduplicated
+and gzipped, inflated in the browser, so a dashboard with many diffs stays a few megabytes. The page
+follows the system's dark or light preference, lays out wide on a desktop and stacks on a phone, and
+renders every value as text, so data never runs as markup or script. A full page carries a stamp of
+its content, and its render also writes that stamp to `<page file name>.version.js` beside it. While
+the page is visible it loads that file as a script every 15 seconds, which works for a local file,
+and reloads only when the stamp differs and the user is not selecting text, typing or using a menu
+or dialog. So a render that changes the page shows in the tab already open, keeping each outline
+item's and Markdown fold's open or closed state and the sideways scroll of diffs and tables, and a
+page no render changed never reloads; an app page does the same through `useSelfReload`. A
+`--fragment` page carries no stamp and never checks, and a page with no version file beside it keeps
+checking until one appears. A diagram is drawn by Mermaid, loaded from jsDelivr, with its
+connections, and each box no arrow touches, listed as text when Mermaid cannot load.
 
 ## Render A Custom Page
 
@@ -193,40 +199,14 @@ python3 -B scripts/main.py --app <web-dir> --data <data.json> --output <page.htm
 - The build places the caller's `src/` beside this skill's web workspace and bundles it with two
   import aliases: `@dashboard/*` resolves to this skill's `resources/web/src/*`, and `@/*` to the
   caller's own `src/*`.
-- The shared exports are the shadcn components in `@dashboard/components/ui/*`; the page shell in
-  `@dashboard/components/shell` (`Navbar`, `PageTabs`, `SubjectSidebar`, `PageShell`,
-  `StatusBadge`); `CountChip` in `@dashboard/components/count-chip`; `SegmentedTabs` and its
-  classes in `@dashboard/components/segmented-tabs`; `HeadingBlock`, `Metrics` and `ProgressCard`
-  in `@dashboard/components/summary`; `SectionCard`, with an optional `icon` and `small` title, in
-  `@dashboard/components/section-card`; `SectionLayout` and `DashboardSection`, which lay out and
-  render sections through the renderer a `SectionRendererProvider` supplies, in
-  `@dashboard/components/section-layout`; one view per section type in
-  `@dashboard/components/sections`, apart from `DiagramView`, `DiffView` and `MarkdownView` in
-  `@dashboard/components/diagram`, `diff` and `markdown`, which also exports `MarkdownBody` and
-  `MarkdownBlockAttributes`, which sets data attributes on the rendered blocks covering given
-  source lines; `Text`, `WebLink`, `ReferencesProvider`, `InlineBadgesProvider`, which renders an
-  inline code span whose text is a key as that key's badge, `InlineCode` and `ScrollTable`, a table
-  that keeps its inline code whole and scrolls sideways, in `@dashboard/components/text`; `Pill` and
-  `PillsProvider` in `@dashboard/components/pill`; `PrIcon`, `PR_STYLES`, the per-state label and
-  color, `PrBadge`, `PullRequestsProvider`, `PULL_REQUEST_EXTENSION` and the pull request types in
-  `@dashboard/components/pull-request`; `ExtensionProvider`, `useEntryIcon` and `useDiagramFrames`,
-  the slots through which a feature gives headings, sidebar subjects and `links` items an icon and
-  frames diagram boxes, in `@dashboard/extensions`; `LinkChip` and `LinkChips`, the labeled link
-  pills, in `@dashboard/components/link-chip`; `CopyBlock`, copyable text with a copy button, in
-  `@dashboard/components/copy-block`; `Fold`, a titled panel the viewer opens and closes, keeping
-  that choice for the browser session, in `@dashboard/components/fold`; `useSelfReload()`, which
-  reloads the page when a render changes it, in `@dashboard/hooks/use-self-reload`;
-  `useHashLocation`, whose `page` is the page's address name, in
-  `@dashboard/hooks/use-hash-location`; `isWebUrl`, `cn`, the tone classes, and `useSessionState`
-  and `useLocalState` in `@dashboard/lib/*`; and the spec's types, such as `DashboardSpec`,
-  `Subject` and `Section`, in `@dashboard/types`.
+- Read [references/app.md](references/app.md) for the shared components, hooks and types a page
+  imports and the path of each.
 - Shared parts stay domain-neutral: text, cards, the shell, layout and the validator's generic
   checks never import a feature. A feature tied to one domain, such as pull requests, builds on the
   shared parts, and they reach it only through a slot, such as `InlineBadgesProvider` or an
-  `ExtensionProvider` extension, which `@dashboard/spec` and the validator's spec wiring install.
-- An app can show spec content another skill writes: `@dashboard/spec` exports `SpecDashboard`,
-  `SidebarView`, `SubjectView` and `SpecSections`, each installing the spec's section renderer and
-  extensions. Wrap the content in `ReferencesProvider` with the spec's `references`,
+  `ExtensionProvider` extension, which the spec views and the validator's spec wiring install.
+- An app can show spec content another skill writes through the spec views in
+  `@dashboard/spec/*`. Wrap the content in `ReferencesProvider` with the spec's `references`,
   `PillsProvider` with its `pills`, and `PullRequestsProvider` with its `pull_requests`, so its text
   links the same way, and vet it with `--check` first, since app data is not validated.
   `SidebarView` with `embedded` renders the subject list and the selected subject with its pages as
@@ -251,8 +231,8 @@ python3 -B scripts/main.py --app <web-dir> --data <data.json> --output <page.htm
   links as **Spec** in [references/spec.md](references/spec.md) describes, and every other link
   goes in the row's link chips.
 - The caller cannot add npm packages: this skill's `package.json` is the one dependency set. The
-  build type-checks with `tsc --noEmit`, so a type error fails the render with the compiler's
-  message. `data` is embedded as inert JSON without validation.
+  build type-checks with `tsc --noEmit` and lints with `biome check`, so a type or lint error
+  fails the render with the tool's message. `data` is embedded as inert JSON without validation.
 - A template is cached per version of the shared sources, the caller's `src/` and the icon. Change
   the shared look only in this skill, never in one caller's copy: every dashboard shares it.
 
