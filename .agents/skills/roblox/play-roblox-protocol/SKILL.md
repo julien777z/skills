@@ -13,14 +13,15 @@ protocol. A game skill supplies: the game (root place, sub-places, how it moves 
 servers), the objective and how the screen shows it, secondary goals (each currency or reward, how
 it is earned, what it buys), a playbook reference, capture and report additions, a stopping rule,
 and narrower limits, each replacing only the line here it narrows. A skill playing for another
-purpose, such as a study, supplies the same per game and keeps its own records.
+purpose, such as a study, supplies the same per game and keeps its own records and its own
+delegation; step 3 does not apply.
 
 ## Run the session
 
 1. **Find the game and player.** Search Roblox for the game by name (the user may misspell it) and
    resolve a named player to a user ID through the users API; their presence names their current
    place and server. With no player named, launch the root place.
-2. **Play in the isolated runner, never the user's desktop**, as `roblox-studio`'s runner reference
+2. **Play in the isolated runner, never the user's desktop**, as `roblox-studio`'s Runner reference
    (Play a published experience) says, adding the player app if missing. Check the signed-in account
    from a capture after launch; sign in by QR code if a sign-in page shows. Never touch the runner's
    Studio editors.
@@ -28,11 +29,11 @@ purpose, such as a study, supplies the same per game and keeps its own records.
    the player to join and the capture folder. Forward each capture through `share-media` after
    reading it, and relay the worker's findings.
 4. **Keep playing round after round** until the user stops or the stopping rule ends play, starting
-   a new worker when one ends. End play as the runner reference says.
+   a new worker when one ends. End play as the Runner reference says.
 
 ## Join a named player
 
-- Follow them with the runner reference's follow link; a link to a reserved round server fails (the
+- Follow them with the Runner reference's follow link; a link to a reserved round server fails (the
   game skill says which).
 - Staying with the named player outranks finishing a round: when they vanish from the player list,
   leave and follow again at once.

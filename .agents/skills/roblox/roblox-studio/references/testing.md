@@ -140,11 +140,13 @@ game is on screen.
 
 A player session holds no editor lease, so it takes `<vm>/focus` through `agent-lock consume` per
 burst of input and capture, each under 50 seconds. Each burst brings the player to the front,
-exits before any input unless System Events reports it frontmost, and releases every held key. Use the
-current game's VM (or set `ROBLOX_STUDIO_GAME` to a configured one); never add a VM for it. Read free disk and swap before the first launch and
-at each new worker. Follow a player with `open "roblox://experiences/start?userId=<id>"`; the
-newest `*Player*.log` records each join and teleport with place and server ID. End by quitting the
-player, leaving the VM running and clearing task files.
+exits before any input unless System Events reports it frontmost, and releases every held key. Use
+the current game's VM (or set `ROBLOX_STUDIO_GAME` to a configured one); never add a VM for the
+experience it plays. A study's dedicated game VM is a configured game, created through **Size, add
+and provision**. Read free disk and swap before the first launch and at each new worker. Follow a
+player with `open "roblox://experiences/start?userId=<id>"`; the newest `*Player*.log` records
+each join and teleport with place and server ID. End by quitting the player,
+leaving the VM running and clearing task files.
 
 ## Linux container runner
 

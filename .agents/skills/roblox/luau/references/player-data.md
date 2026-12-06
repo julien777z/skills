@@ -54,8 +54,11 @@ Monetization is added only when the user authorizes it; check Roblox's current r
   saves or lost ownership leave it unprocessed for retry.
 - Repeated receipts never repeat rewards. Missing players, unavailable profiles, unknown products
   and nonpersistent environments never acknowledge an unsaved grant.
-- Bound receipt history with a stated retention rationale sized to purchase volume.
+- Defer tools, UI and announcements until the saved grant is established.
+- Bound receipt history with a stated retention rationale sized to purchase volume; truncation can
+  let a very old redelivery grant again.
 - Cache successful game-pass ownership per session, never a transient lookup failure as absence;
   apply new and joining-player perks through one policy.
 - Test duplicate receipts, failed saves, session loss, delayed profiles, registration errors and
-  unknown environments with fakes, then verify the real adapter separately.
+  unknown environments with fakes, then verify the real adapter separately. Studio test
+  purchases and mock saves are not evidence of persistent staging behavior.

@@ -37,9 +37,9 @@ nothing else: no change to audience, settings or monetization, and no other expe
 2. **Freeze the build.** Record the latest pushed head and build the places from it with the
    project's build command and integrity check, never from a saved place copy.
 3. **Publish through the deploy workflow** for the frozen head and environment; follow the run to
-   its end and confirm it ran on that head. With no workflow, set one up as `roblox-studio`'s source
-   reference says (source work under the `github-workflows` rule), and until it reaches the default
-   branch publish from Studio in the runner.
+   its end and confirm it ran on that head. With no workflow, set one up as `roblox-studio`'s Source
+   and publication reference says (source work under the `github-workflows` rule), and until it
+   reaches the default branch publish from Studio in the runner.
 4. **Studio fallback**: hold one editor's lock, open each built place, publish over its place in the
    chosen universe (maps before the start place), reading place and universe IDs before and after
    each. Grant asset permissions only for the project's own assets; leave audience unchanged. Close

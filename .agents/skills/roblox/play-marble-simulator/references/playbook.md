@@ -11,7 +11,7 @@ Entries marked *unconfirmed* were seen once and need a deliberate test.
 
 - Joining the main place lands in a random lobby that moves you into a match within seconds; it
   reaches the named player only by chance.
-- Following the player works even into a match in progress (follow link in `roblox-studio`'s runner
+- Following the player works even into a match in progress (follow link in `roblox-studio`'s Runner
   reference). The marble then counts as eliminated ("Waiting for party") until the match ends, then
   moves with the player to the same lobby and next match.
 - Eliminated alone, the marble goes to a new lobby and match without the player; in the player's

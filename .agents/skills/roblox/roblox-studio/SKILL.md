@@ -64,8 +64,8 @@ by the closest documented workflow. That workflow is a
 - Levels place reused art as markers swapped for the asset at world start, never as copies.
 - An asset or area is edited in Studio through its
   [MCP server](https://create.roblox.com/docs/ai/accelerated-workflows), on a fresh build of the
-  freshly fetched branch head, saved back to its file as the source reference's saving procedure
-  says, and the place rebuilt.
+  freshly fetched branch head, saved back to its file as the Source and publication reference's
+  saving procedure says, and the place rebuilt.
 - `rbx-merge` diffs and merges the `.rbxm` files and is installed in every clone.
 
 Use Studio MCP for editor operations and input inside the runner for Studio-only UI; Blender
@@ -92,7 +92,8 @@ rigs and animation follow `roblox-characters`.
   never write a throwaway script.
 - Use relevant automated checks plus one focused Studio playtest per affected behavior, operating
   real player controls and inspecting the visible result; direct server calls are different
-  evidence. Add device, multiplayer or persistence coverage only when the change affects them.
+  evidence. Add device, multiplayer or persistence coverage only when the change affects them or the
+  user asks.
   Reuse passing evidence when source, packages and assets match the delivery build.
 - A world change is verified by the verification reference's placement checks — the whole-world
   placement diff where it applies and the grounding, blocking, boundary and surface audit in Play —

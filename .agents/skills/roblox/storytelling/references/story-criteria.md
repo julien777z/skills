@@ -115,7 +115,8 @@ every failing beat and line with a concrete rewrite.
 - **Knowledge timeline.** List what each character and the player knows per beat. No one uses a
   name, place or fact before it could be known; no reveal comes before its beat or is hinted so
   plainly doubt vanishes; no line or objective names what the player can't yet place
-  (`roblox-gameplay`'s **First session**). A clue that keeps the reveal uncertain is foreshadowing.
+  (`roblox-gameplay`'s **Text players read**). A clue that keeps the reveal uncertain is
+  foreshadowing.
 - **Setups and payoffs.** Everything the climax relies on is set up earlier; every setup pays off.
 - **Arithmetic.** Sum rewards per beat against every stated threshold.
 - **Game systems.** Every grant meets **Fits the game's systems**, summed over every world it

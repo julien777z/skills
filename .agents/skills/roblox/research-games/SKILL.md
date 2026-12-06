@@ -46,12 +46,12 @@ choices:
 
 ## Runner
 
-Read `roblox-studio`'s testing reference and use a qualified isolated runner (reusing a configured
+Read `roblox-studio`'s Runner reference and use a qualified isolated runner (reusing a configured
 one) for any published-client play or browsing that would obstruct the user's desktop. Studio MCP
 doesn't prove the published client can be controlled: qualify browser and media, and
 published-client input and capture, separately and record each, with no host window, focus or input
 interference. Read-only API calls can help but never replace the requested observation or play, and
-never open host windows. If the runner still can't do the job after the testing reference's
+never open host windows. If the runner still can't do the job after the Runner reference's
 provision and repair route, return the concrete blocker and the evidence you have. At the end, close
 task-owned apps, stop task-owned runner processes and leave the game's VM running, keeping runner
 software, accounts and files, without interrupting other active assignments.
@@ -137,8 +137,8 @@ before playing any; each approved game becomes a play turn per [play mode](refer
   to `roblox-gameplay`; UI to `roblox-ui`; narrative, character roles and quests to `storytelling`;
   character look and motion to `roblox-characters`; maps and world presentation to
   `roblox-worldbuilding`. A recurring unowned theme gets a new skill. A one-genre theme goes in the
-  owning skill's `references/genres/<genre>.md`, listed in its genre router; cross-genre themes go
-  in the skill's own text.
+  owning skill's `references/genres/<genre>.md`, listed in its genre router, created with the first
+  genre file; cross-genre themes go in the skill's own text.
 - Change a skill only where it's silent on or contradicted by a theme, one rule in one skill,
   replacing contradicted conclusions rather than piling up trends. Only lasting transferable themes
   enter skills; ranks, per-game notes and sources stay in the records. Keep the user's scope and the
