@@ -78,8 +78,8 @@ these hold for every dashboard:
   as a column or a tree entry's `facets` when the entries lack it; nothing is filtered undeclared.
   Write every option of one filter in one casing. The check refuses a table or tree of more than
   ten entries that declares no filter while a column or facet groups its entries, holding more
-  than one value and fewer than one per entry; one whose fields are all constant or all unique
-  keeps the search alone. It also refuses a filter whose field holds one value, mixed-casing
+  than one value and fewer than one per entry; one whose fields are each constant, unique or a
+  measure, a number, date or duration, keeps the search alone. It also refuses a filter whose field holds one value, mixed-casing
   options, and more than four filters. `filters: false` turns the search off.
 - **Summaries say what changes in plain words.** A tree or change entry starts with what it does,
   such as `Shows the merge state on each row`, never with a file path, link, inline code or section

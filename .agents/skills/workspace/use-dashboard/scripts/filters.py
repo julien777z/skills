@@ -26,6 +26,9 @@ PILL_CELL: Final[re.Pattern[str]] = re.compile(r"`([^`]+)`")
 PILL_CELLS: Final[re.Pattern[str]] = re.compile(r"(?:`[^`]+`\s*)+")
 LINK_TEXT: Final[re.Pattern[str]] = re.compile(r"\[([^\]]+)\]\([^)]+\)")
 NUMBER: Final[re.Pattern[str]] = re.compile(r"[-+]?\d+(?:\.\d+)?")
+DURATION: Final[re.Pattern[str]] = re.compile(
+    r"~?\d+(?:\.\d+)?\s?(?:d|h|min|s|ms)(?:\s\d+\s?(?:h|min|s|ms))?"
+)
 DATE: Final[re.Pattern[str]] = re.compile(
     r"(\d{4}-\d{2}-\d{2})(?:[T ][0-9:.]+(?:Z|[+-]\d{2}:?\d{2})?)?"
 )
@@ -280,6 +283,13 @@ def groups_entries(cells: list[tuple[str, str]], labels: set[str]) -> bool:
     """Return whether a field's values sort its entries into groups, neither one value nor one per entry."""
 
     filled = [cell for cell, _ in cells if not is_placeholder(cell)]
+
+    if all(
+        is_ranged(cell_value(cell)) or DURATION.fullmatch(cell_value(cell))
+        for cell in filled
+    ):
+        return False
+
     values = {
         value
         for cell in filled
