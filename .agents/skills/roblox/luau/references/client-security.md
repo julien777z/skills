@@ -63,6 +63,6 @@ and secrets stay in server-only containers, never in a shared module behind `IsS
 ## Hostile-input tests
 
 Send each handler, through its fakes: wrong types; NaN and inf in every float and vector component;
-overlong and invalid-UTF-8 strings; unknown and other players' IDs; out-of-range targets; stale
-session and round IDs; concurrent duplicates and bursts past the limit. Each is rejected with no
+overlong and invalid-UTF-8 strings; unknown and other players' IDs; out-of-range targets; stale or
+out-of-order session and round IDs; concurrent duplicates and bursts past the limit. Each is rejected with no
 grant and no state change.

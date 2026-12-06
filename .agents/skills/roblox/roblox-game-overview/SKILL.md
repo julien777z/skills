@@ -104,7 +104,7 @@ owed scenes, manifest, lock procedure and output folder while the page is delive
 
 Render through `use-dashboard` with the spec, page, pictures and manifest in the folder it gives a
 dashboard that outlives the session, one stable page path so every render updates the delivered
-page. Title "<Game> Dashboard"; it outlives the session, its `purpose` "Game overview
+page. Title "<Game> Dashboard", its `purpose` "Game overview
 of <game>". Stop only processes this skill started in the runner and leave it idle after each
 batch.
 

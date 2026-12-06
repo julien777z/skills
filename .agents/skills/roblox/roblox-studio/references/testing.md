@@ -1,7 +1,7 @@
 # Studio runner
 
-Studio work runs in a Tart VM per game on macOS or the Linux container runner. The user's desktop Studio is used only when the user chooses it for the task (then set an
-override such as `ROBLOX_ALLOW_HOST_STUDIO=1` only for that choice). Qualify editor identity, input,
+Studio work runs in a Tart VM per game on macOS or the Linux container runner. Desktop Studio is used only when the user chooses it (then set
+`ROBLOX_ALLOW_HOST_STUDIO=1` for that choice). Qualify editor identity, input,
 capture, rendering and window isolation separately; each is its own evidence. An unavailable runner
 or a lock another session holds waits only the operations needing it; everything else continues.
 Repair a failing runner (reinstall Studio, recreate the VM if needed) rather than moving to the host.
@@ -24,11 +24,13 @@ A rename holds both names' locks through `tart rename`, the env update and the h
 A lock unrenewed for five minutes passes to the next waiter; `studio_mcp` calls renew, and a check
 spanning several scripts calls `runner_lease(receipt)` about every minute.
 
-Start the VM as a launchd job so it outlives agent sessions (a harness ends processes it started):
+Start the VM only when `tart get` shows it stopped, as a launchd job so it outlives agent sessions;
+never boot out a running VM:
 
 ```sh
 runner_ssh="<installed roblox-studio skill>/scripts/runner_ssh.sh"
 eval "$("$runner_ssh" --describe)"   # from inside the game's repository
+if ! "$ROBLOX_STUDIO_TART" get "$ROBLOX_STUDIO_VM" --format json | grep -q '"State" *: *"running"'; then
 job="roblox-studio.runner-vm.$ROBLOX_STUDIO_VM"; state="$HOME/.local/state/roblox-studio"
 mkdir -p "$state"
 cat > "$state/$job.plist" <<PLIST
@@ -46,6 +48,7 @@ PLIST
 launchctl bootout "gui/$(id -u)/$job" 2>/dev/null
 launchctl bootstrap "gui/$(id -u)" "$state/$job.plist"
 launchctl kickstart "gui/$(id -u)/$job"
+fi
 "$ROBLOX_STUDIO_TART" ip "$ROBLOX_STUDIO_VM" --wait 180
 ```
 

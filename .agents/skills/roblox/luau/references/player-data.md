@@ -40,7 +40,8 @@ names, and a rule saying otherwise is reported for its owner to update.
 - On load: migrate, reconcile, validate. `Reconcile` recurses and refills removed template map
   entries, so reconcile only missing top-level fields.
 - Reject data from a newer version without writing it and ask the player to rejoin.
-- A failed migration never saves over the stored profile.
+- A failed migration never saves over the stored profile. The migrated profile reaches the store
+  only through the next normal save.
 
 ## Purchases
 

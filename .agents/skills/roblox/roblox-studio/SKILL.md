@@ -108,7 +108,9 @@ rigs and animation follow `roblox-characters`.
 - For visual work inspect actual screenshots and movement from the relevant camera angles, and
   record whether evidence came from Studio, a published client, a simulator or hardware.
 - Remove temporary fixtures and leave the runner as found. The game's warm editors stay open;
-  every other Studio process is closed and its exit verified before its lock is released.
+  every other Studio process closes as soon as the operation that needed it ends, never kept for a
+  later step since each stray editor takes memory other sessions' tests need, and its exit is
+  verified before its lock is released.
 
 ## Deliver
 
