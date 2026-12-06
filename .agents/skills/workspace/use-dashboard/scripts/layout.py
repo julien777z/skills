@@ -19,6 +19,9 @@ PLAYWRIGHT: Final[str] = "playwright-core@1.65.1"
 BROWSER: Final[str] = "chromium-headless-shell"
 WIDTHS: Final[tuple[int, ...]] = (1440, 390)
 PAGE_SCRIPT: Final[re.Pattern[str]] = re.compile(r"https://[\w.-]+/[\w@./-]+\.js")
+SCREENSHOT: Final[re.Pattern[str]] = re.compile(
+    rf"(?:{'|'.join(str(width) for width in WIDTHS)})-\d{{2}}(?:-[\w-]+)?\.png"
+)
 TIMEOUTS: Final[dict[str, timedelta]] = {
     "install": timedelta(minutes=10),
     "check": timedelta(minutes=10),
@@ -98,7 +101,8 @@ def check_layout(page: Path, screenshots: Path) -> list[str]:
     screenshots.mkdir(parents=True, exist_ok=True)
 
     for stale in screenshots.glob("*.png"):
-        stale.unlink()
+        if SCREENSHOT.fullmatch(stale.name):
+            stale.unlink()
 
     with tempfile.TemporaryDirectory(dir=directory) as scratch:
         probe = Path(scratch) / "probe.mjs"
