@@ -103,7 +103,10 @@ wrong, and the smallest repair or investigation. "Looks reasonable" is not accep
   **do** — none of the above: do it now.
   A deferral record is admitted only when triage says defer.
 - **Proposal:** does the plan solve the problem without a second mechanism or a banned shape, at a
-  size the problem needs?
+  size the problem needs? Poke holes in it as above: each assumption it makes about the code, data,
+  a provider or its users, checked against the tree, and the case where the design breaks (existing
+  rows, concurrent writers, a sibling path, a consumer it misses). An assumption only a spike or test
+  settles is an `ask`.
 - **Base incorporation:** for each collision, which side's implementation is better and why (not
   arrival order, not "the change removed it"); flag a result that drops either side's intended
   behavior or a user decision.

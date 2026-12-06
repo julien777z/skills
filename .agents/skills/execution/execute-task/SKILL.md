@@ -29,10 +29,12 @@ understanding the code, finding the existing owner, and an independent review at
 - Trivial or clearly specified work goes straight to **Build**.
 - A decision that is the user's (product, scope, security, disclosure, authorization) is asked first,
   one per question. Decide everything else yourself and say what you decided.
-- Catch design mistakes here, where they are cheapest: have one independent reviewer
-  (`subagent-matrix`, standard tier) check the plan's design against the code before you show it —
-  the owner it extends, the contract or schema it sets, what it adds, and that each user answer on a
-  field or name reaches every place that fact lives (columns, messages, enums, generated types).
+- Catch design mistakes here, where they are cheapest: before you show the plan, ask
+  `acceptance-gate`'s Proposal question (one standard-tier reviewer) against the code — the owner it
+  extends, the contract or schema it sets, what it adds, and that each user answer on a field or
+  name reaches every place that fact lives (columns, messages, enums, generated types). Answer each
+  `ask` to the same reviewer with evidence (the code read, a spike, a test run) and revise the plan
+  for each flag.
 - A rendered check needing a credential neither the environment nor `proton-pass` supplies is
   requested with the plan, so the wait overlaps the build.
 - Show the plan as at most five numbered steps with your own wall-clock estimates, then start in the
