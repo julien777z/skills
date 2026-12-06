@@ -75,10 +75,12 @@ CHOICE_CHECKS: Final[ChoiceChecks] = ChoiceChecks(
     status=partial(check_choice, choices=QuestionStatus),
     chart_kind=partial(check_choice, choices=ChartKind),
 )
+
 LABEL_SHAPE: Final[ObjectShape] = ObjectShape(
     fields={"label": check_text, "tone": CHOICE_CHECKS["tone"]},
     required=frozenset({"label"}),
 )
+
 SHAPES: Final[SpecShapes] = SpecShapes(
     label=LABEL_SHAPE,
     metric=ObjectShape(

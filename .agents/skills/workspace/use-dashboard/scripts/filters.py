@@ -19,6 +19,7 @@ MAX_FILTERS: Final[int] = 4
 MINOR_WORDS: Final[frozenset[str]] = frozenset(
     {"a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to"}
 )
+
 TREE_LABEL_MAX_LENGTH: Final[int] = 140
 TREE_NOTE_MAX_LENGTH: Final[int] = 100
 PILL_CELL: Final[re.Pattern[str]] = re.compile(r"`([^`]+)`")
@@ -28,6 +29,7 @@ NUMBER: Final[re.Pattern[str]] = re.compile(r"[-+]?\d+(?:\.\d+)?")
 DATE: Final[re.Pattern[str]] = re.compile(
     r"(\d{4}-\d{2}-\d{2})(?:[T ][0-9:.]+(?:Z|[+-]\d{2}:?\d{2})?)?"
 )
+
 OWNER_NAME: Final[re.Pattern[str]] = re.compile(r"[A-Za-z0-9][\w.-]*/[\w.-]*\w")
 
 
@@ -332,6 +334,7 @@ def filter_problems(section: JsonObject, path: str, labels: set[str]) -> Iterato
                     f"{stray[0]} holds {stray[1]!r} in {field}, which is not one of {where}.values "
                     f"({', '.join(sorted(allowed))}); a filter's options are values of the field it names"
                 )
+
                 continue
 
         values = {
@@ -347,6 +350,7 @@ def filter_problems(section: JsonObject, path: str, labels: set[str]) -> Iterato
                 f"{where} filters {field}, which holds one value{only} on every entry; a one-value filter selects "
                 "nothing, so drop it, and drop the field too when it adds nothing"
             )
+
             continue
 
         if not set.intersection(*(casing_styles(value) for value in values)):
@@ -489,6 +493,7 @@ def subject_badges(value: JsonValue, path: str, subject: str = "") -> Iterator[s
                 if key == "sections" and "sections" in value
                 else subject
             )
+
             yield from subject_badges(entry, f"{path}.{key}", inner)
 
 

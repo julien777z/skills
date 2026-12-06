@@ -15,6 +15,7 @@ PLACEHOLDERS: Final[PagePlaceholders] = PagePlaceholders(
     title="__DASHBOARD_TITLE__",
     version="__DASHBOARD_VERSION__",
 )
+
 VERSION_STAMP: Final[VersionStamp] = VersionStamp(file_suffix=".version.js", length=16)
 DOCUMENT_PREAMBLE: Final[str] = (
     '<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n'
@@ -99,6 +100,7 @@ def write_file(path: Path, content: str) -> None:
     descriptor, name = tempfile.mkstemp(
         dir=path.parent, prefix=f".{path.stem}.", suffix=".tmp"
     )
+
     temporary = Path(name)
 
     os.close(descriptor)

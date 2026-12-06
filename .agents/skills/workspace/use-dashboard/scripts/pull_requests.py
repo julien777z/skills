@@ -20,9 +20,11 @@ PULL_REQUEST_MENTIONS: Final[PullRequestMentions] = PullRequestMentions(
         r"(?<![\w/#.-])(?:[A-Za-z0-9_.-]+/)?(?=[\w.-]*[A-Za-z])[A-Za-z0-9_.-]{2,}#\d+(?![\w#])"
     ),
 )
+
 SHORT_MENTION: Final = re.compile(
     r"(?<![\w/#.&-])#\d+(?![\w#])|(?<![\w/#.@:=-])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![\w/#.-])"
 )
+
 LINK_TARGET: Final = re.compile(r"\]\([^)]*\)|https?://\S+")
 PULL_REQUEST_SHAPES: Final[PullRequestShapes] = PullRequestShapes(
     state=partial(check_choice, choices=PullRequestState),
@@ -73,6 +75,7 @@ def check_mentions(
             match.group()
             for match in PULL_REQUEST_MENTIONS["reference"].finditer(unbadged)
         )
+
         unlinked = next(
             (
                 mention

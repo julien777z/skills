@@ -27,6 +27,7 @@ def parse_arguments() -> Namespace:
     parser = ArgumentParser(
         description="Render a dashboard spec, or a skill's own dashboard app, into an HTML page"
     )
+
     source = parser.add_mutually_exclusive_group(required=True)
 
     source.add_argument(
@@ -34,6 +35,7 @@ def parse_arguments() -> Namespace:
         type=Path,
         help="dashboard spec JSON file, or a folder whose index.json opens it",
     )
+
     source.add_argument(
         "--app",
         type=Path,
@@ -43,22 +45,26 @@ def parse_arguments() -> Namespace:
     parser.add_argument(
         "--data", type=Path, help="app mode: JSON file passed to App as data"
     )
+
     parser.add_argument("--title", help="app mode: the page's name in the browser tab")
     parser.add_argument(
         "--icon",
         help=f"app mode: lucide icon name for the tab icon, {DEFAULT_ICON} by default",
     )
+
     parser.add_argument("--output", type=Path, help="HTML file to write")
     parser.add_argument(
         "--check",
         action="store_true",
         help="spec mode: validate the spec and write nothing",
     )
+
     parser.add_argument(
         "--fragment",
         action="store_true",
         help="omit the document preamble, for hosts that wrap the page in their own document",
     )
+
     parser.add_argument(
         "--layout",
         type=Path,
@@ -71,6 +77,7 @@ def parse_arguments() -> Namespace:
 
     if arguments.layout and not arguments.output:
         parser.error("--layout checks the page --output writes")
+
     if arguments.check and (arguments.app or arguments.output or arguments.fragment):
         parser.error("--check validates an --input spec and writes nothing")
 
@@ -124,6 +131,7 @@ def configure_logging() -> None:
 
     output.addFilter(lambda record: record.levelno < logging.WARNING)
     problems.setLevel(logging.WARNING)
+
     logging.basicConfig(
         level=logging.INFO, format="%(message)s", handlers=[output, problems]
     )

@@ -12,10 +12,12 @@ from models import (
 DECISION_TITLE: Final[re.Pattern[str]] = re.compile(
     r"\b(?:decision|verdict)s?\b", re.IGNORECASE
 )
+
 SENTENCE_END: Final[re.Pattern[str]] = re.compile(r"[.!?;](?=\s+[A-Z`(\[])")
 OUTCOME_POINT: Final[re.Pattern[str]] = re.compile(
     r"^\s*(approved|recommended|decided)\b", re.IGNORECASE
 )
+
 WORD: Final[re.Pattern[str]] = re.compile(r"[\w`'-]+")
 
 

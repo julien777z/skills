@@ -20,6 +20,7 @@ SOURCES: Final[SpecSources] = SpecSources(
     rows_file="rows_file",
     jsonl_suffix=".jsonl",
 )
+
 SPEC_PATH: Final[re.Pattern[str]] = re.compile(r"dashboard(?:\.[A-Za-z_]+|\[\d+\])*")
 ROW_DETAILS: Final[str] = "details"
 
@@ -126,6 +127,7 @@ class Assembly:
         rows_file = self.target(
             section[SOURCES["rows_file"]], file, f"{self.cite(file)}: {path}.rows_file"
         )
+
         columns = self.columns(section.get("columns"), file, path)
         rows = self.rows(rows_file)
         cells: list[JsonValue] = []
@@ -138,6 +140,7 @@ class Assembly:
             self.origins[f"{path}.rows[{index}]"] = SpecOrigin(
                 file=self.name(rows_file), row=row
             )
+
             self.origins[f"{path}.details[{index}]"] = SpecOrigin(
                 file=self.name(rows_file), row=row
             )
@@ -211,11 +214,13 @@ class Assembly:
 
             for label, tone in pills.items():
                 check_choice(tone, f"{where}[{index}].pills.{label}", Tone)
+
                 origin = f"{self.name(file)} {path}.columns[{index}]"
 
                 self.added_pills.append(
                     ColumnPill(label=label, tone=str(tone), origin=origin)
                 )
+
                 self.pill_origins.setdefault(label, origin)
 
         if len({column["key"] for column in value}) != len(value):

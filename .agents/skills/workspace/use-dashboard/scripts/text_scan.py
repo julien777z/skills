@@ -83,6 +83,7 @@ def displayed_texts(
                             badged=False,
                             linked=False,
                         )
+
                         yield DisplayedText(
                             path=f"{path}.folds[{index}].text",
                             text=TEXT_SCAN["markdown_link"].sub("", text),
@@ -96,6 +97,7 @@ def displayed_texts(
                     key in TEXT_SCAN["diagram_parts"]
                     and value.get("type") == SectionType.DIAGRAM
                 )
+
                 control = key in controls
 
                 yield from displayed_texts(
@@ -118,10 +120,12 @@ def control_fields(value: JsonObject, section: str | None) -> frozenset[str]:
         and "pull_request" not in value
         and not TEXT_SCAN["titled_containers"].isdisjoint(value)
     )
+
     collapsible = "type" in value
     headline = (
         section == SectionType.OUTLINE and "detail" in value and "items" not in value
     )
+
     link_meta = section == SectionType.LINKS and "label" in value
 
     return frozenset(
@@ -168,6 +172,7 @@ def reference_scopes(dashboard: JsonObject, path: str) -> Iterator[ReferenceScop
         path=path,
         known=known,
     )
+
     yield ReferenceScope(
         value={key: entry for key, entry in sidebar_fields.items() if key != "items"},
         path=f"{path}.sidebar",

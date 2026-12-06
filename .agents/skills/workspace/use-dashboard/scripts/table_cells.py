@@ -10,6 +10,7 @@ from text_scan import entry_texts, reference_scopes
 PLACEHOLDERS: Final[frozenset[str]] = frozenset(
     {"—", "–", "-", "n/a", "none", "(none)", "empty", "nil", "null", "tbd"}
 )
+
 MARKDOWN_LINK: Final[re.Pattern[str]] = re.compile(r"\[[^\]]+\]\([^)]+\)|https?://\S+")
 EXTENSION: Final[re.Pattern[str]] = re.compile(r"\.[A-Za-z]{1,5}$")
 PILL_CELL: Final[re.Pattern[str]] = re.compile(r"`[^`]+`")
@@ -75,6 +76,7 @@ def column_problems(table: JsonObject, path: str, known: set[str]) -> Iterator[s
             for number, cell in enumerate(cells)
             if not is_placeholder(cell)
         ]
+
         linked = [number for number, cell in named if is_linked(cell, known)]
 
         if linked and len(linked) != len(named):
@@ -108,6 +110,7 @@ def level_problems(nodes: JsonValue, path: str, known: set[str]) -> Iterator[str
         for index, node in enumerate(entries(nodes))
         if isinstance(node, dict) and "details" not in node
     ]
+
     linked = [(where, node) for where, node in level if label_linked(node, known)]
 
     for where, node in linked:

@@ -14,6 +14,7 @@ from template import TIMEOUTS, cache_dir, run, tool
 LAYOUT_TOOL: Final[Path] = (
     Path(__file__).resolve().parent.parent / "resources" / "layout"
 )
+
 PLAYWRIGHT: Final[str] = "playwright-core@1.65.2"
 BROWSER: Final[str] = "chromium-headless-shell"
 WIDTHS: Final[tuple[int, ...]] = (1440, 390)
@@ -52,6 +53,7 @@ def tool_dir() -> Path:
         (staging / "package.json").write_text(
             '{"private": true, "type": "module"}', encoding="utf-8"
         )
+
         run(
             [
                 tool("npm"),
@@ -64,11 +66,13 @@ def tool_dir() -> Path:
             staging,
             TIMEOUTS[ToolStep.INSTALL],
         )
+
         run(
             [tool("npx"), "playwright-core", "install", BROWSER],
             staging,
             TIMEOUTS[ToolStep.INSTALL],
         )
+
         (staging / ".installed").write_text(PLAYWRIGHT, encoding="utf-8")
 
         if not installed(target):

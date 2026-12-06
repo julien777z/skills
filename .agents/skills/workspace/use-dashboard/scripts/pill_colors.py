@@ -11,13 +11,16 @@ from models import JsonObject, JsonValue, Tone
 STYLESHEET: Final[Path] = (
     Path(__file__).resolve().parent.parent / "resources" / "web" / "src" / "index.css"
 )
+
 TONE_MODULE: Final[Path] = STYLESHEET.parent / "lib" / "tones.ts"
 TONE_STYLES: Final[re.Pattern[str]] = re.compile(
     r"\bTONES\b[^{]*\{(.*?)\n\};", re.DOTALL
 )
+
 BADGE_TEXT: Final[re.Pattern[str]] = re.compile(
     r"(\w+):\s*\{[^}]*\bbadge:\s*\"[^\"]*?\btext-([\w-]+)"
 )
+
 VARIABLE: Final[re.Pattern[str]] = re.compile(r"--([\w-]+):\s*([^;]+);")
 MIN_SATURATION: Final[float] = 0.2
 MIN_DISTANCE: Final[float] = 0.15
@@ -176,6 +179,7 @@ def check_pill_lengths(dashboard: JsonObject) -> None:
                 f"{path}: pill label {label!r} names a port target; "
                 "use a change pill and name the repository in the entry's context"
             )
+
         if len(label) > PILL_MAX_LENGTH:
             raise DashboardSpecError(
                 f"{path}: pill label {label!r} is {len(label)} characters; "

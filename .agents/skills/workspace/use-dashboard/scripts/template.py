@@ -17,15 +17,18 @@ SOURCES: Final[TemplateSources] = TemplateSources(
     app_entry=Path("src") / "App.tsx",
     skipped=frozenset({"node_modules"}),
 )
+
 CACHE: Final[TemplateCache] = TemplateCache(
     directory="use-dashboard",
     prefix="template-",
     retention=timedelta(days=30),
 )
+
 BUILD: Final[NodeBuild] = NodeBuild(
     minimum_node=20,
     version_pattern=re.compile(r"v(\d+)\."),
 )
+
 TIMEOUTS: Final[dict[ToolStep, timedelta]] = {
     ToolStep.INSTALL: timedelta(minutes=10),
     ToolStep.BUILD: timedelta(minutes=2),
@@ -178,6 +181,7 @@ def build_template(target: Path, app_dir: Path, icon: str) -> None:
             workspace,
             TIMEOUTS[ToolStep.INSTALL],
         )
+
         run(
             [
                 node,
@@ -187,6 +191,7 @@ def build_template(target: Path, app_dir: Path, icon: str) -> None:
             workspace,
             TIMEOUTS[ToolStep.BUILD],
         )
+
         run(
             [
                 node,
@@ -197,6 +202,7 @@ def build_template(target: Path, app_dir: Path, icon: str) -> None:
             workspace,
             TIMEOUTS[ToolStep.BUILD],
         )
+
         run([node, "build.mjs", str(output), icon], workspace, TIMEOUTS[ToolStep.BUILD])
 
         output.replace(target)

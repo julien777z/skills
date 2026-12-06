@@ -11,19 +11,24 @@ CODE_LEAD: Final[re.Pattern[str]] = re.compile(r"\s*`[^`]+`")
 PATH_LEAD: Final[re.Pattern[str]] = re.compile(
     r"\s*[\w.~-]*(?:/[\w.*-]+)+/?(?=[\s,:;.)]|$)|\s*[\w-]+\.[a-z]{1,5}(?=[\s,:;)]|$)"
 )
+
 SECTION_LEAD: Final[re.Pattern[str]] = re.compile(
     r"\s*\w+\s+(?:the\s+)?(?:section\s+[*\"“'`]?[A-Z0-9`*]"
     r"|[*\"“'`]?[A-Z][\w-]*[*\"”'`]?(?:\s+[A-Z][\w-]*[*\"”'`]?){0,3}\s+section\b)"
 )
+
 REPOSITORY_LEAD: Final[re.Pattern[str]] = re.compile(
     r"\s*[A-Za-z0-9][\w.-]*/[\w-]*[A-Za-z0-9](?:'s?)?(?=[\s,:;)]|$)"
 )
+
 REPOSITORY_URL: Final[re.Pattern[str]] = re.compile(
     r"https?://[^/\s)]*github[^/\s)]*/([\w.-]+)/([\w.-]+)"
 )
+
 NOT_OWNERS: Final[frozenset[str]] = frozenset(
     {"orgs", "users", "settings", "search", "pulls"}
 )
+
 PROPOSAL_TITLES: Final[frozenset[str]] = frozenset(
     {
         "proposed changes",
@@ -251,6 +256,7 @@ def repository_label_problems(dashboard: JsonObject, path: str) -> Iterator[str]
         for owner, name in repos
         if SEPARATED.search(name) and names.count(name.lower()) == 1
     }
+
     patterns = {
         name: re.compile(rf"(?<![\w./-]){re.escape(name)}(?![\w/-])", re.IGNORECASE)
         for name in distinctive
