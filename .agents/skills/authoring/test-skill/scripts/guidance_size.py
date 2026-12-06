@@ -62,7 +62,7 @@ def find_budget_problems(agents_dir: Path) -> list[str]:
 
     budgets: Budgets = json.loads(BUDGETS_PATH.read_text(encoding="utf-8"))
     skills_dir = agents_dir / SKILLS_DIRNAME
-    external = third_party_skill_names(skills_dir, synced_only=False)
+    external = third_party_skill_names(skills_dir)
     problems: list[str] = []
     descriptions = 0
 

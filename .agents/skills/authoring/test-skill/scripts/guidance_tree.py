@@ -73,8 +73,8 @@ def named_skills(text: str, skill_names: set[str]) -> set[str]:
     return {match.group("name") for match in skill_mentions(text, skill_names)}
 
 
-def third_party_skill_names(skills_dir: Path, synced_only: bool = True) -> set[str]:
-    """Return the skills the external resources file lists, by default only those it refreshes."""
+def third_party_skill_names(skills_dir: Path) -> set[str]:
+    """Return the skills the external resources file lists."""
 
     registry = skills_dir.parent / EXTERNAL_RESOURCES_FILENAME
 
@@ -86,7 +86,7 @@ def third_party_skill_names(skills_dir: Path, synced_only: bool = True) -> set[s
     return {
         resource.get("skill_name_override", resource["name"])
         for resource in resources
-        if resource["kind"] == SKILL_RESOURCE_KIND and (resource["update_on_sync"] or not synced_only)
+        if resource["kind"] == SKILL_RESOURCE_KIND
     }
 
 

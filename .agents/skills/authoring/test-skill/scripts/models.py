@@ -33,7 +33,6 @@ class ExternalResource(TypedDict):
     kind: str
     name: str
     skill_name_override: NotRequired[str]
-    update_on_sync: bool
 
 
 class Budgets(TypedDict):

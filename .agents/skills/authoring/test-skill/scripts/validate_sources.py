@@ -138,7 +138,12 @@ EXIT_CODES: Final[dict[SyncOutcome, int]] = {
     SyncOutcome.UNAVAILABLE: 2,
 }
 
-REPORT_COMMANDS: Final[tuple[SourceCommand, ...]] = (SourceCommand.READERS, SourceCommand.WORDING, SourceCommand.GROWTH)
+REPORT_COMMANDS: Final[tuple[SourceCommand, ...]] = (
+    SourceCommand.READERS,
+    SourceCommand.WORDING,
+    SourceCommand.GROWTH,
+)
+
 TOOL_EXIT_OUTCOMES: Final[dict[int, SyncOutcome]] = {
     0: SyncOutcome.VALID,
     2: SyncOutcome.INVALID,
