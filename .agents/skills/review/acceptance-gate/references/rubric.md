@@ -35,7 +35,10 @@ and do not accept.
    or legacy branch for an owned contract; owned consumers and retained data are migrated. Widening a
    schema or owner only so an owned consumer's old input still passes is a shim too, and so is a path
    that exists only to bridge an owned cutover. A rename covers every operation that uses the term.
-   For a changed dependency or shared contract, compare the revision each consumer declares with the
+   A change to persisted schema or stored data is checked against the `database-migrations` skill's
+   rules, applied revisions above all: an edited or renamed revision another branch merged is a
+   defect unless every environment is shown not to have run it. For a changed dependency or shared
+   contract, compare the revision each consumer declares with the
    one it loads; an unmerged pull request or future release is candidate evidence, never the target.
 5. **Guards earn their place.** For every guard, validation, refusal or branch added, read the
    writers of the value it tests. A guard against a state no writer produces is dead; a guard one

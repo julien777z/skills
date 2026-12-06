@@ -95,10 +95,11 @@ and CI failure causes.
 
 ## Applied revisions and locks
 
-- **An applied revision is history.** Its schema result, data transformation, up/down outcome,
+- **An applied revision is history** (renaming its file or ID to make it run again is an edit). Its
+  schema result, data transformation, up/down outcome,
   ordering, transactions, retries and failures never change. A behavior-preserving refactor needs
-  focused tests proving equivalence; a correction is a new revision. Editing an applied revision
-  silently diverges environments that drift detection cannot see.
+  focused tests proving equivalence; a correction is a new revision. Editing one silently diverges
+  environments.
 - **An unapplied revision is edited in place**, whatever the mistake; say so in the pull request.
 - A revision the pull request adds is unapplied unless it carries the lock marker or the owner
   reports a deploy containing it. A reported deploy locks it before any other work; later changes
