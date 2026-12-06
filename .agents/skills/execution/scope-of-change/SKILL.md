@@ -7,7 +7,7 @@ user-invocable: false
 
 # Scope Of Change
 
-A change fixes the whole defect and every defect it meets, hides nothing, carries unrequested work
+A change fixes the whole defect and every defect it meets, hides nothing, puts unrequested work
 on the side pull request, and asks the user only the choices that are theirs.
 
 ## Encountered Issues
@@ -91,7 +91,7 @@ Read [side work](references/side-work.md) before placing, deferring or widening 
   the session's side pull request (`github.md`).
 - **Incidental cleanup** (duplication, dead code, a misplaced helper, a one-implementation
   abstraction, layout) is done where met, one hop from the requested change.
-- **Significant unrelated cleanup is asked first** (a defect never is: fix it), through the question tool with its scope: work as
+- **Significant unrelated cleanup is asked first** (never a defect: fix it), through the question tool with its scope: work as
   large as the change itself, a sweep across areas the task doesn't touch, a refactor of another
   system, or a toolchain, runtime or repository-wide dependency upgrade. Build it only on a yes;
   record a no with `defer-scope`. Upgrade dependencies only when the task or a failing check needs
