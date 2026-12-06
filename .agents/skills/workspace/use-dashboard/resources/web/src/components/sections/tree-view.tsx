@@ -1,6 +1,3 @@
-import { Collapsible, CollapsibleContent } from "@radix-ui/react-collapsible";
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
-
 import { Box } from "@dashboard/components/layout/box";
 import { Flex } from "@dashboard/components/layout/flex";
 import { Stack } from "@dashboard/components/layout/stack";
@@ -14,7 +11,10 @@ import { ToneDot } from "@dashboard/components/ui/tone-dot";
 import { useTreeHash } from "@dashboard/hooks/use-filter-hash";
 import { useSectionFilters } from "@dashboard/hooks/use-section-filters";
 import { cellValue } from "@dashboard/lib/filters";
+import { keyed } from "@dashboard/lib/keys";
 import type { TreeNode, TreeSection } from "@dashboard/types";
+import { Collapsible, CollapsibleContent } from "@radix-ui/react-collapsible";
+import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
 
 type TreeFilter = { shown: Set<string>; active: boolean };
 
@@ -91,13 +91,10 @@ function TreeBranchEntry({ node, nodes, path, openDepth }: { node: TreeNode; nod
   const pathKey = path.join(".");
   const stored = path.length <= openDepth !== toggled.has(pathKey);
   const filter = useContext(TreeFilterContext);
-  const [override, setOverride] = useState<boolean | null>(null);
-
-  useEffect(() => setOverride(null), [filter]);
-
-  const open = filter.active ? (override ?? true) : stored;
+  const [override, setOverride] = useState<{ filter: TreeFilter; open: boolean } | null>(null);
+  const open = filter.active ? (override?.filter === filter ? override.open : true) : stored;
   const change = (next: boolean) => {
-    if (filter.active) setOverride(next);
+    if (filter.active) setOverride({ filter, open: next });
     else if (next !== stored) toggle(pathKey);
   };
 
@@ -136,10 +133,15 @@ function TreeBranch({ nodes, path, openDepth }: { nodes: TreeNode[]; path: numbe
   const leaves = path.length > 0 && nodes.every((node) => !node.children);
 
   return (
-    <Stack as="ul" gap={leaves ? "3xs" : "xs"} branch={path.length > 0 ? (leaves ? "leaves" : "nodes") : undefined} data-leaves={leaves ? "" : undefined}>
-      {nodes.map((node, index) =>
-        filter.active && !filter.shown.has([...path, index].join(".")) ? null : (
-          <TreeEntry key={index} node={node} path={[...path, index]} openDepth={openDepth} bullet={leaves} />
+    <Stack
+      as="ul"
+      gap={leaves ? "3xs" : "xs"}
+      branch={path.length > 0 ? (leaves ? "leaves" : "nodes") : undefined}
+      data-leaves={leaves ? "" : undefined}
+    >
+      {keyed(nodes, (node) => node.label).map(({ key, item: node, position }) =>
+        filter.active && !filter.shown.has([...path, position].join(".")) ? null : (
+          <TreeEntry key={key} node={node} path={[...path, position]} openDepth={openDepth} bullet={leaves} />
         ),
       )}
     </Stack>
@@ -200,7 +202,7 @@ export function TreeView({ section }: { section: TreeSection }) {
     for (const index of visible) {
       const path = flat[index].path;
 
-      path.forEach((_, depth) => shown.add(path.slice(0, depth + 1).join(".")));
+      for (let depth = 1; depth <= path.length; depth += 1) shown.add(path.slice(0, depth).join("."));
     }
 
     return { shown, active };

@@ -1,7 +1,3 @@
-import { Title } from "@radix-ui/react-dialog";
-import type { LucideIcon } from "lucide-react";
-import { type ReactNode, useContext } from "react";
-
 import { Box } from "@dashboard/components/layout/box";
 import { Flex } from "@dashboard/components/layout/flex";
 import { Stack } from "@dashboard/components/layout/stack";
@@ -14,6 +10,9 @@ import { ToneDot } from "@dashboard/components/ui/tone-dot";
 import { useFoldHash } from "@dashboard/hooks/use-filter-hash";
 import { InDialogContext, SectionOptionsContext } from "@dashboard/lib/sections";
 import type { Tone } from "@dashboard/types";
+import { Title } from "@radix-ui/react-dialog";
+import type { LucideIcon } from "lucide-react";
+import { type ReactNode, useContext } from "react";
 
 function SectionTitle({ title, lead, chip, small }: { title: string; lead: ReactNode; chip: ReactNode; small: boolean }) {
   return (

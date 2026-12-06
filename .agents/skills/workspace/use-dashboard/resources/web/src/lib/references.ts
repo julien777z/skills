@@ -1,10 +1,9 @@
+import { isWebUrl } from "@dashboard/lib/links";
+import type { Reference } from "@dashboard/types";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 import { createContext, type ReactNode } from "react";
-
-import { isWebUrl } from "@dashboard/lib/links";
-import type { Reference } from "@dashboard/types";
 
 export type ReferenceLinks = { pattern: RegExp; urls: Map<string, string> } | null;
 
@@ -46,6 +45,26 @@ export function splitPunctuation(text: string | undefined): [string, string] {
   const punctuation = text?.match(LEADING_PUNCTUATION)?.[0] ?? "";
 
   return [punctuation, (text ?? "").slice(punctuation.length)];
+}
+
+export type TextPiece = { at: number; text: string; match: boolean; trailing: string };
+
+export function textPieces(value: string, pattern: RegExp): TextPiece[] {
+  const parts = value.split(pattern);
+  let at = 0;
+
+  return parts.map((part, index) => {
+    const piece = {
+      at,
+      text: index % 2 || !index ? part : splitPunctuation(part)[1],
+      match: index % 2 === 1,
+      trailing: index % 2 ? splitPunctuation(parts[index + 1])[0] : "",
+    };
+
+    at += part.length;
+
+    return piece;
+  });
 }
 
 function titleIfShortened(element: Element) {
@@ -122,7 +141,11 @@ function linkPieces(markdown: string, pieces: string[], links: NonNullable<Refer
 
     if (code) return escapeBeforeLink(linked) + markdownLink(codeSpan(piece), url);
 
-    if (piece.endsWith("\\") && ASCII_PUNCTUATION_START.test(pieces[index + 1] || pieces[index + 2] || "") && escapedAtEnd(linked + piece)) {
+    if (
+      piece.endsWith("\\") &&
+      ASCII_PUNCTUATION_START.test(pieces[index + 1] || pieces[index + 2] || "") &&
+      escapedAtEnd(linked + piece)
+    ) {
       return linked + piece;
     }
 

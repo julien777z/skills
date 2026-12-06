@@ -1,7 +1,6 @@
-import { useContext } from "react";
-
 import { SectionOptionsContext, SectionRendererContext, SectionScope } from "@dashboard/lib/sections";
 import type { Section } from "@dashboard/types";
+import { useContext } from "react";
 
 export function DashboardSection({ section }: { section: Section }) {
   const scope = useContext(SectionScope);

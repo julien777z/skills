@@ -1,7 +1,6 @@
-import { cva, type VariantProps } from "class-variance-authority";
-
 import { GAPS, PADDINGS_X, PADDINGS_Y, type PrimitiveProps, ROW_GAPS } from "@dashboard/lib/primitives";
 import { cn } from "@dashboard/lib/utils";
+import { cva, type VariantProps } from "class-variance-authority";
 
 const flexVariants = cva("flex", {
   variants: {
@@ -49,7 +48,26 @@ export function Flex({
 }: FlexProps) {
   return (
     <Tag
-      className={cn(flexVariants({ direction, gap, rowGap, align, justify, wrap, inline, grow, shrinkable, fixed, trailing, height, paddingX, paddingY, full, overlay }))}
+      className={cn(
+        flexVariants({
+          direction,
+          gap,
+          rowGap,
+          align,
+          justify,
+          wrap,
+          inline,
+          grow,
+          shrinkable,
+          fixed,
+          trailing,
+          height,
+          paddingX,
+          paddingY,
+          full,
+          overlay,
+        }),
+      )}
       {...props}
     />
   );

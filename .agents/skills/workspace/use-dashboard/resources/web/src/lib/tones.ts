@@ -17,7 +17,12 @@ export const TONES: Record<Tone, ToneStyle> = {
   good: { color: "success", badge: "bg-success/15 text-success", text: "text-success", fill: "bg-success" },
   accent: { color: "info", badge: "bg-info/15 text-info", text: "text-info", fill: "bg-info" },
   done: { color: "done", badge: "bg-done/15 text-done", text: "text-done", fill: "bg-done" },
-  neutral: { color: "muted-foreground", badge: "bg-secondary text-secondary-foreground", text: "text-muted-foreground", fill: "bg-muted-foreground" },
+  neutral: {
+    color: "muted-foreground",
+    badge: "bg-secondary text-secondary-foreground",
+    text: "text-muted-foreground",
+    fill: "bg-muted-foreground",
+  },
   sky: { color: "tone-sky", badge: "bg-tone-sky/15 text-tone-sky", text: "text-tone-sky", fill: "bg-tone-sky" },
   fuchsia: { color: "tone-fuchsia", badge: "bg-tone-fuchsia/15 text-tone-fuchsia", text: "text-tone-fuchsia", fill: "bg-tone-fuchsia" },
   cyan: { color: "tone-cyan", badge: "bg-tone-cyan/15 text-tone-cyan", text: "text-tone-cyan", fill: "bg-tone-cyan" },

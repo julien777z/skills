@@ -1,10 +1,9 @@
-import { type ReactNode, useContext, useMemo } from "react";
-
 import { FilterBar } from "@dashboard/components/section/filter-bar";
 import { useFilterHash } from "@dashboard/hooks/use-filter-hash";
 import { distinctValues, entryValues, type FacetCell, type FilterEntry, filterFields, isActive, matches } from "@dashboard/lib/filters";
 import { LabelTones } from "@dashboard/lib/pills";
 import type { FilterSpec } from "@dashboard/types";
+import { type ReactNode, useContext, useMemo } from "react";
 
 const FILTERED_SEARCH_LENGTH = 10;
 

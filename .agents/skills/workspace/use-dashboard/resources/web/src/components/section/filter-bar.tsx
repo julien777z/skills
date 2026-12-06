@@ -1,11 +1,18 @@
-import { X } from "lucide-react";
-
 import { Flex } from "@dashboard/components/layout/flex";
 import { Type } from "@dashboard/components/text/type";
 import { Button } from "@dashboard/components/ui/button";
 import { Field } from "@dashboard/components/ui/field";
 import { Select } from "@dashboard/components/ui/select";
-import { EMPTY_FILTERS, type FilterEntry, type FilterField, type FilterState, isActive, rangeValue, valueCounts } from "@dashboard/lib/filters";
+import {
+  EMPTY_FILTERS,
+  type FilterEntry,
+  type FilterField,
+  type FilterState,
+  isActive,
+  rangeValue,
+  valueCounts,
+} from "@dashboard/lib/filters";
+import { X } from "lucide-react";
 
 type FilterControlProps = {
   field: FilterField;
@@ -26,7 +33,9 @@ function ValueSelect({ field, entries, state, fields, onChange }: FilterControlP
       <Select
         aria-label={field.name}
         value={selected}
-        onChange={(event) => onChange({ ...state, values: { ...state.values, [field.name]: event.target.value ? [event.target.value] : [] } })}
+        onChange={(event) =>
+          onChange({ ...state, values: { ...state.values, [field.name]: event.target.value ? [event.target.value] : [] } })
+        }
       >
         <option value="">All</option>
         {counts.map(([value, count]) => (
@@ -52,7 +61,13 @@ function RangeGroup({ field, entries, state, onChange }: FilterControlProps) {
       <Type size="xs" tone="muted" nowrap>
         {field.name}
       </Type>
-      <Field aria-label={`${field.name} from`} width="range" placeholder={values[0] ?? "from"} value={low} onChange={(event) => set([event.target.value, high])} />
+      <Field
+        aria-label={`${field.name} from`}
+        width="range"
+        placeholder={values[0] ?? "from"}
+        value={low}
+        onChange={(event) => set([event.target.value, high])}
+      />
       <Type size="xs" tone="muted">
         –
       </Type>
@@ -82,7 +97,14 @@ export function FilterBar({
 }) {
   return (
     <Flex data-filter-bar="" wrap align="center" gap="xl" rowGap="sm">
-      <Field type="search" aria-label={`Search ${label}`} placeholder="Search" width="search" value={state.query} onChange={(event) => onChange({ ...state, query: event.target.value })} />
+      <Field
+        type="search"
+        aria-label={`Search ${label}`}
+        placeholder="Search"
+        width="search"
+        value={state.query}
+        onChange={(event) => onChange({ ...state, query: event.target.value })}
+      />
       {fields.map((field) =>
         field.kind === "range" ? (
           <RangeGroup key={field.name} field={field} entries={entries} state={state} onChange={onChange} />

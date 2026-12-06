@@ -4,6 +4,7 @@ import { Text } from "@dashboard/components/text/text";
 import { Type } from "@dashboard/components/text/type";
 import { Fill } from "@dashboard/components/ui/fill";
 import { Panel } from "@dashboard/components/ui/panel";
+import { keyed } from "@dashboard/lib/keys";
 import type { Progress } from "@dashboard/types";
 
 export function ProgressCard({ progress }: { progress: Progress }) {
@@ -36,8 +37,8 @@ export function ProgressCard({ progress }: { progress: Progress }) {
           shape={progress.segments ? "segments" : "meter"}
         >
           {progress.segments ? (
-            progress.segments.map((segment, index) => (
-              <Fill key={index} title={segment.label} shape="segment" tone={segment.tone} empty="secondary" grow={segment.weight ?? 1} />
+            keyed(progress.segments, (segment) => segment.label).map(({ key, item: segment }) => (
+              <Fill key={key} title={segment.label} shape="segment" tone={segment.tone} empty="secondary" grow={segment.weight ?? 1} />
             ))
           ) : (
             <Fill shape="bar" tone="accent" width={`${percent}%`} />

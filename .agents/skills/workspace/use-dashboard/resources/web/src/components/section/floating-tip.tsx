@@ -1,7 +1,6 @@
+import type { TipAnchor } from "@dashboard/lib/tips";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-
-import type { TipAnchor } from "@dashboard/lib/tips";
 
 const EDGE = 8;
 const OFFSET = 8;

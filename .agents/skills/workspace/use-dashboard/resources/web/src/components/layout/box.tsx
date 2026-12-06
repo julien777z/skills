@@ -1,7 +1,6 @@
-import { cva, type VariantProps } from "class-variance-authority";
-
 import { PADDINGS_X, PADDINGS_Y, type PrimitiveProps } from "@dashboard/lib/primitives";
 import { cn } from "@dashboard/lib/utils";
+import { cva, type VariantProps } from "class-variance-authority";
 
 const boxVariants = cva("min-w-0", {
   variants: {
@@ -63,28 +62,30 @@ export function Box({
 }: BoxProps) {
   return (
     <Tag
-      className={cn(boxVariants({
-        padding,
-        paddingX,
-        paddingY,
-        paddingTop,
-        paddingBottom,
-        paddingRight,
-        paddingLeft,
-        bleed,
-        divider,
-        surface,
-        radius,
-        border,
-        overflow,
-        maxHeight,
-        width,
-        grow,
-        fixed,
-        screen,
-        spacer,
-        pin,
-      }))}
+      className={cn(
+        boxVariants({
+          padding,
+          paddingX,
+          paddingY,
+          paddingTop,
+          paddingBottom,
+          paddingRight,
+          paddingLeft,
+          bleed,
+          divider,
+          surface,
+          radius,
+          border,
+          overflow,
+          maxHeight,
+          width,
+          grow,
+          fixed,
+          screen,
+          spacer,
+          pin,
+        }),
+      )}
       {...props}
     />
   );

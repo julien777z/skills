@@ -1,5 +1,3 @@
-import { type ReactNode, useMemo, useState } from "react";
-
 import { Stack } from "@dashboard/components/layout/stack";
 import { DetailsDialog } from "@dashboard/components/section/details-dialog";
 import { NoMatches } from "@dashboard/components/section/no-matches";
@@ -13,9 +11,11 @@ import { WebLink } from "@dashboard/components/text/web-link";
 import { WithoutReferences } from "@dashboard/components/text/without-references";
 import { useSectionFilters } from "@dashboard/hooks/use-section-filters";
 import { cellValue } from "@dashboard/lib/filters";
+import { keyed } from "@dashboard/lib/keys";
 import { Unbroken } from "@dashboard/lib/references";
 import { decisionNote } from "@dashboard/lib/sections";
 import type { Section, TableSection } from "@dashboard/types";
+import { type ReactNode, useMemo, useState } from "react";
 
 const WHOLE_CELL_LINK = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/;
 const NARROW_CELL_LENGTH = 40;
@@ -62,7 +62,17 @@ function isSelecting(): boolean {
   return selection !== null && !selection.isCollapsed && selection.toString().trim() !== "";
 }
 
-function DetailsRow({ sections, scopeKey, label, children }: { sections: Section[]; scopeKey: string; label: string; children: ReactNode }) {
+function DetailsRow({
+  sections,
+  scopeKey,
+  label,
+  children,
+}: {
+  sections: Section[];
+  scopeKey: string;
+  label: string;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -98,10 +108,10 @@ function narrowColumns(section: TableSection): boolean[] {
 
 function BodyRow({ section, index, narrow }: { section: TableSection; index: number; narrow: boolean[] }) {
   const row = section.rows[index];
-  const cells = row.map((cell, cellIndex) => (
-    <TableCell key={cellIndex} strong={cellIndex === 0} width={narrow[cellIndex] ? "content" : "wide"}>
-      <Unbroken.Provider value={narrow[cellIndex]}>
-        <CellText value={cell} />
+  const cells = keyed(section.columns, (column) => column).map(({ key, position }) => (
+    <TableCell key={key} strong={position === 0} width={narrow[position] ? "content" : "wide"}>
+      <Unbroken.Provider value={narrow[position]}>
+        <CellText value={row[position] ?? ""} />
       </Unbroken.Provider>
     </TableCell>
   ));
@@ -141,8 +151,8 @@ export function TableView({ section }: { section: TableSection }) {
               <ScrollTable>
                 <thead>
                   <TableRow kind="head">
-                    {section.columns.map((column, index) => (
-                      <TableCell key={index} kind="head" width={narrow[index] ? "content" : "auto"}>
+                    {keyed(section.columns, (column) => column).map(({ key, item: column, position }) => (
+                      <TableCell key={key} kind="head" width={narrow[position] ? "content" : "auto"}>
                         <Text value={column} />
                       </TableCell>
                     ))}

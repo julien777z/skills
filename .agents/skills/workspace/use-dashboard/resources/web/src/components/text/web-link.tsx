@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
-
 import { BreakAtSeparators } from "@dashboard/components/text/break-at-separators";
 import { WithoutReferences } from "@dashboard/components/text/without-references";
 import { isWebUrl } from "@dashboard/lib/links";
 import { LINK_CLASS } from "@dashboard/lib/references";
+import type { ReactNode } from "react";
 
 const LOOKS = { plain: "hover:underline", link: LINK_CLASS, bare: "" } as const;
 

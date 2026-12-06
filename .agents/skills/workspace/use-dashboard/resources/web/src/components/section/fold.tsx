@@ -1,13 +1,12 @@
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@radix-ui/react-collapsible";
-import { cva } from "class-variance-authority";
-import { ChevronRight } from "lucide-react";
-import type { ReactNode } from "react";
-
 import { Text } from "@dashboard/components/text/text";
 import { Type } from "@dashboard/components/text/type";
 import { WithoutReferences } from "@dashboard/components/text/without-references";
 import { useStoredState } from "@dashboard/hooks/use-stored-state";
 import { cn } from "@dashboard/lib/utils";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@radix-ui/react-collapsible";
+import { cva } from "class-variance-authority";
+import { ChevronRight } from "lucide-react";
+import type { ReactNode } from "react";
 
 type FoldLook = "section" | "row" | "framed";
 

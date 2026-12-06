@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
-
 import { Box } from "@dashboard/components/layout/box";
 import { Flex } from "@dashboard/components/layout/flex";
 import { NavTabItem } from "@dashboard/components/shell/nav-tab-item";
 import { StatusBadge } from "@dashboard/components/shell/status-badge";
+import { keyed } from "@dashboard/lib/keys";
 import type { Label, NavTab } from "@dashboard/types";
+import type { ReactNode } from "react";
 
 export function Navbar({
   tabs,
@@ -28,8 +28,8 @@ export function Navbar({
           <Flex height="min-14" wrap align="center" gap="3xl" rowGap="2xs" paddingX="page" paddingY="md">
             {brand}
             <Flex as="nav" wrap align="center" gap="2xs" shrinkable>
-              {tabs.map((tab, index) => (
-                <NavTabItem key={index} tab={tab} active={index === active} look="bar" />
+              {keyed(tabs, (tab) => tab.href).map(({ key, item, position }) => (
+                <NavTabItem key={key} tab={item} active={position === active} look="bar" />
               ))}
             </Flex>
             {(trailing || status) && (

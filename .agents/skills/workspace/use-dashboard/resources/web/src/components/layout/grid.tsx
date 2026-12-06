@@ -1,8 +1,7 @@
-import { cva, type VariantProps } from "class-variance-authority";
-import type { CSSProperties } from "react";
-
 import { GAPS, type PrimitiveProps } from "@dashboard/lib/primitives";
 import { cn } from "@dashboard/lib/utils";
+import { cva, type VariantProps } from "class-variance-authority";
+import type { CSSProperties } from "react";
 
 const gridVariants = cva("grid min-w-0", {
   variants: {

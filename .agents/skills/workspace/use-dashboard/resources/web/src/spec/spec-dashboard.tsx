@@ -26,7 +26,11 @@ export function SpecDashboard({ spec }: { spec: DashboardSpec }) {
     <PillsProvider pills={spec.pills}>
       <PullRequestsProvider pullRequests={spec.pull_requests}>
         <ReferencesProvider references={spec.references}>
-          {spec.sidebar ? <SidebarView sidebar={spec.sidebar} updatedAt={spec.updated_at} status={spec.status} /> : <PagesView spec={spec} />}
+          {spec.sidebar ? (
+            <SidebarView sidebar={spec.sidebar} updatedAt={spec.updated_at} status={spec.status} />
+          ) : (
+            <PagesView spec={spec} />
+          )}
         </ReferencesProvider>
       </PullRequestsProvider>
     </PillsProvider>

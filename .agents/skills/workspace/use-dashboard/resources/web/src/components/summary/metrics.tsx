@@ -3,13 +3,14 @@ import { Stack } from "@dashboard/components/layout/stack";
 import { Text } from "@dashboard/components/text/text";
 import { Type } from "@dashboard/components/text/type";
 import { Panel } from "@dashboard/components/ui/panel";
+import { keyed } from "@dashboard/lib/keys";
 import type { Metric } from "@dashboard/types";
 
 export function Metrics({ metrics }: { metrics: Metric[] }) {
   return (
     <Grid columns="metrics" gap="xl">
-      {metrics.map((metric, index) => (
-        <Panel key={index} padding="content">
+      {keyed(metrics, (metric) => metric.label).map(({ key, item: metric }) => (
+        <Panel key={key} padding="content">
           <Stack gap="2xs">
             <Type as="p" size="sm" tone="muted">
               <Text value={metric.label} />

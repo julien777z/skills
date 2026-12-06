@@ -6,6 +6,7 @@ import { Text } from "@dashboard/components/text/text";
 import { Type } from "@dashboard/components/text/type";
 import { Badge } from "@dashboard/components/ui/badge";
 import { useLabelTone } from "@dashboard/hooks/use-label-tone";
+import { keyed } from "@dashboard/lib/keys";
 import { CHANGE_TONES } from "@dashboard/lib/tones";
 import type { Change, ChangeItem, ChangesSection, Label } from "@dashboard/types";
 
@@ -49,8 +50,8 @@ export function ChangesView({ section }: { section: ChangesSection }) {
   return (
     <SectionCard title={section.title} count={section.items.length}>
       <Stack separated="md">
-        {section.items.map((item, index) => (
-          <ChangeRow key={index} item={item} />
+        {keyed(section.items, (item) => item.name).map(({ key, item }) => (
+          <ChangeRow key={key} item={item} />
         ))}
       </Stack>
     </SectionCard>

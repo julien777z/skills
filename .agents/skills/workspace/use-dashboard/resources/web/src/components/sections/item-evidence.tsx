@@ -4,6 +4,7 @@ import { CopyBlock } from "@dashboard/components/section/copy-block";
 import { LinkChip } from "@dashboard/components/sections/link-chip";
 import { Text } from "@dashboard/components/text/text";
 import { Type } from "@dashboard/components/text/type";
+import { keyed } from "@dashboard/lib/keys";
 import type { CopyText, LabeledLink } from "@dashboard/types";
 
 export function ItemEvidence({ item }: { item: { context?: string | string[]; links?: LabeledLink[]; copy?: CopyText } }) {
@@ -16,8 +17,8 @@ export function ItemEvidence({ item }: { item: { context?: string | string[]; li
       )}
       {Array.isArray(item.context) && (
         <Stack as="ul" marker="disc" indent="lg" gap="3xs">
-          {item.context.map((point, index) => (
-            <Type key={index} as="li" tone="muted">
+          {keyed(item.context, (point) => point).map(({ key, item: point }) => (
+            <Type key={key} as="li" tone="muted">
               <Text value={point} />
             </Type>
           ))}

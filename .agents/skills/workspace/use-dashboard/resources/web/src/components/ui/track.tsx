@@ -1,6 +1,6 @@
+import { cn } from "@dashboard/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ReactNode } from "react";
-import { cn } from "@dashboard/lib/utils";
 
 const HATCH = "repeating-linear-gradient(135deg, hsl(var(--border)) 0 2px, transparent 2px 7px)";
 

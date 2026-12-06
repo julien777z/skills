@@ -1,7 +1,6 @@
-import type { ReactNode } from "react";
-
 import { Tab } from "@dashboard/components/ui/tab";
 import { TabList } from "@dashboard/components/ui/tab-list";
+import type { ReactNode } from "react";
 
 export function SegmentedTabs<Key extends string | number>({
   tabs,

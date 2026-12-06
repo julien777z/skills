@@ -1,6 +1,3 @@
-import { FileDiff } from "lucide-react";
-import { type ReactNode, useCallback, useContext, useLayoutEffect, useMemo, useRef } from "react";
-
 import { Box } from "@dashboard/components/layout/box";
 import { Flex } from "@dashboard/components/layout/flex";
 import { Stack } from "@dashboard/components/layout/stack";
@@ -15,9 +12,12 @@ import { Badge } from "@dashboard/components/ui/badge";
 import { DiffRow } from "@dashboard/components/ui/diff-row";
 import { useLabelTone } from "@dashboard/hooks/use-label-tone";
 import { useStoredState } from "@dashboard/hooks/use-stored-state";
+import { keyed } from "@dashboard/lib/keys";
 import { BlockAttributesContext, type SourceLines } from "@dashboard/lib/markdown";
 import { SectionScope } from "@dashboard/lib/sections";
 import type { DiffItem, DiffLine, DiffSection, Label } from "@dashboard/types";
+import { FileDiff } from "lucide-react";
+import { type ReactNode, useCallback, useContext, useLayoutEffect, useMemo, useRef } from "react";
 
 type DiffMode = "preview" | "diff";
 
@@ -102,16 +102,17 @@ function DiffLines({ item }: { item: DiffItem }) {
   return (
     <Box ref={block} data-keep-scroll radius="lg" border="all" surface="code" overflow="auto" maxHeight="panel" paddingY="xs">
       <Type as="div" mono size="code" leading="5">
-        {item.lines.map((line, index) =>
-          line.marker === "..." ? (
-            <Box key={index} paddingX="md">
-              <Type tone="muted" select="none">
-                ⋯
-              </Type>
-            </Box>
-          ) : (
-            <DiffRow key={index} marker={line.marker} number={line.number} numberWidth={width} text={line.text} />
-          ),
+        {keyed(item.lines, (line) => (line.marker === "..." ? "..." : `${line.marker}${line.number ?? ""} ${line.text}`)).map(
+          ({ key, item: line }) =>
+            line.marker === "..." ? (
+              <Box key={key} paddingX="md">
+                <Type tone="muted" select="none">
+                  ⋯
+                </Type>
+              </Box>
+            ) : (
+              <DiffRow key={key} marker={line.marker} number={line.number} numberWidth={width} text={line.text} />
+            ),
         )}
       </Type>
     </Box>
@@ -162,8 +163,8 @@ export function DiffView({ section }: { section: DiffSection }) {
   return (
     <SectionCard title={section.title} tone={section.tone} count={section.items.length}>
       <Stack separated="xl">
-        {section.items.map((item, index) => (
-          <DiffBlock key={index} item={item} storageKey={`diff:${scope}:${section.title}:${index}`} />
+        {keyed(section.items, (item) => item.title ?? item.caption ?? "").map(({ key, item, position }) => (
+          <DiffBlock key={key} item={item} storageKey={`diff:${scope}:${section.title}:${position}`} />
         ))}
       </Stack>
     </SectionCard>

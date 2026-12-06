@@ -1,7 +1,6 @@
-import { type ReactNode, useContext } from "react";
-
 import { BreakAtSeparators } from "@dashboard/components/text/break-at-separators";
 import { LinkedBadges, PlainBadges, Segmented } from "@dashboard/lib/references";
+import { type ReactNode, useContext } from "react";
 
 export function InlineCode({ value, children }: { value: string; children: ReactNode }) {
   const plain = useContext(PlainBadges);

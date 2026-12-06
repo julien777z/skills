@@ -1,9 +1,8 @@
-import { cva, type VariantProps } from "class-variance-authority";
-
 import type { PrimitiveProps } from "@dashboard/lib/primitives";
 import { TONES } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type { Tone } from "@dashboard/types";
+import { cva, type VariantProps } from "class-variance-authority";
 
 const TEXT_TONES = {
   inherit: "",
@@ -41,7 +40,13 @@ const typeVariants = cva("", {
     fixed: { true: "shrink-0" },
     struck: { true: "line-through" },
     align: { left: "text-left", center: "text-center", right: "text-right" },
-    wrap: { words: "wrap-break-word", anywhere: "wrap-anywhere", pre: "whitespace-pre", "pre-wrap": "whitespace-pre-wrap", "break-all": "break-all" },
+    wrap: {
+      words: "wrap-break-word",
+      anywhere: "wrap-anywhere",
+      pre: "whitespace-pre",
+      "pre-wrap": "whitespace-pre-wrap",
+      "break-all": "break-all",
+    },
     clamp: { "2": "line-clamp-2" },
     truncate: { true: "truncate" },
     groupHover: { true: "group-hover:underline" },
@@ -56,8 +61,7 @@ const typeVariants = cva("", {
   defaultVariants: { size: "inherit" },
 });
 
-export type TypeProps = PrimitiveProps &
-  VariantProps<typeof typeVariants> & { tone?: keyof typeof TEXT_TONES | Tone; htmlFor?: string };
+export type TypeProps = PrimitiveProps & VariantProps<typeof typeVariants> & { tone?: keyof typeof TEXT_TONES | Tone; htmlFor?: string };
 
 export function Type({
   as: Tag = "span",
@@ -93,7 +97,32 @@ export function Type({
   return (
     <Tag
       className={cn(
-        typeVariants({ size, weight, leading, tracking, tabular, nowrap, mono, block, grow, shrinkable, fixed, struck, align, wrap, clamp, truncate, groupHover, bullet, heading, offset, hidden, select, gutter, measure }),
+        typeVariants({
+          size,
+          weight,
+          leading,
+          tracking,
+          tabular,
+          nowrap,
+          mono,
+          block,
+          grow,
+          shrinkable,
+          fixed,
+          struck,
+          align,
+          wrap,
+          clamp,
+          truncate,
+          groupHover,
+          bullet,
+          heading,
+          offset,
+          hidden,
+          select,
+          gutter,
+          measure,
+        }),
         color,
       )}
       {...props}

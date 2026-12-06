@@ -51,9 +51,7 @@ export function filterFields(
 ): FilterField[] {
   const listed = new Map((Array.isArray(declared) ? declared : []).map((filter) => [filter.field, filter.kind ?? "values"]));
 
-  return [...listed].flatMap(([name, kind]) =>
-    name in cells ? [{ name, kind, pill: pillCells(cells[name], labels) !== null }] : [],
-  );
+  return [...listed].flatMap(([name, kind]) => (name in cells ? [{ name, kind, pill: pillCells(cells[name], labels) !== null }] : []));
 }
 
 export function entryValues(cell: FacetCell | undefined, pill: boolean): string[] {

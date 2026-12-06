@@ -1,6 +1,3 @@
-import { ChevronRight } from "lucide-react";
-import { Fragment, type ReactNode, type RefObject, useLayoutEffect, useMemo, useRef, useState } from "react";
-
 import { Box } from "@dashboard/components/layout/box";
 import { Flex } from "@dashboard/components/layout/flex";
 import { Grid } from "@dashboard/components/layout/grid";
@@ -14,13 +11,29 @@ import { Fill } from "@dashboard/components/ui/fill";
 import { HoverRow } from "@dashboard/components/ui/hover-row";
 import { ToneDot } from "@dashboard/components/ui/tone-dot";
 import { Track } from "@dashboard/components/ui/track";
+import { keyed } from "@dashboard/lib/keys";
 import { anchorOf, type TipAnchor } from "@dashboard/lib/tips";
 import type { TimelineBar, TimelineGap, TimelineLane, TimelineSection } from "@dashboard/types";
+import { ChevronRight } from "lucide-react";
+import { Fragment, type ReactNode, type RefObject, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-const TICK_STEPS: readonly number[] = [MINUTE, 5 * MINUTE, 15 * MINUTE, 30 * MINUTE, HOUR, 2 * HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY];
+const TICK_STEPS: readonly number[] = [
+  MINUTE,
+  5 * MINUTE,
+  15 * MINUTE,
+  30 * MINUTE,
+  HOUR,
+  2 * HOUR,
+  3 * HOUR,
+  6 * HOUR,
+  12 * HOUR,
+  DAY,
+  2 * DAY,
+  7 * DAY,
+];
 const TICK_SPACING_PX = 72;
 const TICK_EDGE_PX = 28;
 const GAP_REM = 4.5;
@@ -131,12 +144,20 @@ function useWidth(ref: RefObject<HTMLElement | null>): number {
   return width;
 }
 
-function SegmentRow({ segments, gapLabels = false, children }: { segments: Segment[]; gapLabels?: boolean; children: (segment: Span) => ReactNode }) {
+function SegmentRow({
+  segments,
+  gapLabels = false,
+  children,
+}: {
+  segments: Segment[];
+  gapLabels?: boolean;
+  children: (segment: Span) => ReactNode;
+}) {
   return (
     <Flex>
-      {segments.map((segment, index) =>
+      {segments.map((segment) =>
         segment.kind === "gap" ? (
-          <Track key={index} kind="gap" width={`${GAP_REM}rem`} hatched={!gapLabels}>
+          <Track key={`gap:${segment.gap.start}`} kind="gap" width={`${GAP_REM}rem`} hatched={!gapLabels}>
             {gapLabels && (
               <Type size="2xs" leading="4" tone="muted" align="center" clamp="2" title={segment.gap.label.split("`").join("")}>
                 <Text value={segment.gap.label} />
@@ -144,7 +165,7 @@ function SegmentRow({ segments, gapLabels = false, children }: { segments: Segme
             )}
           </Track>
         ) : (
-          <Track key={index} kind="span" grow={spanWeight(segment)}>
+          <Track key={`span:${segment.start}`} kind="span" grow={spanWeight(segment)}>
             {children(segment)}
           </Track>
         ),
@@ -167,7 +188,11 @@ function Axis({ segments, spanWidth, crossesDays }: { segments: Segment[]; spanW
 
             seenDays.add(day);
             return (
-              <span key={tick} className="absolute bottom-0 -translate-x-1/2" style={{ left: `${((tick - segment.start) / spanWeight(segment)) * 100}%` }}>
+              <span
+                key={tick}
+                className="absolute bottom-0 -translate-x-1/2"
+                style={{ left: `${((tick - segment.start) / spanWeight(segment)) * 100}%` }}
+              >
                 <Type block size="2xs" leading="4" tabular tone="muted" nowrap align="center">
                   {showDate && (
                     <Type block weight="medium" tone="foreground">
@@ -202,7 +227,7 @@ function LaneBars({
     <SegmentRow segments={segments}>
       {(segment) => (
         <Track kind="lane">
-          {lane.bars.map((bar, barIndex) => {
+          {keyed(lane.bars, (bar) => `${bar.start} ${bar.end}`).map(({ key, item: bar, position: barIndex }) => {
             const start = Math.max(time(bar.start), segment.start);
             const end = Math.min(time(bar.end), segment.end);
 
@@ -214,13 +239,15 @@ function LaneBars({
             firstPiece.add(barIndex);
             return (
               <Fill
-                key={barIndex}
+                key={key}
                 shape="span"
                 tone={bar.tone ?? lane.tone}
                 empty="series"
                 data-bar={`${laneIndex}:${barIndex}`}
                 tabIndex={focusable ? 0 : -1}
-                aria-label={`${lane.label}${bar.label ? `, ${bar.label}` : ""}: ${formatDuration(time(bar.end) - time(bar.start))}`.split("`").join("")}
+                aria-label={`${lane.label}${bar.label ? `, ${bar.label}` : ""}: ${formatDuration(time(bar.end) - time(bar.start))}`
+                  .split("`")
+                  .join("")}
                 left={`${((start - segment.start) / spanWeight(segment)) * 100}%`}
                 width={`${((end - start) / spanWeight(segment)) * 100}%`}
                 minWidth={3}
@@ -239,7 +266,7 @@ function LaneBars({
 
 function LaneLabel({ lane, onOpen }: { lane: TimelineLane; onOpen: () => void }) {
   return (
-    <HoverRow layout="lane" onOpen={lane.details ? onOpen : undefined}>
+    <HoverRow onOpen={lane.details ? onOpen : undefined}>
       <ToneDot tone={lane.tone} />
       <Flex as="span" wrap align="center" gap="sm" rowGap="3xs" grow>
         <Type weight="medium" shrinkable>
@@ -279,8 +306,8 @@ export function TimelineView({ section }: { section: TimelineSection }) {
           <Box ref={trackRef} paddingBottom="3xs">
             <Axis segments={segments} spanWidth={spanWidth} crossesDays={crossesDays} />
           </Box>
-          {section.lanes.map((lane, laneIndex) => (
-            <Fragment key={laneIndex}>
+          {keyed(section.lanes, (lane) => lane.label).map(({ key, item: lane, position: laneIndex }) => (
+            <Fragment key={key}>
               <Box pin="left" surface="panel" border="top" paddingRight="sm">
                 <LaneLabel lane={lane} onOpen={() => setOpened(laneIndex)} />
               </Box>
@@ -302,11 +329,14 @@ export function TimelineView({ section }: { section: TimelineSection }) {
             </p>
           )}
           <Type as="p" tabular tone="muted">
-            {formatMoment(hoveredBar.start, tipDates)} – {formatMoment(hoveredBar.end, tipDates)} · {formatDuration(hoveredBar.end - hoveredBar.start) || "0m"}
+            {formatMoment(hoveredBar.start, tipDates)} – {formatMoment(hoveredBar.end, tipDates)} ·{" "}
+            {formatDuration(hoveredBar.end - hoveredBar.start) || "0m"}
           </Type>
         </FloatingTip>
       )}
-      {detail && <DetailsDialog sections={[detail]} scopeKey={`${section.title}:${opened}`} open onOpenChange={(open) => !open && setOpened(null)} />}
+      {detail && (
+        <DetailsDialog sections={[detail]} scopeKey={`${section.title}:${opened}`} open onOpenChange={(open) => !open && setOpened(null)} />
+      )}
     </SectionCard>
   );
 }

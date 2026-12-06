@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 import { ExtensionProvider } from "@dashboard/components/extension-provider";
 import { BoardView } from "@dashboard/components/sections/board-view";
 import { ChangesView } from "@dashboard/components/sections/changes-view";
@@ -20,8 +18,20 @@ import { TreeView } from "@dashboard/components/sections/tree-view";
 import { PULL_REQUEST_EXTENSION } from "@dashboard/lib/pull-requests";
 import { type SectionRenderer, SectionRendererContext } from "@dashboard/lib/sections";
 import type { Section } from "@dashboard/types";
+import type { ReactNode } from "react";
 
-const WIDE_SECTIONS: ReadonlySet<Section["type"]> = new Set(["board", "table", "diagram", "image", "outline", "diff", "markdown", "tabs", "tree", "timeline"]);
+const WIDE_SECTIONS: ReadonlySet<Section["type"]> = new Set([
+  "board",
+  "table",
+  "diagram",
+  "image",
+  "outline",
+  "diff",
+  "markdown",
+  "tabs",
+  "tree",
+  "timeline",
+]);
 
 function renderSection(section: Section): ReactNode {
   switch (section.type) {

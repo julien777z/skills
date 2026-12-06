@@ -1,5 +1,4 @@
-import { type RefObject, useLayoutEffect, useMemo, useRef, useState } from "react";
-
+import { Box } from "@dashboard/components/layout/box";
 import { Flex } from "@dashboard/components/layout/flex";
 import { Stack } from "@dashboard/components/layout/stack";
 import { DetailsDialog } from "@dashboard/components/section/details-dialog";
@@ -8,12 +7,14 @@ import { SectionCard } from "@dashboard/components/section/section-card";
 import { Text } from "@dashboard/components/text/text";
 import { Type } from "@dashboard/components/text/type";
 import { Fill } from "@dashboard/components/ui/fill";
-import { FocusGroup } from "@dashboard/components/ui/focus-group";
-import { HoverRow } from "@dashboard/components/ui/hover-row";
+import { OptionList } from "@dashboard/components/ui/option-list";
+import { OptionRow } from "@dashboard/components/ui/option-row";
+import { keyed } from "@dashboard/lib/keys";
 import type { TipAnchor } from "@dashboard/lib/tips";
 import { TONES } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type { ChartItem, ChartSection, Tone } from "@dashboard/types";
+import { type RefObject, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 const SERIES_COUNT = 8;
 const NEAR_TONE_DEGREES = 30;
@@ -24,6 +25,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 const SLICE_SPACING = 0.8;
 
 type ChartRows = {
+  optionId: (index: number) => string;
   section: ChartSection;
   colors: string[];
   active: number | null;
@@ -80,13 +82,13 @@ function shareOf(value: number, sum: number): string {
   return `${share > 0 && share < 1 ? "<1" : Math.round(share)}%`;
 }
 
-function Legend({ section, colors, sum, active, setActive, onOpen }: ChartRows & { sum: number }) {
+function Legend({ optionId, section, colors, sum, active, setActive, onOpen }: ChartRows & { sum: number }) {
   return (
-    <Stack as="ul" gap="3xs" grow basis="legend">
-      {section.items.map((item, index) => (
-        <li key={index}>
-          <HoverRow
-            layout="block"
+    <Stack gap="3xs" grow basis="legend">
+      {keyed(section.items, (item) => item.label).map(({ key, item, position: index }) => (
+        <Box key={key}>
+          <OptionRow
+            id={optionId(index)}
             active={active === index}
             dimmed={active !== null && active !== index}
             onActivate={() => setActive(index)}
@@ -108,8 +110,8 @@ function Legend({ section, colors, sum, active, setActive, onOpen }: ChartRows &
                 <Text value={item.detail} />
               </Type>
             )}
-          </HoverRow>
-        </li>
+          </OptionRow>
+        </Box>
       ))}
     </Stack>
   );
@@ -133,9 +135,8 @@ function Ring({
   active,
   setActive,
   setAnchor,
-  onOpen,
   svgRef,
-}: Omit<ChartRows, "setActive"> & {
+}: Pick<ChartRows, "section" | "colors" | "active"> & {
   sum: number;
   svgRef: RefObject<SVGSVGElement | null>;
   setActive: (index: number | null) => void;
@@ -158,7 +159,7 @@ function Ring({
         <circle cx="60" cy="60" r={RING_RADIUS} fill="none" strokeWidth={RING_WIDTH} className="stroke-muted" />
         {shown.map(({ index, start, length }) => (
           <circle
-            key={index}
+            key={section.items[index].label}
             cx="60"
             cy="60"
             r={RING_RADIUS}
@@ -167,14 +168,13 @@ function Ring({
             strokeWidth={RING_WIDTH}
             strokeDasharray={`${Math.max(length - spacing, 0.5)} ${RING_CIRCUMFERENCE}`}
             strokeDashoffset={-start}
-            className={cn("transition-opacity", section.items[index].details && "cursor-pointer", active !== null && active !== index && "opacity-30")}
+            className={cn("transition-opacity", active !== null && active !== index && "opacity-30")}
             onPointerEnter={(event) => {
               setActive(index);
               setAnchor({ x: event.clientX, top: event.clientY, bottom: event.clientY });
             }}
             onPointerMove={(event) => setAnchor({ x: event.clientX, top: event.clientY, bottom: event.clientY })}
             onPointerLeave={() => setAnchor(null)}
-            onClick={() => section.items[index].details && onOpen(index)}
           />
         ))}
       </svg>
@@ -189,13 +189,13 @@ function Ring({
   );
 }
 
-function Bars({ section, colors, max, active, setActive, onOpen }: ChartRows & { max: number }) {
+function Bars({ optionId, section, colors, max, active, setActive, onOpen }: ChartRows & { max: number }) {
   return (
-    <Stack as="ul" gap="2xs">
-      {section.items.map((item, index) => (
-        <li key={index}>
-          <HoverRow
-            layout="block"
+    <Stack gap="2xs">
+      {keyed(section.items, (item) => item.label).map(({ key, item, position: index }) => (
+        <Box key={key}>
+          <OptionRow
+            id={optionId(index)}
             active={active === index}
             dimmed={active !== null && active !== index}
             onActivate={() => setActive(index)}
@@ -217,8 +217,8 @@ function Bars({ section, colors, max, active, setActive, onOpen }: ChartRows & {
                 <Text value={item.detail} />
               </Type>
             )}
-          </HoverRow>
-        </li>
+          </OptionRow>
+        </Box>
       ))}
     </Stack>
   );
@@ -235,6 +235,8 @@ export function ChartView({ section }: { section: ChartSection }) {
   const pie = section.kind === "pie";
   const svgRef = useRef<SVGSVGElement>(null);
   const [keyed, setKeyed] = useState(false);
+  const listId = useId();
+  const optionId = (index: number) => `${listId}-option-${index}`;
 
   useLayoutEffect(() => {
     if (keyed && pie && active !== null && svgRef.current && section.items[active].value > 0) {
@@ -257,8 +259,9 @@ export function ChartView({ section }: { section: ChartSection }) {
 
   return (
     <SectionCard title={section.title} count={section.items.length}>
-      <FocusGroup
+      <OptionList
         label={section.title.split("`").join("")}
+        activeOption={active === null ? undefined : optionId(active)}
         onPointerMove={() => setKeyed(false)}
         onPointerLeave={clear}
         onBlur={(event) => {
@@ -280,13 +283,21 @@ export function ChartView({ section }: { section: ChartSection }) {
       >
         {pie ? (
           <Flex wrap align="center" gap="3xl">
-            <Ring svgRef={svgRef} section={section} colors={colors} sum={sum} active={active} setActive={setActive} setAnchor={setAnchor} onOpen={setOpened} />
-            <Legend section={section} colors={colors} sum={sum} active={active} setActive={setActive} onOpen={setOpened} />
+            <Ring svgRef={svgRef} section={section} colors={colors} sum={sum} active={active} setActive={setActive} setAnchor={setAnchor} />
+            <Legend
+              optionId={optionId}
+              section={section}
+              colors={colors}
+              sum={sum}
+              active={active}
+              setActive={setActive}
+              onOpen={setOpened}
+            />
           </Flex>
         ) : (
-          <Bars section={section} colors={colors} max={max} active={active} setActive={setActive} onOpen={setOpened} />
+          <Bars optionId={optionId} section={section} colors={colors} max={max} active={active} setActive={setActive} onOpen={setOpened} />
         )}
-      </FocusGroup>
+      </OptionList>
       {pie && active !== null && anchor && (
         <FloatingTip anchor={anchor}>
           <Type as="p" weight="medium">
@@ -298,7 +309,9 @@ export function ChartView({ section }: { section: ChartSection }) {
           </Type>
         </FloatingTip>
       )}
-      {detail && <DetailsDialog sections={[detail]} scopeKey={`${section.title}:${opened}`} open onOpenChange={(open) => !open && setOpened(null)} />}
+      {detail && (
+        <DetailsDialog sections={[detail]} scopeKey={`${section.title}:${opened}`} open onOpenChange={(open) => !open && setOpened(null)} />
+      )}
     </SectionCard>
   );
 }

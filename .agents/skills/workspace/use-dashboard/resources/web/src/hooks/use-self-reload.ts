@@ -1,6 +1,5 @@
-import { useEffect } from "react";
-
 import { readStored, writeStored } from "@dashboard/lib/storage";
+import { useEffect } from "react";
 
 const SCROLL_KEY = "self-reload:scroll";
 const TARGET_KEY = "self-reload:target";

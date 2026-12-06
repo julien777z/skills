@@ -1,6 +1,5 @@
-import { createContext, type ReactNode } from "react";
-
 import type { DiagramSection, Heading, LinkItem, Subject } from "@dashboard/types";
+import { createContext, type ReactNode } from "react";
 
 export type IconEntries = { heading: Heading; subject: Subject; link: LinkItem };
 

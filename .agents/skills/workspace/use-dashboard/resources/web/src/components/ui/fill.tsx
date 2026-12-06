@@ -1,9 +1,8 @@
-import { cva, type VariantProps } from "class-variance-authority";
-import type { HTMLAttributes, ReactNode } from "react";
-
 import { TONES } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type { Tone } from "@dashboard/types";
+import { cva, type VariantProps } from "class-variance-authority";
+import type { HTMLAttributes, ReactNode } from "react";
 
 const fillVariants = cva("", {
   variants: {
@@ -33,7 +32,13 @@ export type FillProps = Omit<HTMLAttributes<HTMLSpanElement>, "className" | "sty
   };
 
 export function Fill({ shape, tone, color, empty, width, left, grow, minWidth, ...props }: FillProps) {
-  const toneFill = tone ? TONES[tone].fill : empty === "secondary" ? "bg-secondary" : empty === "series" ? "bg-[hsl(var(--series-1))]" : undefined;
+  const toneFill = tone
+    ? TONES[tone].fill
+    : empty === "secondary"
+      ? "bg-secondary"
+      : empty === "series"
+        ? "bg-[hsl(var(--series-1))]"
+        : undefined;
 
   return (
     <span

@@ -1,5 +1,3 @@
-import { useContext } from "react";
-
 import { Box } from "@dashboard/components/layout/box";
 import { Grid } from "@dashboard/components/layout/grid";
 import { Stack } from "@dashboard/components/layout/stack";
@@ -8,8 +6,10 @@ import { SectionCard } from "@dashboard/components/section/section-card";
 import { Text } from "@dashboard/components/text/text";
 import { Type } from "@dashboard/components/text/type";
 import { ToneDot } from "@dashboard/components/ui/tone-dot";
+import { keyed } from "@dashboard/lib/keys";
 import { SectionScope } from "@dashboard/lib/sections";
 import type { OutlineSection } from "@dashboard/types";
+import { useContext } from "react";
 
 export function OutlineView({ section }: { section: OutlineSection }) {
   const scope = useContext(SectionScope);
@@ -18,19 +18,19 @@ export function OutlineView({ section }: { section: OutlineSection }) {
   return (
     <SectionCard title={section.title} count={total}>
       <Grid columns="groups" align="start" gap="lg">
-        {section.groups.map((group, groupIndex) => (
-          <Box key={groupIndex} border="all" radius="lg" padding="md">
+        {keyed(section.groups, (group) => group.title).map(({ key, item: group, position: groupIndex }) => (
+          <Box key={key} border="all" radius="lg" padding="md">
             <Box paddingBottom="3xs">
               <Type as="p" size="sm" weight="semibold">
                 <Text value={group.title} />
               </Type>
             </Box>
             <Stack divided>
-              {group.items.map((item, index) => (
+              {keyed(group.items, (item) => item.title).map(({ key: itemKey, item, position }) => (
                 <Fold
-                  key={index}
+                  key={itemKey}
                   look="row"
-                  storageKey={`outline:${scope}:${section.title}:${groupIndex}:${index}`}
+                  storageKey={`outline:${scope}:${section.title}:${groupIndex}:${position}`}
                   title={item.title}
                   lead={item.tone && <ToneDot tone={item.tone} />}
                 >

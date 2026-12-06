@@ -1,16 +1,16 @@
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { build, transform } from "esbuild";
-import postcss from "postcss";
 import tailwindcss from "@tailwindcss/postcss";
+import { build, transform } from "esbuild";
+import { icons } from "lucide-react";
+import postcss from "postcss";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { icons } from "lucide-react";
 
 const [output, iconName] = process.argv.slice(2);
 
 const exportName = iconName.replace(/(^|-)([a-z0-9])/g, (_, __, letter) => letter.toUpperCase());
-const icon = Object.prototype.hasOwnProperty.call(icons, exportName) ? icons[exportName] : undefined;
+const icon = Object.hasOwn(icons, exportName) ? icons[exportName] : undefined;
 
 if (!icon) {
   throw new Error(`lucide-react has no icon named ${iconName}`);

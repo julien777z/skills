@@ -1,7 +1,6 @@
-import { type ReactNode, useContext, useMemo } from "react";
-
 import { compileReferences, References } from "@dashboard/lib/references";
 import type { Reference } from "@dashboard/types";
+import { type ReactNode, useContext, useMemo } from "react";
 
 export function ReferencesProvider({ references, children }: { references?: Reference[]; children: ReactNode }) {
   const parent = useContext(References);

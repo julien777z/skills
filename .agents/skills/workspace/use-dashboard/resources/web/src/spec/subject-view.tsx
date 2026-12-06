@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 import { Grid } from "@dashboard/components/layout/grid";
 import { Stack } from "@dashboard/components/layout/stack";
 import { HeadingBlock } from "@dashboard/components/summary/heading-block";
@@ -9,6 +7,7 @@ import { ReferencesProvider } from "@dashboard/components/text/references-provid
 import { SpecProviders } from "@dashboard/spec/spec-providers";
 import { SpecSections } from "@dashboard/spec/spec-sections";
 import type { Subject } from "@dashboard/types";
+import type { ReactNode } from "react";
 
 export function SubjectView({ subject, page, updatedAt, tabs }: { subject: Subject; page: number; updatedAt?: string; tabs?: ReactNode }) {
   const current = subject.pages[page];

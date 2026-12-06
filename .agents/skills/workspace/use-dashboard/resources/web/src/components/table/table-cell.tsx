@@ -1,6 +1,6 @@
+import { cn } from "@dashboard/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ReactNode } from "react";
-import { cn } from "@dashboard/lib/utils";
 
 const cellVariants = cva("px-3", {
   variants: {

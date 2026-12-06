@@ -1,7 +1,3 @@
-import { Children, createContext, type ReactElement, type ReactNode, useContext, useMemo } from "react";
-import Markdown, { type Components } from "react-markdown";
-import remarkGfm from "remark-gfm";
-
 import { Box } from "@dashboard/components/layout/box";
 import { Stack } from "@dashboard/components/layout/stack";
 import { ScrollTable } from "@dashboard/components/table/scroll-table";
@@ -15,6 +11,9 @@ import { CodeBlock } from "@dashboard/components/ui/code-block";
 import { TaskCheck } from "@dashboard/components/ui/task-check";
 import { BlockAttributesContext } from "@dashboard/lib/markdown";
 import { type ReferenceLinks, References } from "@dashboard/lib/references";
+import { Children, createContext, type ReactElement, type ReactNode, useContext, useMemo } from "react";
+import Markdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 type HastNode = { type: string; tagName?: string; value?: string; properties?: object; children?: HastNode[] };
 
@@ -40,16 +39,15 @@ function useBlockAttributes(node?: SourceSpan) {
   return attributes && position ? attributes({ start: position.start.line, end: position.end.line }) : undefined;
 }
 
-function heading(level: number) {
-  return function Heading({ node, children }: BlockProps) {
-    const blockAttributes = useBlockAttributes(node);
+function Heading({ node, children }: BlockProps & { node?: SourceSpan & { tagName?: string } }) {
+  const blockAttributes = useBlockAttributes(node);
+  const level = Number(node?.tagName?.slice(1) ?? 2);
 
-    return (
-      <Type as={`h${Math.max(level, 2)}` as "h2" | "h3" | "h4" | "h5" | "h6"} heading {...HEADINGS[level - 1]} {...blockAttributes}>
-        {children}
-      </Type>
-    );
-  };
+  return (
+    <Type as={`h${Math.max(level, 2)}` as "h2" | "h3" | "h4" | "h5" | "h6"} heading {...HEADINGS[level - 1]} {...blockAttributes}>
+      {children}
+    </Type>
+  );
 }
 
 function Paragraph({ node, children }: BlockProps) {
@@ -111,12 +109,12 @@ function Code({ node, children }: BlockProps) {
 }
 
 const COMPONENTS: Components = {
-  h1: heading(1),
-  h2: heading(2),
-  h3: heading(3),
-  h4: heading(4),
-  h5: heading(5),
-  h6: heading(6),
+  h1: Heading,
+  h2: Heading,
+  h3: Heading,
+  h4: Heading,
+  h5: Heading,
+  h6: Heading,
   p: Paragraph,
   a: ({ href, children }) => <WebLink href={href}>{children}</WebLink>,
   img: ({ src, alt }) => (
@@ -177,7 +175,9 @@ function linkTextNodes(node: HastNode, links: NonNullable<ReferenceLinks>) {
     return (child.value ?? "")
       .split(links.pattern)
       .map((part, index) =>
-        index % 2 ? { type: "element", tagName: "a", properties: { href: links.urls.get(part) }, children: [{ type: "text", value: part }] } : { type: "text", value: part },
+        index % 2
+          ? { type: "element", tagName: "a", properties: { href: links.urls.get(part) }, children: [{ type: "text", value: part }] }
+          : { type: "text", value: part },
       );
   });
 }

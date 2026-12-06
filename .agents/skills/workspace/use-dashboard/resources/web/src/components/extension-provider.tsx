@@ -1,6 +1,5 @@
-import { type ReactNode, useContext, useMemo } from "react";
-
 import { type DashboardExtension, Extensions } from "@dashboard/lib/extensions";
+import { type ReactNode, useContext, useMemo } from "react";
 
 export function ExtensionProvider({ extension, children }: { extension: DashboardExtension; children: ReactNode }) {
   const parent = useContext(Extensions);

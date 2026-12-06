@@ -1,6 +1,5 @@
-import { createContext, type ReactNode } from "react";
-
 import type { Section } from "@dashboard/types";
+import { createContext, type ReactNode } from "react";
 
 export type SectionRenderer = {
   render: (section: Section) => ReactNode;

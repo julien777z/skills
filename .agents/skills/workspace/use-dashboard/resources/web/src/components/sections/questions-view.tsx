@@ -1,5 +1,3 @@
-import { CircleCheck, CircleHelp } from "lucide-react";
-
 import { Box } from "@dashboard/components/layout/box";
 import { Flex } from "@dashboard/components/layout/flex";
 import { Stack } from "@dashboard/components/layout/stack";
@@ -9,8 +7,10 @@ import { SectionCard } from "@dashboard/components/section/section-card";
 import { ItemEvidence } from "@dashboard/components/sections/item-evidence";
 import { Text } from "@dashboard/components/text/text";
 import { Type } from "@dashboard/components/text/type";
+import { keyed } from "@dashboard/lib/keys";
 import { decisionNote } from "@dashboard/lib/sections";
 import type { Label, Question, QuestionsSection } from "@dashboard/types";
+import { CircleCheck, CircleHelp } from "lucide-react";
 
 const RECOMMENDED: Label = { label: "Recommended", tone: "accent" };
 
@@ -36,8 +36,8 @@ function Choices({ options, recommendation, question }: { options?: string[]; re
     <>
       {listed.length > 0 && (
         <Stack as="ol" marker="decimal" indent="lg" gap="3xs" data-choices="">
-          {listed.map((text, index) => (
-            <Choice key={index} text={text} recommendation={recommendation} />
+          {keyed(listed, (text) => text).map(({ key, item }) => (
+            <Choice key={key} text={item} recommendation={recommendation} />
           ))}
         </Stack>
       )}
@@ -56,7 +56,11 @@ function QuestionItem({ item }: { item: Question }) {
 
   return (
     <Flex gap="lg">
-      {open ? <CircleHelp className="mt-0.5 size-4 shrink-0 text-warning" /> : <CircleCheck className="mt-0.5 size-4 shrink-0 text-success" />}
+      {open ? (
+        <CircleHelp className="mt-0.5 size-4 shrink-0 text-warning" />
+      ) : (
+        <CircleCheck className="mt-0.5 size-4 shrink-0 text-success" />
+      )}
       <Type as="div" size="sm" grow>
         <Stack gap="xs">
           <Flex wrap align="start" justify="between" gap="lg" rowGap="none">
@@ -110,12 +114,16 @@ function QuestionItem({ item }: { item: Question }) {
 
 export function QuestionsView({ section }: { section: QuestionsSection }) {
   return (
-    <SectionCard title={section.title} count={section.items.length} countNote={decisionNote(section.items.filter((item) => item.status === "open").length)}>
+    <SectionCard
+      title={section.title}
+      count={section.items.length}
+      countNote={decisionNote(section.items.filter((item) => item.status === "open").length)}
+    >
       <Paged items={section.items} pageSize={section.page_size} label={section.title}>
-        {(items, start) => (
+        {(items) => (
           <Stack gap="xl">
-            {items.map((item, offset) => (
-              <QuestionItem key={start + offset} item={item} />
+            {keyed(items, (item) => item.question).map(({ key, item }) => (
+              <QuestionItem key={key} item={item} />
             ))}
           </Stack>
         )}

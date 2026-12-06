@@ -29,24 +29,12 @@ export type Label = { label: string; tone?: Tone };
 
 export type Reference = { text: string; url: string };
 
-export interface HeadingFields {}
-
-export interface SubjectFields {}
-
-export interface LinkItemFields {}
-
-export interface DiagramFields {}
-
-export interface DiagramNodeFields {}
-
-export interface DashboardFields {}
-
-export type Heading = HeadingFields & {
+export interface Heading {
   title: string;
   url?: string;
   notice?: Label;
   subtitle?: string;
-};
+}
 
 export type Metric = { label: string; value: string; detail?: string; tone?: Tone };
 
@@ -91,14 +79,14 @@ export type Finding = {
 
 export type FindingsSection = { type: "findings"; title: string; items: Finding[] };
 
-export type LinkItem = LinkItemFields & {
+export interface LinkItem {
   label: string;
   url: string;
   detail?: string;
   status?: string;
   tone?: Tone;
   items?: string[];
-};
+}
 
 export type LinksSection = { type: "links"; title: string; items: LinkItem[] };
 
@@ -133,17 +121,24 @@ export type OutlineSection = {
   groups: { title: string; items: OutlineItem[] }[];
 };
 
-export type DiagramNode = DiagramNodeFields & { id: string; label: string; detail?: string; url?: string; change?: Change; badge?: Label };
+export interface DiagramNode {
+  id: string;
+  label: string;
+  detail?: string;
+  url?: string;
+  change?: Change;
+  badge?: Label;
+}
 
 export type DiagramEdge = { from: string; to: string; label?: string; step?: number; change?: Change };
 
-export type DiagramSection = DiagramFields & {
+export interface DiagramSection {
   type: "diagram";
   title: string;
   nodes: DiagramNode[];
   edges: DiagramEdge[];
   steps?: string[];
-};
+}
 
 export type DiffLine = { marker: "..." } | { marker: "+" | "-" | " "; number?: number; text: string };
 
@@ -182,7 +177,14 @@ export type TreeNode = {
   children?: TreeNode[];
 };
 
-export type TreeSection = { type: "tree"; title: string; items: TreeNode[]; open_depth?: number; open_all?: boolean; filters?: FilterSpec[] | false };
+export type TreeSection = {
+  type: "tree";
+  title: string;
+  items: TreeNode[];
+  open_depth?: number;
+  open_all?: boolean;
+  filters?: FilterSpec[] | false;
+};
 
 export type TimelineBar = { start: string; end: string; tone?: Tone; label?: string };
 export type TimelineLane = { label: string; tag?: string; tone?: Tone; details?: Section; bars: TimelineBar[] };
@@ -198,32 +200,39 @@ export type TabsSection = { type: "tabs"; title: string; active?: string; tabs: 
 
 export type Section = SectionFlags &
   (
-  | BoardSection
-  | QuestionsSection
-  | FindingsSection
-  | LinksSection
-  | TableSection
-  | NotesSection
-  | ChangesSection
-  | OutlineSection
-  | DiagramSection
-  | ImageSection
-  | DiffSection
-  | MarkdownSection
-  | TabsSection
-  | TreeSection
-  | TimelineSection
-  | ChartSection
+    | BoardSection
+    | QuestionsSection
+    | FindingsSection
+    | LinksSection
+    | TableSection
+    | NotesSection
+    | ChangesSection
+    | OutlineSection
+    | DiagramSection
+    | ImageSection
+    | DiffSection
+    | MarkdownSection
+    | TabsSection
+    | TreeSection
+    | TimelineSection
+    | ChartSection
   );
-
 
 export type SectionFlags = { wide?: boolean; hide_count?: boolean; weight?: number; collapsed?: boolean };
 
 export type PageLayout = "columns" | "rows";
 
-export type Page = { title: string; layout?: PageLayout; disabled?: string; status?: Label; highlight?: boolean; sections: Section[]; aside?: Section[] };
+export type Page = {
+  title: string;
+  layout?: PageLayout;
+  disabled?: string;
+  status?: Label;
+  highlight?: boolean;
+  sections: Section[];
+  aside?: Section[];
+};
 
-export type Subject = SubjectFields & {
+export interface Subject {
   title: string;
   badge?: Label;
   heading?: Heading;
@@ -231,17 +240,17 @@ export type Subject = SubjectFields & {
   metrics?: Metric[];
   pages: Page[];
   references?: Reference[];
-};
+}
 
 export type Sidebar = { title: string; subtitle?: string; items: Subject[] };
 
-type DashboardBase = DashboardFields & {
+export interface DashboardBase {
   title: string;
   updated_at: string;
   status?: Label;
   references?: Reference[];
   pills?: Label[];
-};
+}
 
 export type PagesDashboard = DashboardBase & {
   heading?: Heading;

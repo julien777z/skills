@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
-
 import { slug } from "@dashboard/hooks/use-hash-location";
 import { EMPTY_FILTERS, type FilterField, type FilterState } from "@dashboard/lib/filters";
+import { useCallback, useEffect, useState } from "react";
 
 const RANGE_SEPARATOR = "..";
 
@@ -40,7 +39,7 @@ function writeParams(base: string, params: URLSearchParams) {
 function writeState(key: string, fields: FilterField[], state: FilterState) {
   const [base, params] = hashParts();
 
-  [...params.keys()].filter((name) => name.startsWith(`${key}.`)).forEach((name) => params.delete(name));
+  for (const name of [...params.keys()].filter((entry) => entry.startsWith(`${key}.`))) params.delete(name);
 
   if (state.query.trim()) params.set(`${key}.q`, state.query);
 
@@ -49,7 +48,7 @@ function writeState(key: string, fields: FilterField[], state: FilterState) {
     const [low, high] = state.ranges[field.name] ?? ["", ""];
 
     if (field.kind === "range" && (low || high)) params.set(name, `${low}${RANGE_SEPARATOR}${high}`);
-    (state.values[field.name] ?? []).forEach((value) => params.append(name, value));
+    for (const value of state.values[field.name] ?? []) params.append(name, value);
   });
 
   writeParams(base, params);

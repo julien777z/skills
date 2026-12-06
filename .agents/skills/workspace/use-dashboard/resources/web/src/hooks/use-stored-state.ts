@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-
 import { readStored, type StorageArea, writeStored } from "@dashboard/lib/storage";
+import { useEffect, useState } from "react";
 
 export function useStoredState<T extends string | boolean>(area: StorageArea, key: string, initial: T): [T, (value: T) => void] {
   const [value, setValue] = useState<T>(() => {

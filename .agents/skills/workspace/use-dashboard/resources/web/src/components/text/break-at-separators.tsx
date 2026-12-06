@@ -1,6 +1,5 @@
-import { Children, Fragment, isValidElement, type ReactNode, useContext, useLayoutEffect, useRef } from "react";
-
 import { observeSegment, PATH_SEPARATOR, SEGMENT_CLASS, Unbroken } from "@dashboard/lib/references";
+import { Children, Fragment, isValidElement, type ReactNode, useContext, useLayoutEffect, useRef } from "react";
 
 const SPACES = /(\s+)/;
 
@@ -28,25 +27,36 @@ function textOf(children: ReactNode): string {
     .join("");
 }
 
-function segments(text: string, full: string): ReactNode {
-  return text.split(SPACES).map((word, wordIndex) =>
-    wordIndex % 2 ? (
-      <Fragment key={wordIndex}>
-        {word}
-        <wbr />
-      </Fragment>
-    ) : (
-      word
-        .split(PATH_SEPARATOR)
-        .filter(Boolean)
-        .map((part, index) => (
-          <Fragment key={`${wordIndex}-${index}`}>
-            {index > 0 && <wbr />}
-            <Segment full={full}>{part}</Segment>
-          </Fragment>
-        ))
-    ),
-  );
+function segments(text: string, full: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  let at = 0;
+
+  for (const [wordIndex, word] of text.split(SPACES).entries()) {
+    if (wordIndex % 2) {
+      nodes.push(
+        <Fragment key={at}>
+          {word}
+          <wbr />
+        </Fragment>,
+      );
+    } else {
+      let partAt = at;
+
+      for (const part of word.split(PATH_SEPARATOR).filter(Boolean)) {
+        if (partAt > at) nodes.push(<wbr key={`${partAt}-break`} />);
+        nodes.push(
+          <Segment key={partAt} full={full}>
+            {part}
+          </Segment>,
+        );
+        partAt += part.length;
+      }
+    }
+
+    at += word.length;
+  }
+
+  return nodes;
 }
 
 export function BreakAtSeparators({ children, full }: { children: ReactNode; full?: string }) {

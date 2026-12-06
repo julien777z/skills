@@ -1,10 +1,9 @@
-import { ExternalLink } from "lucide-react";
-
 import { Type } from "@dashboard/components/text/type";
 import { WebLink } from "@dashboard/components/text/web-link";
 import { Badge } from "@dashboard/components/ui/badge";
 import { isWebUrl } from "@dashboard/lib/links";
 import type { LabeledLink } from "@dashboard/types";
+import { ExternalLink } from "lucide-react";
 
 export function LinkChip({ link }: { link: LabeledLink }) {
   if (!isWebUrl(link.url)) return null;

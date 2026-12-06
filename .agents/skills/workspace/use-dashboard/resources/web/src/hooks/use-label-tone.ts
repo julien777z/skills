@@ -1,7 +1,6 @@
-import { useContext } from "react";
-
 import { LabelTones } from "@dashboard/lib/pills";
 import type { Tone } from "@dashboard/types";
+import { useContext } from "react";
 
 export function useLabelTone(label: string, tone?: Tone): Tone | undefined {
   const tones = useContext(LabelTones);

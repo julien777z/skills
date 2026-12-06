@@ -1,7 +1,6 @@
-import { cva, type VariantProps } from "class-variance-authority";
-
 import type { PrimitiveProps } from "@dashboard/lib/primitives";
 import { cn } from "@dashboard/lib/utils";
+import { cva, type VariantProps } from "class-variance-authority";
 
 const stackVariants = cva("min-w-0", {
   variants: {

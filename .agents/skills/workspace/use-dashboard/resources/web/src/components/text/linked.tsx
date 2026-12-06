@@ -1,36 +1,40 @@
-import { Fragment, useContext } from "react";
-
 import { BreakAtSeparators } from "@dashboard/components/text/break-at-separators";
 import { Type } from "@dashboard/components/text/type";
 import { WebLink } from "@dashboard/components/text/web-link";
-import { References, Segmented, splitPunctuation } from "@dashboard/lib/references";
+import { References, Segmented, textPieces } from "@dashboard/lib/references";
+import { useContext } from "react";
+
+function Plain({ text, full }: { text: string; full: string }) {
+  return useContext(Segmented) ? <BreakAtSeparators full={full}>{text}</BreakAtSeparators> : text;
+}
+
+function ReferenceLink({ text, url, trailing, full }: { text: string; url?: string; trailing: string; full: string }) {
+  const anchor = <WebLink href={url}>{text}</WebLink>;
+
+  if (!trailing) return anchor;
+
+  return (
+    <Type nowrap>
+      {anchor}
+      <Plain text={trailing} full={full} />
+    </Type>
+  );
+}
 
 export function Linked({ value }: { value: string }) {
   const links = useContext(References);
-  const segmented = useContext(Segmented);
-  const plain = (part: string) => (segmented ? <BreakAtSeparators full={value}>{part}</BreakAtSeparators> : part);
 
-  if (!links) return <>{plain(value)}</>;
-
-  const parts = value.split(links.pattern);
+  if (!links) return <Plain text={value} full={value} />;
 
   return (
     <>
-      {parts.map((part, index) => {
-        if (!(index % 2)) return <Fragment key={index}>{plain(index ? splitPunctuation(part)[1] : part)}</Fragment>;
-
-        const [punctuation] = splitPunctuation(parts[index + 1]);
-        const anchor = <WebLink href={links.urls.get(part)}>{part}</WebLink>;
-
-        return punctuation ? (
-          <Type key={index} nowrap>
-            {anchor}
-            {plain(punctuation)}
-          </Type>
+      {textPieces(value, links.pattern).map((piece) =>
+        piece.match ? (
+          <ReferenceLink key={piece.at} text={piece.text} url={links.urls.get(piece.text)} trailing={piece.trailing} full={value} />
         ) : (
-          <Fragment key={index}>{anchor}</Fragment>
-        );
-      })}
+          <Plain key={piece.at} text={piece.text} full={value} />
+        ),
+      )}
     </>
   );
 }

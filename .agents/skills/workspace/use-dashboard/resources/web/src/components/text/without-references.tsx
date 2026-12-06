@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
-
 import { LinkedBadges, NO_BADGES, References } from "@dashboard/lib/references";
+import type { ReactNode } from "react";
 
 export function WithoutReferences({ children }: { children: ReactNode }) {
   return (

@@ -10,6 +10,7 @@ import { Type } from "@dashboard/components/text/type";
 import { WebLink } from "@dashboard/components/text/web-link";
 import { Badge } from "@dashboard/components/ui/badge";
 import { ToneDot } from "@dashboard/components/ui/tone-dot";
+import { keyed } from "@dashboard/lib/keys";
 import type { BoardCard, BoardSection } from "@dashboard/types";
 
 function Card({ card }: { card: BoardCard }) {
@@ -55,8 +56,8 @@ export function BoardView({ section }: { section: BoardSection }) {
   return (
     <SectionCard title={section.title} count={total}>
       <Grid columns="cards" align="start" gap="lg">
-        {section.columns.map((column, columnIndex) => (
-          <Box key={columnIndex} border="all" radius="lg" surface="muted" padding="md">
+        {keyed(section.columns, (column) => column.title).map(({ key, item: column }) => (
+          <Box key={key} border="all" radius="lg" surface="muted" padding="md">
             <Flex direction="column" gap="sm">
               <Flex align="center" gap="sm">
                 <ToneDot tone={column.tone} />
@@ -67,7 +68,7 @@ export function BoardView({ section }: { section: BoardSection }) {
               </Flex>
               {column.items.length ? (
                 <Paged items={column.items} pageSize={column.page_size} label={column.title}>
-                  {(cards, start) => cards.map((card, offset) => <Card key={start + offset} card={card} />)}
+                  {(cards) => keyed(cards, (card) => card.title).map(({ key: cardKey, item }) => <Card key={cardKey} card={item} />)}
                 </Paged>
               ) : (
                 <Box border="dashed" radius="md" paddingX="md" paddingY="xl">

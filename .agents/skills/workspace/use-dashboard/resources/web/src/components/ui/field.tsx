@@ -1,6 +1,6 @@
+import { cn } from "@dashboard/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { InputHTMLAttributes } from "react";
-import { cn } from "@dashboard/lib/utils";
 
 const fieldVariants = cva(
   "h-7 rounded-md border border-input bg-background px-2 text-xs text-foreground shadow-none outline-hidden transition-colors placeholder:text-muted-foreground focus-visible:border-ring",

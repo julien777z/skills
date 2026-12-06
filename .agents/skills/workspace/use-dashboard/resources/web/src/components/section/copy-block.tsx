@@ -1,6 +1,3 @@
-import { Check, CircleAlert, Copy } from "lucide-react";
-import { useContext, useState } from "react";
-
 import { Box } from "@dashboard/components/layout/box";
 import { Flex } from "@dashboard/components/layout/flex";
 import { Stack } from "@dashboard/components/layout/stack";
@@ -9,6 +6,8 @@ import { Type } from "@dashboard/components/text/type";
 import { Button } from "@dashboard/components/ui/button";
 import { linkedMarkdown, References } from "@dashboard/lib/references";
 import type { CopyText } from "@dashboard/types";
+import { Check, CircleAlert, Copy } from "lucide-react";
+import { useContext, useState } from "react";
 
 async function writeClipboard(text: string) {
   try {

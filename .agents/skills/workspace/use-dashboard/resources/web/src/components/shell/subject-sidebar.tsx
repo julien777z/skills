@@ -5,6 +5,7 @@ import { Type } from "@dashboard/components/text/type";
 import { WithoutReferences } from "@dashboard/components/text/without-references";
 import { SideLink } from "@dashboard/components/ui/side-link";
 import { useLabelTone } from "@dashboard/hooks/use-label-tone";
+import { keyed } from "@dashboard/lib/keys";
 import type { Label, SidebarEntry } from "@dashboard/types";
 
 function SidebarBadge({ badge }: { badge: Label }) {
@@ -31,7 +32,17 @@ function SidebarLink({ item, active }: { item: SidebarEntry; active: boolean }) 
   );
 }
 
-export function SubjectSidebar({ title, subtitle, items, active }: { title: string; subtitle?: string; items: SidebarEntry[]; active: number }) {
+export function SubjectSidebar({
+  title,
+  subtitle,
+  items,
+  active,
+}: {
+  title: string;
+  subtitle?: string;
+  items: SidebarEntry[];
+  active: number;
+}) {
   return (
     <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
       <Box paddingX="sm" paddingBottom="lg">
@@ -47,8 +58,8 @@ export function SubjectSidebar({ title, subtitle, items, active }: { title: stri
         </Stack>
       </Box>
       <Stack as="nav" gap="3xs">
-        {items.map((item, index) => (
-          <SidebarLink key={index} item={item} active={index === active} />
+        {keyed(items, (item) => item.href).map(({ key, item, position }) => (
+          <SidebarLink key={key} item={item} active={position === active} />
         ))}
       </Stack>
     </aside>

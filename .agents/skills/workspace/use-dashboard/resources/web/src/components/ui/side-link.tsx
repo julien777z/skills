@@ -1,6 +1,6 @@
+import { cn } from "@dashboard/lib/utils";
 import { cva } from "class-variance-authority";
 import type { ReactNode } from "react";
-import { cn } from "@dashboard/lib/utils";
 
 const sideLinkVariants = cva(
   "flex items-center gap-2 rounded-md px-2 py-1.5 text-muted-foreground text-sm transition-colors hover:bg-accent hover:text-foreground",

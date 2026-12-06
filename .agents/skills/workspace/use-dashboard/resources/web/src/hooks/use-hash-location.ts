@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-
 import type { NavTab, Page } from "@dashboard/types";
+import { useEffect, useState } from "react";
 
 export type HashLocation = { subject: string; page: string };
 

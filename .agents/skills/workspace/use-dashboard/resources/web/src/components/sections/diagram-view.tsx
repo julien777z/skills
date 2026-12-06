@@ -1,7 +1,3 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
-
 import { Box } from "@dashboard/components/layout/box";
 import { Flex } from "@dashboard/components/layout/flex";
 import { Grid } from "@dashboard/components/layout/grid";
@@ -15,11 +11,15 @@ import { LegendSwatch } from "@dashboard/components/ui/legend-swatch";
 import { StepNumber } from "@dashboard/components/ui/step-number";
 import { useDiagramFrames } from "@dashboard/hooks/use-diagram-frames";
 import type { DiagramFrame } from "@dashboard/lib/extensions";
+import { keyed } from "@dashboard/lib/keys";
 import { isWebUrl } from "@dashboard/lib/links";
 import { linkReferencesIn, References } from "@dashboard/lib/references";
 import { CHANGE_TONES, type ChangeState, TONES } from "@dashboard/lib/tones";
 import { cn } from "@dashboard/lib/utils";
 import type { DiagramSection, Label } from "@dashboard/types";
+import { useContext, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 
 type Mermaid = {
   initialize(config: object): void;
@@ -42,7 +42,17 @@ const MERMAID_SCRIPT = {
   src: "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js",
   integrity: "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2",
 };
-const COLOR_NAMES: ColorName[] = ["panel", "background", "foreground", "muted-foreground", "border", "success", "info", "link", "destructive"];
+const COLOR_NAMES: ColorName[] = [
+  "panel",
+  "background",
+  "foreground",
+  "muted-foreground",
+  "border",
+  "success",
+  "info",
+  "link",
+  "destructive",
+];
 const FIGURE_CLASS = cn(
   "grid min-h-[120px] content-start justify-items-center overflow-x-auto",
   "[&_svg]:h-auto [&_svg]:justify-self-center-safe [&_.cluster-label_foreignObject]:overflow-visible",
@@ -112,9 +122,10 @@ function hslToHex(value: string): string {
 
 function readPalette(): Palette {
   const styles = getComputedStyle(document.documentElement);
-  const colors = Object.fromEntries(
-    COLOR_NAMES.map((name) => [name, hslToHex(styles.getPropertyValue(`--${name}`))]),
-  ) as Record<ColorName, string>;
+  const colors = Object.fromEntries(COLOR_NAMES.map((name) => [name, hslToHex(styles.getPropertyValue(`--${name}`))])) as Record<
+    ColorName,
+    string
+  >;
 
   return { ...colors, font: getComputedStyle(document.body).fontFamily };
 }
@@ -212,13 +223,13 @@ function flowchartSource(section: DiagramSection, frames: DiagramFrame[], direct
 
   const framed = new Set(frames.flatMap((frame) => frame.nodes));
 
-  section.nodes.filter((node) => !framed.has(node.id)).forEach((node) => lines.push(nodeLine(node)));
+  for (const node of section.nodes.filter((entry) => !framed.has(entry.id))) lines.push(nodeLine(node));
 
   frames.forEach((frame, index) => {
     const members = new Set(frame.nodes);
 
     lines.push(`subgraph frame${index}["${mermaidString(frame.title)}"]`);
-    section.nodes.filter((node) => members.has(node.id)).forEach((node) => lines.push(`  ${nodeLine(node)}`));
+    for (const node of section.nodes.filter((entry) => members.has(entry.id))) lines.push(`  ${nodeLine(node)}`);
     lines.push("end");
   });
 
@@ -402,8 +413,8 @@ export function DiagramView({ section }: { section: DiagramSection }) {
                     </Type>
                   )}
                   <Stack as="ul" marker="disc" indent="lg" gap="2xs">
-                    {section.edges.map((edge, index) => (
-                      <Type key={index} as="li" tone="muted">
+                    {keyed(section.edges, (edge) => `${edge.from} ${edge.to} ${edge.label ?? ""}`).map(({ key, item: edge }) => (
+                      <Type key={key} as="li" tone="muted">
                         <NodeName node={nodes.get(edge.from)} /> → <NodeName node={nodes.get(edge.to)} />
                         {edge.label && <Text value={`: ${edge.label}`} />}
                       </Type>
@@ -424,8 +435,8 @@ export function DiagramView({ section }: { section: DiagramSection }) {
           {frames.length > 0 && (
             <Type as="div" size="xs">
               <Flex wrap gap="xl" rowGap="xs">
-                {frames.map((frame, index) => (
-                  <WebLink key={index} href={frame.url}>
+                {keyed(frames, (frame) => frame.title).map(({ key, item: frame }) => (
+                  <WebLink key={key} href={frame.url}>
                     {frame.title}
                   </WebLink>
                 ))}
@@ -437,9 +448,9 @@ export function DiagramView({ section }: { section: DiagramSection }) {
           <Box divider={split ? "top-then-left" : "top"}>
             <Type as="div" size="sm">
               <Grid as="ol" columns={split ? "steps-split" : "steps"} gapX="3xl" gapY="lg">
-                {section.steps.map((step, index) => (
-                  <Flex key={index} as="li" gap="md">
-                    <StepNumber number={index + 1} />
+                {keyed(section.steps, (step) => step).map(({ key, item: step, position }) => (
+                  <Flex key={key} as="li" gap="md">
+                    <StepNumber number={position + 1} />
                     <Type tone="muted" shrinkable>
                       <Text value={step} />
                     </Type>

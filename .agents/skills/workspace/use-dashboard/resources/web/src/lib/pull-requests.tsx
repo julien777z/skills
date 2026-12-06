@@ -1,8 +1,7 @@
-import { GitMerge, GitPullRequest, GitPullRequestClosed, GitPullRequestDraft, type LucideIcon } from "lucide-react";
-
 import { PrIcon } from "@dashboard/components/pull-request/pr-icon";
 import type { DashboardExtension, DiagramFrame, IconSize } from "@dashboard/lib/extensions";
 import type { DiagramSection, Tone } from "@dashboard/types";
+import { GitMerge, GitPullRequest, GitPullRequestClosed, GitPullRequestDraft, type LucideIcon } from "lucide-react";
 
 export type PullRequestState = "open" | "draft" | "merged" | "closed";
 
@@ -15,27 +14,27 @@ export type PullRequestFrame = { ref: string; url: string };
 export type PullRequestStyle = { icon: LucideIcon; tone: Tone; name: string };
 
 declare module "@dashboard/types" {
-  interface HeadingFields {
+  interface Heading {
     pull_request?: PullRequestMark;
   }
 
-  interface SubjectFields {
+  interface Subject {
     pull_request?: PullRequestMark;
   }
 
-  interface LinkItemFields {
+  interface LinkItem {
     state?: PullRequestState;
   }
 
-  interface DiagramFields {
+  interface DiagramSection {
     prs?: PullRequestFrame[];
   }
 
-  interface DiagramNodeFields {
+  interface DiagramNode {
     pr?: string;
   }
 
-  interface DashboardFields {
+  interface DashboardBase {
     pull_requests?: PullRequestRef[];
   }
 }

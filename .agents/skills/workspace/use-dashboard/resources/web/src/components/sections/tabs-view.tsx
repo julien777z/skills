@@ -1,5 +1,3 @@
-import { useContext } from "react";
-
 import { Stack } from "@dashboard/components/layout/stack";
 import { Pill } from "@dashboard/components/pill/pill";
 import { SectionCard } from "@dashboard/components/section/section-card";
@@ -10,6 +8,7 @@ import { WithoutReferences } from "@dashboard/components/text/without-references
 import { useStoredState } from "@dashboard/hooks/use-stored-state";
 import { SectionScope } from "@dashboard/lib/sections";
 import type { TabsSection } from "@dashboard/types";
+import { useContext } from "react";
 
 export function TabsView({ section }: { section: TabsSection }) {
   const scope = useContext(SectionScope);

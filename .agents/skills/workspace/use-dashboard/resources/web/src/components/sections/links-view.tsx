@@ -1,5 +1,3 @@
-import { ExternalLink } from "lucide-react";
-
 import { Box } from "@dashboard/components/layout/box";
 import { Flex } from "@dashboard/components/layout/flex";
 import { Grid } from "@dashboard/components/layout/grid";
@@ -13,8 +11,10 @@ import { Badge } from "@dashboard/components/ui/badge";
 import { RowLink } from "@dashboard/components/ui/row-link";
 import { useEntryIcon } from "@dashboard/hooks/use-entry-icon";
 import { useLabelTone } from "@dashboard/hooks/use-label-tone";
+import { keyed } from "@dashboard/lib/keys";
 import { isWebUrl } from "@dashboard/lib/links";
 import type { LinkItem, LinksSection, Tone } from "@dashboard/types";
+import { ExternalLink } from "lucide-react";
 
 function LinkIcon({ item }: { item: LinkItem }) {
   return useEntryIcon()("link", item, "md") || <ExternalLink className="size-4 shrink-0 text-muted-foreground" />;
@@ -79,8 +79,8 @@ function LinkOutline({ item }: { item: LinkItem }) {
         </Flex>
         {item.items && (
           <Stack as="ul" marker="disc" indent="md" gap="3xs">
-            {item.items.map((entry, index) => (
-              <Type key={index} as="li" tone="muted" leading="6">
+            {keyed(item.items, (entry) => entry).map(({ key, item: entry }) => (
+              <Type key={key} as="li" tone="muted" leading="6">
                 <Text value={entry} />
               </Type>
             ))}
@@ -100,16 +100,16 @@ export function LinksView({ section }: { section: LinksSection }) {
       {section.items.some((item) => item.items) ? (
         <Type as="div" size="sm">
           <Grid columns="outline" gapX="md" gapY="lg">
-            {section.items.map((item, index) => (
-              <LinkOutline key={index} item={item} />
+            {keyed(section.items, (item) => `${item.label} ${item.url}`).map(({ key, item }) => (
+              <LinkOutline key={key} item={item} />
             ))}
           </Grid>
         </Type>
       ) : (
         <Box bleed="sm">
           <Stack gap="3xs">
-            {section.items.map((item, index) => (
-              <LinkRow key={index} item={item} />
+            {keyed(section.items, (item) => `${item.label} ${item.url}`).map(({ key, item }) => (
+              <LinkRow key={key} item={item} />
             ))}
           </Stack>
         </Box>

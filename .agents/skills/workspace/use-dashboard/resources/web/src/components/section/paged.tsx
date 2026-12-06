@@ -1,9 +1,9 @@
-import { type ReactNode, useState } from "react";
+import { Box } from "@dashboard/components/layout/box";
 
 import { Flex } from "@dashboard/components/layout/flex";
-import { Box } from "@dashboard/components/layout/box";
 import { Type } from "@dashboard/components/text/type";
 import { Button } from "@dashboard/components/ui/button";
+import { type ReactNode, useState } from "react";
 
 export function Paged<Item>({
   items,
