@@ -68,7 +68,7 @@ and subagent launches on the default change and guidance-edit paths.
 Every reviewer reads [the lenses](references/lenses.md) whole: Budget, Restates The Model's
 Defaults, Redundant, Contradictory, Stale, Misplaced, Wrong Altitude, Scope Calibration, Vendor
 Rubric, Authoring Shape, Dependencies, Unreachable, Description Spends Its Budget On Nothing, Flow,
-Installed Copies and Missing.
+Regrowth, Installed Copies and Missing.
 
 ## Reviewers
 

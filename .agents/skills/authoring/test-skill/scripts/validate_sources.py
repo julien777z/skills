@@ -800,6 +800,66 @@ def wording_report(agents_dir: Path) -> list[str]:
     ]
 
 
+def git_output(root: Path, *arguments: str) -> str:
+    """Return a git command's output in the repository, or an empty string when it fails."""
+
+    completed = subprocess.run(["git", "-C", str(root), *arguments], capture_output=True, text=True)
+
+    return completed.stdout if completed.returncode == 0 else ""
+
+
+def growth_report(root: Path, agents_dirname: str, base_reference: str | None) -> list[str]:
+    """Return net words per changed guidance file, new skills and new skill references against a base."""
+
+    default = git_output(root, "symbolic-ref", "--short", "refs/remotes/origin/HEAD").strip() or "origin/main"
+    base = git_output(root, "merge-base", "HEAD", base_reference or default).strip()
+
+    if not base:
+        raise RuntimeError(f"No merge base with {base_reference or default}")
+
+    skills_dir = root / agents_dirname / SKILLS_DIRNAME
+    skill_names = set(skill_packages(skills_dir))
+    changes = git_output(root, "diff", "--name-status", base, "--", agents_dirname).splitlines()
+    lines: list[str] = []
+    total = 0
+    references: dict[str, tuple[set[str], set[str]]] = {}
+
+    for change in changes:
+        status, *paths = change.split("\t")
+        path = paths[-1]
+
+        if not path.endswith(".md") or GENERATED_DIRNAME in path:
+            continue
+
+        before_text = "" if status.startswith("A") else git_output(root, "show", f"{base}:{paths[0]}")
+        after_file = root / path
+        after_text = after_file.read_text(encoding="utf-8") if after_file.exists() else ""
+        delta = len(after_text.split()) - len(before_text.split())
+        total += delta
+
+        if delta:
+            lines.append(f"{delta:+6d} words  {path}")
+
+        if path.endswith(SKILL_ENTRY_FILENAME) and status.startswith("A"):
+            lines.append(f"new skill  {Path(path).parent.name}")
+
+        parts = Path(path).parts
+
+        if SKILLS_DIRNAME in parts and len(parts) > parts.index(SKILLS_DIRNAME) + 2:
+            owner = parts[parts.index(SKILLS_DIRNAME) + 2]
+            before_names, after_names = references.setdefault(owner, (set(), set()))
+            before_names |= named_skills(before_text, skill_names) - {owner}
+            after_names |= named_skills(after_text, skill_names) - {owner}
+
+    for owner, (before_names, after_names) in sorted(references.items()):
+        for added in sorted(after_names - before_names):
+            lines.append(f"new reference  {owner} -> {added}")
+
+    lines.append(f"{total:+6d} words in total against {base[:12]}")
+
+    return lines
+
+
 def parse_arguments() -> argparse.Namespace:
     """Parse the command and the tree it runs on."""
 
@@ -863,6 +923,17 @@ def parse_arguments() -> argparse.Namespace:
         help="Count prohibition and emphasis wording and over-long descriptions in owned guidance.",
     )
 
+    growth = commands.add_parser(
+        SourceCommand.GROWTH,
+        parents=[tree],
+        help="Report net words per changed guidance file, new skills and new skill references against the default branch.",
+    )
+
+    growth.add_argument(
+        "--base",
+        help="Reference to compare against (default: the remote's default branch).",
+    )
+
     return parser.parse_args()
 
 
@@ -873,12 +944,14 @@ def run_command(arguments: argparse.Namespace) -> SyncOutcome:
     root: Path = arguments.root.resolve()
     agents_dirname: str = arguments.agents_dir
 
-    if command in (SourceCommand.READERS, SourceCommand.WORDING):
-        listed = (
-            find_readers(root / agents_dirname, arguments.name, arguments.section)
-            if command is SourceCommand.READERS
-            else wording_report(root / agents_dirname)
-        )
+    if command in (SourceCommand.READERS, SourceCommand.WORDING, SourceCommand.GROWTH):
+        match command:
+            case SourceCommand.READERS:
+                listed = find_readers(root / agents_dirname, arguments.name, arguments.section)
+            case SourceCommand.WORDING:
+                listed = wording_report(root / agents_dirname)
+            case _:
+                listed = growth_report(root, agents_dirname, arguments.base)
 
         for line in listed:
             print(line)
@@ -963,7 +1036,7 @@ def main() -> None:
 
         outcome = SyncOutcome.UNAVAILABLE
 
-    if SourceCommand(arguments.command) in (SourceCommand.READERS, SourceCommand.WORDING):
+    if SourceCommand(arguments.command) in (SourceCommand.READERS, SourceCommand.WORDING, SourceCommand.GROWTH):
         raise SystemExit(EXIT_CODES[outcome])
 
     match outcome:

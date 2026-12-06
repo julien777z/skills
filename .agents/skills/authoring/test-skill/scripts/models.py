@@ -9,6 +9,7 @@ class SourceCommand(StrEnum):
     MIRROR = "mirror"
     READERS = "readers"
     WORDING = "wording"
+    GROWTH = "growth"
 
 
 class SyncOutcome(StrEnum):

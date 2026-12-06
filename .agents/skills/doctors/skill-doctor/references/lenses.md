@@ -89,6 +89,12 @@ duplicates an owned skill, or is cut whole.
   route to done with no independent review. Remedy: one agent per batch, a fresh one only where
   independence requires, rerun only what changed, a named cap, the read kept by the criterion's
   owner, the missing step added at its owner; report structural counts, never time or cost.
+- **Regrowth:** complexity that crept back since the last audit, read from `test-skill`'s `growth`
+  report against the previous audit's commit: files that grew without a rewrite; bullets carrying a
+  stack of exceptions or incident-shaped clauses; flows that gained a mandatory step, subagent,
+  round, record or skill-to-skill reference with nothing removed; skills a default task loads that
+  grew past their budgets' intent. Remedy: restate the class once, move checkable rules into a
+  script, and remove the added stage unless its recorded reason still holds.
 - **Installed Copies:** a non-link copy in a loaded root whose digest differs from the canonical
   one, one name from two sources, two names with identical content. Copies the repository's
   installer owns are refreshed through it; others are reported with their path, never edited or

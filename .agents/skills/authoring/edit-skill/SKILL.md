@@ -15,8 +15,9 @@ reliably produces the behavior. Read [writing guidance](references/writing.md) b
 - The user asks for a guidance change, or points out how an agent worked ("why did you…", "don't do
   that again"): fix the work in front of you and the guidance that allowed the miss, in the same turn.
 - You notice a gap yourself (a skill that should have fired and didn't, a step you keep doing that
-  no skill describes, a rule that let a defect through). Fix it if it would change what the next
-  agent does; skip it if it wouldn't.
+  no skill describes, a rule that let a defect through). Fix it only if a capable agent would
+  predictably repeat the miss without the change; one-off slips, and anything the model does well
+  unprompted, get no text.
 - A request to encode a new process (a workflow, tool or route) waits until that process has worked
   on real work; write the guidance from what actually ran, never from a failed attempt or a
   workaround. Every other correction is written now. A product or code issue raised with the
@@ -28,8 +29,7 @@ reliably produces the behavior. Read [writing guidance](references/writing.md) b
 
 1. **Check the premise.** Confirm the user's reading of what happened against the conversation and
    the code. If the existing guidance already says the right thing and the agent simply missed it,
-   find out why (wrong trigger? buried? contradicted elsewhere?) and fix that — don't add a second
-   copy. If nothing was missed, say so and stop. Read every fact the change rests on at its source.
+   find out why (wrong trigger, buried, contradicted) and fix that — never add a second copy. If nothing was missed, say so and stop. Read every fact the change rests on at its source.
 2. **Name the class.** State the outcome the user rejected and the invariant that prevents it. Write
    the rule for that class — no narrower (the next instance must be covered) and no broader (the
    nearest unrelated case behaves as before). A change past what the user asked for is a policy
@@ -41,8 +41,14 @@ reliably produces the behavior. Read [writing guidance](references/writing.md) b
 4. **Edit by replacing.** Change the existing sentence rather than appending a clause; delete what
    the change makes redundant. A correction should leave the file no longer than it was where
    possible. Remove any copy of the rule living elsewhere.
-5. **Show a scope statement** in your reply (format below). It is shown, not asked.
-6. **Test and deliver** with `test-skill`, which validates, tests a new behavior, and runs
+5. **Stay inside the complexity budget.** Adding to a flow — a mandatory step, a subagent launch, a
+   review round or gate, a record or receipt to keep, a new skill, or a reference that makes one
+   skill depend on another — should remove something of the same kind. When it can't, you decide
+   whether it is worth its cost on every future run — only for a predictable miss no lighter fix
+   prevents — and record why in the Growth line. Prefer, in order: fixing a trigger or description, rewording what
+   exists, a deterministic script or validator check, and only then new text.
+6. **Show a scope statement** in your reply (format below). It is shown, not asked.
+7. **Test and deliver** with `test-skill`, which validates, tests a new behavior, and runs
    `review-pass`.
 
 ## Delivery
@@ -51,8 +57,7 @@ reliably produces the behavior. Read [writing guidance](references/writing.md) b
   otherwise on its own `.agents` pull request from the default branch.
 - A gap you found yourself goes on the session's side pull request, labeled `self-improvement` and
   held until the user runs `finish-pr` on it (`github.md`).
-- A change adding or altering a hook, its registration, a permission setting, an external skill
-  source, or a doctor skill waits for the user's merge authorization.
+- Merge holds and permissions follow `github.md`.
 - A recorded correction governs the rest of this session immediately, before it merges.
 - After a guidance pull request merges and Agent Sync runs, run `update-skills`.
 
@@ -61,11 +66,7 @@ reliably produces the behavior. Read [writing guidance](references/writing.md) b
 - A new skill is the last resort: every skill's name and description load on every turn. First fold
   the subject into an existing skill, or broaden one.
 - A new doctor follows `doctor-protocol`'s **New Doctors**: a rubric only, with no procedure of its own.
-- Layout: `skills/<category>/<name>/SKILL.md` with frontmatter `name`, `description` (when it fires,
-  third person, ≤ 1,024 characters, ending "Run only when the user asks for it." for user-only
-  skills) and `short_description`; supporting `references/`, `scripts/`, `assets/`. Rules carry
-  `description` and `paths` frontmatter. Never stage generated provider mirrors; Agent Sync writes
-  them.
+- Layout, frontmatter and descriptions: see the writing guidance's **Shape**.
 
 ## Output
 
@@ -73,5 +74,6 @@ reliably produces the behavior. Read [writing guidance](references/writing.md) b
 **Scope:** <the class of failure, in one line>
 - Changes: <file — what now holds>
 - Leaves alone: <the nearest case outside the class>
+- Growth: <net words; steps, agents, records or references added and what each replaced>
 - Waiting on you: <a policy change or hold, or nothing>
 ```

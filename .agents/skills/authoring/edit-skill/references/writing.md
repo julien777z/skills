@@ -18,6 +18,10 @@ the budgets and references; `skill-doctor` audits the rest.
    calls whom) is the first place to cut.
 5. **Fewer agents.** Default to one implementer and one independent reviewer. More agents only
    where independence or parallelism clearly pays.
+6. **Complexity is budgeted, not just words.** Guidance grows one reasonable patch at a time: each
+   miss adds an exception, each exception a step, each step an agent or a record. Every addition to
+   a flow pays for itself by removing something of the same kind, or carries a recorded reason the
+   review accepts (`edit-skill` step 5).
 
 ## Budgets (words, enforced by the validator)
 
@@ -46,6 +50,10 @@ a reader does. Workflow skills are listed in `test-skill/scripts/budgets.json`.
 
 ## Shape
 
+- Layout: `skills/<category>/<name>/SKILL.md` with frontmatter `name`, `description` and
+  `short_description`, plus `references/`, `scripts/` and `assets/` as needed. A user-only skill's
+  description ends "Run only when the user asks for it." Rules carry `description` and `paths`
+  frontmatter. Never stage generated provider mirrors; Agent Sync writes them.
 - A skill's main idea goes near the top of `SKILL.md`; the common path before edge cases.
 - References hold what only some routes or readers need; `SKILL.md` says when to read each one.
   Keep as few as the routes need.
