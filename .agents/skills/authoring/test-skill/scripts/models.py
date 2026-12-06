@@ -34,3 +34,16 @@ class ExternalResource(TypedDict):
     name: str
     skill_name_override: NotRequired[str]
     update_on_sync: bool
+
+
+class Budgets(TypedDict):
+    """Word budgets the guidance check enforces."""
+
+    files: dict[str, int]
+    rule: int
+    skill: int
+    reference: int
+    workflow: int
+    workflow_skills: list[str]
+    workflow_package: int
+    descriptions_total: int

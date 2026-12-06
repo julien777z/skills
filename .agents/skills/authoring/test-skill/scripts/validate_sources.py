@@ -1,5 +1,4 @@
 import argparse
-import json
 import logging
 import os
 import re
@@ -8,12 +7,33 @@ import subprocess
 import sys
 import tempfile
 import venv
-from collections.abc import Iterator
 from pathlib import Path
 from typing import Final
 from urllib.parse import unquote
 
-from models import ActionReference, ExternalResource, SourceCommand, SyncOutcome
+from guidance_size import (
+    DESCRIPTION_FIELD,
+    FRONTMATTER_PATTERN,
+    find_budget_problems,
+    frontmatter_field_values,
+    growth_report,
+    word_count,
+)
+from guidance_tree import (
+    CONTEXT_AFTER_CHARS,
+    EXTERNAL_RESOURCES_FILENAME,
+    GENERATED_DIRNAME,
+    REFERENCES_DIRNAME,
+    RULES_DIRNAME,
+    SKILL_ENTRY_FILENAME,
+    SKILLS_DIRNAME,
+    is_in_skill_context,
+    skill_mentions,
+    skill_packages,
+    source_files,
+    third_party_skill_names,
+)
+from models import ActionReference, SourceCommand, SyncOutcome
 
 logger = logging.getLogger(__name__)
 
@@ -24,14 +44,10 @@ ACTION_USE_PATTERN: Final[re.Pattern[str]] = re.compile(
 )
 CACHE_DIRNAME: Final[str] = "agent-sync-action"
 INSTALL_MARKER_FILENAME: Final[str] = "installed"
-EXTERNAL_RESOURCES_FILENAME: Final[str] = "external_resources.json"
 REPOSITORY_URL_TEMPLATE: Final[str] = "https://github.com/{repository}"
-SKILLS_DIRNAME: Final[str] = "skills"
-SKILL_ENTRY_FILENAME: Final[str] = "SKILL.md"
 QUOTED_NAME_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"(?<![\w/.-])`(?P<name>[a-z0-9]+(?:-[a-z0-9]+)+)`(?![\w-])"
 )
-BUDGETS_FILENAME: Final[str] = "budgets.json"
 SKILL_REFERENCE_BEFORE_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"\b(?:skills?|invok(?:e|es|ed|ing)|hand(?:s|ing)? off to)\s+[\"'(]?$", re.IGNORECASE
 )
@@ -39,24 +55,6 @@ SKILL_REFERENCE_AFTER_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"^(?:['’]s\s+(?:\*\*|rubric|references?|workflow|checklist|template|protocol)|\s+skills?\b)",
     re.IGNORECASE,
 )
-SKILL_NAME_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"(?<![\w/.-])(?P<slash>/)?(?P<tick>`)?(?P<name>[a-z0-9]+(?:-[a-z0-9]+)*)(?P=tick)?(?![\w-])"
-)
-SKILL_CONTEXT_BEFORE_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"\b(?:skills?|invok(?:e|es|ed|ing)|us(?:e|es|ed|ing)|run(?:s|ning)?|through|via"
-    r"|switch(?:es|ing)? to|hand(?:s|ing)? off to)\s+[\"'(]?$",
-    re.IGNORECASE,
-)
-SKILL_CONTEXT_AFTER_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"^(?:['’]s\b|[\"')]?\s+skills?\b)", re.IGNORECASE
-)
-CONTEXT_BEFORE_CHARS: Final[int] = 30
-CONTEXT_AFTER_CHARS: Final[int] = 10
-SKILL_RESOURCE_KIND: Final[str] = "skill"
-INSTALLED_PACKAGES_DIRNAME: Final[str] = "node_modules"
-GENERATED_DIRNAME: Final[str] = ".auto_generated"
-RULES_DIRNAME: Final[str] = "rules"
-REFERENCES_DIRNAME: Final[str] = "references"
 GLOBAL_RULES_FILENAME: Final[str] = "global.md"
 GLOBAL_RULES_NAME: Final[str] = "global"
 FENCED_BLOCK_PATTERN: Final[re.Pattern[str]] = re.compile(
@@ -98,13 +96,6 @@ ALWAYS_LOADED_PATTERN: Final[re.Pattern[str]] = re.compile(
 )
 SECTION_TRAILING_PUNCTUATION: Final[str] = ".:,;!?"
 SECTION_START_PATTERN: Final[re.Pattern[str]] = re.compile(r"$|\W")
-FRONTMATTER_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"\A---\n.*?^---[ \t]*$", re.MULTILINE | re.DOTALL
-)
-FRONTMATTER_FIELD_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"^(?P<name>description|when_to_use):[ \t]*(?P<value>.*(?:\n[ \t]+.*)*)", re.MULTILINE
-)
-BLOCK_SCALAR_PATTERN: Final[re.Pattern[str]] = re.compile(r"\A[>|][+-]?[ \t]*\n")
 UNIT_BREAK_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"\n[ \t]*\n|\n(?=[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]|\|))"
 )
@@ -138,7 +129,6 @@ WORDING_COLUMNS: Final[tuple[str, ...]] = (
     "prohibiting_units",
     "reasoned_units",
 )
-DESCRIPTION_FIELD: Final[str] = "description"
 DESCRIPTION_SPECIFICATION_CHARS: Final[int] = 1024
 DESCRIPTION_LISTING_CHARS: Final[int] = 1536
 
@@ -147,6 +137,8 @@ EXIT_CODES: Final[dict[SyncOutcome, int]] = {
     SyncOutcome.INVALID: 1,
     SyncOutcome.UNAVAILABLE: 2,
 }
+
+REPORT_COMMANDS: Final[tuple[SourceCommand, ...]] = (SourceCommand.READERS, SourceCommand.WORDING, SourceCommand.GROWTH)
 TOOL_EXIT_OUTCOMES: Final[dict[int, SyncOutcome]] = {
     0: SyncOutcome.VALID,
     2: SyncOutcome.INVALID,
@@ -291,76 +283,6 @@ def mirror_in_scratch(python: Path, root: Path, agents_dirname: str) -> SyncOutc
     return SyncOutcome.VALID
 
 
-def skill_mentions(text: str, skill_names: set[str]) -> Iterator[re.Match[str]]:
-    """Yield each place a text names a skill, code blocks included."""
-
-    for match in SKILL_NAME_PATTERN.finditer(text):
-        name = match.group("name")
-
-        if name not in skill_names:
-            continue
-
-        quoted = match.group("tick") is not None
-        command = match.group("slash") is not None
-        hyphenated = "-" in name
-
-        if command or not (quoted or hyphenated):
-            continue
-
-        if (quoted and hyphenated) or is_in_skill_context(text, match):
-            yield match
-
-
-def named_skills(text: str, skill_names: set[str]) -> set[str]:
-    """Return the skills a text names, as `skill_mentions` finds them."""
-
-    return {match.group("name") for match in skill_mentions(text, skill_names)}
-
-
-def is_in_skill_context(text: str, match: re.Match[str]) -> bool:
-    """Report whether the words around a matched name show it names a skill."""
-
-    before = text[max(0, match.start() - CONTEXT_BEFORE_CHARS) : match.start()]
-    after = text[match.end() : match.end() + CONTEXT_AFTER_CHARS]
-
-    return bool(
-        SKILL_CONTEXT_BEFORE_PATTERN.search(before) or SKILL_CONTEXT_AFTER_PATTERN.search(after)
-    )
-
-
-def third_party_skill_names(skills_dir: Path) -> set[str]:
-    """Return the skills the external resources file refreshes from their upstream."""
-
-    registry = skills_dir.parent / EXTERNAL_RESOURCES_FILENAME
-
-    if not registry.exists():
-        return set()
-
-    resources: list[ExternalResource] = json.loads(registry.read_text())["resources"]
-
-    return {
-        resource.get("skill_name_override", resource["name"])
-        for resource in resources
-        if resource["kind"] == SKILL_RESOURCE_KIND and resource["update_on_sync"]
-    }
-
-
-def source_files(directory: Path, pattern: str) -> list[Path]:
-    """Return the files under a directory that match a pattern, leaving out installed packages."""
-
-    return sorted(
-        path for path in directory.rglob(pattern) if INSTALLED_PACKAGES_DIRNAME not in path.parts
-    )
-
-
-def skill_packages(skills_dir: Path) -> dict[str, Path]:
-    """Return each skill's package folder by skill name."""
-
-    entries = source_files(skills_dir, SKILL_ENTRY_FILENAME)
-
-    return {entry.parent.name: entry.parent for entry in entries}
-
-
 def rule_files(agents_dir: Path) -> dict[str, Path]:
     """Return each rule file by its casefolded name, the global rules under `global`."""
 
@@ -378,8 +300,7 @@ def rule_files(agents_dir: Path) -> dict[str, Path]:
 def find_reference_problems(skills_dir: Path) -> list[str]:
     """Report owned guidance that names, in a skill context, a skill that does not exist."""
 
-    budgets = json.loads((Path(__file__).parent / BUDGETS_FILENAME).read_text())
-    known = set(skill_packages(skills_dir)) | set(budgets["harness_skills"])
+    known = set(skill_packages(skills_dir))
     problems: list[str] = []
 
     for path in owned_guidance_files(skills_dir.parent):
@@ -387,10 +308,13 @@ def find_reference_problems(skills_dir: Path) -> list[str]:
 
         for match in QUOTED_NAME_PATTERN.finditer(text):
             name = match.group("name")
-
-            before = text[max(0, match.start() - CONTEXT_BEFORE_CHARS) : match.start()]
-            after = text[match.end() : match.end() + CONTEXT_AFTER_CHARS * 2]
-            names_skill = SKILL_REFERENCE_BEFORE_PATTERN.search(before) or SKILL_REFERENCE_AFTER_PATTERN.search(after)
+            names_skill = is_in_skill_context(
+                text,
+                match,
+                SKILL_REFERENCE_BEFORE_PATTERN,
+                SKILL_REFERENCE_AFTER_PATTERN,
+                CONTEXT_AFTER_CHARS * 2,
+            )
 
             if name in known or not names_skill:
                 continue
@@ -398,65 +322,6 @@ def find_reference_problems(skills_dir: Path) -> list[str]:
             location = path.relative_to(skills_dir.parent.parent).as_posix()
 
             problems.append(f"{location}:{line_number(text, match.start())} names `{name}`, which is not a skill")
-
-    return problems
-
-
-def word_count(path: Path) -> int:
-    """Return the number of words a guidance file holds."""
-
-    return len(path.read_text(encoding="utf-8").split())
-
-
-def find_budget_problems(agents_dir: Path) -> list[str]:
-    """Report owned guidance files that exceed the word budgets the budgets file sets."""
-
-    budgets = json.loads((Path(__file__).parent / BUDGETS_FILENAME).read_text())
-    skills_dir = agents_dir / SKILLS_DIRNAME
-    registry: list[ExternalResource] = json.loads((agents_dir / EXTERNAL_RESOURCES_FILENAME).read_text())["resources"]
-    external = {resource.get("skill_name_override", resource["name"]) for resource in registry}
-    problems: list[str] = []
-    descriptions = 0
-
-    for relative, limit in budgets["files"].items():
-        path = agents_dir / relative
-
-        if path.exists() and (count := word_count(path)) > limit:
-            problems.append(f"{relative}: {count} words, budget {limit}")
-
-    for rule in sorted((agents_dir / RULES_DIRNAME).glob("*.md")):
-        relative = rule.relative_to(agents_dir).as_posix()
-
-        if relative not in budgets["files"] and (count := word_count(rule)) > budgets["rule"]:
-            problems.append(f"{relative}: {count} words, budget {budgets['rule']}")
-
-    for name, package in sorted(skill_packages(skills_dir).items()):
-        if name in external:
-            continue
-
-        entry = package / SKILL_ENTRY_FILENAME
-        references = source_files(package / REFERENCES_DIRNAME, "*.md")
-
-        limit = budgets["workflow"] if name in budgets["workflow_skills"] else budgets["skill"]
-
-        if (count := word_count(entry)) > limit:
-            problems.append(f"{name}/SKILL.md: {count} words, budget {limit}")
-
-        package = word_count(entry) + sum(word_count(reference) for reference in references)
-
-        if name in budgets["workflow_skills"] and package > budgets["workflow_package"]:
-            problems.append(f"{name}: {package} words with references, budget {budgets['workflow_package']}")
-
-        frontmatter = FRONTMATTER_PATTERN.search(entry.read_text())
-        description = FRONTMATTER_FIELD_PATTERN.search(frontmatter.group(0)) if frontmatter else None
-        descriptions += len(description.group("value").split()) if description else 0
-
-        for reference in references:
-            if (count := word_count(reference)) > budgets["reference"]:
-                problems.append(f"{reference.relative_to(skills_dir).as_posix()}: {count} words, budget {budgets['reference']}")
-
-    if descriptions > budgets["descriptions_total"]:
-        problems.append(f"skill descriptions: {descriptions} words in total, budget {budgets['descriptions_total']}")
 
     return problems
 
@@ -736,25 +601,6 @@ def prose_units(prose: str) -> list[str]:
     ]
 
 
-def frontmatter_field_lengths(frontmatter: str) -> dict[str, int]:
-    """Return the character length of the description and when-to-use text in a frontmatter."""
-
-    lengths: dict[str, int] = {}
-
-    for match in FRONTMATTER_FIELD_PATTERN.finditer(frontmatter):
-        folded = BLOCK_SCALAR_PATTERN.sub("", match.group("value"))
-        value = " ".join(line.strip() for line in folded.splitlines())
-
-        if len(value) > 1 and value[0] == value[-1] == "'":
-            value = value[1:-1].replace("''", "'")
-        elif len(value) > 1 and value[0] == value[-1] == '"':
-            value = value[1:-1].replace('\\"', '"')
-
-        lengths[match.group("name")] = len(value)
-
-    return lengths
-
-
 def wording_report(agents_dir: Path) -> list[str]:
     """Return the owned guidance's prohibition and emphasis counts as printable table rows."""
 
@@ -773,7 +619,7 @@ def wording_report(agents_dir: Path) -> list[str]:
         bold_leads = (match.group("lead") for match in BOLD_LEAD_PATTERN.finditer(prose))
         values = [
             len(text.splitlines()),
-            len(text.split()),
+            word_count(text),
             len(units),
             *(len(pattern.findall(prose)) for pattern in WORDING_PATTERNS.values()),
             sum(1 for lead in bold_leads if NEGATION_PATTERN.search(lead)),
@@ -787,7 +633,8 @@ def wording_report(agents_dir: Path) -> list[str]:
         if frontmatter is None or path.name != SKILL_ENTRY_FILENAME:
             continue
 
-        lengths = frontmatter_field_lengths(frontmatter.group(0))
+        values = frontmatter_field_values(frontmatter.group(0))
+        lengths = {name: len(value) for name, value in values.items()}
 
         for chars, limit, measured in (
             (lengths.get(DESCRIPTION_FIELD, 0), DESCRIPTION_SPECIFICATION_CHARS, "description"),
@@ -811,70 +658,6 @@ def wording_report(agents_dir: Path) -> list[str]:
         row(f"total of {len(counts)} files", total),
         *long_descriptions,
     ]
-
-
-def git_output(root: Path, *arguments: str) -> str:
-    """Return a git command's output in the repository, or an empty string when it fails."""
-
-    completed = subprocess.run(["git", "-C", str(root), *arguments], capture_output=True, text=True)
-
-    return completed.stdout if completed.returncode == 0 else ""
-
-
-def growth_report(root: Path, agents_dirname: str, base_reference: str | None) -> list[str]:
-    """Return net words per changed guidance file, new skills and new skill references against a base."""
-
-    default = git_output(root, "symbolic-ref", "--short", "refs/remotes/origin/HEAD").strip() or "origin/main"
-    base = git_output(root, "merge-base", "HEAD", base_reference or default).strip()
-
-    if not base:
-        raise RuntimeError(f"No merge base with {base_reference or default}")
-
-    skills_dir = root / agents_dirname / SKILLS_DIRNAME
-    skill_names = set(skill_packages(skills_dir))
-    changes = git_output(root, "diff", "--name-status", base, "--", agents_dirname).splitlines()
-    lines: list[str] = []
-    total = 0
-    references: dict[str, tuple[set[str], set[str]]] = {}
-
-    for change in changes:
-        status, *paths = change.split("\t")
-        path = paths[-1]
-
-        if path.endswith(BUDGETS_FILENAME):
-            lines.append(f"budgets changed  {path}: review every raised limit or skill dropped from workflow_skills")
-
-            continue
-
-        if not path.endswith(".md") or GENERATED_DIRNAME in path:
-            continue
-
-        before_text = "" if status.startswith("A") else git_output(root, "show", f"{base}:{paths[0]}")
-        after_file = root / path
-        after_text = after_file.read_text(encoding="utf-8") if after_file.exists() else ""
-        delta = len(after_text.split()) - len(before_text.split())
-        total += delta
-
-        if delta:
-            lines.append(f"{delta:+6d} words  {path}")
-
-        if path.endswith(SKILL_ENTRY_FILENAME) and status.startswith("A"):
-            lines.append(f"new skill  {Path(path).parent.name}")
-
-        parts = Path(path).parts
-        in_skill = SKILLS_DIRNAME in parts and len(parts) > parts.index(SKILLS_DIRNAME) + 2
-        owner = parts[parts.index(SKILLS_DIRNAME) + 2] if in_skill else Path(path).name
-        before_names, after_names = references.setdefault(owner, (set(), set()))
-        before_names |= named_skills(before_text, skill_names) - {owner}
-        after_names |= named_skills(after_text, skill_names) - {owner}
-
-    for owner, (before_names, after_names) in sorted(references.items()):
-        for added in sorted(after_names - before_names):
-            lines.append(f"new reference  {owner} -> {added}")
-
-    lines.append(f"{total:+6d} words in total against {base[:12]}")
-
-    return lines
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -961,7 +744,7 @@ def run_command(arguments: argparse.Namespace) -> SyncOutcome:
     root: Path = arguments.root.resolve()
     agents_dirname: str = arguments.agents_dir
 
-    if command in (SourceCommand.READERS, SourceCommand.WORDING, SourceCommand.GROWTH):
+    if command in REPORT_COMMANDS:
         match command:
             case SourceCommand.READERS:
                 listed = find_readers(root / agents_dirname, arguments.name, arguments.section)
@@ -1053,7 +836,7 @@ def main() -> None:
 
         outcome = SyncOutcome.UNAVAILABLE
 
-    if SourceCommand(arguments.command) in (SourceCommand.READERS, SourceCommand.WORDING, SourceCommand.GROWTH):
+    if SourceCommand(arguments.command) in REPORT_COMMANDS:
         raise SystemExit(EXIT_CODES[outcome])
 
     match outcome:
