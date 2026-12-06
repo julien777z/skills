@@ -91,12 +91,12 @@ Read [side work](references/side-work.md) before placing, deferring or widening 
   the session's side pull request (`github.md`).
 - **Incidental cleanup** (duplication, dead code, a misplaced helper, a one-implementation
   abstraction, layout) is done where met, one hop from the requested change.
-- **Significant unrelated work is asked first**, through the question tool with its scope: work as
+- **Significant unrelated cleanup is asked first** (a defect never is: fix it), through the question tool with its scope: work as
   large as the change itself, a sweep across areas the task doesn't touch, a refactor of another
   system, or a toolchain, runtime or repository-wide dependency upgrade. Build it only on a yes;
   record a no with `defer-scope`. Upgrade dependencies only when the task or a failing check needs
   it, with one update command.
-- Otherwise defer only for an external blocker or the user's decision. A defect never qualifies.
+- Otherwise defer only for an external blocker or the user's decision.
 - Only the user's words widen scope ("widen scope", "clean up what you find").
 - **A better shape is proposed, never swept in**; it is built only on approval.
 

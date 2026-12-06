@@ -22,8 +22,8 @@ judges by [the rubric](references/rubric.md).
 ## Questions
 
 - **Final acceptance:** may this whole pull request merge? Asked once after review is clean.
-- **Diff:** should this finished step stand? At most once per pull request, for a new foundation
-  (schema, contract, core interface) later work builds on, or a fix made after acceptance.
+- **Diff:** should this design stand? For a new foundation (schema, contract, core interface) later
+  work builds on, a change of course from the plan, or a fix made after acceptance.
 - **Triage / admission:** fix, close, defer or do (admission = may this deferral be recorded).
 - **Proposal:** should this plan be built?
 - **Base incorporation:** did the merge of the base keep the better of each colliding answer?

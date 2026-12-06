@@ -48,10 +48,10 @@ understanding the code, finding the existing owner, and an independent review at
   repository has tests for that code.
 - Push and open the draft pull request at the first validated commit; keep its title and description
   current at each milestone.
-- Review like a person reviews a pull request: once, at the end. No review, gate or simplify pass
-  runs per push, step or milestone. The one exception, at most once per pull request: when later
-  work builds on a new foundation (a schema, contract or core interface), ask `acceptance-gate`'s
-  Diff question about that foundation's design before building on it.
+- Review like a person reviews a pull request: the full review runs at the end. No review, gate or
+  simplify pass runs per push, step or milestone. Before building on a new foundation (a schema,
+  contract or core interface), or after changing course from the plan's design, ask
+  `acceptance-gate`'s Diff question about that design: one reviewer read each time, never a loop.
 
 ## 4. Verify
 
