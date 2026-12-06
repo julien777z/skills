@@ -49,7 +49,7 @@ Verdict: accept | flag | fix | close | defer | do
 - <per acceptance: why each notable addition is sound>
 Greps: <five-grep hits, or "no hit">
 Guards: <each added guard with the writers it read, or "none added">
-Reuse: <each function, helper, component or type added, the existing owner searched for and found or not>
+Reuse: <each function, helper, validator, component or type added: terms searched across the repository and its shared packages, and the owner found or "none">
 Product choices: <each with the user's words that settle it, or "none">
 Workarounds: <each, or "none">
 ```
