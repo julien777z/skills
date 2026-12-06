@@ -194,7 +194,9 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
 - **One implementation owner per coherent scope.** A scope is a plan step that stands alone, the
   coupled steps of one feature built in order by one worker, or one fix round; steps are coupled
   when one reads another's schema, calls its interface or extends its code. Never split a coupled
-  feature to gain parallelism; parallel workers need non-overlapping edits and resources. Settle
+  feature to gain parallelism; parallel workers need non-overlapping edits and resources, so a
+  rename or move that sweeps the codebase lands first and the workers it touches start from its
+  head. Settle
   prerequisites, inputs and launch arguments before launching; the primary agent keeps
   integration, product decisions and orchestration. A follow-up after a worker's task ended, such as
   a gate's fix steps or a review's findings, goes to a fresh worker with the brief's fix form, never
