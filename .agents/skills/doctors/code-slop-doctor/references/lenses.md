@@ -8,8 +8,8 @@ nothing a list already holds.
 
 Lenses, in order: Behavior Kept (the condition every rewrite meets), Pass-Through Layer,
 Speculative Abstraction, Duplicate Implementation, Fragmented Use Case, Divergent Siblings,
-Scattered Structure, Repeated Literal, Hand-Written Styling, Reads As Slop, Tolerated Past,
-Migration Chain, Build And Root, Configuration Drift, Dependency Drift, Test Slop.
+Scattered Structure, Repeated Literal, Hand-Written Styling, Memory Footprint, Reads As Slop,
+Tolerated Past, Migration Chain, Build And Root, Configuration Drift, Dependency Drift, Test Slop.
 
 ## Behavior Kept
 
@@ -274,6 +274,33 @@ app's count to zero: a use left standing is an open finding, never a disposition
 inline style whose values come from saved data, such as a column width the reader dragged; inside
 the library, the classes a primitive is made of and the allowances the general React rule's **Components and
 Props** grants there.
+
+## Memory Footprint
+
+What a long-running process holds in memory that its work does not need. The check runs on every
+deployable whether or not it looks heavy, from the pre-pass measurements; a deployable with nothing
+to fix keeps its numbers in the record.
+
+- every deployable whose resident memory after startup or after first use of its routes and jobs
+  passes two thirds of its instance memory;
+- every library, SDK, client or model loaded at startup that serves only some routes or jobs, such
+  as a PDF renderer only an export job uses;
+- every build a first request pays for that blocks the event loop or every request while it runs,
+  such as a validator compiled over every type a payload could carry when the handler reads one;
+- every artifact built at startup that is only served on request, such as a sitemap;
+- every import made only for type hints that loads at runtime;
+- every image that ships source without its precompiled form, so each start compiles it again;
+- every worker or process count that multiplies memory without a measured need.
+
+The remedy loads what only some work needs on first use, through one owned client created lazily
+and closed at shutdown; parses only the types its handler reads; builds an on-request artifact on
+first request and keeps it; keeps type-only imports under the type-checking guard; ships the
+precompiled form; and moves rarely used heavy work into the process that runs it. Each fix is
+measured before and after in the same container with the same command, and the record holds both
+numbers. A larger instance is never the remedy for memory the work does not need. Left alone: a
+library every request uses; memory a measured workload needs, reported with its numbers as a
+capacity question; and memory held inside a third-party package that no release reduces and no
+owned call or configuration changes, which the rules leave to that package's owner.
 
 ## Reads As Slop
 

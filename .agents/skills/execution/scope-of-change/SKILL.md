@@ -1,6 +1,6 @@
 ---
 name: scope-of-change
-description: "What a change takes on: the problems it fixes, how far it reaches, the pull request it rides, and the decisions it makes rather than asks. Read before planning, fixing, reviewing or gating a change, when a check fails or work turns up a problem, and before putting a decision to the user. Covers classifying a failing check against the default branch, which checks must pass, a lint or formatting check red on unwritten code, a hosted attempt a runner interrupted, what a defect is and how far its fix reaches, repairing the design behind a defect, a limit with no evidenced requirement, why today's deployment size never sets the design, side work and its pull request, a package consumed through a branch reference, the cleanup size budget, deferral grounds and widening it when the user says \"widen scope\" or \"clean up what you find\", a better shape than the repository's, a correction to one screen against a rule, product choices against routine details, restoring intended behavior, and surfacing trade-offs."
+description: "What a change takes on: the problems it fixes, how far it reaches, its pull request, and the decisions it makes rather than asks. Read before planning, fixing, reviewing or gating a change, when work turns up a problem, and before putting a decision to the user. Covers classifying a failing check against the default branch or an interrupted runner, which checks must pass, a lint or format check red on unwritten code, what a defect is and how far its fix reaches, repairing a defect's design rather than working around it, an issue inside a third-party package, a limit with no evidenced requirement, today's deployment size as a design argument, side work and its pull request, a package consumed by branch reference, the cleanup size budget, deferral grounds and widening it when the user says \"widen scope\" or \"clean up what you find\", a better shape than the repository's, a one-screen correction made a rule, product choices versus routine details, restoring intended behavior, and surfacing trade-offs."
 short_description: 'Decide what a change fixes, carries and leaves, and which of its choices go to the user.'
 user-invocable: false
 ---
@@ -160,16 +160,22 @@ authorizes compatibility with an obsolete owned contract or revision.
   security finding, because what the system does includes what an attacker can make it do.
 - **Deprecated usage and printed warnings are defects.** An API, setting, default, input or
   dependency its owner has deprecated, and any warning a test run, build, install or CI log prints,
-  is fixed where the next bullet places a noticed defect's fix: move to the supported replacement, or turn on the default the
-  owner says is coming; a dependency that itself calls deprecated code is upgraded or replaced,
-  apart from a narrow ignore for a defect inside a third-party package that nothing the
-  repository controls resolves. A check a library warns it will start
-  enforcing is deprecated usage when left off, never a missing safeguard. The replacement changing
-  behavior, such as a stricter check, a refused token or a different sign-in, is part of the fix,
-  never a reason to keep the deprecated form, call it pre-existing, or put the move to the user;
-  released users move and their stored rows convert as `pre-production`'s **Product State** says.
-  Only a step the move needs that the user alone can take, such as supplying an identifier the
-  session cannot read, goes to them, as that step.
+  is fixed where the noticed-defect bullet below places its fix: move to the supported replacement, or turn on the default the
+  owner says is coming. A check a library warns it will start enforcing is deprecated usage when
+  left off, never a missing safeguard. The replacement changing behavior, such as a stricter check,
+  a refused token or a different sign-in, is part of the fix, never a reason to keep the deprecated
+  form, call it pre-existing, or put the move to the user; released users move and their stored
+  rows convert as `pre-production`'s **Product State** says. Only a step the move needs that the
+  user alone can take, such as supplying an identifier the session cannot read, goes to them, as
+  that step.
+  A dependency calling deprecated code is upgraded to a release that stops it, a package its owner
+  deprecated moves to its replacement, and a warning no release fixes follows the next bullet.
+- **Our rules govern only what the user controls.** An issue inside a third-party package that no
+  release of it fixes, such as a warning, a type or lint finding, or a fault that changes nothing the
+  product does, is noted in the run's report and the work goes on: a narrow ignore matching that
+  package's module and message keeps a warnings-as-errors run passing, and a type or lint finding
+  follows the language rule's bullet on third-party types. It is not investigated further, posted
+  upstream or raised with the user. A security advisory stays under the security bullet below.
 - **A defect the work notices is always fixed.** The hop limit above does not bound it, and neither
   does its home: a shared component, an owned library or another owned repository. Use the GitHub
   rule's **Branches and Pull Requests** to place the fix in each affected repository. A defect the
@@ -254,13 +260,18 @@ authorizes compatibility with an obsolete owned contract or revision.
   one in the same pass even though its look changes with it: it takes the look the rest of the
   product already has, which is no new choice about that page, unless the task's record or the
   conversation shows the user decided that page's look, in which case the move goes to the user.
-- **Repair the design that causes the defect.** Trace the operation from its entry point to the
-  component that decides the outcome. Check which constraints are real product or external
-  requirements and which are choices the repository already made. If an owned contract, model,
-  or flow cannot express the intended behavior directly, change it and its callers. The number of
-  callers is a cost to verify, not a reason to preserve the old design. Never invent an entity,
-  identity, scope, or state to satisfy the old shape. A guard, fallback, or special case needs to
-  represent a supported case at the boundary that owns it.
+- **Repair the design that causes the defect, never work around it.** Trace the operation from its
+  entry point to the component that decides the outcome. Check which constraints are real product
+  or external requirements and which are choices the repository already made. If an owned
+  contract, model, flow, configuration or release procedure cannot express the intended behavior
+  directly, change it and its callers; their number is a cost to verify, not a reason to keep the
+  old design. Never invent an entity, identity, scope, or state to satisfy the old shape. A guard,
+  fallback, or special case represents a supported case at the boundary that owns it. A need for a
+  workaround — a pause that refuses or stops requests, a rollout or migration gap, a second release,
+  a reader tolerating a value an owned writer should supply, a shim or a flag — shows such a flaw,
+  fixed where it lives, since a workaround keeps the flaw and adds a mechanism to remove. It is never
+  offered to the user; they are asked only between designs that need none, for the fix's scope or
+  authority, or for a product choice it makes.
 - **Operational safeguards enforce evidenced requirements.** Before adding an execution limit,
   preservation step, or restriction to authorized work, identify the user or repository requirement,
   service contract, or observed resource risk it enforces. A remote environment, a large dataset, or
@@ -362,8 +373,8 @@ Surfaced, Never Enforced** says; never ask whether the issue should be ignored.
   about those steps, explain the visible effect and apply the decision rule above.
 - **What a product choice is.** It changes what the product does or offers: what a feature does or
   what information it shows, who a surface serves, the steps of a workflow or a quantity the reader
-  meets, a new layout, control or surface, scope, a workaround for a constraint the user set, and
-  anything touching security, disclosure or authorization.
+  meets, a new layout, control or surface, scope, and anything touching security, disclosure or
+  authorization.
 - **Departure from an established product pattern is a choice.** Verify how equivalent surfaces
   handle the work. Recommend and reuse their existing pattern when it can meet the request. When
   the agent believes a departure is warranted, including for security or disclosure, show the
