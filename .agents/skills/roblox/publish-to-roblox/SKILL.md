@@ -32,7 +32,7 @@ nothing else: no change to audience, settings or monetization, and no other expe
 
 ## Workflow
 
-1. **Create missing destinations** through `roblox-studio`'s delivery route (a new experience from
+1. **Create missing destinations** through `roblox-studio`'s Source and publication reference (a new experience from
    its start place); write new IDs into project config, commit and push.
 2. **Freeze the build.** Record the latest pushed head and build the places from it with the
    project's build command and integrity check, never from a saved place copy.

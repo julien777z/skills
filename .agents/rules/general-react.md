@@ -75,8 +75,8 @@ paths:
 ## State and Hooks
 
 - Custom hooks are named `use…` and live in the package's `hooks/` area (or its established hooks
-  module), never inside a component or feature module. Extract reusable logic into custom hooks. A shared package exports a hook only once a
-  consumer outside it calls it.
+  module), never inside a component or feature module. Extract reusable logic into custom hooks. A
+  shared package exports a hook only once a consumer outside it calls it.
 - `useState` for component-local state; reuse the repository's shared-state and server-state
   libraries rather than adding a parallel layer.
 - `useRef` for DOM access and mutable values, never for state that should re-render.

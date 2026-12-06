@@ -1,9 +1,12 @@
 from hashlib import sha256
-from json import JSONDecodeError, load, loads
+from json import JSONDecodeError, dumps, load, loads
 from os import environ, getpid
 from pathlib import Path
 from subprocess import DEVNULL, Popen, run
 from sys import argv, executable, stderr, stdin, stdout, version_info
+from typing import Final
+
+LOG_LIMIT_BYTES: Final[int] = 256 * 1024
 
 
 def reconcile(installer: Path) -> int:
@@ -33,15 +36,25 @@ def reconcile(installer: Path) -> int:
     return verified.returncode
 
 
-def previous_run_failed(receipt: Path) -> bool:
+def reconcile_and_record(installer: Path, outcome: Path) -> int:
+    """Run the repair and record its exit code where the next session start reads it."""
+
+    exit_code = reconcile(installer)
+
+    outcome.write_text(dumps({"exit_code": exit_code}))
+
+    return exit_code
+
+
+def previous_run_failed(outcome: Path) -> bool:
     """Report whether the last background repair recorded a failure."""
 
     try:
-        outcome = loads(receipt.read_text())
+        recorded = loads(outcome.read_text())
     except (OSError, JSONDecodeError):
         return False
 
-    return outcome.get("status") != "completed" or outcome.get("command_exit_code") not in (0, None)
+    return recorded.get("exit_code") != 0
 
 
 def main() -> int:
@@ -51,8 +64,8 @@ def main() -> int:
         return 0
 
     try:
-        if len(argv) == 3 and argv[1] == "--reconcile":
-            return reconcile(Path(argv[2]))
+        if len(argv) == 4 and argv[1] == "--reconcile":
+            return reconcile_and_record(Path(argv[2]), Path(argv[3]))
 
         activity = "Reconcile installed shared skills"
 
@@ -85,18 +98,22 @@ def main() -> int:
         name = f"skills-refresh-{sha256(activity.encode()).hexdigest()[:8]}"
         receipt = log_dir / f"{name}.json"
         log_path = log_dir / f"{name}.log"
+        outcome = log_dir / f"{name}.outcome.json"
 
-        if previous_run_failed(receipt):
+        if previous_run_failed(outcome):
             stdout.write(f"The last background repair of the installed skills failed; read {log_path}.\n")
 
-        with log_path.open("w") as log:
+        if log_path.exists() and log_path.stat().st_size > LOG_LIMIT_BYTES:
+            log_path.replace(log_path.with_suffix(".log.old"))
+
+        with log_path.open("a") as log:
             Popen(
                 [
                     executable, "-B", str(lock), "consume", "skills-install",
                     "--owner", f"startup-{getpid()}",
                     "--activity", activity,
                     "--receipt", str(receipt), "--",
-                    executable, "-B", str(script), "--reconcile", str(installer),
+                    executable, "-B", str(script), "--reconcile", str(installer), str(outcome),
                 ],
                 stdin=DEVNULL,
                 stdout=log,
