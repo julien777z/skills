@@ -22,8 +22,8 @@ check on the pull request. **Never loosen, disable, rescope or ignore a check to
   mechanism producing it. Repair every affected implementation, sibling path, parallel copy,
   consumer, generated contract and retained-data migration in the same change. Mechanisms that only
   share a directory, naming or a quality rule are not one defect.
-- Fix and validate every defect remaining in the task, even one that predates it. Follow evidence
-  through callers and owners, no further.
+- Fix and validate every defect remaining in the task, even one predating it. Follow evidence through
+  callers and owners, no further.
 - A reported example is evidence, not the boundary: trace the same decision's other modes and
   consumers. When the user says an action applies to everything, include every sibling
   control performing it, through confirmation and result. Ask about an unclear exception or sibling.
@@ -47,9 +47,10 @@ check on the pull request. **Never loosen, disable, rescope or ignore a check to
   step, setting or helper through a rewrite, read what it does and search for its uses. Remove one
   serving no requirement, with its callers and docs, and report it; never offer "keep as today". Ask
   only when its purpose stays unclear, saying what it does and what removal changes.
-- Read [repairs](references/repairs.md) before standardizing a shared boundary, removing a read of a
-  stored setting, adding a limit, preservation step or restriction, or taking a narrow option that
-  adds structure or hides a tool's report.
+- Read [repairs](references/repairs.md) before standardizing a shared boundary, dropping a stored
+  setting's read, adding a limit, preservation step or restriction, or adding a derivative class,
+  flag, parallel helper or second declaration, or a config key, compiler option, alias or exclusion
+  answering a tool's report.
 
 ### What counts as a defect
 
@@ -67,13 +68,13 @@ check on the pull request. **Never loosen, disable, rescope or ignore a check to
   supported replacement or the announced default, upgrade a dependency calling deprecated code to a
   release that stops it, and move off a package its owner deprecated. A check a library warns it will
   enforce is deprecated usage while off. Behavior the replacement changes (a stricter check, a refused
-  token, a new sign-in) is part of the fix, never put to the user; stored rows convert. Only a step
-  only the user can take goes to them. A warning no release fixes follows the next bullet.
+  token, a new sign-in) is part of the fix, never put to the user; stored rows convert. Only a
+  user-only step goes to them. A warning no release fixes follows the next bullet.
 - **Our rules govern only what the user controls.** An issue inside a third-party package no release
   fixes (a warning, a type or lint finding, a fault changing nothing the product does) is noted in the
   run's report and the work goes on: a narrow ignore matching its module and message keeps
   warnings-as-errors runs passing; a type or lint finding follows the language rule on third-party
-  types. Never investigate it further, post it upstream or raise it with the user; a security
+  types. Never investigate further, post upstream or raise it with the user; a security
   advisory stays a vulnerability.
 - A missing safeguard is not a defect unless its absence is an exploitable security finding.
 
@@ -105,7 +106,7 @@ sees: visible reach, fitting content, existing text and trade-offs.
 - **Fixing an issue doesn't authorize a new product experience.** A product choice changes what the
   product does or offers: what a feature does or shows, who a surface serves, the steps or quantities
   a reader meets, a new layout, control or surface, scope, anything touching security, disclosure or
-  authorization. Find the instruction or standing guidance that settles it; otherwise show alternatives with a recommendation and ask before building. Argue
+  authorization. Unless an instruction or standing guidance settles it, show alternatives with a recommendation and ask first. Argue
   from usefulness to the product and its users, never from the fact a behavior exists.
 - **Decide, build and report instead:** how the work is built and verified (implementation, test
   data, fixtures, seeds, walkthrough routes, tooling, a new method for a failed plan step); a routine
