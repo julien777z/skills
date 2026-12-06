@@ -32,7 +32,7 @@ paths:
 - The top-level heading is in title case, with slug names made readable (`example-service` →
   `Example Service`).
 
-## GitHub Actions and libraries
+## GitHub Actions and Libraries
 
 - Lead with the consumer-facing purpose; don't call it reusable when that is evident.
 - A concise, list-based Features section follows the introduction; describe public capabilities and

@@ -33,7 +33,8 @@ paths:
   - None of these earns its own file in a component folder.
 - A component owns its structure; the call site supplies content. A surface of parts (title, action,
   body, footer) is one exported component taking slots (`action={<Button>…</Button>}`,
-  `footer={…}`, `children`) and owning their spacing, dividers and type sizes through variants. A
+  `footer={…}`, `children`) and owning their spacing, dividers and type sizes through variants, so
+  each kind of text has one size across the product. A
   slot takes the element, never per-field props such as `actionLabel` and `actionHref`.
 - Never export compound parts (`Panel`, `PanelHeader`, `PanelBody`), whatever a component library or
   third-party skill shows; parts are unexported helpers. A call site never assembles a surface from
@@ -60,7 +61,7 @@ paths:
   theme's breakpoint through one shared hook; never restate a theme breakpoint, color or spacing
   value as a number.
 
-## Reference data
+## Reference Data
 
 - Countries, subdivisions, currencies, languages, time zones, dialing codes, card networks, MIME
   types and other published standards come from a popular, maintained package, never a list typed
@@ -71,10 +72,10 @@ paths:
 - A list the product defines itself (its plans, statuses) is declared once in one module that every
   consumer imports.
 
-## State and hooks
+## State and Hooks
 
 - Custom hooks are named `use…` and live in the package's `hooks/` area (or its established hooks
-  module), never inside a component or feature module. A shared package exports a hook only once a
+  module), never inside a component or feature module. Extract reusable logic into custom hooks. A shared package exports a hook only once a
   consumer outside it calls it.
 - `useState` for component-local state; reuse the repository's shared-state and server-state
   libraries rather than adding a parallel layer.
@@ -87,10 +88,11 @@ paths:
 ## Rendering and Events
 
 - Event handlers are named `handle…`.
-- Ternary for simple conditions, early return for complex ones. Never `&&` with a number:
+- Ternary for simple conditions, early return for complex ones. Never `&&` with a number
+  (`{count && …}` renders "0"):
 
 ```typescript
-{count > 0 ? <Badge count={count} /> : null}  // not {count && …}, which renders "0"
+{count > 0 ? <Badge count={count} /> : null}
 ```
 
 - Every list item has a stable `key`; an array index only for a static list. Extract complex items
@@ -112,7 +114,8 @@ paths:
   label stays in layout, transparent, holding the width and remaining the accessible name, and the
   spinner is hidden from assistive technology. The button owns this behind one pending prop, with no
   second "Saving…" label. Pending covers only waiting on the product; once a dialog, window or
-  connection flow the button opened is showing, it stops spinning.
+  connection flow the button opened is showing, it stops spinning, and spins again only for the work
+  that follows when that flow returns.
 - A send action (email, notify, remind) stays enabled after its request finishes, and pressing it
   again shows the same success; the server sends nothing twice (`http.md`). No countdown, refusal or
   disabled resend window.
@@ -126,6 +129,7 @@ Only where the repository uses the App Router.
   missing page renders as a full-page message.
 - `Link` from `next/link` for navigation, `useRouter` for programmatic navigation, `redirect()` in
   Server Components.
+
 ### Rendering and Data
 
 - Render on the server by default: a page and every data section is an async Server Component that

@@ -33,7 +33,12 @@ paths:
 
 - Name each router for its surface (`invoices_router`, never `router`) and import it by name. Include
   routers with a loop over a tuple, a one-item tuple for one router:
-  `for router in (invoices_router,): app.include_router(router)`.
+
+```python
+for router in (invoices_router,):
+    app.include_router(router)
+```
+
 - One `APIRouter` per file. Several surfaces become a package with one module per router and an
   `__init__.py` that imports each and lists it in `__all__`. Compose a router mounted inside another
   in the application's composition module.
@@ -108,7 +113,8 @@ paths:
 - Never offer a fetch-all helper from producer-side code (client, gateway, shared surface): it hides
   an unbounded cost behind one call. A consumer that needs every page writes the loop at its call
   site against the paginated read and stops once its purpose is met; two such loops are fine.
-- First establish that every page is needed: the primary, the latest or a count is not.
+- First establish that every page is needed: the primary, the latest or a count is not, and an
+  operation that exists only to act on every record is usually the thing to delete.
 - The one exception is a domain service owning one complete read of its own collection, when every
   consumer needs every page: one per collection, paging the bounded read, named for what it
   returns, never on a client or gateway.

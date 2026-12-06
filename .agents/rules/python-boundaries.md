@@ -130,6 +130,9 @@ paths:
 
 ```python
 # consumer.py: from billing.ledger.gateway import charge_card
-monkeypatch.setattr("billing.ledger.gateway.charge_card", mock)  # Bad: mock never fires
-monkeypatch.setattr("billing.consumer.charge_card", mock)        # Good
+# Bad: the mock never fires
+monkeypatch.setattr("billing.ledger.gateway.charge_card", mock)
+
+# Good
+monkeypatch.setattr("billing.consumer.charge_card", mock)
 ```

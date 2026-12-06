@@ -26,7 +26,7 @@ paths:
   cooldown error on the repeat is a defect. A repeat that contradicts a state change (confirming a
   confirmed booking) keeps its conflict.
 
-### Permissions and disclosure
+### Permissions and Disclosure
 
 - Each permission grants one capability and stands alone: none requires, implies or outranks
   another, and no grant is refused for lacking a companion.

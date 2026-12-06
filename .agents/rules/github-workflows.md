@@ -11,7 +11,7 @@ paths:
 
 # GitHub Workflows
 
-## Branch runs and dispatch
+## Branch Runs and Dispatch
 
 - A workflow that builds, tests, publishes, migrates or deploys application code supports running
   an authorized selected branch wherever the operation allows, with native manual dispatch where
@@ -24,7 +24,7 @@ paths:
   branch, and report the registration dependency with what was verified. Merging and dispatching
   each need their own authorization.
 
-## Steps and inputs
+## Steps and Inputs
 
 - `run` steps stay declarative. Control flow, validation, filesystem changes and other logic go in
   checked-in scripts under `.github/scripts/`, preferably Python.
@@ -68,7 +68,7 @@ paths:
 - Run project-level installs (`poetry install`, `npm install`); never install individual project
   packages or embed their versions in workflow commands.
 
-## Test jobs
+## Test Jobs
 
 - Pull-request test jobs skip drafts: trigger `types` add `ready_for_review` to `opened`,
   `synchronize` and `reopened`, and each test job has

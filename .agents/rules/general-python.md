@@ -70,11 +70,19 @@ toolchain's conventions.
 ```python
 # Bad: reaching through the module to dodge the collision
 from billing.invoice import gateway
+
+
 async def pay_invoice(invoice_id: UUID) -> Payment:
     return await gateway.pay_invoice(invoice_id=invoice_id)
+```
 
+```python
 # Good: the callee says it crosses a service boundary
 from billing.invoice.gateway import pay_invoice_in_ledger
+
+
+async def pay_invoice(invoice_id: UUID) -> Payment:
+    return await pay_invoice_in_ledger(invoice_id=invoice_id)
 ```
 
 - All imports at the top, contiguous (no code between them), grouped stdlib / third-party / local.
@@ -181,7 +189,7 @@ EVENT_PATTERNS: Final[dict[EventKind, re.Pattern[str]]] = {
 - Dispatch on one subject against several enum members, literals or discriminants with `match`
   and `case _`, whether the alternative is an `if`/`elif` chain or a run of early-return guards.
 - Many independent flags selecting fields or columns are a declarative mapping iterated in a loop;
-  column names and header labels are enum values, not scattered literals.
+  column names, header labels and other user-facing strings are enum values, not scattered literals.
 
 ## Logging
 

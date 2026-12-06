@@ -27,7 +27,7 @@ paths:
   control's purpose, count, accessibility and behavior, including computed styles that keep
   alternatives exclusive. Fix duplicated or wrongly visible controls at the shared owner.
 
-## Layout And Spacing
+## Layout and Spacing
 
 - A page takes its kind's content frame from a layout component: a centered column for a page passed
   through to finish one task (flow step, standalone form, confirmation), full width for a navigated
@@ -44,13 +44,15 @@ paths:
 - Size interactive content for its values: sections keep their frame width, control groups stay
   bounded, tables get their columns' room. Never squeeze values until they wrap, truncate or shrink;
   what to hide when narrow is the user's call. Keep established control sizes; don't shrink the
-  section or add a new peer-section row.
+  section or add a new peer-section row. At narrower widths, wrap or stack related content and
+  controls, keeping values readable, context visible, labels accessible and each action with its
+  content.
 - Align paired editable and read-only values on the same row.
 - An overflowing frame always shows its scrollbar, overlay platforms included (shared scroll
   component).
 - A stacked table row left-aligns each value under its label; only "⋯" takes the right edge.
 
-## Navigation and access
+## Navigation and Access
 
 - Navigation decides who reaches a page, and the same check refuses to serve it: an address the
   viewer's role, plan or permissions don't offer redirects home, except a feature a higher plan
@@ -67,7 +69,7 @@ paths:
 - Offer only what applies to this reader: omit the item, keeping its section while anything remains.
   Don't ask a field the context fixes; show its value as text where it matters.
 
-## Controls and actions
+## Controls and Actions
 
 - Page actions (create, import, a mode toggle) sit directly above their content, below banners and
   failures, never in the header; the layout owns that order. Item actions stay with their item; never
@@ -84,9 +86,10 @@ paths:
 - Hover and focus hints use the product's one tooltip, keyboard-reachable when it holds a link.
 - Action rows sit together: on a page bottom-left, primary last; in a dialog bottom-right, primary
   rightmost, cancel beside it; centered only under centered content. A dialog pointing to one next
-  step shows it alone; one collecting input, payment or confirmation keeps cancel.
+  step shows it alone; one collecting input, payment or confirmation keeps cancel. A control beside
+  a heading, in a toolbar, at a table row's end or in a floating save panel follows that layout.
 
-## Dialogs and flows
+## Dialogs and Flows
 
 - A flow starts at its first question; intro steps go, their needed context becoming one or two
   sentences in the first step's description. A one-step flow is a page without a stepper.

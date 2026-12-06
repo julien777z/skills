@@ -53,6 +53,7 @@ paths:
 - Strict Pyright, except where the Python is only tooling for a project in another language (build,
   test and publishing scripts beside a game or site): that gets no type checker.
 - One line length, shared by every tool that wraps or measures lines.
+- Configure logging centrally.
 - `[build-system]` goes last in `pyproject.toml`:
 
 ```toml

@@ -9,7 +9,7 @@ paths:
 
 # React Feedback
 
-## Loading and updates
+## Loading and Updates
 
 - A shared page section shows one noninteractive skeleton until every request for its initial
   content resolves, then reveals it whole: content, empty or error. Nothing is called missing until a
@@ -37,7 +37,7 @@ paths:
   never lingers past the delay. Each waiting route segment owns its loading boundary; independent
   requests start together. Time hover and cold clicks against a slowed backend.
 
-## Banners, toasts and errors
+## Banners, Toasts and Errors
 
 - A boxed banner only when the reader must act, something is wrong, or their submission awaits a
   decision; other information is a slim notice (one line, soft tint, no border). Success shows at
@@ -54,10 +54,15 @@ paths:
   can; failures report alongside it.
 - A refusal of a field's value is its inline error, cleared on change. Every other failed action
   reports the API's human-readable reason (or the generic fallback) through the shared bottom
-  notification owner, never a new banner, modal or stack. Classify by intent, not status or method.
+  notification owner, never a new banner, modal or stack. Locally known prerequisites checked before
+  an action starts follow the React copy and forms rule's **Forms**. Classify by intent, not status
+  or method.
   Keep entered values, the original notice with its state and remedy, and unrelated errors; release
   pending state and restore the retry controls.
-- One message, one error: one inline error per field, each field its own.
+- One message, one error: never several problems joined into one string, list or summary. One
+  inline error per field, each field its own; a form failing on several fields reports each on its
+  field, never in one combined banner; independent failures each needing a banner or notification
+  get one each. Joining two messages to show both is the same defect.
 - A full-page error replaces content only when the whole subject is unavailable: specific reason,
   applicable recovery actions only, navigation kept, short heading, body-text explanation, no
   duplicate banner.

@@ -69,7 +69,7 @@ type Status = (typeof Status)[keyof typeof Status];
 - Don't rebind an unchanged parameter to a second local name; name the parameter right.
 - Domain-specific parsers, builders and formatters carry domain-qualified names.
 
-## Constants and configuration
+## Constants and Configuration
 
 - Constants go at the top of the module after the imports. Every module-level declaration states its
   type, by `as const` or annotation; an untyped one is a finding.
@@ -89,7 +89,7 @@ type Status = (typeof Status)[keyof typeof Status];
   required unless its default runs production with full behavior or its owner documents a supported
   absence. `process.env.NAME || null` or `?? ''` followed by code that skips its work is the defect.
 
-## External data and errors
+## External Data and Errors
 
 - Implement the one contract a boundary has. Don't widen a type or branch for a shape outside it;
   fix the call site rather than adding defensive conversion in a shared helper.
@@ -98,8 +98,8 @@ type Status = (typeof Status)[keyof typeof Status];
 - Never wrap a canonical lookup in a `catch` that continues with a guessed value or degraded mode.
   Handling a legitimate state of the data is fine; inventing a substitute for an unavailable source
   turns an outage into wrong behavior.
-- Catch the specific error type, never a catch-all, unless the handler records a durable trace and
-  re-throws.
+- Catch the specific error type, never a catch-all, unless the handler undoes a durable effect it
+  made, then re-throws.
 
 ## Suppressions
 

@@ -9,7 +9,7 @@ paths:
 
 ## Formatting and Documentation
 
-### Blank lines
+### Blank Lines
 
 - Blank lines mark logical phases. Keep consecutive lines together only when they jointly prepare
   one check, transformation or result; a 2–3 line block stays compact only when every line serves
@@ -38,8 +38,11 @@ paths:
   fallbacks or creation timing.
 
 ```python
-"""Who belongs to a team and in what capacity, with the lead protected."""  # Bad
-"""Members of a team and their capacities."""                               # Good
+# Bad
+"""Who belongs to a team and in what capacity, with the lead protected."""
+
+# Good
+"""Members of a team and their capacities."""
 ```
 
 - Describe the normal path only, without hedges for rare ones ("…for the order, when one exists");
