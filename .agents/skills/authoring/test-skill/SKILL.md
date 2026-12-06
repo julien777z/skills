@@ -48,7 +48,10 @@ the edited run passes and the original misses.
 Start from the diff: list each behavior the edit changes (who reviews, what a round re-reads, when a
 step runs, what is cut and what replaces it). For each, write a case that would expose it going
 wrong, such as a defect only a whole-diff read catches when rounds re-read just the repairs, and
-run it on the edited guidance and on the behavior it replaced. Run cases through the
+run it on the edited guidance and on the behavior it replaced. Plan the cases together: stages
+that run in sequence share one seeded fixture (a later stage, such as acceptance, reuses the
+worktree an earlier stage modified), independent cases run concurrently, and a new fixture is built
+only for a change that touches one stage alone. Run cases through the
 [seeded benchmark](references/seeded-benchmark.md), small by default; add a large case only when
 the edit significantly changes how builds or reviews work. The summary shows one row per changed
 behavior (catches, false flags, time and cost, before and after) and names any behavior left
