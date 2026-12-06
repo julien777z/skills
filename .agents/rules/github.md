@@ -201,6 +201,10 @@ them; that recorded check is the increment's **Pre-Push Gate** verdict, closing 
 as the skill running acceptance gates defines it; the review's next round or a fresh gate closes any
 other.
 
+- **A commit or push runs only after its checks' results have been read.** Run the checks as their
+  own command, read the exit status and output, and only then commit or push in a separate
+  command: a chain such as `check; git push`, or a script that carries on past a failed check,
+  sends failing work. A worker's brief carries this step.
 - **Required checks use CI’s commands and scope.** Read the workflows that trigger on a pull request.
   Apply `execute-task`'s **Suites And Failures** to select jobs for local execution. Run each
   selected job with its own command, scope, mode, tool version and configuration, along with checks
