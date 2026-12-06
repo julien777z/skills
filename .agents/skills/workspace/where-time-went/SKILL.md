@@ -62,18 +62,19 @@ anything else carries no assessment.
 Each workflow, round or group, phase, stage, group of commands, agent, assignment and plan step is
 in one state, a group's from its members as `use-dashboard` says: **Active**, running now;
 **Blocked**, started and waiting on something; **Up next**, not started yet; **Done**, finished,
-whatever its verdict or assessment. Its entry's dot and pill follow `use-dashboard`'s **Making A
-Dashboard**, and a table cell names the state in words. The pills that stay are a reviewer's verdict
-asking for a look, such as Changes or Flag, and a finished workflow's Rework, Detour or Avoidable
-where the evidence supports one, all `warning`, and what a blocked entry waits on; finished work
-with nothing standing out shows a Done pill in `good`, which the user keeps although it repeats its
-dot, and an assessment that says nothing, such as necessary, is never shown. Read the plans of every
+whatever its verdict or assessment. A tree entry's dot, its `tone`, follows `use-dashboard`'s
+**Making A Dashboard**, and a table cell names the state in words. The labels a tree entry shows as
+its `note` are a reviewer's verdict asking for a look, such as Changes or Flag, and a finished
+workflow's Rework, Detour or Avoidable where the evidence supports one, each toning the entry
+`warning`, and what a blocked entry waits on; finished work with nothing standing out shows Done,
+toned `good`, which the user keeps although it repeats its dot, and an assessment that says nothing,
+such as necessary, is never shown. Read the plans of every
 ledger this session wrote through `session-ledger`, leaving out withdrawn and complete plans: a step
 or part `active` is Active, `blocked` is Blocked, `next` is Up next, `done` is Done and `skipped` is
 left out, and a step with parts is read part by part. A plan still waiting on a decision or approval
-keeps its steps, each tagged Proposed. Work not started goes under the workflow that ran its plan's
+keeps its steps, each with the `note` Proposed. Work not started goes under the workflow that ran its plan's
 earlier steps, or under an entry of its own named for the plan when none has run. Its estimate is
-shown in `meta`, marked `~`, never as a `figure`, and never counts toward working time or the
+shown in `meta`, marked `~`, never as its time, and never counts toward working time or the
 longest workflow; a total of remaining work is totaled as `session-ledger` totals a plan. A ledger
 that cannot be read is a gap the dashboard names, never an empty plan.
 
@@ -85,7 +86,7 @@ later run in the same session updates the same page. `title` is `Where Time Went
 dashboard shows. Its
 pages, in order:
 
-- **Overview** (`overview`). Metrics: the session's working time, the number of agents with the
+- **Overview**. Metrics: the session's working time, the number of agents with the
   split between workers and reviewers as its detail, and the longest workflow's time with its name
   as the detail, and a fourth, Now and next, with "<n> active" from the Active column on the Now
   and next page as its value and "<n> up next · ~<total>" from its Up next column as its
@@ -106,10 +107,10 @@ pages, in order:
   shows it. A cause an observation states is traced, as the global rules require: one that says the
   agents ignored guidance first reads when that guidance took effect, since a rule merged late in
   the session governed only the work after it.
-- **Now and next** (`board`). The Active and Up next columns of `progress`'s `board` "Work", built
+- **Now and next**. The Active and Up next columns of `progress`'s `board` "Work", built
   as that skill builds them from the same plans, so both dashboards show the same cards; Active also
   holds each running agent no plan step holds, saying what it does.
-- **Activity** (`chart`). Charts of the same working time cut other ways, each a whole as a pie
+- **Activity**. Charts of the same working time cut other ways, each a whole as a pie
   or a comparison as bars: time by kind of activity — the model thinking and writing, running
   tests, waiting on other commands, Git and the hosting service, lint and type checks, reading
   files, editing — summed over every agent, with the main agent's waits on its children left out
@@ -121,31 +122,35 @@ pages, in order:
   that spent the most on it, running tests also its whole-suite against targeted runs, its time
   before and after any guidance change about when tests run, and its longest commands; a role its
   launches with model and time; a model its launches by role.
-- **Scope** (`data`). What the work touched against what was asked. Per pull request, the concerns
+- **Scope**. What the work touched against what was asked. Per pull request, the concerns
   its commits carry, read from their messages and files, each with its file and line counts and
   whether the request, a standing requirement the user set, guidance the agents applied on their
   own, or nothing asked for put it there. A commit belongs to the concern its files serve, never
   to its kind of edit alone: formatting or a lint fix on files the requested work wrote, or required
   by a standing requirement, is that work. Each concern also counts its files that no requested
   work touched, since that count, not the commit count, is how much it widened a review. A `chart`
-  per pull request of files changed per concern, the last two kinds in `warning`, each item opening its commits; and
+  per pull request of files changed per concern, titled with the pull request's title rather than its
+  `repository#number`, which a section title cannot link, the last two kinds in `warning`, each item
+  opening its commits; and
   a `table` of the concerns with both counts, each row opening its commits. Then what the agents read: files read per agent, as its median and its largest with
   who read it, and reads by repository and by area as charts, so a reader sees whether reviewers
   read the change or the whole tree.
-- **Loops** (`list`). One `tree`: each workflow, then its rounds or groups, then the agents or
-  assignments inside them, each broken down as **What happened** says. Every entry's `figure` is its
-  time, or for work up next its estimate in `meta`; its `tone` and any `status` are as **States**
-  says; the model an agent ran on is its `tag`, named as `use-dashboard` names a model, and its
-  label names its role without that model.
-- **Timeline** (`calendar`). First a `timeline` of when the work ran: one lane per top-level
+- **Loops**. One `tree`: each workflow, then its rounds or groups, then the agents or
+  assignments inside them, each broken down as **What happened** says. Every entry's `meta` is its
+  time, or for work up next its estimate; its `tone` and any `note` are as **States** says; an
+  agent's `meta` follows its time with the model it ran on, named as `use-dashboard` names a model,
+  and its label names its role without that model. Each workflow and agent carries `facets` for its
+  State and, for an agent, its Model, declared as `filters` where the field holds more than one
+  value, so a reader can slice the tree.
+- **Timeline**. First a `timeline` of when the work ran: one lane per top-level
   workflow, a repeated workflow labeled apart by its target, such as each review pass by its pull
   request, tagged with its model when one agent ran it, a bar per stretch it worked toned as its
   state, and each pause longer than an hour, such as a rate-limit wait or the user away, a gap
   labeled with its length; pauses that overlap are one gap, and past the renderer's limit only the
   longest stay gaps. Then one `tree` of the session's phases in order, each labeled by the work
-  done in it with its time as `figure`. Its children are the agents, assignments and reviewers that
+  done in it with its time as `meta`. Its children are the agents, assignments and reviewers that
   worked in that phase, in the order they started, each with its time in the phase, its `tone`,
-  `status` and `tag` as on the Loops page, and its work in the phase broken down as **What
+  `note`, `meta` and `facets` as on the Loops page, and its work in the phase broken down as **What
   happened** says.
 
 ### What happened
