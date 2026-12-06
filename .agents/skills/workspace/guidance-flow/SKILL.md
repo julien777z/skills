@@ -85,7 +85,13 @@ request names (branch, pull request, commit, uncommitted edits; else the checked
    what a read rule requires), even when no count moves. Wording that changes none of these is no
    change. For rules, sections added, removed, changed or moved — a section whose requirements all
    land elsewhere is a move, never a removal beside an addition.
-3. Build the proposed-flow spec in the page spec and deliver it as its own dashboard.
+3. Lead with a summary page (`use-dashboard`'s **Summary pages**), each section only where
+   something changed: `stats` of words loaded every session, by a code change and by a guidance
+   change, cross-file citations and total words, each before → after with its percentage; `bars` of
+   words per category; `flows` of each changed path, current beside proposed, with removed steps
+   struck through and conditional ones dashed; a `table` of skills and rules added, removed, merged
+   or moved, naming where each went. Then build the proposed-flow spec in the page spec as its own
+   dashboard for the detail.
 
 ## Interrogate
 

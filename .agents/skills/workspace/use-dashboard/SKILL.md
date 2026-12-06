@@ -19,6 +19,25 @@ A correction to one dashboard that would hold for any dashboard (how a figure is
 clickable, which color means what, how text reads) belongs here; the calling skill keeps only what
 concerns its own data. Split a correction that does both.
 
+## Summary pages
+
+A single-scroll summary (results, a report, a before-and-after comparison) in a harness with its
+own inline HTML renderer and theme variables, such as T3 Code's `html_render`, uses that built-in
+route instead of the shared app: write a JSON spec and run
+`python3 -B scripts/render_summary.py --input <spec.json> --output <page.html>`. The spec has
+`title`, optional `eyebrow` and `lede`, and `sections`, each with a `type` and `heading`:
+
+- `stats`: headline figures (`value` such as "−79%", `label`, `detail` such as "9,218 → 1,968");
+- `bars`: `rows` of `label`, `before`, `after`, drawn to one scale with each row's change;
+- `flows`: `columns` of `label` and `steps` (`text`, `note`, `state` `kept`, `removed` struck
+  through, or `conditional` dashed);
+- `table`: `columns` and `rows`, a cell being text or `{pill, tone, text}` with tone `good`,
+  `warning` or `critical`;
+- `list`: `items` of `lead` and `text`.
+
+Include a section only where it has something to show. Every value renders as text. The shared app
+stays for multi-page dashboards a reader navigates and for harnesses without an inline renderer.
+
 ## Making a dashboard
 
 Read [the design rules](references/design.md) before writing a spec or judging a render: page order,
@@ -62,6 +81,8 @@ skill states, or at a workflow step that shows one — never on its own after fi
 or a changed record. Every render shown to the user goes through this section, previews included; a
 screenshot is a capture, never delivery, and a local file never replaces the harness's route.
 
+- **Built-in routes first.** Use what the harness renders itself (an inline renderer, its theme)
+  before a published page or a browser.
 - **One published page per dashboard.** Update the link already published for its purpose; a new
   look or new data is still the same dashboard. *Session work* searches only the caller's task state
   and this session, and never updates another session's page. *A subject that outlives the session*
