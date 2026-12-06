@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import logging
+import sys
 from argparse import ArgumentParser, Namespace
 from json import JSONDecodeError, loads
 from pathlib import Path
@@ -115,10 +116,24 @@ def render(arguments: Namespace) -> FilledPage:
     return fill_page(page_template(app_dir, icon), data_json, title, arguments.fragment)
 
 
+def configure_logging() -> None:
+    """Send info records to standard output, where callers read the written path, and warnings and errors to
+    standard error."""
+
+    output = logging.StreamHandler(sys.stdout)
+    problems = logging.StreamHandler(sys.stderr)
+
+    output.addFilter(lambda record: record.levelno < logging.WARNING)
+    problems.setLevel(logging.WARNING)
+    logging.basicConfig(
+        level=logging.INFO, format="%(message)s", handlers=[output, problems]
+    )
+
+
 def main() -> None:
     """Render a dashboard page from a spec or from a skill's own app."""
 
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    configure_logging()
 
     arguments = parse_arguments()
 
@@ -133,7 +148,7 @@ def main() -> None:
         if arguments.layout:
             problems = check_layout(arguments.output, arguments.layout)
 
-            print(f"screenshots: {arguments.layout.resolve()}")
+            logger.info("screenshots: %s", arguments.layout.resolve())
 
             if problems:
                 raise LayoutError("layout check failed:\n  " + "\n  ".join(problems))
@@ -150,7 +165,7 @@ def main() -> None:
 
         raise SystemExit(1) from error
 
-    print(arguments.output.resolve())
+    logger.info("%s", arguments.output.resolve())
 
 
 if __name__ == "__main__":
