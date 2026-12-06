@@ -245,8 +245,9 @@ format transition or recovery mechanism for data explicitly declared disposable 
   the release switch's bounded hold, where incoming requests wait and none is refused: the previous
   version drains, a final pass converts the rows it wrote while the conversion ran, and the new code
   then serves; a hold that reaches its bound cancels the switch cleanly, and the previous version
-  serves the waiting requests. A design that still needs a refused request, a gap or a second release is changed,
-  as `scope-of-change`'s workaround bullet says.
+  serves the waiting requests. A design that still needs a refused request, a gap or a second
+  release is changed, as `scope-of-change`'s **Repair the design that causes the defect, never
+  work around it** says.
 - **A rollback test must target its own revision, not `"-1"`.** Relative downgrades are resolved
   against the current head, so any later migration silently redirects them at the wrong revision.
   Resolve the revision under test from the migration graph instead.
