@@ -1,11 +1,35 @@
 import argparse
 import json
 import logging
+from collections.abc import Callable
+from functools import partial
 from html import escape
 from pathlib import Path
-from typing import Final
+from typing import Final, cast
 
-from summary_models import BarRow, FlowColumn, Pill, StepState, SummarySection, SummarySectionType, SummarySpec
+from models import (
+    BarRow,
+    Field,
+    FlowColumn,
+    ObjectShape,
+    Pill,
+    StepState,
+    SummarySection,
+    SummarySectionType,
+    SummarySpec,
+    Tone,
+)
+from render import (
+    AMOUNT,
+    TEXT,
+    TEXTS,
+    TONE,
+    DashboardSpecError,
+    check_choice,
+    check_list,
+    check_object,
+    check_objects,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +53,7 @@ STYLE: Final[str] = """
 .summary .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .summary .tile, .summary .panel { background: var(--card, #fff); border: 1px solid var(--border, #dde1e8); border-radius: var(--radius, 8px); min-width: 0; }
 .summary .tile { padding: 12px 14px; display: grid; gap: 2px; }
-.summary .tile .value { font-family: var(--font-mono, ui-monospace, monospace); font-size: 1.5rem; color: var(--chart-1, #2f5bd3); }
+.summary .tile .value { font-family: var(--font-mono, ui-monospace, monospace); font-size: 1.5rem; color: var(--foreground, #1b2230); }
 .summary .tile .label { font-size: .85rem; color: var(--muted-foreground, #5b6577); }
 .summary .tile .detail { font-family: var(--font-mono, ui-monospace, monospace); font-size: .74rem; color: var(--muted-foreground, #5b6577); }
 .summary .panel { padding: 16px; display: grid; gap: 10px; align-content: start; }
@@ -37,8 +61,8 @@ STYLE: Final[str] = """
 .summary table { border-collapse: collapse; width: 100%; font-size: .86rem; }
 .summary th, .summary td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border, #dde1e8); vertical-align: top; }
 .summary th { font-weight: 600; color: var(--muted-foreground, #5b6577); font-size: .76rem; }
-.summary .pill { display: inline-block; font-family: var(--font-mono, ui-monospace, monospace); font-size: .72rem; padding: 0 7px; margin-right: 6px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
-.summary .good { color: var(--success, #1f7a4d); } .summary .warning { color: var(--warning, #a5620c); } .summary .critical { color: var(--destructive, #b3342b); }
+.summary .pill { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono, ui-monospace, monospace); font-size: .72rem; padding: 0 7px; margin-right: 6px; border-radius: 999px; border: 1px solid var(--tone); color: var(--foreground, #1b2230); white-space: nowrap; }
+.summary .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--tone); }
 .summary .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; color: var(--muted-foreground, #5b6577); }
 .summary .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
 .summary .flows { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
@@ -52,6 +76,128 @@ STYLE: Final[str] = """
 .summary ul.items { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 70ch; }
 .summary svg text { fill: var(--foreground, #1b2230); font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; }
 """
+
+TONE_COLORS: Final[dict[Tone, str]] = {
+    Tone.GOOD: "var(--success, #1f7a4d)",
+    Tone.WARNING: "var(--warning, #a5620c)",
+    Tone.CRITICAL: "var(--destructive, #b3342b)",
+    Tone.ACCENT: "var(--info, #3767c4)",
+    Tone.NEXT: "var(--next, #7a3fc4)",
+}
+
+SECTION_CONTENT_FIELDS: Final[frozenset[str]] = frozenset({"stats", "rows", "columns", "items"})
+TONE_STYLE: Final[str] = "".join(f".summary .pill.{tone} {{ --tone: {color}; }}\n" for tone, color in TONE_COLORS.items())
+
+
+def check_summary_cells(value: object, path: str) -> None:
+    """Require table rows whose cells are text or pills."""
+
+    for row_index, row in enumerate(check_list(value, path)):
+        for cell_index, cell in enumerate(check_list(row, f"{path}[{row_index}]")):
+            if not isinstance(cell, str):
+                check_object(cell, f"{path}[{row_index}][{cell_index}]", PILL_SHAPE)
+
+
+def check_summary_table(table: dict[str, object], path: str) -> None:
+    """Require every table row to hold one cell per column."""
+
+    width = len(cast(list[str], table["columns"]))
+
+    for index, row in enumerate(cast(list[list[object]], table["rows"])):
+        if len(row) != width:
+            raise DashboardSpecError(f"{path}.rows[{index}] must hold {width} cells, one per column")
+
+
+def objects_field(shape: ObjectShape) -> Field:
+    """Return a field holding a list of objects of one shape."""
+
+    return Field(check=partial(check_objects, shape=shape), typescript=f"{shape['name']}[]", shape=shape)
+
+
+def summary_section_shape(
+    section_type: SummarySectionType,
+    fields: dict[str, Field],
+    relations: Callable[[dict[str, object], str], None] | None = None,
+) -> ObjectShape:
+    """Return the shape of a summary section type, whose content fields other than `note` and labels are required."""
+
+    section_fields: dict[str, Field] = {"type": TEXT, "heading": TEXT, "text": TEXT} | fields
+    required = frozenset({"type", "heading"}) | frozenset(name for name in fields if name in SECTION_CONTENT_FIELDS)
+    name = f"{section_type.value.capitalize()}SummarySection"
+
+    if relations is None:
+        return ObjectShape(name=name, fields=section_fields, required=required)
+
+    return ObjectShape(name=name, fields=section_fields, required=required, relations=relations)
+
+
+STAT_SHAPE: Final[ObjectShape] = ObjectShape(
+    name="Stat", fields={"value": TEXT, "label": TEXT, "detail": TEXT}, required=frozenset({"value", "label"})
+)
+
+BAR_ROW_SHAPE: Final[ObjectShape] = ObjectShape(
+    name="BarRow", fields={"label": TEXT, "before": AMOUNT, "after": AMOUNT}, required=frozenset({"label", "before", "after"})
+)
+
+FLOW_STEP_SHAPE: Final[ObjectShape] = ObjectShape(
+    name="FlowStep",
+    fields={
+        "text": TEXT,
+        "note": TEXT,
+        "state": Field(check=partial(check_choice, choices=StepState), typescript=StepState.__name__, choices=StepState),
+    },
+    required=frozenset({"text"}),
+)
+
+FLOW_COLUMN_SHAPE: Final[ObjectShape] = ObjectShape(
+    name="FlowColumn", fields={"label": TEXT, "steps": objects_field(FLOW_STEP_SHAPE)}, required=frozenset({"label", "steps"})
+)
+
+PILL_SHAPE: Final[ObjectShape] = ObjectShape(
+    name="Pill", fields={"pill": TEXT, "tone": TONE, "text": TEXT}, required=frozenset({"pill", "tone"})
+)
+
+LIST_ITEM_SHAPE: Final[ObjectShape] = ObjectShape(
+    name="ListItem", fields={"lead": TEXT, "text": TEXT}, required=frozenset({"lead", "text"})
+)
+
+SECTION_SHAPES: Final[dict[SummarySectionType, ObjectShape]] = {
+    SummarySectionType.STATS: summary_section_shape(SummarySectionType.STATS, {"stats": objects_field(STAT_SHAPE)}),
+    SummarySectionType.BARS: summary_section_shape(
+        SummarySectionType.BARS,
+        {"rows": objects_field(BAR_ROW_SHAPE), "before_label": TEXT, "after_label": TEXT, "note": TEXT},
+    ),
+    SummarySectionType.FLOWS: summary_section_shape(SummarySectionType.FLOWS, {"columns": objects_field(FLOW_COLUMN_SHAPE)}),
+    SummarySectionType.TABLE: summary_section_shape(
+        SummarySectionType.TABLE,
+        {"columns": TEXTS, "rows": Field(check=check_summary_cells, typescript="(string | Pill)[][]"), "note": TEXT},
+        check_summary_table,
+    ),
+    SummarySectionType.LIST: summary_section_shape(SummarySectionType.LIST, {"items": objects_field(LIST_ITEM_SHAPE)}),
+}
+
+
+def check_summary_sections(value: object, path: str) -> None:
+    """Require a list of summary sections, each of a known type."""
+
+    for index, section in enumerate(check_list(value, path)):
+        section_path = f"{path}[{index}]"
+        raw_type = section.get("type") if isinstance(section, dict) else None
+        section_type = check_choice(raw_type, f"{section_path}.type", SummarySectionType)
+
+        check_object(section, section_path, SECTION_SHAPES[section_type])
+
+
+SUMMARY_SHAPE: Final[ObjectShape] = ObjectShape(
+    name="SummarySpec",
+    fields={
+        "title": TEXT,
+        "eyebrow": TEXT,
+        "lede": TEXT,
+        "sections": Field(check=check_summary_sections, typescript="SummarySection[]"),
+    },
+    required=frozenset({"title", "sections"}),
+)
 
 
 def format_count(value: float) -> str:
@@ -177,7 +323,7 @@ def render_summary(spec: SummarySpec) -> str:
 
     return (
         f'<!doctype html><html><head><meta charset="utf-8"><title>{escape(spec["title"])}</title>'
-        f"<style>{STYLE}</style></head><body><div class=\"summary\"><header>{header}</header>{sections}</div></body></html>"
+        f"<style>{STYLE}{TONE_STYLE}</style></head><body><div class=\"summary\"><header>{header}</header>{sections}</div></body></html>"
     )
 
 
@@ -192,9 +338,15 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
 
     arguments = parser.parse_args()
-    spec: SummarySpec = json.loads(arguments.input.read_text())
 
-    arguments.output.write_text(render_summary(spec))
+    try:
+        spec = check_object(json.loads(arguments.input.read_text(encoding="utf-8")), "spec", SUMMARY_SHAPE)
+    except (OSError, json.JSONDecodeError, UnicodeError, DashboardSpecError) as error:
+        logger.error("render_summary: %s", error)
+
+        return 1
+
+    arguments.output.write_text(render_summary(cast(SummarySpec, spec)), encoding="utf-8")
 
     logger.info("%s", arguments.output.resolve())
 
