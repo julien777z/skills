@@ -64,6 +64,13 @@ For each miss: trace it to the skill that should have caught it and why (not loa
 crowded out, missing criterion); fix the cause through `edit-skill`, preferring a trigger, a
 required output line or a script to new prose; rerun only the missed cases. Stop after two rounds.
 
+## Report
+
+Show the results as `use-dashboard`'s summary page: `stats` for issues caught, false flags, cost and
+time per arm with the change; a `table` per test (each case's catches, false flags, cost and time,
+old beside new, a pill for better, same or worse); a `list` of what hardening fixed and what still
+misses; and `flows` when the edit changed a flow's steps.
+
 Never commit a case or key: build them fresh in scratch space for each run. When the run ends,
 delete every clone, worktree, branch and scratch file it made; only the graded numbers go in the
 report.
