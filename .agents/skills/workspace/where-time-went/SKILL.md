@@ -31,8 +31,8 @@ pending, by the agent that asked or by any other, still counts.
   coordinator, and a span in which the agent's only activity is a pending user request. A tool call
   is busy from its call to its result.
 - **Every figure is clock time**, apart from the Activity charts by kind of activity and by role,
-  which are summed over every agent as use-dashboard allows a figure summed over parallel work. A single agent's or assignment's figure is the length of its busy
-  intervals. A group's figure, whether a workflow, a round, a phase or the whole session, is the
+  which are agent time summed over every agent, as `use-dashboard` allows a figure summed over
+  parallel work. A single agent's or assignment's figure is the length of its busy intervals. A group's figure, whether a workflow, a round, a phase or the whole session, is the
   length of the union of its members' busy intervals.
 - **A worker that receives several assignments** over the session is one entry per assignment, each
   from the message that gave it to the end of the work it did; a continuation of the same work after
@@ -92,8 +92,7 @@ pages, in order:
   and next page as its value and "<n> up next · ~<total>" from its Up next column as its
   detail. A `table` of where the time went:
   one row per top-level workflow, with the columns Workflow, State, as **States** names it, and
-  Minutes, its time as a bare number, and `filters` State, where it holds more than one value, and Minutes as a `range`, each row
-  opening a short write-up of that workflow in a dialog: what it did, its outcome and its largest
+  Time, and `filters` State while it holds more than one value, each row opening a short write-up of that workflow in a dialog: what it did, its outcome and its largest
   stages, as **What happened** names them.
   A `chart` of working time by top-level workflow, a `tone` of `warning` on Rework, Detour and Avoidable,
   each item opening the same write-up as its table row through `details`.
@@ -112,7 +111,8 @@ pages, in order:
   as that skill builds them from the same plans, so both dashboards show the same cards; Active also
   holds each running agent no plan step holds, saying what it does.
 - **Activity**. Charts of the same working time cut other ways, each a whole as a pie
-  or a comparison as bars: time by kind of activity — the model thinking and writing, running
+  or a comparison as bars, the two summed over every agent titled as agent time and setting no
+  `total`: time by kind of activity — the model thinking and writing, running
   tests, waiting on other commands, Git and the hosting service, lint and type checks, reading
   files, editing — summed over every agent, with the main agent's waits on its children left out
   so no time counts twice, and each command counted under the program it runs, never under a path
@@ -143,9 +143,8 @@ pages, in order:
   time, or for work up next its estimate; its `tone` and any `note` are as **States** says; an
   agent's `meta` follows its time with the model it ran on, named as `use-dashboard` names a model,
   and its label names its role without that model. Each workflow and agent carries `facets` for its
-  State, its Minutes, its time as a bare number, and, for an agent, its Role and Model, so a reader
-  can slice the tree: `filters` declare State, Role and Model each only where the field holds more
-  than one value, and Minutes as a `range` always, so a tree of more than ten entries keeps one.
+  State and, for an agent, its Role and Model, so a reader can slice the tree: `filters` declare
+  State, Role and Model each only where the field holds more than one value.
 - **Timeline**. First a `timeline` of when the work ran: one lane per top-level
   workflow, a repeated workflow labeled apart by its target, such as each review pass by its pull
   request, tagged with its model when one agent ran it, a bar per stretch it worked toned as its
