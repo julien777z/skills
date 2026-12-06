@@ -14,7 +14,8 @@ independence matters (a reviewer judging work it didn't write). Delegation never
 user's authorization or relaxes safety requirements.
 
 - One owner per coherent scope: coupled steps (one reads another's schema, calls its interface or
-  extends its code) go to one worker in order. Parallel workers never share files or resources.
+  extends its code) go to one worker in order. Parallel workers never share files or resources; a
+  rename or move that sweeps the codebase is pushed first and the workers it touches start from it.
 - At most five execution workers at once (reviewers and gates aside), sized by load, not per
   item. A follow-up after a worker finished goes to a fresh worker.
 - An independent step (gate, finding validator, skill-test reader) gets a fresh subagent per
@@ -52,7 +53,8 @@ paraphrase. Implementation and fix workers get:
 
 ```text
 Goal: <outcome, the user's words, decisions, what is out of scope>
-Files: <paths to change>
+Files: <paths to change; for a consumer of a contract another pull request changes, the producer
+head to regenerate at and the rules the producer owns>
 Repo / worktree / branch / head: <values; the worker pushes to that branch>
 Requirements: <governing rules and guidance, with paths>
 Checks: <fast checks before each push; suites to run once at the end, or none>
@@ -61,7 +63,8 @@ Findings (fix only): <each finding verbatim with its remedy>
 
 The worker reuses an existing owner before writing new code; never drops a check, behavior or test
 the base carries to apply a remedy the finding doesn't name; hands up out-of-scope work and any
-subagent step it can't launch; pushes each step once checks pass; waits on background jobs it
+subagent step it can't launch; confirms its checks run against its own worktree's code; runs checks, reads the result, then pushes
+in a separate command; waits on background jobs it
 needs; stops what it started; ends with nothing unpushed; and reports branch, head, files and
 check results.
 

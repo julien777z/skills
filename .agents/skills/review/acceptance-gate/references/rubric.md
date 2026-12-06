@@ -42,7 +42,10 @@ and do not accept.
    one it loads; an unmerged pull request or future release is candidate evidence, never the target.
 5. **Guards earn their place.** For every guard, validation, refusal or branch added, read the
    writers of the value it tests. A guard against a state no writer produces is dead; a guard one
-   path has and its siblings lack is a gap. An added check is never a security gain on its face.
+   path has and its siblings lack is a gap. A defect flag on a mishandled state names the real
+   writer path that reaches it, after checking the domain's invariants; a state only a factory,
+   fixture or test builds is no defect. Input crossing a trust boundary comes from any client the
+   boundary admits, judged as security, never by those invariants. An added check is never a security gain on its face.
 6. **Security** (executable code only). A finding names the attacker, what they send and what they
    get. A missing second layer, where a remaining layer stops the attack on every path, is a note,
    not a flag. An exploitable finding on a surface the diff touches is flagged whether or not the

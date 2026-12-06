@@ -31,7 +31,10 @@ understanding the code, finding the existing owner, and an independent review at
   one per question. Decide everything else yourself and say what you decided.
 - Catch design mistakes here, where they are cheapest: have one independent reviewer
   (`subagent-matrix`, standard tier) check the plan's design against the code before you show it —
-  the owner it extends, the contract or schema it sets, what it adds.
+  the owner it extends, the contract or schema it sets, what it adds, and that each user answer on a
+  field or name reaches every place that fact lives (columns, messages, enums, generated types).
+- A rendered check that needs a credential only the user has is requested with the plan, so the wait
+  overlaps the build.
 - Show the plan as at most five numbered steps with your own wall-clock estimates, then start in the
   same turn. Never call a shown plan "approved". Record it in the task notes (`session-ledger`).
 - A follow-up joins the same plan and pull request. A follow-up that narrows scope stops in-flight

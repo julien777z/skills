@@ -11,6 +11,13 @@ Build the clean target contract instead of preserving transitional behavior. Bef
 change, a backfill, or building anything that needs a value some stored records lack, read
 [retained data](references/retained-data.md).
 
+- A plan that changes a stored shape or a cross-component contract states how the target
+  environment rolls a release out (rolling, blue-green, migrations before or after the new code)
+  and the order that follows, so the in-flight states are known before building.
+- A value computable from fields every record already holds is computed where it is read, or by a
+  generated column or expression index where a constraint or query needs it, never stored as a copy
+  the application writes and a migration backfills.
+
 ## Product State
 
 - Apply this in every repository. Project guidance says which contracts have outside users, which

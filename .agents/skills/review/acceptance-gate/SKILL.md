@@ -35,6 +35,8 @@ judges by [the rubric](references/rubric.md).
   flags. Only a gate's acceptance closes a flag — never the author. Start a fresh gate only when the
   repair reworked the change rather than fixing the flagged lines.
 - A `style` flag closes with its fix plus the author's re-read and fast checks; no new gate.
+- A `defect` flag on a state that no real writer path reaches is answered with that evidence, never
+  repaired.
 - If a gate asks only for missing evidence, send the evidence to the same gate.
 - After 3 failed rounds on the same change, put it to `council` (Ask mode) and follow the ruling. A
   ruling never accepts a confirmed defect, exploitable vulnerability or failing required check.

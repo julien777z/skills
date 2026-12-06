@@ -20,7 +20,7 @@ ready, merge or deploy.
 ## Workflow
 
 1. **Prepare.** Bring the base in with `merge-conflict` if it moved. Run the CI-matched fast checks.
-   Fix what `../acceptance-gate/scripts/python_rule_findings.py` lists for changed Python files.
+   Fix what `../acceptance-gate/scripts/python_rule_findings.py` lists on changed Python lines.
    Make the PR text match the diff. Handle open review threads (below).
 2. **Security trigger.** Check the added and changed lines against this list. Any match runs a
    separate security reviewer with `security-audit`'s rubric beside round 1 — a match decides, never
@@ -36,14 +36,16 @@ ready, merge or deploy.
    - an outbound request whose host, URL or headers come from input, or a redirect target;
    - cryptography, hashing or security randomness, or security configuration such as CORS or CSP.
 3. **Review rounds.** One read-only reviewer (`subagent-matrix`: standard tier for a finished pull
-   request or any change that can lose data or races on shared state; cheap tier otherwise) gets the user's request quoted, the intent, the diff
-   against the merge base as content, the touched files, and the rubric
-   (`../acceptance-gate/references/rubric.md`), and returns the gate's Output, its Reuse line
-   included. Split round 1 by area only when one reader can't hold the change; reuse the reviewer
-   for later rounds. When the diff adds a module or more than a few functions, a `code-simplify`
-   agent (cheap tier) reviews it beside round 1 for duplication and needless layers.
+   request or a change that can lose data or race; cheap tier otherwise) gets the request quoted,
+   the intent, the diff against the merge base, the touched files and the rubric
+   (`../acceptance-gate/references/rubric.md`), and returns the gate's Output, Reuse line included.
+   Split round 1 by area only when one reader can't hold the change; later rounds go to the same
+   reviewer, or after a split only to reviewers with open findings or a changed area. When the diff
+   adds a module or more than a few functions, a `code-simplify` agent (cheap tier) reviews it
+   beside round 1 for duplication and needless layers.
    - Fix real findings with the smallest change using the existing owner; answer the rest with
-     evidence. Only the reviewer closes a finding — the author's disagreement never does.
+     evidence. Fix a nit only when it is one line on a touched line. Only the reviewer closes a
+     finding.
    - A finding that is the user's decision goes to the user; keep working on the rest.
    - Never edit while a round runs; a timeout or no reply is not approval.
    - Stop when a round raises no `defect` finding. After 3 rounds with open defects, put them to
@@ -54,9 +56,9 @@ ready, merge or deploy.
    fast checks, never a suite. Then run the test suites once on the accepted head if this code
    hasn't passed them yet; a failure's fix reruns the suites covering it and goes back to the
    accepting reviewer.
-5. **Record** the head that passed acceptance and its suites in the task notes. A later pass reviews only what changed since
-   that head (compare patches, not trees), and only while the request, intent and governing
-   guidance are unchanged; otherwise it reviews the whole diff again.
+5. **Record** the accepted head and its suites in the task notes. A later pass reviews only what
+   changed since (compare patches, not trees) while the request, intent and guidance are unchanged;
+   otherwise the whole diff again.
 
 ## Review threads
 
@@ -69,9 +71,9 @@ duplicate or wrong ones without a reply. Never reply to a bot's thread or in the
 
 When a task's open pull requests meet (shared contract, stacked, cross-repository), one reviewer
 reads all their accepted diffs together once, before any of them merges, for flaws only the
-combination has: a producer and consumer that disagree on a contract, a merge order that breaks one
-of them, the same mechanism built twice, conflicting migrations or settings. Fixes go to the pull
-request that owns them and are reviewed there.
+combination has: producer and consumer disagreeing on a contract, a merge order that breaks one,
+the same mechanism built twice, conflicting migrations or settings. Fixes go to the owning pull
+request.
 
 ## Other targets
 
