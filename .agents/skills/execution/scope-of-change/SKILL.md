@@ -472,7 +472,7 @@ Surfaced, Never Enforced** says; never ask whether the issue should be ignored.
   is choosing the sloppier result on the user's behalf while hiding that a choice existed. Silence
   reads as "there was no decision to make".
 - **A workaround is a design flaw to fix, never an option to offer.** When a requirement can be met
-  only by a workaround — a pause, a gap during rollout or migration, a second release, a reader that
+  only by a workaround — a pause that refuses or stops requests, a gap during rollout or migration, a second release, a reader that
   tolerates a value an owned writer should supply, a shim or a flag — find the design that forces
   it, in the change or in anything it builds on: code, an owned contract, configuration or the
   release procedure. Fix it there, widening the work to the owner that holds the flaw, because a

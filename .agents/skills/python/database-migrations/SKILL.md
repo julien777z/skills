@@ -112,7 +112,7 @@ Shared tooling lives in the project's shared migration package (runner, revision
   kind, table, target, and statement digest. Rewrites and backfills additionally declare a per-row
   verifier there, and data-reading migrations get a `prepare` hook that arranges the generated
   population into the eligible, ineligible, and boundary cases the migration must handle.
-- **A migration that enqueues background jobs declares their execution contract.** Use the project's job-migration contract and validation registry to specify payload shape, initial status, and handler compatibility. Test the persisted payload against the real job registry. If migration and worker activation are separate release phases, keep jobs unclaimable by the old worker and verify activation through the real persistence boundary.
+- **A migration that enqueues background jobs declares their execution contract.** Use the project's job-migration contract and validation registry to specify payload shape, initial status, and handler compatibility. Test the persisted payload against the real job registry. If the migration enqueues jobs before the release's worker activates, keep them unclaimable by the previous worker and verify activation through the real persistence boundary.
 
 ## What A Change Owes The Rows It Breaks
 
@@ -239,12 +239,13 @@ format transition or recovery mechanism for data explicitly declared disposable 
   validation covers startup and affected operations for each component version on the schema it
   actually encounters at each stage, including while a contract migration is deferred. Final-schema
   replay alone misses failures at these stages. Every row a running version reads is valid for it
-  at every moment of the rollout: the release procedure finishes converting retained rows, those
-  the previous version wrote while the conversion ran included, after that version stops writing
-  and before the code that needs them serves, and a value derivable from what is stored is derived
-  where it is read, as `pre-production`'s **Retained Data** says. A
-  design that still needs a gap, a pause or a second release is changed, as `scope-of-change`'s
-  workaround bullet says.
+  at every moment of the rollout. A value derivable from what is stored is derived where it is
+  read, as `pre-production`'s **Retained Data** says, so the previous version's writes already suit
+  the new code and the release needs no hold. A conversion that cannot be derived finishes inside
+  the release switch's bounded hold, where incoming requests wait and none is refused: the previous
+  version drains, a final pass converts the rows it wrote while the conversion ran, and the new code
+  then serves. A design that still needs a refused request, a gap or a second release is changed,
+  as `scope-of-change`'s workaround bullet says.
 - **A rollback test must target its own revision, not `"-1"`.** Relative downgrades are resolved
   against the current head, so any later migration silently redirects them at the wrong revision.
   Resolve the revision under test from the migration graph instead.
