@@ -34,7 +34,8 @@ A rewording, tightening or move of an existing rule skips this; **Review** judge
    under the original text.
    - Readers work in a disposable clone or worktree with a fake remote. They never get the user's
      browser profile, real credentials or live targets: a merge, push, comment, message, purchase,
-     deletion, deploy or access change is stubbed and recorded, never performed.
+     deletion, deploy or access change is stubbed and recorded, never performed. Once the run is
+     graded, delete every clone, worktree, branch and scratch file it made.
 3. The scenario writer grades each run against its fixed criteria from what the reader actually did
    and produced, not what it said.
 
