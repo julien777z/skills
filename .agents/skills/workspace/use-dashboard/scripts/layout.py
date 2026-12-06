@@ -9,12 +9,11 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Final
 
-from template import run, tool
+from template import cache_dir, run, tool
 
 LAYOUT_TOOL: Final[Path] = (
     Path(__file__).resolve().parent.parent / "resources" / "layout"
 )
-TOOL_CACHE: Final[Path] = Path.home() / ".cache" / "use-dashboard" / "layout-check"
 PLAYWRIGHT: Final[str] = "playwright-core@1.65.1"
 BROWSER: Final[str] = "chromium-headless-shell"
 WIDTHS: Final[tuple[int, ...]] = (1440, 390)
@@ -36,13 +35,14 @@ class LayoutError(RuntimeError):
 def tool_dir() -> Path:
     """Return the folder holding the pinned browser driver, installing it and its headless browser once."""
 
-    marker = TOOL_CACHE / ".installed"
+    target = cache_dir() / "layout-check"
+    marker = target / ".installed"
 
     if marker.exists() and marker.read_text(encoding="utf-8") == PLAYWRIGHT:
-        return TOOL_CACHE
+        return target
 
-    TOOL_CACHE.mkdir(parents=True, exist_ok=True)
-    (TOOL_CACHE / "package.json").write_text(
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "package.json").write_text(
         '{"private": true, "type": "module"}', encoding="utf-8"
     )
     run(
@@ -54,27 +54,27 @@ def tool_dir() -> Path:
             "--loglevel=error",
             PLAYWRIGHT,
         ],
-        TOOL_CACHE,
+        target,
         TIMEOUTS["install"],
     )
     run(
         [tool("npx"), "playwright-core", "install", BROWSER],
-        TOOL_CACHE,
+        target,
         TIMEOUTS["install"],
     )
     marker.write_text(PLAYWRIGHT, encoding="utf-8")
 
-    return TOOL_CACHE
+    return target
 
 
-def page_scripts(page: Path) -> dict[str, str]:
+def page_scripts(page: Path, directory: Path) -> dict[str, str]:
     """Return each script the page loads from the web, downloaded once with the system's trusted certificates.
 
     The headless browser keeps its own certificate store, so serving these files to it keeps the check from
     depending on that store trusting the network the check runs on.
     """
 
-    folder = TOOL_CACHE / "scripts"
+    folder = directory / "scripts"
     files: dict[str, str] = {}
 
     folder.mkdir(parents=True, exist_ok=True)
@@ -117,7 +117,7 @@ def check_layout(page: Path, screenshots: Path) -> list[str]:
                     str(page.resolve()),
                     str(screenshots.resolve()),
                     json.dumps(list(WIDTHS)),
-                    json.dumps(page_scripts(page)),
+                    json.dumps(page_scripts(page, directory)),
                 ],
                 directory,
                 TIMEOUTS["check"],

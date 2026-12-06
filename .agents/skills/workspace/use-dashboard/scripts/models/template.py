@@ -13,9 +13,9 @@ class TemplateSources(TypedDict):
 
 
 class TemplateCache(TypedDict):
-    """Where built page templates are kept under the home folder and how long an unused one stays."""
+    """The cache folder's name, how built page templates are named in it and how long an unused one stays."""
 
-    directory: Path
+    directory: str
     prefix: str
     retention: timedelta
 

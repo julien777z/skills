@@ -18,7 +18,7 @@ SOURCES: Final[TemplateSources] = TemplateSources(
     skipped=frozenset({"node_modules"}),
 )
 CACHE: Final[TemplateCache] = TemplateCache(
-    directory=Path(".cache") / "use-dashboard",
+    directory="use-dashboard",
     prefix="template-",
     retention=timedelta(days=30),
 )
@@ -38,6 +38,17 @@ def web_dir() -> Path:
     """Return the shared web workspace bundled beside the scripts."""
 
     return Path(__file__).resolve().parent.parent / "resources" / "web"
+
+
+def cache_dir() -> Path:
+    """Return the folder the renderer caches into, under XDG_CACHE_HOME when it names an absolute path."""
+
+    root = Path(os.environ.get("XDG_CACHE_HOME", ""))
+
+    if not root.is_absolute():
+        root = Path.home() / ".cache"
+
+    return root / CACHE["directory"]
 
 
 def skipped_names(directory: str, names: list[str]) -> set[str]:
@@ -206,7 +217,7 @@ def page_template(app_dir: Path, icon: str) -> str:
             f"{app_dir} must hold {SOURCES['app_entry'].as_posix()} exporting App({{ data }})"
         )
 
-    cache = Path.home() / CACHE["directory"]
+    cache = cache_dir()
     target = cache / f"{CACHE['prefix']}{source_fingerprint(app_dir, icon)}.html"
 
     if not target.exists():
