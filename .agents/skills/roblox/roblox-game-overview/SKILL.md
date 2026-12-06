@@ -75,12 +75,12 @@ Consistency:
 - **Overview**: a headline picture, what the game is in a few plain sentences, the core loop as a
   `diagram` with numbered steps, a `table` of its worlds or modes, and at most four stat cards; a
   count beyond four goes in a card's detail line, such as creatures beside characters.
-- **How to play**: the rules as a stacked `outline`, an `image` section for each drawn rule picture,
+- **How to play**: the rules as an `outline`, an `image` section for each drawn rule picture,
   the controls as a `table` for keyboard and touch, then progression and the economy: levels,
   currencies, shops, inventory, daily and weekly activities.
 - **Consistency**, last: a `table` of every check with how many items it covered and its result,
   each row opening that check's findings; a findings `outline` grouped by check, each finding
-  naming its quest, round or stage so the name opens its dialog, with a source link at the commit
+  naming its quest, round or stage, which `references` links, with a source link at the commit
   read; and a short `notes` section on how the content was read. Set the page's `status` in the
   warning tone while findings exist. Report findings; never fix the game from this skill.
 
@@ -103,16 +103,18 @@ what is each made of, where does each happen, who or what is met there, and what
 
 ## Dialogs And Text
 
-- **Each thing the reader can click is defined once.** Put every named entity a page mentions —
-  quest, side quest, character, creature, district, minigame — in the dashboard's `references`
-  with its dialog, so every whole-word mention of its name on any page opens it and its picture is
-  embedded once. An entity whose name another shares, such as two creatures called the same, gets
-  its dialog inline on its tree entry instead, with a label telling them apart.
+- **Each thing the reader can open is defined once.** A dialog opens only from a `table` row, so
+  each page whose `tree` lists entities — quests, side quests, characters, creatures, districts,
+  minigames, stages, maps — follows the tree with a `table` of the same entities, one row per
+  entity with its key facts, whose `details` is its dialog; the tree shows how they nest and opens
+  no dialog. A dialog or picture a page below gives an entity lives in that row's dialog, so each
+  picture is embedded once. Put every named entity a page mentions in the dashboard's
+  `references`, linked to its definition in the source at the commit read, so every whole-word
+  mention of its name on any page links it. An entity whose name another shares, such as two
+  creatures called the same, gets its own row and tree entry with a label telling them apart.
 - **A dialog holds one section, so wrap its parts in a `tabs` section with a single tab**: the
-  picture as an `image`, the facts as a non-collapsible `outline` whose group is named for what the
-  entity is, and a small `diagram` of its neighbors. Inside a dialog its own name does not link;
-  every other name does, so the neighbor diagram's nodes open the neighbors' dialogs. Leave the
-  dialog's own node untoned: a toned node's thicker border clips its label.
+  picture as an `image`, the facts as an `outline` whose group is named for what the entity is, and
+  a small `diagram` of its neighbors, each node linking to its source through its `url`.
 - **A picture appears once on the page.** Where two dialogs would show the same capture, such as a
   boss's dialog and the quest that fights it, keep it in one and name the other in a facts row,
   which links to it.
