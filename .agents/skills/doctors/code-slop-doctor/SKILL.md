@@ -1,6 +1,6 @@
 ---
 name: code-slop-doctor
-description: Strip the complexity a codebase does not need and the code a reviewer reads as generated slop — pass-through layers and wrapper components, one-case abstractions, use cases split across many calls or left unbounded, duplicates, divergent siblings, legacy paths, dead code, suppressions, censored logs and deprecated usage, hand-written styling in apps, tangled or padded code, names that do not say their subject, prompts held in code, and surplus or outdated migrations, build and workflow files, configuration names and dependencies. Use to deslop a whole repository or one of its areas, lenses or paths. Run only when the user asks for it.
+description: Strip the complexity a codebase does not need and the code a reviewer reads as generated slop — pass-through layers and wrapper components, one-case abstractions, use cases split across many calls or left unbounded, processes holding memory their work does not need, duplicates, divergent siblings, legacy paths, dead code, suppressions, censored logs and deprecated usage, hand-written styling in apps, tangled or padded code, names that do not say their subject, prompts held in code, and surplus or outdated migrations, build and workflow files, configuration names and dependencies. Use to deslop a whole repository or one of its areas, lenses or paths. Run only when the user asks for it.
 short_description: 'Remove unneeded layers, wrappers, abstractions, duplicates, legacy paths, dead and suppressed code, hand-written styling, code that reads as slop, and stale configuration, workflows and dependencies.'
 ---
 
@@ -150,6 +150,14 @@ language.
   loaded and timed as **Inventory** says.
 - **Styling count** (**Hand-Written Styling**) — each app's hand-written styling count, as that
   lens defines it.
+- **Memory footprint** (**Memory Footprint**) — every long-running deployable, a server, worker
+  or frontend server, started in a container from its production image and start command with
+  example configuration: its resident memory read after startup and again after the first request
+  of each route or job that loads code on first use, beside the instance memory its deployment
+  declares, and its module-load profile ranked by memory (Python: a `tracemalloc` snapshot after
+  startup grouped by file, with `python -X importtime` only for load order; Node: a heap snapshot
+  after startup). It runs for every deployable, a light one included, and the run records its
+  numbers.
 
 ```sh
 ruff check --select SIM,RET,C90,PLR,ARG --no-fix <source roots>
@@ -181,7 +189,8 @@ project (`cloc`, or `wc -l` over tracked files); exported symbols; declared depe
 many are outdated or carry an advisory; suppressions and escape hatches; duplication-detector pairs;
 lint and type findings; dead-code, one-call-wrapper and single-implementation candidates; files past
 the size limit; warnings printed by install, build and suites; environment reads outside the
-settings modules; each app's hand-written styling count; and, per use case the run changed, its
+settings modules; each app's hand-written styling count; each deployable's resident memory after
+startup and after first use, beside its instance memory; and, per use case the run changed, its
 calls and wait.
 
 ## Lenses
@@ -204,6 +213,7 @@ Drift** and **Dependency Drift** to the build area, and **Test Slop** to the tes
 | **Scattered Structure** | Code spread over more files and folders than its responsibilities need, or held in the wrong kind of file. | Partition; module pairs and split concerns are whole repository. |
 | **Repeated Literal** | One meaning spelled out many times, or a literal that belongs to one machine. | Whole repository. |
 | **Hand-Written Styling** | Styling written by hand where a shared component owns it. | Partition, by app. |
+| **Memory Footprint** | A process holding memory its work does not need. | Partition, by deployable. |
 | **Reads As Slop** | Code a reviewer recognizes as generated: correct, and still a shape no careful author writes. | Partition. |
 | **Tolerated Past** | Code that tolerates a past the repository no longer has, or silences what would report it. | Partition; dead entries and unused exports are whole repository. |
 | **Migration Chain** | A chain, its registries and its tooling, held to one shape and no more machinery than the job. | Partition, by chain; chains are compared across the repository. |
@@ -247,7 +257,8 @@ confirms each removed configuration name and package has no surviving reader or 
 every retained package to an importer or an invocation, re-derives the matrix for every retained
 mismatch, re-reads the deployment columns for every field kept as a local-development tool, confirms
 each regenerated lockfile resolves its constraints, re-counts every app's hand-written styling and
-confirms it reads zero, and re-runs each rewrite's covering check.
+confirms it reads zero, re-measures each deployable's memory the run changed in the same container
+with the same command, and re-runs each rewrite's covering check.
 
 ## Dispositions
 
@@ -310,6 +321,8 @@ confirms it reads zero, and re-runs each rewrite's covering check.
   removed; each package held back with the failure that holds it;
 - each app's hand-written styling count before and after, and each variant or prop added to a shared
   component in its place;
+- each deployable's resident memory after startup and after first use, before and after, with each
+  fix and its own saving;
 - each shape **Reads As Slop** rewrote, by check, each rule change it made on the session's side
   pull request for a shape a rule keeps, and the test that carries each deleted comment's behavioral
   guarantee;

@@ -11,6 +11,7 @@ Read the repository's migration layouts, runner commands, CI jobs, and fixture o
 
 ## Dependencies
 - `pre-production`
+- `scope-of-change`
 
 ## Data Scope
 
@@ -111,7 +112,7 @@ Shared tooling lives in the project's shared migration package (runner, revision
   kind, table, target, and statement digest. Rewrites and backfills additionally declare a per-row
   verifier there, and data-reading migrations get a `prepare` hook that arranges the generated
   population into the eligible, ineligible, and boundary cases the migration must handle.
-- **A migration that enqueues background jobs declares their execution contract.** Use the project's job-migration contract and validation registry to specify payload shape, initial status, and handler compatibility. Test the persisted payload against the real job registry. If migration and worker activation are separate release phases, keep jobs unclaimable by the old worker and verify activation through the real persistence boundary.
+- **A migration that enqueues background jobs declares their execution contract.** Use the project's job-migration contract and validation registry to specify payload shape, initial status, and handler compatibility. Test the persisted payload against the real job registry. If the migration enqueues jobs before the release's worker activates, keep them unclaimable by the previous worker and verify activation through the real persistence boundary.
 
 ## What A Change Owes The Rows It Breaks
 
@@ -237,8 +238,16 @@ format transition or recovery mechanism for data explicitly declared disposable 
 - **Owned database changes keep the service available through rollout and recovery.** Migration
   validation covers startup and affected operations for each component version on the schema it
   actually encounters at each stage, including while a contract migration is deferred. Final-schema
-  replay alone misses failures at these stages. Correct any migration or release order that would
-  require a maintenance window.
+  replay alone misses failures at these stages. Every row a running version reads is valid for it
+  at every moment of the rollout. A value derivable from what is stored is derived where it is
+  read, as `pre-production`'s **Retained Data** says, so the previous version's writes already suit
+  the new code and the release needs no hold. A conversion that cannot be derived finishes inside
+  the release switch's bounded hold, where incoming requests wait and none is refused: the previous
+  version drains, a final pass converts the rows it wrote while the conversion ran, and the new code
+  then serves; a hold that reaches its bound cancels the switch cleanly, and the previous version
+  serves the waiting requests. A design that still needs a refused request, a gap or a second
+  release is changed, as `scope-of-change`'s **Repair the design that causes the defect, never
+  work around it** says.
 - **A rollback test must target its own revision, not `"-1"`.** Relative downgrades are resolved
   against the current head, so any later migration silently redirects them at the wrong revision.
   Resolve the revision under test from the migration graph instead.
@@ -377,7 +386,7 @@ or
 - [ ] Corrections to auto-generated revisions follow **Applied Is What Makes History**
 - [ ] Destructive operations, rewrites, and backfills are declared in
       the project's survivorship policy registry with per-row verifiers and exact acknowledgments
-- [ ] Every inserted background job has the declared migration contract; a phased release holds it until a compatible worker activates it
+- [ ] Every inserted background job has the declared migration contract; a job enqueued before the release's worker activates stays unclaimable by the previous worker
 - [ ] Data scope is established; every discarded retained value is converted or recoverable through a tested downgrade path
 - [ ] Retained stored-format changes test old-to-new upgrade and new-to-old downgrade with raw stored values
 - [ ] Resumable or mixed-format rewrites recognize already-converted rows and pass retry coverage
