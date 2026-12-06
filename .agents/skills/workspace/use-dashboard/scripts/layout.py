@@ -32,37 +32,63 @@ class LayoutError(RuntimeError):
     """Raised when the rendered page shows a layout problem or the browser cannot run."""
 
 
+def installed(directory: Path) -> bool:
+    """Return whether a folder holds a finished install of the pinned browser driver."""
+
+    marker = directory / ".installed"
+
+    return marker.exists() and marker.read_text(encoding="utf-8") == PLAYWRIGHT
+
+
 def tool_dir() -> Path:
-    """Return the folder holding the pinned browser driver, installing it and its headless browser once."""
+    """Return the folder holding the pinned browser driver, installing it and its headless browser once.
+
+    The install runs in a private scratch folder renamed into place when it finishes, so renders running at
+    the same time never share a half-installed folder; a render that loses the race keeps the winner's install.
+    """
 
     target = cache_dir() / "layout-check"
-    marker = target / ".installed"
 
-    if marker.exists() and marker.read_text(encoding="utf-8") == PLAYWRIGHT:
+    if installed(target):
         return target
 
-    target.mkdir(parents=True, exist_ok=True)
-    (target / "package.json").write_text(
-        '{"private": true, "type": "module"}', encoding="utf-8"
-    )
-    run(
-        [
-            tool("npm"),
-            "install",
-            "--no-audit",
-            "--no-fund",
-            "--loglevel=error",
-            PLAYWRIGHT,
-        ],
-        target,
-        TIMEOUTS["install"],
-    )
-    run(
-        [tool("npx"), "playwright-core", "install", BROWSER],
-        target,
-        TIMEOUTS["install"],
-    )
-    marker.write_text(PLAYWRIGHT, encoding="utf-8")
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(dir=target.parent, prefix=".build-") as scratch:
+        staging = Path(scratch) / "layout-check"
+
+        staging.mkdir()
+        (staging / "package.json").write_text(
+            '{"private": true, "type": "module"}', encoding="utf-8"
+        )
+        run(
+            [
+                tool("npm"),
+                "install",
+                "--no-audit",
+                "--no-fund",
+                "--loglevel=error",
+                PLAYWRIGHT,
+            ],
+            staging,
+            TIMEOUTS["install"],
+        )
+        run(
+            [tool("npx"), "playwright-core", "install", BROWSER],
+            staging,
+            TIMEOUTS["install"],
+        )
+        (staging / ".installed").write_text(PLAYWRIGHT, encoding="utf-8")
+
+        if not installed(target):
+            if target.exists():
+                target.rename(Path(scratch) / "outdated")
+
+            try:
+                staging.rename(target)
+            except OSError:
+                if not installed(target):
+                    raise
 
     return target
 
