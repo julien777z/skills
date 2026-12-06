@@ -150,8 +150,7 @@ Build the clean target contract instead of preserving transitional behavior.
   obligation to preserve disposable or nonexistent rows.
 - **A value a design needs that existing records lack is required and backfilled, never made
   optional for them**, where its absence is no supported domain state and the value can be derived
-  or **Product State** establishes the affected records are disposable. A value computable at read
-  from fields every record already holds is computed there, never stored as a backfilled copy. A value read at request time
+  or **Product State** establishes the affected records are disposable. A value read at request time
   from a related record some records lack, such as a time zone read from an optional preferences
   record, is one of these. It is made required where the domain places it: on the related record and
   the link to it only where the domain gives every record that related record, and otherwise on the
@@ -167,6 +166,8 @@ Build the clean target contract instead of preserving transitional behavior.
   raised for them included. Each keeps legacy support for those records, or drops them where the
   migration owes them a value. Released user data with no authoritative source is a retention
   question for the user, asked before the design is offered, as **Product State** says.
+- **A value computable at read from fields every record already holds is computed there**, never
+  stored as a backfilled copy; only a value that needs a new stored field takes the bullet above.
 - For retained values, use the authoritative source where one exists. Where none exists, use a
   type-valid placeholder only when it expresses a legitimate domain state, or when the records are
   disposable pre-production data and the placeholder is a value describing the record, such as a

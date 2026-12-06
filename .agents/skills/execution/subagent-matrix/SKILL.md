@@ -196,8 +196,9 @@ its own work: a subagent gives it a fresh context and returns its verdict into t
   when one reads another's schema, calls its interface or extends its code. Never split a coupled
   feature to gain parallelism; parallel workers need non-overlapping edits and resources, so a
   rename or move that sweeps the codebase is pushed to the pull request's branch first and the
-  workers it touches start from that head. Settle prerequisites, inputs and launch arguments before launching; the primary agent keeps
-  integration, product decisions and orchestration. A follow-up after a worker's task ended, such as
+  workers it touches start from that head. Settle prerequisites, inputs and launch arguments
+  before launching; the primary agent keeps integration, product decisions and orchestration. A
+  follow-up after a worker's task ended, such as
   a gate's fix steps or a review's findings, goes to a fresh worker with the brief's fix form, never
   to the finished one. Read-only gates and reviews may run beside building as their skill sets.
 - **Bulk pull requests are one scope.** Pull requests opened together to make one similar change
