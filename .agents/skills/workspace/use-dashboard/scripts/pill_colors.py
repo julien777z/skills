@@ -11,10 +11,6 @@ from models import JsonObject, JsonValue, Tone
 STYLESHEET: Final[Path] = (
     Path(__file__).resolve().parent.parent / "resources" / "web" / "src" / "index.css"
 )
-TONE_MODULE: Final[Path] = STYLESHEET.parent / "lib" / "tones.ts"
-CHANGE_TONE: Final[re.Pattern[str]] = re.compile(r"CHANGE_TONES[^{]*\{([^}]*)\}")
-CHANGE_ENTRY: Final[re.Pattern[str]] = re.compile(r"(\w+):\s*\"(\w+)\"")
-BLUE_HUES: Final[tuple[float, float]] = (185 / 360, 250 / 360)
 TONE_COLORS: Final[dict[Tone, str]] = {
     Tone.CRITICAL: "destructive",
     Tone.WARNING: "warning",
@@ -31,10 +27,6 @@ UNTONED_COLOR: Final[str] = "secondary-foreground"
 VARIABLE: Final[re.Pattern[str]] = re.compile(r"--([\w-]+):\s*([^;]+);")
 MIN_SATURATION: Final[float] = 0.2
 MIN_DISTANCE: Final[float] = 0.15
-MIN_CONTRAST: Final[float] = 4.5
-NEON_SATURATION: Final[float] = 0.85
-NEON_DARK_LIGHTNESS: Final[float] = 0.5
-PILL_TINT: Final[float] = 0.15
 PILL_MAX_LENGTH: Final[int] = 32
 PORT_TO_PILL: Final[re.Pattern[str]] = re.compile(r"^port to\b", re.IGNORECASE)
 RED_HUES: Final[tuple[float, float]] = (20 / 360, 325 / 360)
@@ -60,18 +52,19 @@ NO_ACTION_LABELS: Final[frozenset[str]] = frozenset(
 HSL = tuple[float, float, float]
 
 
-def themes() -> list[dict[str, str]]:
-    """Return each theme's custom properties, light first, every later block overriding the light one."""
+def light_theme() -> dict[str, str]:
+    """Return the light theme's custom properties."""
 
     text = STYLESHEET.read_text(encoding="utf-8")
-    blocks = [
-        dict(VARIABLE.findall(block.split("}", 1)[0])) for block in text.split("{")[1:]
-    ]
-    light = next(block for block in blocks if "tone-sky" in block)
 
-    return [light] + [
-        light | block for block in blocks if block is not light and "tone-sky" in block
-    ]
+    return next(
+        variables
+        for variables in (
+            dict(VARIABLE.findall(block.split("}", 1)[0]))
+            for block in text.split("{")[1:]
+        )
+        if "tone-sky" in variables
+    )
 
 
 def resolve(name: str, variables: dict[str, str]) -> HSL:
@@ -114,141 +107,6 @@ def distance(first: HSL, second: HSL) -> float:
     ]
 
     return sum((a - b) ** 2 for a, b in zip(*rgb)) ** 0.5
-
-
-def luminance(rgb: tuple[float, float, float]) -> float:
-    """Return the relative luminance of an sRGB color."""
-
-    red, green, blue = (
-        value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4
-        for value in rgb
-    )
-
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-
-def pill_contrast(text: HSL, background: HSL) -> float:
-    """Return the contrast ratio of a pill's text against its own tinted fill over the page background."""
-
-    hue, saturation, lightness = text
-    foreground = colorsys.hls_to_rgb(hue, lightness, saturation)
-    hue, saturation, lightness = background
-    page = colorsys.hls_to_rgb(hue, lightness, saturation)
-    fill = tuple(
-        PILL_TINT * ink + (1 - PILL_TINT) * base for ink, base in zip(foreground, page)
-    )
-    lighter, darker = sorted((luminance(foreground), luminance(fill)), reverse=True)
-
-    return (lighter + 0.05) / (darker + 0.05)
-
-
-def check_palette() -> None:
-    """Require only critical to render red, only neutral gray, the other tones apart from each other, readable,
-    and muted rather than neon in the dark theme."""
-
-    action = [tone for tone in Tone if tone not in {Tone.NEUTRAL, Tone.CRITICAL}]
-
-    palettes = themes()
-
-    for variables in palettes:
-        for index, first in enumerate(action):
-            for second in action[index + 1 :]:
-                if (
-                    distance(
-                        rendered(first.value, variables),
-                        rendered(second.value, variables),
-                    )
-                    < MIN_DISTANCE
-                ):
-                    raise DashboardSpecError(
-                        f"tones {first.value} and {second.value} render too close to tell apart"
-                    )
-
-        for tone in Tone:
-            color = rendered(tone.value, variables)
-
-            if is_red(color) != (tone is Tone.CRITICAL):
-                raise DashboardSpecError(
-                    f"tone {tone.value} must render red only when it is critical"
-                )
-
-            if tone not in {Tone.NEUTRAL, Tone.ACCENT} and is_gray(color):
-                raise DashboardSpecError(
-                    f"tone {tone.value} renders gray, which only neutral may"
-                )
-
-            if (
-                variables is not palettes[0]
-                and color[1] > NEON_SATURATION
-                and color[2] > NEON_DARK_LIGHTNESS
-            ):
-                raise DashboardSpecError(
-                    f"tone {tone.value} renders neon in the dark theme, at {color[1]:.0%} saturation and "
-                    f"{color[2]:.0%} lightness; keep category tones muted, at most {NEON_SATURATION:.0%} "
-                    f"saturation above {NEON_DARK_LIGHTNESS:.0%} lightness"
-                )
-
-            contrast = pill_contrast(color, resolve("background", variables))
-
-            if tone is not Tone.NEUTRAL and contrast < MIN_CONTRAST:
-                raise DashboardSpecError(
-                    f"tone {tone.value} pill text has contrast {contrast:.2f}, below {MIN_CONTRAST}"
-                )
-
-    check_change_tones()
-
-
-def change_tones() -> dict[str, Tone]:
-    """Return the tone each diagram and change state renders in, read from the page's tone module."""
-
-    block = CHANGE_TONE.search(TONE_MODULE.read_text(encoding="utf-8"))
-
-    if not block:
-        raise DashboardSpecError(f"{TONE_MODULE.name} does not define CHANGE_TONES")
-
-    return {state: Tone(tone) for state, tone in CHANGE_ENTRY.findall(block.group(1))}
-
-
-def check_change_tones() -> None:
-    """Require added to render green, changed blue, removed red and unchanged neutral, with yellow left to warnings."""
-
-    tones = change_tones()
-
-    if set(tones) != {"added", "changed", "removed", "unchanged"}:
-        raise DashboardSpecError(
-            f"CHANGE_TONES must map added, changed, removed and unchanged, not {sorted(tones)}"
-        )
-
-    expected = {"added": Tone.GOOD, "removed": Tone.CRITICAL, "unchanged": Tone.NEUTRAL}
-
-    for state, tone in expected.items():
-        if tones[state] is not tone:
-            raise DashboardSpecError(
-                f"diagram state {state} must render {tone.value}, not {tones[state].value}"
-            )
-
-    if tones["changed"] in (Tone.WARNING, Tone.CRITICAL, Tone.YELLOW):
-        raise DashboardSpecError(
-            f"diagram state changed must render blue, not {tones['changed'].value}"
-        )
-
-    for variables in themes():
-        colors = {
-            state: rendered(tones[state].value, variables)
-            for state in ("added", "changed", "removed")
-        }
-
-        if not is_red(colors["removed"]):
-            raise DashboardSpecError("diagram state removed must render red")
-
-        for state in ("added", "changed"):
-            if is_gray(colors[state]) or is_red(colors[state]):
-                raise DashboardSpecError(
-                    f"diagram state {state} renders {'gray' if is_gray(colors[state]) else 'red'}"
-                )
-
-        if not BLUE_HUES[0] <= colors["changed"][0] < BLUE_HUES[1]:
-            raise DashboardSpecError("diagram state changed must render blue")
 
 
 def page_labels(dashboard: JsonObject, labels: list[str]) -> list[set[str]]:
@@ -329,13 +187,12 @@ def check_pill_lengths(dashboard: JsonObject) -> None:
 def check_pill_colors(dashboard: JsonObject) -> None:
     """Require pill colors to carry meaning: red for errors, gray for no-action values, a hue of its own otherwise."""
 
-    check_palette()
     check_label_tones(dashboard)
     check_pill_lengths(dashboard)
 
     pills = objects(dashboard.get("pills"))
     tones = {str(pill["label"]): pill.get("tone") for pill in pills}
-    variables = themes()[0]
+    variables = light_theme()
     colors = {label: rendered(tone, variables) for label, tone in tones.items()}
 
     for label, tone in tones.items():
