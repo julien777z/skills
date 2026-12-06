@@ -55,7 +55,8 @@ of work: run the checks, read their result, then push as a separate command, nev
 them. Run the Suites once, when your assignment's changes are complete, then rerun only the
 suites covering each fix; in a worktree of your own, first confirm the suites import that
 worktree's code, not another checkout's. Fetch and rebase unpushed commits onto the remote branch
-before each push; never amend or rebase a pushed commit. End with nothing uncommitted and nothing unpushed.
+before each push; never amend or rebase a pushed commit. End with nothing uncommitted and nothing
+unpushed.
 
 A review, gate or further worker your step needs and you cannot launch is handed up to the agent
 that briefed you, never done in process. Your turn ends as **Turn End** says, the Report being your

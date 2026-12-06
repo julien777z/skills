@@ -25,9 +25,9 @@ request checks, with no capture.
 Use `use-browser` for browser control through its supported route. Apply `test-fixture` to any tests the scenario adds or updates.
 
 - Select browser verification before starting its stack, browser or sign-in prerequisites. When
-  a plan shown to the user includes a rendered check whose stack or sign-in needs a credential
-  only the user has, the need is established then, and its request goes out with the plan, so the
-  wait overlaps implementation.
+  a plan shown to the user includes a check that needs the real screen and its stack or sign-in
+  needs a credential neither the environment nor `proton-pass` supplies, the need is established
+  then, and its request goes out with the plan, so the wait overlaps implementation.
   **A change whose effect a reader sees rendered — a page, a panel, a layout, its copy or its
   states — is looked at rendered before it is reported done or ready for review, in every
   execution environment.**

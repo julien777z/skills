@@ -50,9 +50,7 @@ Build the clean target contract instead of preserving transitional behavior.
   across pull requests. Keep dependency order and migration sequencing in the release procedure.
   A plan that changes a stored shape or a cross-component contract states how the target
   environment rolls a release out, such as rolling, blue-green, or migrations before or after the
-  new code, and the order that follows, so the in-flight states below are known before building;
-  a value derivable at read from what records already hold is derived there, never stored as a
-  backfilled copy.
+  new code, and the order that follows, so the in-flight states below are known before building.
   The presence of a running predecessor does not add a mixed-version compatibility check, a
   release blocker, or runtime support for an obsolete contract. Run ordinary recovery on the
   target contract after required transitions complete. Handle only in-flight states that can
@@ -152,7 +150,8 @@ Build the clean target contract instead of preserving transitional behavior.
   obligation to preserve disposable or nonexistent rows.
 - **A value a design needs that existing records lack is required and backfilled, never made
   optional for them**, where its absence is no supported domain state and the value can be derived
-  or **Product State** establishes the affected records are disposable. A value read at request time
+  or **Product State** establishes the affected records are disposable. A value computable at read
+  from fields every record already holds is computed there, never stored as a backfilled copy. A value read at request time
   from a related record some records lack, such as a time zone read from an optional preferences
   record, is one of these. It is made required where the domain places it: on the related record and
   the link to it only where the domain gives every record that related record, and otherwise on the

@@ -261,11 +261,10 @@ until it returns; a quiet interval or a yielded wait is not completion.
 These run in the order below, in process unless a pass says otherwise.
 
 - **Python rules:** for the delta's changed Python files, run `acceptance-gate`'s
-  `scripts/python_rule_findings.py` over them; each finding it lists on a line the delta adds or
-  changes gets its fix, and each
-  paragraph candidate `engineering-conventions`' **Code Layout** makes a boundary gets its blank line, and
-  each standard citation candidate the shared Python formatting rule's comment bullets rule out is
-  removed. Read the comments added by the delta even when the script finds nothing. For each, identify the
+  `scripts/python_rule_findings.py` over them and act only on what it lists on lines the delta
+  adds or changes: each finding gets its fix, each paragraph candidate `engineering-conventions`'
+  **Code Layout** makes a boundary gets its blank line, and each standard citation candidate the
+  shared Python formatting rule's comment bullets rule out is removed. Read the comments added by the delta even when the script finds nothing. For each, identify the
   external constraint it explains or refactor the owned code so its intent is visible. For owned
   behavior described in a comment, point to an assertion on the observed result that fails when
   the behavior regresses.
@@ -310,9 +309,10 @@ that answer real findings, and push back on the rest.
   group goes to `council` and the other groups share the remaining two of the five reviewers.
   **Workflow**'s **Diff Review** is a separate check that neither replaces the panel nor is
   replaced by it: it runs beside round 1, whoever reads that round, on a line-pattern match.
-- **After a split or panel round 1**, a later round goes only to each reviewer with a blocker or
-  should still open and to each whose area the fixes changed beyond style; one that approved an
-  area nothing since touched reads nothing again.
+- **After a split round 1**, a later round goes only to each reviewer with a blocker or should
+  still open and to each whose area the fixes changed beyond style or changed governing
+  requirements affect; one that approved an area nothing since touched reads nothing again. After
+  a panel round 1, later rounds go to one reviewer carrying the panel's open findings.
 - **Protocol and brief:** the reviewer reads [the reviewer protocol](references/reviewer-protocol.md)
   whole as its protocol: the checks the final gate makes on code, by reference to their owners'
   rubrics, the severity scale and the reply shape. Send it [the reviewer
