@@ -43,13 +43,12 @@ rubric; this file is the run, carried out inside `execute-task`.
   never reported, deferred or handed to another doctor instead. Only cleanup can be left out.
 - The doctor's boundary limits what may change, not what may be read. Cleanup outside it is named
   in the report with its doctor (`get-doctors`).
-- The run decides every call its findings raise — removing a feature, a product or scope choice,
-  rewording correct text; one it can't settle goes to `council`.
+- The run decides every call its findings raise (removing a feature, a product or scope choice,
+  rewording correct text); one it can't settle goes to `council`.
   Security, disclosure and authorization choices (who may see a record) are the user's, asked
   together; only dependent entries wait. Fixing a vulnerability so the product enforces access it
   already intends is not such a choice.
-- Record each finding's disposition (fixed, retained, deferred, declined) and reason in
-  `session-ledger`'s `decisions`.
+- Record each finding as an agent call in `session-ledger`'s `decisions`, with its `disposition`.
 - Where a shape a rule prescribes is judged worse than a departure, the code keeps the rule's form
   and the rule change goes on the session's side pull request.
 

@@ -47,7 +47,10 @@ questions:
     answer: "<the user's words and when>"
 decisions:
   - surface: "<what it governs>"
-    words: "<the user's words and when, or the agent's reason for its own call>"
+    origin: user | agent
+    words: "<the user's words and when; only a user decision>"
+    reason: "<the agent's reason; only an agent call>"
+    disposition: fixed | retained | deferred | declined   # a doctor finding only
     work: open | done
 pull_requests:
   - url: "<canonical URL>"
