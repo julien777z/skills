@@ -44,11 +44,12 @@ function useBlockAttributes(node?: SourceSpan) {
 function heading(level: number) {
   return function Heading({ node, children }: { node?: SourceSpan; children?: React.ReactNode }) {
     const blockAttributes = useBlockAttributes(node);
+    const Tag = `h${Math.max(level, 2)}` as "h2" | "h3" | "h4" | "h5" | "h6";
 
     return (
-      <p {...blockAttributes} className={cn("mt-5 first:mt-0", HEADING_CLASSES[level - 1])}>
+      <Tag {...blockAttributes} className={cn("mt-5 first:mt-0", HEADING_CLASSES[level - 1])}>
         {children}
-      </p>
+      </Tag>
     );
   };
 }
