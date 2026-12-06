@@ -1,10 +1,11 @@
 import re
+from collections.abc import Iterator
 from datetime import datetime
 from enum import StrEnum
 from json import dumps
 from typing import Final
 
-from models import JsonObject, JsonValue, ObjectShape
+from models import JsonObject, JsonValue, ObjectShape, SectionType
 
 TIMESTAMP: Final[re.Pattern[str]] = re.compile(
     r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})"
@@ -194,3 +195,22 @@ def objects(value: JsonValue) -> list[JsonObject]:
     """Return the objects of a validated list field, or none when the field is absent."""
 
     return [entry for entry in entries(value) if isinstance(entry, dict)]
+
+
+def sections_of(
+    value: JsonValue, path: str, types: frozenset[SectionType]
+) -> Iterator[tuple[JsonObject, str]]:
+    """Yield every section of the given types in a value, nested ones too, with its spec path; a table only when
+    it holds rows."""
+
+    if isinstance(value, list):
+        for index, entry in enumerate(value):
+            yield from sections_of(entry, f"{path}[{index}]", types)
+    elif isinstance(value, dict):
+        if value.get("type") in types and (
+            value.get("type") != SectionType.TABLE or "rows" in value
+        ):
+            yield value, path
+
+        for key, entry in value.items():
+            yield from sections_of(entry, f"{path}.{key}", types)

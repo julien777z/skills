@@ -2,7 +2,7 @@ import re
 from collections.abc import Iterator
 from typing import Final
 
-from checks import DashboardSpecError, entries
+from checks import DashboardSpecError, entries, sections_of
 from file_mentions import linked_spans
 from models import JsonObject, JsonValue, SectionType
 from text_scan import entry_texts, reference_scopes
@@ -58,20 +58,6 @@ def is_name_column(cells: list[str]) -> bool:
     )
 
 
-def tables(value: JsonValue, path: str) -> Iterator[tuple[JsonObject, str]]:
-    """Yield every table section in a value, nested ones too, with its spec path."""
-
-    if isinstance(value, list):
-        for index, entry in enumerate(value):
-            yield from tables(entry, f"{path}[{index}]")
-    elif isinstance(value, dict):
-        if value.get("type") == SectionType.TABLE and "rows" in value:
-            yield value, path
-
-        for key, entry in value.items():
-            yield from tables(entry, f"{path}.{key}")
-
-
 def column_problems(table: JsonObject, path: str, known: set[str]) -> Iterator[str]:
     """Yield each way a table's columns mix links, name formats or placeholders."""
 
@@ -106,20 +92,6 @@ def column_problems(table: JsonObject, path: str, known: set[str]) -> Iterator[s
                 f"{path}.rows[{suffixed[0]}] writes column {title} with a file extension and rows[{other}] without; "
                 "use one name format per column, such as the bare item name"
             )
-
-
-def trees(value: JsonValue, path: str) -> Iterator[tuple[JsonObject, str]]:
-    """Yield every tree section in a value, nested ones too, with its spec path."""
-
-    if isinstance(value, list):
-        for index, entry in enumerate(value):
-            yield from trees(entry, f"{path}[{index}]")
-    elif isinstance(value, dict):
-        if value.get("type") == SectionType.TREE:
-            yield value, path
-
-        for key, entry in value.items():
-            yield from trees(entry, f"{path}.{key}")
 
 
 def label_linked(node: JsonObject, known: set[str]) -> bool:
@@ -162,10 +134,10 @@ def level_problems(nodes: JsonValue, path: str, known: set[str]) -> Iterator[str
 def linked_names(value: JsonValue, path: str) -> Iterator[tuple[str, str, str]]:
     """Yield each linked tree label and whole-link table cell as its name, url and spec path."""
 
-    for tree, tree_path in trees(value, path):
+    for tree, tree_path in sections_of(value, path, frozenset({SectionType.TREE})):
         yield from node_names(tree["items"], f"{tree_path}.items")
 
-    for table, table_path in tables(value, path):
+    for table, table_path in sections_of(value, path, frozenset({SectionType.TABLE})):
         for number, row in enumerate(entries(table["rows"])):
             for cell in entries(row):
                 if found := WHOLE_LINK.fullmatch(str(cell).strip()):
@@ -234,7 +206,9 @@ def check_table_cells(dashboard: JsonObject, path: str) -> None:
     for scope in reference_scopes(dashboard, path):
         known = scope["known"] | entry_texts(dashboard.get("references"))
 
-        for table, table_path in tables(scope["value"], scope["path"]):
+        for table, table_path in sections_of(
+            scope["value"], scope["path"], frozenset({SectionType.TABLE})
+        ):
             for problem in column_problems(table, table_path, known):
                 raise DashboardSpecError(problem)
 
@@ -245,7 +219,9 @@ def check_table_cells(dashboard: JsonObject, path: str) -> None:
                             str(cell).strip(), f"{table_path}.rows[{number}]"
                         )
 
-        for tree, tree_path in trees(scope["value"], scope["path"]):
+        for tree, tree_path in sections_of(
+            scope["value"], scope["path"], frozenset({SectionType.TREE})
+        ):
             for problem in level_problems(tree["items"], f"{tree_path}.items", known):
                 raise DashboardSpecError(problem)
 

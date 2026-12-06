@@ -9,6 +9,7 @@ from checks import (
     check_text,
     entries,
     objects,
+    sections_of,
 )
 from models import FilterKind, JsonObject, JsonValue, SectionType
 from table_cells import is_placeholder
@@ -197,24 +198,6 @@ def check_implies(value: JsonValue, path: str) -> None:
 
         for field, entry in implied.items():
             check_text(entry, f"{path}.{label}.{field}")
-
-
-def sections(value: JsonValue, path: str) -> Iterator[tuple[JsonObject, str]]:
-    """Yield every table and tree section in a value, nested ones too, with its spec path."""
-
-    if isinstance(value, list):
-        for index, entry in enumerate(value):
-            yield from sections(entry, f"{path}[{index}]")
-    elif isinstance(value, dict):
-        if (
-            value.get("type") == SectionType.TABLE
-            and "rows" in value
-            or value.get("type") == SectionType.TREE
-        ):
-            yield value, path
-
-        for key, entry in value.items():
-            yield from sections(entry, f"{path}.{key}")
 
 
 def tree_nodes(nodes: JsonValue, path: str) -> Iterator[tuple[JsonObject, str]]:
@@ -540,7 +523,9 @@ def check_section_filters(dashboard: JsonObject, path: str) -> None:
     labels = {str(pill["label"]) for pill in objects(dashboard.get("pills", []))}
     implies = dict(dashboard.get("implies") or {})
 
-    for section, where in sections(dashboard, path):
+    for section, where in sections_of(
+        dashboard, path, frozenset({SectionType.TABLE, SectionType.TREE})
+    ):
         for problem in [
             *filter_problems(section, where, labels),
             *pointless_pills(section, where, labels, implies),
