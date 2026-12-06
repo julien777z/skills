@@ -12,7 +12,10 @@ Apply all five criteria to the whole proposal. An emphasis assigns attention, no
    Challenge proposed opt-ins and fallback paths before implementation. Require evidence for an
    outside consumer or a release constraint under `pre-production`'s **Product State**; a brief
    that assigns the compatibility design is not that evidence.
-   Preserve the user's exclusions and apply the supplied target-contract guidance.
+   Preserve the user's exclusions and apply the supplied target-contract guidance. A user's answer
+   that removes a redundant field or settles a name reaches every place that fact or name lives,
+   such as stored columns, every changed wire message and enum, and generated types, never only
+   the place the question named.
 4. **Verification value.** Check that verification establishes the requested outcome, resolves
    consequential uncertainty early, covers failure paths and retains useful evidence. Checks are
    redundant only when scope, inputs, purpose and independence are equivalent. Plan review is not
