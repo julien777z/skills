@@ -1,7 +1,8 @@
 # Side Work And The Size Budget
 
 - Side work goes on the session's side pull request as `github.md` places it, and the task's pull
-  request doesn't wait for it. A consumer that tests a package through a branch reference points at
+  request doesn't wait for it. Batch it: the side branch gets one `review-pass` and one suite run
+  once the task's own work is done, never a review, gate or suite per side commit. A consumer that tests a package through a branch reference points at
   the side branch, which holds both changes.
 - **Incidental cleanup** fixes no defect and wasn't requested. It is done wherever the work met it,
   measured against the user's scope and the change in flight, never a file count, unless a deferral

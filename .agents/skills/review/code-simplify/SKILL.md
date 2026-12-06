@@ -1,6 +1,6 @@
 ---
 name: code-simplify
-description: Search for an existing owner before adding any function, component, type, constant set, fixture, config entry or logic block, and review a change for duplicated mechanisms, needless abstractions, forwarding layers, suppressions and other slop, then fix what it finds. Use when the user asks to simplify or clean up a change, when another workflow runs it as a step, and before choosing a design.
+description: Search for an existing owner before adding any function, component, type, constant set, fixture, config entry or logic block, and review a change for duplicated mechanisms, needless abstractions, forwarding layers, suppressions and other slop, then fix what it finds. Use when the user asks to simplify or clean up a change or a workflow names it as a step; its owner search applies before adding anything.
 short_description: 'Review a change for duplication and needless abstraction, then fix what it finds.'
 ---
 
@@ -21,6 +21,9 @@ such as a typo fix or a symbol rename, skips it. Note the result in the task not
 and search again when a follow-up changes the mechanism.
 
 ## Running a pass
+
+A pass runs when the user asks for one or a workflow names it as a step. During an ordinary change,
+`review-pass`'s reviewer already applies this rubric: never run a pass after each push.
 
 1. **Scope.** The caller's, or `git diff $(git merge-base <remote default branch> HEAD)` plus the
    untracked files the branch adds. Write the intent in one or two sentences from the user's request;
