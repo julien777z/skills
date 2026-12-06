@@ -103,8 +103,8 @@ what is each made of, where does each happen, who or what is met there, and what
 
 ## Dialogs And Text
 
-- **Each thing the reader can open is defined once.** A dialog opens only from a `table` row, so
-  each page whose `tree` lists entities — quests, side quests, characters, creatures, districts,
+- **Each thing the reader can open is defined once.** Of the sections these pages use, only a
+  `table` row opens a dialog, so each page whose `tree` lists entities — quests, side quests, characters, creatures, districts,
   minigames, stages, maps — follows the tree with a `table` of the same entities, one row per
   entity with its key facts, whose `details` is its dialog; the tree shows how they nest and opens
   no dialog. A dialog or picture a page below gives an entity lives in that row's dialog, so each
@@ -112,6 +112,12 @@ what is each made of, where does each happen, who or what is met there, and what
   `references`, linked to its definition in the source at the commit read, so every whole-word
   mention of its name on any page links it. An entity whose name another shares, such as two
   creatures called the same, gets its own row and tree entry with a label telling them apart.
+- **Every entity table and tree declares `filters`** on the fields that group its entities, such as
+  chapter, district, kind, world or tier, as table columns and as `facets` on the tree's entities,
+  in title case, such as Chapter or District, each only while it holds more than one value. Where a
+  list of more than ten entities has no such field that varies, it adds a `range` filter on a
+  number every entity has, such as its stage number, level, price or health, written bare, since
+  the check refuses a section of more than ten entries without a filter.
 - **A dialog holds one section, so wrap its parts in a `tabs` section with a single tab**: the
   picture as an `image`, the facts as an `outline` whose group is named for what the entity is, and
   a small `diagram` of its neighbors, each node linking to its source through its `url`.
@@ -150,11 +156,12 @@ and reuse procedure is the [picture reference](references/pictures.md); read it 
 ## Render And Deliver
 
 Render through `use-dashboard` with the spec, the page, the pictures and the manifest in the folder
-`use-dashboard`'s **Render** gives a dashboard that outlives the session, one page path per dashboard so every re-render updates the page the reader already
-has. Deliver through `use-dashboard`'s **Delivery** and its harness router. The dashboard's subject
-outlives the session, so its title is the game's name with "Dashboard" and its topic is
-"Game overview", and an update goes to the page already delivered under them. The page is finished
-only once **Run Order**'s review has read it.
+`use-dashboard`'s **Render** step 1 gives, outside every repository checkout, and keep the page path
+stable, as its step 5 says, so every re-render updates the page the reader already has. Deliver
+through `use-dashboard`'s **Delivery** and its harness router. The dashboard's subject outlives the
+session, so its title is the game's name with "Dashboard" and its ledger `purpose` is "Game overview
+of <game>", and an update goes to the page already delivered for that purpose or title. The page is
+finished only once **Run Order**'s review has read it.
 
 ## Output
 
