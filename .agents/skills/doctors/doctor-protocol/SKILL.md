@@ -12,10 +12,10 @@ rubric; this file is the run, carried out inside `execute-task`.
 
 ## 1. Scope and pre-pass
 
-- Audit the scope the user named, otherwise the whole repository. A scope bounds what is audited,
+- Audit the named scope, else the whole repository. A scope bounds what is audited,
   not what is read: trace each item across boundaries far enough for evidence, without auditing
   what you pass.
-- Discover the repository's languages, tools and runners; assume none. Skip findings a declined
+- Discover the repository's languages, tools and runners. Skip findings a declined
   `defer-scope` record covers unless it has reopened. Run the CI checks and test suites once on the
   base so earlier failures are known.
 - Run the doctor's mechanical commands read-only. A hit is a candidate a reviewer confirms or
@@ -30,9 +30,9 @@ rubric; this file is the run, carried out inside `execute-task`.
   partition by area at about 5,000 lines or 60 files, every in-scope path in exactly one partition
   and exclusions listed with a reason; one read-only reviewer per partition, at most six at a time,
   then one fresh cross-cutting reviewer for the whole-repository lenses.
-- Each reviewer gets the whole rubric, reads every file in its partition whole, and reports every
-  lens check's result, empty included; an unreported check wasn't run. A path no one read is
-  reported unread, never clean.
+- Each reviewer gets the whole rubric, reads every file in its partition whole, lists the paths it
+  read, and reports every lens check's result, empty included. A command compares each list with
+  its partition; a missing path goes back to a reviewer, and one no one read is reported unread.
 - A finding carries location, lens, quoted evidence, specific fix, severity (defect, vulnerability,
   cleanup) and proving check. The reviewer confirms each quote at the audited head; drop and count
   findings whose evidence the file doesn't hold.
@@ -61,7 +61,7 @@ rubric; this file is the run, carried out inside `execute-task`.
 - Pair each fix with a guard where the repository keeps structural tests or lint config: a failing
   test, a lint rule or a corrected generator template, asserting the convention, never the absence
   of a retired implementation.
-- Settle a decision met while fixing as above; never silently narrow a correction.
+- Never silently narrow a correction.
 
 ## 5. Verify and review
 

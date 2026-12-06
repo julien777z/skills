@@ -50,6 +50,12 @@ controlling a Tart runner. Verify the intended editor and place before every ope
 tool's actual setting and connection state before changing it, and leave unrelated editors and user
 windows untouched.
 
+- Never resubmit a partly typed credential, in a file picker or any sign-in field; clear it and
+  retype it whole.
+- Report a shutdown (Studio closed, VM stopped) only once read back; a suspended VM or an unfinished
+  test is reported as such.
+- Never promise that captures stay on the user's Mac: they pass through the tools that read them.
+
 ## Storage and tooling
 
 Roblox's documented recommended workflow is the project's only workflow. Before changing how code,

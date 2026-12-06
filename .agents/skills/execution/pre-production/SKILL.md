@@ -56,7 +56,11 @@ change, a backfill, or building anything that needs a value some stored records 
   the target: replace the producers and consumers of an obsolete shape, migrate retained data and
   references (object keys included) through the owning versioned migration, and remove the old paths.
 - Configuration is an owned contract: replace a stale deployed value at its existing setting and
-  deployment owner, never with another file, environment key or fallback path.
+  deployment owner, never with another file, environment key or fallback path. New or changed
+  configuration is set at every place that reads it and read back before the merge or deploy that
+  needs it, then confirmed on the running service.
+- Ordinary reads of a fact the product owns use its saved copy, never the original upload or the
+  provider, and keep working with that source unavailable.
 - **An owned workflow boundary has one canonical representation.** Normalize a provider's layout,
   cardinality or revision at the owned adapter; a downstream branch, probe, fallback or helper that
   accepts an earlier representation is compatibility to remove.

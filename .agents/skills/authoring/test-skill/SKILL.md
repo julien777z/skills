@@ -44,6 +44,9 @@ correction for the next edit, not a rerun, and never blocks the merge — except
 itself introduced, which is fixed before the change is reported done. Claim an improvement only when
 the edited run passes and the original misses.
 
+An edit that changes what a skill shows the user (a report, dashboard or question) first writes a
+short example of the new output; one run of the edited skill is compared with it before merge.
+
 ## Seeded test (when the edit changes how plans, builds or reviews behave)
 
 Start from the diff: list each behavior the edit changes (who reviews, what a round re-reads, when a

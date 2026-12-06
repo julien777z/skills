@@ -18,6 +18,8 @@ short_description: 'Start the stack and inspect visible changes rendered.'
 - A change no page shows (route, middleware, request shape) is verified by requests against the
   running stack, allowed and refused cases, reading each status, header, redirect and body. A pure
   rewording is verified by finding the new text in the build and the old text nowhere.
+- Tests or runs that open windows or apps run headless or isolated, never taking focus on the user's
+  desktop; ask first when that is impossible.
 - Record the walkthrough only in a cloud execution environment (where the agent runs, not the app's
   address) or when the user asks for browser work.
 

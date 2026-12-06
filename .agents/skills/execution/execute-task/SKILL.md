@@ -6,8 +6,8 @@ short_description: 'Understand, plan, build, verify and deliver a change.'
 
 # Execute Task
 
-The goal is a correct, simple, secure change that matches what the user asked for, delivered as a
-reviewed draft pull request (merged only when authorized). Spend effort where defects come from:
+The goal is a correct, simple, secure change matching the request, delivered as a reviewed draft
+pull request. Spend effort where defects come from:
 understanding the code, finding the existing owner, and an independent review at the end.
 
 ## Understand
@@ -46,6 +46,8 @@ understanding the code, finding the existing owner, and an independent review at
 
 - Delegate independent work as `subagent-matrix` says; each editing worker gets its own worktree,
   the branch to push to, and the requirements that govern its files.
+- A new request or question mid-task cancels nothing: answer it, then resume without waiting for
+  "continue". Never drop a finding, fix or suite for a guessed time, context or token budget.
 - Fix defects you meet in the code you touch. Put unrelated work you choose to do on the side pull
   request, and record what you consciously leave with `defer-scope`. Never paper over a problem with
   a workaround, fallback or shim.
@@ -53,15 +55,15 @@ understanding the code, finding the existing owner, and an independent review at
   repository has tests for that code.
 - Push and open the draft pull request at the first validated commit; keep its title and description
   current at each milestone.
-- Review like a person reviews a pull request: the full review runs at the end. No review, gate or
-  simplify pass runs per push, step or milestone. Before building on a new foundation (a schema,
+- Review like a person: the full review runs once at the end, never per push, step or milestone. Before building on a new foundation (a schema,
   contract or core interface), or after changing course from the plan's design, ask
   `acceptance-gate`'s Diff question about that design: one reviewer read each time, never a loop.
 
 ## Verify
 
-- Before every push: the CI-matched fast checks (`github.md`). A local variant (changed files only,
-  write mode, another tool version) is not the CI check.
+- Before every push: the CI-matched fast checks (`github.md`); a changed-files, write-mode or
+  other-version variant is not the CI check. After a push, read the hosted checks before reporting
+  the pull request's state, and fix failures the change caused.
 - Run test suites once when the changes are complete, choosing every suite that covers the change —
   never skipping one because it looks unaffected, slow or needs services (start them); after a fix,
   rerun only what covers the fix. Between review rounds and gates a fix runs only the fast checks;

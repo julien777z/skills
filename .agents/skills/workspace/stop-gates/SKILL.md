@@ -35,7 +35,9 @@ Run only when the user asks for the pause in their own words.
 - The pause holds until the user resumes it. A summary, new message, finished fix, notification or
   schedule never lifts it, and no reply asks whether to resume.
 - A scope the user resumed alone (one pull request, or the task's execution) runs normally and is
-  listed in the pause note; everything else stays paused.
+  listed in the pause note; everything else stays paused. Before any launch, and when work resumes
+  after a compaction or handoff, read the notes for an open pause; a launch outside a resumed scope
+  waits in the pause note.
 
 ## Asking While Paused
 

@@ -11,8 +11,9 @@
   gate and worker brief.
   - In CI, ask the user through the question tool whether to fix it, naming the check and the
     default-branch evidence, unless they already assigned it or the active workflow excludes
-    baselines without asking. Keep independent work going meanwhile. A fix they choose follows the
-    global CI-repair route and is never described as waived or silently dropped.
+    baselines without asking. Keep independent work going meanwhile. A fix they choose is repaired on
+    the task's pull request (through `finish-pr` when the repair is the whole pull request) and is
+    never described as waived or silently dropped.
   - Local-only: leave it. No repair, rerun, investigation, question or deferral, and keep it out of
     user reports.
   - Never report an excluded check as passed.

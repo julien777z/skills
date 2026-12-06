@@ -134,7 +134,7 @@ refresh did not reach.
 - **Evaluation.** Evaluate before documenting: at least three scenarios and a no-skill baseline,
   "Tested with Haiku, Sonnet, and Opus".
 
-Where the pages disagree, `edit-skill`'s writing guidance records the repository's choice.
+Where pages disagree, report both quotes and the choice made.
 
 ## Quotes
 

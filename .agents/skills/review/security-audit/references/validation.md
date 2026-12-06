@@ -1,6 +1,6 @@
 # Validation
 
-Each refuter or verifier holds one finding (or one subsystem's findings when a cap groups them),
+Each refuter or verifier holds one finding,
 reads its section here at the installed path with the rubric, and gets only the finding in its
 brief. Without agents, apply both in process.
 

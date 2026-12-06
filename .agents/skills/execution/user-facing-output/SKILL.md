@@ -12,7 +12,9 @@ Adds to `i-have-adhd` and wins where they differ. Never alters machine-consumed 
 ## Decisions
 
 - After every user message, list each unresolved decision (numbered, bold subject, its sent
-  question or pending evidence); omit when none. Chat never solicits the answer.
+  question or pending evidence); omit when none. Chat never solicits the answer. When the user asks
+  for evidence or a change before choosing, the question waits until that is shown, then is asked
+  with it.
 - An action only the reader can take (sign-in, permission) is asked through the question tool
   once all else is prepared, with "Done" and "Later" options. Verify their "done" at the source.
 - Deployment-only needs (secret, setting, deploy order) are never raised mid-work; they go on a

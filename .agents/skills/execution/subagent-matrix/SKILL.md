@@ -42,7 +42,7 @@ Families, resolved at launch.
    allows only a fallback the calling skill declares. No probes. Never change repository or global
    settings to make a launch work. A capacity refusal moves to the same tier on the other provider
    unless one is required, never lower or in-process; a worker it stopped is resumed in its thread.
-5. **Dispatch** through the session's agent tool with explicit model and effort and no inherited
+5. **Dispatch**, unless an open pause covers it (`stop-gates`), through the session's agent tool with explicit model and effort and no inherited
    history (Codex: `fork_turns: "none"`); otherwise its review or gate doesn't count.
 
 ## Watch what you start
